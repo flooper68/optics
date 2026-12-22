@@ -9,7 +9,7 @@ export const SITE = {
   name: 'Optics',
   tagline: 'optics experiments that compute in the browser',
   description: 'Thirteen optics experiments that compute in the browser: interfaces, thin films, materials, Bragg mirrors, cavities and diffraction gratings.',
-  shareAlt: 'Optics: the computed electric field around a diffraction grating, with its reflected and transmitted orders',
+  shareAlt: 'Optics: the computed electric field of a light beam crossing a diffraction grating',
   repo: 'https://github.com/flooper68/optics',
   licence: 'MIT licence. Optical data are separately licensed.',
   nav,

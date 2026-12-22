@@ -10,6 +10,8 @@ description: Where the pages, solvers, sources and tests are, and how to add a s
 | `src/lib/` | Solvers, workers and tests. `rcwa*` are the gratings, `optics/` the rest. |
 | `src/data/sources/` | One record per paper, book, thesis or dataset. |
 | `src/data/experiments.ts` | The catalogue on the landing page. |
+| `src/lib/landing-*`, `src/scripts/` | The landing page: the light field in the header, the soap film colours, the drawings on the cards and the 3D views. |
+| `scripts/landing/` | Records the landing page's videos and still pictures into `public/landing/`. |
 | `src/content/docs/` | These pages. `src/config/docs.ts` sets their order. |
 | `scripts/` | Reference generators and the reference and link checks. |
 | `docs/` | Notes for people who change the code. |

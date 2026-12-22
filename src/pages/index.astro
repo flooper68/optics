@@ -1,30 +1,83 @@
 ---
 import Site from '../layouts/Site.astro';
+import Clip from '../components/Clip.astro';
 import { experimentGroups, experimentHref } from '../data/experiments';
 import { sources } from '../data/sources';
 import { methods } from '../data/optics-methods';
+import { cardArt } from '../lib/landing-art';
+import { HERO } from '../lib/landing-field';
+
+/** Experiments whose picture is a recording of their own 3D view. */
+/** The surface takes 0.9 s per period of light at this wavelength (src/scripts/hero.ts); a real period is wavelength / c. */
+const slower = Math.round(.9 * 299792458 / (HERO.wavelength * 1e-9) / 1e13) * 10;
+const clips: Record<string, string> = {
+  rcwa: 'The field of light crossing a 1D grating, in the experiment\'s 3D view',
+  'rcwa-2d': 'The field around a lattice of pillars, in the experiment\'s 3D view',
+  'rcwa-incoherent': 'The field inside a periodic multilayer, in the experiment\'s 3D view',
+};
 ---
 <Site>
-  <div class="fm-wrap fm-hero">
-    <h1>Optics experiments that compute in the browser</h1>
-    <p class="fm-lead">Edit a layer stack, a material or a grating and calculate its reflection, transmission and fields. Each page names its model, its limits and the papers it follows.</p>
-    <div class="fm-actions"><a class="fm-button fm-button-primary" href="/experiments/rcwa/">Open the 1D grating</a><a class="fm-button" href="/docs/choose/">Choose an experiment</a></div>
-  </div>
+  <section class="hero" data-hero style="--light:#00e6e0">
+    <picture>
+      <source media="(max-width: 900px)" srcset="/landing/hero-phone.webp" />
+      <img class="still" src="/landing/hero.webp" alt="" fetchpriority="high" />
+    </picture>
+    <canvas role="img" aria-label="The electric field of a light beam drawn as a surface of waves. The beam reaches a row of glass ridges and leaves in several directions. Drag to look around it."></canvas>
+    <div class="fm-wrap hero-in">
+      <div class="hero-copy">
+        <h1>Optics experiments that compute in the browser</h1>
+        <p>Thirteen experiments on interfaces, thin films, materials and gratings. Changing a structure solves it again and shows its reflection, transmission and fields. Each page states its model, its limits and its sources.</p>
+        <div class="fm-actions"><a class="fm-button fm-button-primary" href="/experiments/rcwa/">Open the 1D grating</a><a class="fm-button" href="/docs/choose/">Choose an experiment</a></div>
+      </div>
+      <div class="bench">
+        <label><span>Wavelength <output data-wavelength>{HERO.wavelength} nm</output></span><input class="spectrum" type="range" name="wavelength" min="420" max="680" step="5" value={HERO.wavelength} /></label>
+        <label><span>Angle of incidence <output data-angle>0°</output></span><input type="range" name="angle" min="-30" max="30" step="1" value="0" /></label>
+        <div class="powers">
+          <span>Light sent into each direction</span>
+          <ul data-orders></ul>
+          <span class="reflected">Reflected: <b data-reflection>–</b> · Other directions: <b data-rest>–</b></span>
+        </div>
+        <button type="button" data-play>Pause</button>
+      </div>
+      <p class="small">The electric field of a TE beam meeting glass ridges {HERO.period / 1000} µm apart, calculated by the 1D grating solver and slowed down about {slower} trillion times. Moving a slider calculates it again on your computer. Height and brightness show the field; the colour is approximate. The dots on the table are 1 µm apart.</p>
+    </div>
+  </section>
+
+  <section class="bubble" data-bubble>
+    <img class="bubble-still" src="/landing/bubble.webp" alt="" loading="lazy" />
+    <canvas role="img" aria-label="Three soap bubbles with bands of colour that move slowly"></canvas>
+    <div class="fm-wrap bubble-in">
+      <div>
+        <h2>Colours of a soap film</h2>
+        <p>Light reflects from the outside and the inside of the film. The two reflections add up for some wavelengths and cancel for others. Which ones depends on the thickness of the film and the angle you look from.</p>
+        <p>A film much thinner than the wavelength looks black, because the two reflections cancel at every wavelength.</p>
+        <label><span>Average thickness <output>420 nm</output></span><input type="range" min="10" max="800" step="10" value="420" /></label>
+        <div class="row"><button type="button" data-play>Pause</button><a href="/experiments/thin-film/">Open the thin-film experiment</a></div>
+        <p class="small">The colours are computed by the thin-film solver for a film with index 1.33 in white light, and brightened, most of all near the edge: seen head-on, a real film reflects at most about 8%. The pattern of thicknesses is invented. The conversion from spectrum to screen colour follows <a href="/references/#ref-wyman-2013-colour-matching">Wyman, Sloan and Shirley (2013)</a> and <a href="/references/#ref-stokes-1996-srgb">sRGB</a>.</p>
+      </div>
+    </div>
+  </section>
+
   <div class="fm-wrap" id="experiments">
+    <section class="intro">
+      <div class="with-button"><h2>13 experiments</h2><button class="fm-button" type="button" data-clips hidden>Pause the videos</button></div>
+      <p>The curves on the cards were computed by the experiments' own solvers when this page was built. The videos are recorded from the experiments.</p>
+    </section>
     {experimentGroups.map(group => (
-      <section class="fm-section" aria-labelledby={group.id}>
-        <h2 id={group.id}>{group.title}</h2>
-        <ul class="fm-grid group">{group.experiments.map(experiment => (
-          <li><a class="fm-card" href={experimentHref(experiment.id)}>
-            <span class="symbol" aria-hidden="true">{experiment.symbol}</span>
-            <h3>{experiment.title}</h3><p>{experiment.detail}</p><small>{experiment.spec}</small>
-          </a></li>
-        ))}</ul>
+      <section class="group" aria-labelledby={group.id}>
+        <h3 id={group.id}>{group.title}</h3>
+        <ul class={`cards of-${group.experiments.length}`}>{group.experiments.map(experiment => {
+          const art = cardArt(experiment.id);
+          return <li><a class="fm-card tile" href={experimentHref(experiment.id)}>
+            {clips[experiment.id] ? <Clip name={experiment.id} alt={clips[experiment.id]} /> : <svg viewBox={art.viewBox} role="img" aria-label={art.title} preserveAspectRatio="none" set:html={art.body} />}
+            <div><h4>{experiment.title}</h4><p>{experiment.detail}</p>{art.title && <small>Picture: {art.title[0].toLowerCase() + art.title.slice(1)}.</small>}</div>
+          </a></li>;
+        })}</ul>
       </section>
     ))}
     <section class="fm-section" aria-labelledby="reading">
       <h2 id="reading">Methods, sources and docs</h2>
-      <ul class="fm-grid group">
+      <ul class="fm-grid reading">
         <li><a class="fm-card" href="/methods/"><h3>Compare modelling methods</h3><p>{methods.length} methods side by side: assumptions, outputs, limits, cost and history.</p></a></li>
         <li><a class="fm-card" href="/references/"><h3>References</h3><p>{sources.length} papers, books, theses and datasets, with links and the experiments that use them.</p></a></li>
         <li><a class="fm-card" href="/docs/verification/"><h3>How results are verified</h3><p>The tests, the independent reference solvers and what they do not cover.</p></a></li>
@@ -32,8 +85,92 @@ import { methods } from '../data/optics-methods';
     </section>
   </div>
 </Site>
+<noscript><style>.bench, .bubble label, .bubble [data-play] { display: none !important; }</style></noscript>
+<script>
+  import '../scripts/clips';
+  // the 3D parts come after the page itself, and the page works without them
+  const start = () => { void import('../scripts/hero').catch(e => { console.warn('No 3D view:', e); document.querySelector<HTMLElement>('.bench')!.hidden = true; }); };
+  if (document.readyState === 'complete') start(); else addEventListener('load', start, { once: true });
+  new IntersectionObserver((entries, watch) => {
+    if (!entries.some(e => e.isIntersecting)) return;
+    watch.disconnect();
+    void import('../scripts/bubble').catch(e => { console.warn('No 3D view:', e); document.querySelector<HTMLElement>('[data-bubble]')!.dataset.bubble = 'still'; });
+  }, { rootMargin: '500px' }).observe(document.querySelector('[data-bubble]')!);
+</script>
 <style>
-  .group { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); margin-top: 20px; }
-  .symbol { min-height: 40px; font: 400 1.35rem/1.6 var(--font-mono); color: var(--color-accent); }
-  .fm-card small { margin-top: auto; padding-top: 8px; }
+  /* a dark bench on both themes: light is easier to see in the dark */
+  .hero, .bubble { --text: #E8F4F8; --soft: #A9C3CD; position: relative; overflow: hidden; color: var(--text); --color-accent: #5CC8E8; }
+  .hero { background: radial-gradient(90% 90% at 66% 45%, #0E2D3C, #06121A 75%); }
+  .hero canvas, .still { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hero canvas { cursor: grab; opacity: 0; transition: opacity .4s; }
+  .hero[data-hero='live'] canvas { opacity: 1; }
+  .still { object-fit: cover; object-position: 60% 50%; transition: opacity .4s; }
+  .hero[data-hero='live'] .still { opacity: 0; }
+  .hero-in::before { content: ''; position: absolute; z-index: -1; inset: 0 40% 0 -50vw; background: linear-gradient(90deg, rgb(6 18 26 / .85) 60%, transparent); }
+  canvas:active { cursor: grabbing; }
+  .hero-in { position: relative; display: flex; flex-direction: column; gap: 20px; min-height: min(780px, calc(100svh - 65px)); padding-block: clamp(40px, 7vh, 80px) 24px; pointer-events: none; }
+  .hero-in :where(a, button, label) { pointer-events: auto; }
+  .hero-copy { max-width: 520px; margin-bottom: auto; }
+  h1 { margin: 0; font-size: clamp(2.5rem, 4.6vw, 4rem); line-height: 1; letter-spacing: -.035em; text-wrap: balance; }
+  .hero-copy > p { margin: 20px 0 0; max-width: 46ch; font-size: 1.0625rem; color: var(--soft); }
+  .hero .fm-button { background: rgb(6 18 26 / .6); border-color: #6E8E9B; color: var(--text); }
+  .hero a.fm-button-primary { background: #5CC8E8; border-color: #5CC8E8; color: #06121A; }
+  .small { margin: 0; max-width: 100ch; font-size: .8125rem; line-height: 1.5; color: var(--soft); }
+  .bench { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(180px, 1fr) minmax(0, 1.7fr) auto; align-items: end; gap: 16px 32px; padding: 16px 20px; border: 1px solid rgb(169 230 248 / .25); border-radius: var(--radius-panel); background: rgb(6 18 26 / .72); backdrop-filter: blur(6px); }
+  label { display: block; font-size: .875rem; }
+  label > span { display: flex; justify-content: space-between; gap: 8px; }
+  output { font-family: var(--font-mono); font-size: .8125rem; }
+  input[type='range'] { display: block; width: 100%; height: 44px; margin: 0; accent-color: #5CC8E8; }
+  input.spectrum { appearance: none; background: none; }
+  input.spectrum::-webkit-slider-runnable-track { height: 10px; border-radius: 5px; background: linear-gradient(90deg, #5b3bff, #2f6bff 14%, #00d0ff 27%, #2be36b 42%, #c9f03c 57%, #ffd23f 65%, #ff8a2f 75%, #ff3b30); }
+  input.spectrum::-moz-range-track { height: 10px; border-radius: 5px; background: linear-gradient(90deg, #5b3bff, #2f6bff 14%, #00d0ff 27%, #2be36b 42%, #c9f03c 57%, #ffd23f 65%, #ff8a2f 75%, #ff3b30); }
+  input.spectrum::-webkit-slider-thumb { appearance: none; width: 22px; height: 22px; margin-top: -6px; border: 3px solid #fff; border-radius: 50%; background: var(--light); }
+  input.spectrum::-moz-range-thumb { width: 16px; height: 16px; border: 3px solid #fff; border-radius: 50%; background: var(--light); }
+  .powers { font-size: .875rem; min-height: 92px; }
+  .powers ul { display: flex; gap: 8px; margin: 6px 0 4px; padding: 0; list-style: none; }
+  .powers :global(li) { display: flex; flex: 1; flex-direction: column; padding-top: 4px; border-top: 3px solid var(--light); font: 500 .8125rem/1.4 var(--font-mono); }
+  .reflected { color: var(--soft); font-size: .8125rem; }
+  .bench button, .bubble button { min-width: 80px; min-height: 44px; border: 1px solid #6E8E9B; border-radius: var(--radius-control); background: none; color: var(--text); font: 600 .9rem var(--font-sans); cursor: pointer; }
+  .bench button:hover, .bubble button:hover { border-color: #5CC8E8; }
+
+  .bubble { background: linear-gradient(#030708, #0a0f14); }
+  .bench[hidden], .bubble[data-bubble='still'] :is(label, [data-play]), .bubble[data-bubble='live'] .bubble-still { display: none; }
+  .bubble canvas, .bubble-still { position: absolute; inset: 0 0 0 auto; width: 62%; height: 100%; object-fit: contain; cursor: grab; }
+  .bubble-still { cursor: default; }
+  .bubble-in { position: relative; display: flex; align-items: center; min-height: 720px; padding-block: 64px; pointer-events: none; }
+  .bubble-in > div { max-width: 440px; pointer-events: auto; }
+  .bubble h2, .intro h2 { margin: 0; font-size: clamp(2rem, 4vw, 3rem); line-height: 1.05; letter-spacing: -.03em; text-wrap: balance; }
+  .bubble p { margin: 16px 0 0; color: var(--soft); }
+  .bubble label { margin-top: 28px; }
+  .bubble a { color: #5CC8E8; text-underline-offset: 3px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: 8px; }
+
+  .intro { padding-top: 72px; }
+  .with-button { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; }
+  .with-button .fm-button { color: inherit; font-family: inherit; cursor: pointer; }
+  .with-button [hidden] { display: none; }
+  .intro p { margin: 12px 0 0; max-width: 68ch; color: var(--color-text-secondary); }
+  .group { padding-top: 40px; }
+  .group > h3 { margin: 0 0 16px; font-size: 1.25rem; }
+  .cards { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cards.of-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .tile { padding: 0; gap: 0; overflow: hidden; }
+  .tile > svg { display: block; width: 100%; aspect-ratio: 16 / 9; background: #07161F; }
+  .tile > :global(video) { aspect-ratio: 16 / 9; }
+  .tile > div { display: flex; flex: 1; flex-direction: column; gap: 6px; padding: 16px 20px 20px; }
+  .tile h4 { margin: 0; font-size: 1.0625rem; line-height: 1.35; }
+  .tile small { margin-top: auto; padding-top: 8px; font: 400 .8125rem/1.45 var(--font-sans); }
+  .fm-section { margin-top: 56px; }
+  .reading { margin-top: 20px; }
+  @media (max-width: 1000px) { .cards, .cards.of-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .bench { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 900px) {
+    .hero-in { min-height: 0; }
+    .hero-in::before { display: none; }
+    .hero-copy { max-width: none; margin-bottom: min(92vw, 520px); }
+    .still { object-position: 50% 100%; }
+    .bubble canvas, .bubble-still { inset: 0 0 auto; width: 100%; height: min(100vw, 460px); }
+    .bubble-in { padding-top: min(100vw, 460px); min-height: 0; padding-bottom: 48px; }
+    .bubble-in > div { max-width: none; }
+  }
+  @media (max-width: 620px) { .cards, .cards.of-4 { grid-template-columns: minmax(0, 1fr); } .bench { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 14px 16px; } }
 </style>
