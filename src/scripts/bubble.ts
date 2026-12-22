@@ -32,14 +32,15 @@ const material = (side: typeof FrontSide | typeof BackSide, strength: number) =>
       #include <colorspace_fragment>
     }`,
 });
-const shape = new SphereGeometry(1, 96, 64);
-for (const [x, y, z, r] of [[0, 0, 0, 1.12], [-1.62, .78, -.7, .34], [1.55, -.86, -.4, .24]]) for (const [side, strength] of [[BackSide, .22], [FrontSide, .8]] as const) {
-  const m = new Mesh(shape, material(side, strength)); m.position.set(x, y, z); m.scale.setScalar(r); m.renderOrder = side === BackSide ? 0 : 1; scene.add(m);
+const shape = new SphereGeometry(1, 96, 64), left: Mesh[] = [];
+for (const [x, y, z, r] of [[0, 0, 0, 1.12], [-1.3, 1.12, -.7, .3], [1.55, -.86, -.4, .24]]) for (const [side, strength] of [[BackSide, .22], [FrontSide, .8]] as const) {
+  const m = new Mesh(shape, material(side, strength)); if (x < 0) left.push(m); m.position.set(x, y, z); m.scale.setScalar(r); m.renderOrder = side === BackSide ? 0 : 1; scene.add(m);
 }
 let playing = !reducedMotion();
 const draw = drawWhenSeen({
   canvas, renderer, scene, camera, controls,
-  resize() { camera.fov = camera.aspect < 1.1 ? 32 * 1.1 / camera.aspect : 32; },
+  // beside the text there is not always room for the bubble on the left
+  resize(w) { for (const m of left) m.visible = w >= 740 || innerWidth <= 900; camera.fov = camera.aspect < 1.1 ? 32 * 1.1 / camera.aspect : 32; },
   frame(dt) { if (playing) uniforms.time.value += dt; return playing; },
 });
 const show = () => { uniforms.thickness.value = +slider.value; value.textContent = `${slider.value} nm`; draw(); };

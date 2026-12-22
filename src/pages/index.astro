@@ -138,7 +138,7 @@ const clips: Record<string, string> = {
   .bubble canvas, .bubble-still { position: absolute; inset: 0 0 0 auto; width: 62%; height: 100%; object-fit: contain; cursor: grab; }
   .bubble-still { cursor: default; }
   .bubble-in { position: relative; display: flex; align-items: center; min-height: 720px; padding-block: 64px; pointer-events: none; }
-  .bubble-in > div { max-width: 440px; pointer-events: auto; }
+  .bubble-in > div { max-width: min(440px, 40vw); pointer-events: auto; }
   .bubble h2, .intro h2 { margin: 0; font-size: clamp(2rem, 4vw, 3rem); line-height: 1.05; letter-spacing: -.03em; text-wrap: balance; }
   .bubble p { margin: 16px 0 0; color: var(--soft); }
   .bubble label { margin-top: 28px; }
