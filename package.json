@@ -1,0 +1,51 @@
+{
+  "name": "optics",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Optics experiments that compute in the browser: interfaces, thin films, materials, cavities and diffraction gratings.",
+  "license": "MIT",
+  "type": "module",
+  "homepage": "https://optics.flooper.me",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/flooper68/optics.git"
+  },
+  "author": "Přemysl Ciompa (https://flooper.me)",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "check": "bun run check:references && bun run check:types",
+    "check:types": "astro check --minimumSeverity warning",
+    "check:references": "bun scripts/check-references.ts",
+    "check:links": "bun scripts/check-links.ts",
+    "test": "bun test src",
+    "build": "bun run check:references && astro build && bun run check:links",
+    "preview": "astro preview",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "@astrojs/react": "7.1.11",
+    "@astrojs/sitemap": "3.7.8",
+    "@fontsource-variable/hanken-grotesk": "5.3.1",
+    "@fontsource-variable/jetbrains-mono": "5.3.1",
+    "@radix-ui/react-select": "2.3.7",
+    "astro": "7.5.3",
+    "katex": "0.18.7",
+    "radix-ui": "1.6.7",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "three": "0.186.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@types/bun": "1.5.0",
+    "@types/node": "22.20.2",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@types/three": "0.185.4",
+    "typescript": "5.9.3",
+    "wrangler": "4.176.2"
+  }
+}

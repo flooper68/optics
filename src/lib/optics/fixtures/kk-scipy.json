@@ -1,0 +1,41 @@
+{
+  "reference": "scipy.integrate.quad cauchy-weight, scipy 1.13.1",
+  "rows": [
+    {
+      "start": 0.1,
+      "end": 8,
+      "omega": 2.5,
+      "expected": 3.0447277974337252
+    },
+    {
+      "start": 0.1,
+      "end": 8,
+      "omega": 3,
+      "expected": -0.0014693307236222802
+    },
+    {
+      "start": 0.1,
+      "end": 8,
+      "omega": 3.5,
+      "expected": -2.5090255041664205
+    },
+    {
+      "start": 2,
+      "end": 4,
+      "omega": 2.5,
+      "expected": 3.047606194722428
+    },
+    {
+      "start": 2,
+      "end": 4,
+      "omega": 3,
+      "expected": -0.022070120952965903
+    },
+    {
+      "start": 2,
+      "end": 4,
+      "omega": 3.5,
+      "expected": -2.553953460339122
+    }
+  ]
+}

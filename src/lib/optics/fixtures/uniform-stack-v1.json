@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "uniform-stack-fixture",
+  "name": "Uniform layer fixture",
+  "units": { "length": "nm", "wavelength": "nm", "angularFrequency": "rad/s", "angle": "rad" },
+  "provenance": { "kind": "ideal", "description": "Synthetic configuration for document and editor verification; not a measured sample." },
+  "selectedExample": { "id": "uniform-layer", "name": "Uniform layer" },
+  "materials": [
+    { "id": "vacuum", "name": "Vacuum", "model": { "kind": "constant-permittivity", "epsilon": { "re": 1, "im": 0 } }, "validity": { "wavelengthMinNm": 200, "wavelengthMaxNm": 2000 }, "provenance": { "kind": "ideal", "description": "Relative permittivity 1 over the fixture wavelength range." } },
+    { "id": "dielectric", "name": "Ideal dielectric", "model": { "kind": "constant-permittivity", "epsilon": { "re": 2.25, "im": 0 } }, "validity": { "wavelengthMinNm": 200, "wavelengthMaxNm": 2000 }, "provenance": { "kind": "ideal", "description": "Constant relative permittivity 2.25; no measured-material identity." } }
+  ],
+  "model": { "kind": "uniform-stack", "incidentMaterialId": "vacuum", "exitMaterialId": "vacuum", "layers": [{ "id": "film", "name": "Uniform layer", "materialId": "dielectric", "thicknessNm": 250 }] },
+  "excitation": { "wavelengthNm": 633, "incidenceAngleRad": 0, "polarization": "TE" },
+  "study": { "kind": "single-point" }
+}

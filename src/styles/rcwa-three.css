@@ -1,0 +1,27 @@
+.rcwa-three { margin: 1.2rem 0 2rem; }
+.rcwa-three h3 { font-size: 1.15rem; font-weight: 600; }
+.rcwa-three-mode { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; margin-bottom: 1rem; }
+.rcwa-three-mode .rcwa-segment { min-width: 200px; }
+.rcwa-three-mode .rcwa-note { margin: 0; flex: 1; min-width: 200px; }
+.rcwa-volume-gradient { background: linear-gradient(90deg, #429b98, #f6d371); }
+.rcwa-three-status { font: .67rem var(--font-mono); color: var(--color-accent-cyan); }
+.rcwa-three-camera { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .8rem; }
+.rcwa-three-camera button { min-width: 40px; }
+.rcwa-three-stage { position: relative; overflow: hidden; border-radius: 8px; background: #081827; }
+.rcwa-three-host { height: clamp(360px, 52vw, 560px); width: 100%; }
+.rcwa-three-host canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.rcwa-three-host canvas:focus-visible { outline-offset: -4px; }
+.rcwa-three-scale { position: absolute; left: 1rem; bottom: .85rem; pointer-events: none; font: .65rem var(--font-mono); color: #b6c9d9; background: #081827b3; padding: .25rem .45rem; border-radius: 3px; }
+.rcwa-three-loading, .rcwa-three-fallback { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 1rem; padding: 2rem; background: #081827; color: #d6deeb; font-size: .85rem; }
+.rcwa-three-legend { display: flex; flex-wrap: wrap; gap: .6rem 1rem; margin: .85rem 0 1.2rem; font-size: .67rem; color: var(--color-text-secondary); }
+.rcwa-three-legend span { display: inline-flex; align-items: center; gap: .35rem; }
+.rcwa-three-legend i { width: 8px; height: 8px; border-radius: 2px; }
+.rcwa-three-controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: .9rem; }
+.rcwa-three-controls label { display: flex; flex-direction: column; gap: .4rem; font-size: .72rem; color: var(--color-text-secondary); min-width: 0; }
+.rcwa-three-controls :is(select, .ui-select) { width: 100%; }
+.rcwa-three-controls input[type=range] { width: 100%; height: 40px; accent-color: var(--color-accent-cyan); }
+.rcwa-three-toggles { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1rem; }
+.rcwa-three-toggles label { display: flex; gap: .45rem; align-items: center; font-size: .75rem; color: var(--color-text-secondary); }
+.rcwa-three-toggles input { accent-color: var(--color-accent-cyan); width: 16px; height: 16px; }
+@media (max-width: 850px) { .rcwa-three-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 420px) { .rcwa-three-controls { grid-template-columns: 1fr; } .rcwa-three-camera { gap: .3rem; } }

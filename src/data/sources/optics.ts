@@ -1,0 +1,382 @@
+import type { Source } from '../../lib/references';
+
+/** Optics experiment, method and research sources. Reading scopes are literal; see docs/references.md. */
+export const opticsSources: Source[] = [
+  // Thesis and co-authored paper
+  {
+    id: 'ciompa-2018-thesis', authors: ['Přemysl Ciompa'],
+    title: 'Modeling of passive and active optical periodic structures', kind: 'thesis', year: 2018,
+    venue: 'Master’s thesis, VŠB – Technical University of Ostrava; supervisor Kamil Postava', url: 'https://hdl.handle.net/10084/130286', access: 'open',
+    openUrl: 'https://flooper.me/research/ciompa-2018-optical-periodic-structures-thesis.pdf',
+    reading: 'University PDF: introduction and objectives (§1–1.1), §3.4 and §4.2 passages, chapter 4 section list and bibliography', checked: '2026-09-13',
+  },
+  {
+    id: 'postava-2024-incoherent-periodic', authors: ['K. Postava', 'P. Ciompa', 'T. Kohut', 'M. Drong', 'R. Ješko', 'H. Jaffrès', 'T. Fördös', 'L. Kotačka', 'H.-J. Drouhin'],
+    citeAs: 'Postava et al.',
+    title: 'Incoherent phenomena in anisotropic periodic structures: from modeling to experimental demonstration', kind: 'article', year: 2024,
+    venue: 'Optics Express 32(16), 27822–27834', doi: '10.1364/OE.499025', url: 'https://doi.org/10.1364/OE.499025', access: 'open',
+    reading: 'Publisher full-text HTML: §1 introduction and review of incoherent methods, §2.3 incoherent propagation including symmetric orders, §3.1 evanescent-mode elimination, reference list', checked: '2026-09-13',
+  },
+
+  // Grating theory and the Fourier modal method (RCWA)
+  {
+    id: 'rayleigh-1907-gratings', authors: ['John William Strutt (Lord Rayleigh)'], citeAs: 'Rayleigh',
+    title: 'On the dynamical theory of gratings', kind: 'article', year: 1907,
+    venue: 'Proceedings of the Royal Society of London. Series A 79(532), 399–416', doi: '10.1098/rspa.1907.0051', url: 'https://doi.org/10.1098/rspa.1907.0051', access: 'abstract',
+    reading: 'Crossref record and abstract (OpenAlex copy); publisher page blocked by a bot check', checked: '2026-09-13',
+  },
+  {
+    id: 'burckhardt-1966-stratified-grating', authors: ['C. B. Burckhardt'],
+    title: 'Diffraction of a plane wave at a sinusoidally stratified dielectric grating', kind: 'article', year: 1966,
+    venue: 'Journal of the Optical Society of America 56(11), 1502–1508', doi: '10.1364/JOSA.56.001502', url: 'https://doi.org/10.1364/JOSA.56.001502', access: 'abstract',
+    reading: 'Publisher abstract and bibliographic record', checked: '2026-09-13',
+  },
+  {
+    id: 'knop-1978-rectangular-grooves', authors: ['K. Knop'],
+    title: 'Rigorous diffraction theory for transmission phase gratings with deep rectangular grooves', kind: 'article', year: 1978,
+    venue: 'Journal of the Optical Society of America 68(9), 1206–1210', doi: '10.1364/JOSA.68.001206', url: 'https://doi.org/10.1364/JOSA.68.001206', access: 'abstract',
+    reading: 'Publisher abstract and bibliographic record', checked: '2026-09-13',
+  },
+  {
+    id: 'moharam-1981-rcwa', authors: ['M. G. Moharam', 'T. K. Gaylord'],
+    title: 'Rigorous coupled-wave analysis of planar-grating diffraction', kind: 'article', year: 1981,
+    venue: 'Journal of the Optical Society of America 71(7), 811–818', doi: '10.1364/JOSA.71.000811', url: 'https://doi.org/10.1364/JOSA.71.000811', access: 'abstract',
+    reading: 'Publisher abstract and bibliographic record', checked: '2026-09-13',
+  },
+  {
+    id: 'gaylord-1985-grating-diffraction', authors: ['T. K. Gaylord', 'M. G. Moharam'],
+    title: 'Analysis and applications of optical diffraction by gratings', kind: 'article', year: 1985,
+    venue: 'Proceedings of the IEEE 73(5), 894–937', doi: '10.1109/PROC.1985.13220', url: 'https://doi.org/10.1109/PROC.1985.13220', access: 'abstract',
+    reading: 'Crossref record and abstract (OpenAlex copy)', checked: '2026-09-13',
+  },
+  {
+    id: 'moharam-1995-binary-gratings', authors: ['M. G. Moharam', 'Eric B. Grann', 'Drew A. Pommet', 'T. K. Gaylord'],
+    title: 'Formulation for stable and efficient implementation of the rigorous coupled-wave analysis of binary gratings', kind: 'article', year: 1995,
+    venue: 'Journal of the Optical Society of America A 12(5), 1068–1076', doi: '10.1364/JOSAA.12.001068', url: 'https://doi.org/10.1364/JOSAA.12.001068', access: 'abstract',
+    reading: 'Publisher abstract and citation metadata (author order from the publisher; the Crossref deposit lists it differently)', checked: '2026-09-13',
+  },
+  {
+    id: 'lalanne-1996-tm-convergence', authors: ['Philippe Lalanne', 'G. Michael Morris'],
+    title: 'Highly improved convergence of the coupled-wave method for TM polarization', kind: 'article', year: 1996,
+    venue: 'Journal of the Optical Society of America A 13(4), 779–784', doi: '10.1364/JOSAA.13.000779', url: 'https://doi.org/10.1364/JOSAA.13.000779', access: 'abstract',
+    reading: 'Publisher abstract and bibliographic record', checked: '2026-09-13',
+  },
+  {
+    id: 'granet-1996-tm-lamellar', authors: ['G. Granet', 'B. Guizal'],
+    title: 'Efficient implementation of the coupled-wave method for metallic lamellar gratings in TM polarization', kind: 'article', year: 1996,
+    venue: 'Journal of the Optical Society of America A 13(5), 1019–1023', doi: '10.1364/JOSAA.13.001019', url: 'https://doi.org/10.1364/JOSAA.13.001019', access: 'abstract',
+    reading: 'Publisher abstract and bibliographic record', checked: '2026-09-13',
+  },
+  {
+    id: 'li-1996-fourier-factorization', authors: ['Lifeng Li'],
+    title: 'Use of Fourier series in the analysis of discontinuous periodic structures', kind: 'article', year: 1996,
+    venue: 'Journal of the Optical Society of America A 13(9), 1870–1876', doi: '10.1364/JOSAA.13.001870', url: 'https://doi.org/10.1364/JOSAA.13.001870', access: 'abstract',
+    reading: 'Publisher abstract; its role summarized in Li (2014), §13.1', checked: '2026-09-13',
+  },
+  {
+    id: 'li-1996-recursive-matrix', authors: ['Lifeng Li'],
+    title: 'Formulation and comparison of two recursive matrix algorithms for modeling layered diffraction gratings', kind: 'article', year: 1996,
+    venue: 'Journal of the Optical Society of America A 13(5), 1024–1035', doi: '10.1364/JOSAA.13.001024', url: 'https://doi.org/10.1364/JOSAA.13.001024', access: 'abstract',
+    reading: 'Publisher abstract and bibliographic record', checked: '2026-09-13',
+  },
+  {
+    id: 'li-1997-crossed-gratings', authors: ['Lifeng Li'],
+    title: 'New formulation of the Fourier modal method for crossed surface-relief gratings', kind: 'article', year: 1997,
+    venue: 'Journal of the Optical Society of America A 14(10), 2758–2767', doi: '10.1364/JOSAA.14.002758', url: 'https://doi.org/10.1364/JOSAA.14.002758', access: 'abstract',
+    reading: 'Publisher abstract and bibliographic record', checked: '2026-09-13',
+  },
+  {
+    id: 'whittaker-1999-scattering-matrix', authors: ['D. M. Whittaker', 'I. S. Culshaw'],
+    title: 'Scattering-matrix treatment of patterned multilayer photonic structures', kind: 'article', year: 1999,
+    venue: 'Physical Review B 60(4), 2610–2618', doi: '10.1103/PhysRevB.60.2610', url: 'https://doi.org/10.1103/PhysRevB.60.2610', access: 'abstract',
+    reading: 'Crossref record and abstract (OpenAlex copy)', checked: '2026-09-13',
+  },
+  {
+    id: 'rumpf-2011-scattering-matrices', authors: ['Raymond C. Rumpf'],
+    title: 'Improved formulation of scattering matrices for semi-analytical methods that is consistent with convention', kind: 'article', year: 2011,
+    venue: 'Progress In Electromagnetics Research B 35, 241–261', doi: '10.2528/PIERB11083107', url: 'https://doi.org/10.2528/PIERB11083107', access: 'open',
+    openUrl: 'https://www.jpier.org/0journal/work_pdf/11083107.pdf',
+    reading: 'Full text: abstract, introduction and §4 (Redheffer star product and doubling algorithm)', checked: '2026-09-13',
+  },
+  {
+    id: 'li-2014-fourier-modal-method', authors: ['Lifeng Li'],
+    title: 'Fourier modal method', kind: 'chapter', year: 2014, edition: '2nd revisited ed.',
+    venue: 'In E. Popov (ed.), Gratings: Theory and Numeric Applications, chapter 13, pp. 13.1–13.40; Institut Fresnel, Aix-Marseille Université, CNRS, Centrale Marseille',
+    url: 'https://www.fresnel.fr/files/gratings/Second-Edition/GratingsTheoryandNumericApplicationsSecondEdition.pdf', access: 'open',
+    reading: 'Book front matter; chapter 13 introduction (§13.1), §13.2.1, S-matrix algorithm (§13.5.2), concluding remarks (§13.6) and references', checked: '2026-09-13',
+  },
+  {
+    id: 'rumpf-rcwa-lecture', undated: true, authors: ['Raymond C. Rumpf'],
+    title: 'Formulation of rigorous coupled-wave analysis (RCWA)', kind: 'documentation',
+    venue: 'Lecture 7a, Advanced Computation: Computational Electromagnetics, EMPossible (slides dated 6 April 2020)',
+    url: 'https://empossible.net/wp-content/uploads/2019/08/Lecture-7a-RCWA-Formulation.pdf', access: 'open',
+    reading: 'Existing page link; slide outline, Fourier-space Maxwell equations and scattering-matrix slides', checked: '2026-09-13',
+  },
+  {
+    id: 'edmunds-rcwa-docs', undated: true, authors: ['Jordan Edmunds'], citeAs: 'rcwa documentation',
+    title: 'Mathematics of RCWA', kind: 'documentation',
+    venue: 'Rigorous Coupled Wave Analysis (rcwa Python package) documentation, Read the Docs',
+    url: 'https://rcwa.readthedocs.io/en/latest/mathematics.html', access: 'open',
+    reading: 'Existing page link; full page (field coefficients, mode coefficients, scattering matrices; states that it follows Rumpf’s formulation)', checked: '2026-09-13',
+  },
+
+  // Angular spectrum
+  {
+    id: 'kalkman-wavefield-propagation', undated: true, authors: ['Jeroen Kalkman'],
+    title: 'Wavefield propagation', kind: 'documentation',
+    venue: 'Advanced Optical Imaging (open online book by Jeroen Kalkman and Kristin Grussmayer), chapter 3, Delft University of Technology',
+    url: 'https://qiweb.tudelft.nl/aoi/wavefieldpropagation/wavefieldpropagation/', access: 'open',
+    reading: 'Existing page link; chapter 3 including §3.6 angular spectrum, and the book preface', checked: '2026-09-13',
+  },
+  {
+    id: 'goodman-2017-fourier-optics', authors: ['Joseph W. Goodman'],
+    title: 'Introduction to Fourier Optics', kind: 'book', year: 2017, edition: '4th ed.', venue: 'W. H. Freeman / Macmillan Learning',
+    url: 'https://www.macmillanlearning.com/college/us/product/Introduction-to-Fourier-Optics/p/1319119166', access: 'library record',
+    reading: 'Publisher record and table of contents (§3.10, The Angular Spectrum of Plane Waves)', checked: '2026-09-13',
+  },
+
+  // Coherence and thick layers
+  {
+    id: 'born-1999-principles-optics', authors: ['Max Born', 'Emil Wolf'],
+    title: 'Principles of Optics: Electromagnetic Theory of Propagation, Interference and Diffraction of Light', kind: 'book', year: 1999, edition: '7th (expanded) ed.',
+    venue: 'Cambridge University Press', doi: '10.1017/CBO9781139644181', url: 'https://doi.org/10.1017/CBO9781139644181', access: 'library record',
+    reading: 'Crossref record and publisher table of contents (chapter X, Interference and diffraction with partially coherent light, pp. 554–632)', checked: '2026-09-13',
+  },
+  {
+    id: 'postava-2002-coherent-incoherent', authors: ['Kamil Postava', 'Tomuo Yamaguchi', 'Roman Kantor'],
+    title: 'Matrix description of coherent and incoherent light reflection and transmission by anisotropic multilayer structures', kind: 'article', year: 2002,
+    venue: 'Applied Optics 41(13), 2521–2531', doi: '10.1364/AO.41.002521', url: 'https://doi.org/10.1364/AO.41.002521', access: 'abstract',
+    reading: 'Publisher abstract; its use described in Ciompa (2018), §4.2, and Postava et al. (2024), §2.3', checked: '2026-09-13',
+  },
+  {
+    id: 'katsidis-2002-general-tmm', authors: ['Charalambos C. Katsidis', 'Dimitrios I. Siapkas'],
+    title: 'General transfer-matrix method for optical multilayer systems with coherent, partially coherent, and incoherent interference', kind: 'article', year: 2002,
+    venue: 'Applied Optics 41(19), 3978–3987', doi: '10.1364/AO.41.003978', url: 'https://doi.org/10.1364/AO.41.003978', access: 'abstract',
+    reading: 'Publisher abstract; context from Postava et al. (2024), §1', checked: '2026-09-13',
+  },
+  // Method foundations for /methods/. General references first.
+  {
+    id: 'joannopoulos-2008-photonic-crystals', aliases: ['https://doi.org/10.2307/j.ctvcm4gz9', 'https://ab-initio.mit.edu/book/'], authors: ['John D. Joannopoulos', 'Steven G. Johnson', 'Joshua N. Winn', 'Robert D. Meade'],
+    title: 'Photonic Crystals: Molding the Flow of Light', kind: 'book', year: 2008, edition: '2nd ed.', venue: 'Princeton University Press',
+    url: 'https://openlibrary.org/books/OL11182861M', access: 'library record',
+    reading: 'Authors’ free PDF of the 2nd edition (ab-initio.mit.edu/book): chapter 4 introduction (pp. 44–45), chapter 6 complete-gap history (p. 96) and further reading (p. 121), appendix D “Computational Photonics” (pp. 252–264)', checked: '2026-09-13',
+  },
+
+  // Transfer and scattering matrices
+  {
+    id: 'abeles-1950-stratified-media', aliases: ['https://doi.org/10.1051/anphys/195012050706'], authors: ['Florin Abelès'],
+    title: 'Recherches sur la propagation des ondes électromagnétiques sinusoïdales dans les milieux stratifiés', kind: 'article', year: 1950,
+    venue: 'Annales de Physique 12(5), 596–640', doi: '10.1051/anphys/195012050596', url: 'https://doi.org/10.1051/anphys/195012050596', access: 'library record',
+    reading: 'Crossref record only (other indexes add the subtitle “Application aux couches minces”); its role taken from Berreman (1972), abstract', checked: '2026-09-13',
+  },
+  {
+    id: 'berreman-1972-4x4-matrix', authors: ['Dwight W. Berreman'],
+    title: 'Optics in Stratified and Anisotropic Media: 4×4-Matrix Formulation', kind: 'article', year: 1972,
+    venue: 'Journal of the Optical Society of America 62(4), 502', doi: '10.1364/JOSA.62.000502', url: 'https://doi.org/10.1364/JOSA.62.000502', access: 'abstract',
+    reading: 'Crossref record and abstract (OpenAlex copy)', checked: '2026-09-13',
+  },
+  {
+    id: 'yeh-1979-birefringent-layers', authors: ['Pochi Yeh'],
+    title: 'Electromagnetic propagation in birefringent layered media', kind: 'article', year: 1979,
+    venue: 'Journal of the Optical Society of America 69(5), 742', doi: '10.1364/JOSA.69.000742', url: 'https://doi.org/10.1364/JOSA.69.000742', access: 'abstract',
+    reading: 'Crossref record and abstract (OpenAlex copy)', checked: '2026-09-13',
+  },
+  {
+    id: 'ko-1988-scattering-matrix-tunnelling', authors: ['David Yuk Kei Ko', 'J. C. Inkson'],
+    title: 'Matrix method for tunneling in heterostructures: Resonant tunneling in multilayer systems', kind: 'article', year: 1988,
+    venue: 'Physical Review B 38(14), 9945–9951', doi: '10.1103/PhysRevB.38.9945', url: 'https://doi.org/10.1103/PhysRevB.38.9945', access: 'abstract',
+    reading: 'Crossref record and abstract (OpenAlex copy)', checked: '2026-09-13',
+  },
+  {
+    id: 'benisty-1998-source-terms', authors: ['H. Benisty', 'R. Stanley', 'M. Mayer'],
+    title: 'Method of source terms for dipole emission modification in modes of arbitrary planar structures', kind: 'article', year: 1998,
+    venue: 'Journal of the Optical Society of America A 15(5), 1192', doi: '10.1364/JOSAA.15.001192', url: 'https://doi.org/10.1364/JOSAA.15.001192', access: 'abstract',
+    reading: 'Crossref record and abstract (OpenAlex copy)', checked: '2026-09-13',
+  },
+
+  // Beam propagation
+  {
+    id: 'feit-1978-graded-index-fibers', authors: ['M. D. Feit', 'J. A. Fleck'],
+    title: 'Light propagation in graded-index optical fibers', kind: 'article', year: 1978,
+    venue: 'Applied Optics 17(24), 3990', doi: '10.1364/AO.17.003990', url: 'https://doi.org/10.1364/AO.17.003990', access: 'abstract',
+    reading: 'Crossref record and abstract (OpenAlex copy)', checked: '2026-09-13',
+  },
+  {
+    id: 'hadley-1992-wide-angle-bpm', authors: ['G. Ronald Hadley'],
+    title: 'Wide-angle beam propagation using Padé approximant operators', kind: 'article', year: 1992,
+    venue: 'Optics Letters 17(20), 1426', doi: '10.1364/OL.17.001426', url: 'https://doi.org/10.1364/OL.17.001426', access: 'abstract',
+    reading: 'Crossref record and abstract (OpenAlex copy)', checked: '2026-09-13',
+  },
+
+  // Finite-difference time-domain
+  {
+    id: 'yee-1966-fdtd', authors: ['Kane S. Yee'],
+    title: 'Numerical solution of initial boundary value problems involving Maxwell’s equations in isotropic media', kind: 'article', year: 1966,
+    venue: 'IEEE Transactions on Antennas and Propagation 14(3), 302–307', doi: '10.1109/TAP.1966.1138693', url: 'https://doi.org/10.1109/TAP.1966.1138693', access: 'abstract',
+    reading: 'Crossref record and abstract (OpenAlex copy); author initials from the Oskooi et al. (2010) reference list; grid described in Joannopoulos et al. (2008), appendix D', checked: '2026-09-13',
+  },
+  {
+    id: 'taflove-1980-fdtd-penetration', authors: ['Allen Taflove'],
+    title: 'Application of the Finite-Difference Time-Domain Method to Sinusoidal Steady-State Electromagnetic-Penetration Problems', kind: 'article', year: 1980,
+    venue: 'IEEE Transactions on Electromagnetic Compatibility EMC-22(3), 191–202', doi: '10.1109/TEMC.1980.303879', url: 'https://doi.org/10.1109/TEMC.1980.303879', access: 'abstract',
+    reading: 'Crossref record and abstract (OpenAlex copy)', checked: '2026-09-13',
+  },
+  {
+    id: 'berenger-1994-pml', authors: ['Jean-Pierre Berenger'],
+    title: 'A perfectly matched layer for the absorption of electromagnetic waves', kind: 'article', year: 1994,
+    venue: 'Journal of Computational Physics 114(2), 185–200', doi: '10.1006/jcph.1994.1159', url: 'https://doi.org/10.1006/jcph.1994.1159', access: 'paywalled',
+    reading: 'Crossref record only (title-level); abstract not available to this check', checked: '2026-09-13',
+  },
+  {
+    id: 'taflove-2005-computational-electrodynamics', authors: ['Allen Taflove', 'Susan C. Hagness'],
+    title: 'Computational Electrodynamics: The Finite-Difference Time-Domain Method', kind: 'book', year: 2005, edition: '3rd ed.', venue: 'Artech House',
+    url: 'https://openlibrary.org/books/OL3423254M', access: 'library record',
+    reading: 'Library record (edition, year, publisher); not read. Recommended as the FDTD reference by Joannopoulos et al. (2008, p. 263) and Oskooi et al. (2010)', checked: '2026-09-13',
+  },
+  {
+    id: 'oskooi-2010-meep', authors: ['Ardavan F. Oskooi', 'David Roundy', 'Mihai Ibanescu', 'Peter Bermel', 'J. D. Joannopoulos', 'Steven G. Johnson'],
+    title: 'Meep: A flexible free-software package for electromagnetic simulations by the FDTD method', kind: 'article', year: 2010,
+    venue: 'Computer Physics Communications 181(3), 687–702', doi: '10.1016/j.cpc.2009.11.008', url: 'https://doi.org/10.1016/j.cpc.2009.11.008', access: 'paywalled',
+    openUrl: 'https://math.mit.edu/~stevenj/papers/OskooiRo10.pdf',
+    reading: 'Author manuscript: abstract, §1 introduction, §2 grids and boundary conditions (opening), reference list', checked: '2026-09-13',
+  },
+
+  // Finite-element method
+  {
+    id: 'reddy-1994-fem-eigenvalue', authors: ['C. J. Reddy', 'Manohar D. Deshpande', 'C. R. Cockrell', 'Fred B. Beck'],
+    title: 'Finite element method for eigenvalue problems in electromagnetics', kind: 'report', year: 1994,
+    venue: 'NASA Technical Paper 3485, NASA Langley Research Center', url: 'https://ntrs.nasa.gov/citations/19950011772', access: 'open',
+    openUrl: 'https://ntrs.nasa.gov/api/citations/19950011772/downloads/19950011772.pdf',
+    reading: 'Full PDF: abstract, §1 introduction, edge-element discussion in §2.2.1, reference list', checked: '2026-09-13',
+  },
+  {
+    id: 'jin-2014-fem-electromagnetics', authors: ['Jian-Ming Jin'],
+    title: 'The Finite Element Method in Electromagnetics', kind: 'book', year: 2014, edition: '3rd ed.', venue: 'Wiley-IEEE Press',
+    url: 'https://www.wiley.com/en-us/The+Finite+Element+Method+in+Electromagnetics%2C+3rd+Edition-p-9781118571361', access: 'library record',
+    reading: 'Publisher record (edition, March 2014, Wiley-IEEE Press); not read', checked: '2026-09-13',
+  },
+
+  // Plane-wave expansion and guided-mode expansion
+  {
+    id: 'yablonovitch-1987-inhibited-emission', authors: ['Eli Yablonovitch'],
+    title: 'Inhibited Spontaneous Emission in Solid-State Physics and Electronics', kind: 'article', year: 1987,
+    venue: 'Physical Review Letters 58(20), 2059–2062', doi: '10.1103/PhysRevLett.58.2059', url: 'https://doi.org/10.1103/PhysRevLett.58.2059', access: 'abstract',
+    reading: 'Crossref record and abstract (OpenAlex copy); historical role from Joannopoulos et al. (2008), p. 121', checked: '2026-09-13',
+  },
+  {
+    id: 'john-1987-photon-localization', authors: ['Sajeev John'],
+    title: 'Strong localization of photons in certain disordered dielectric superlattices', kind: 'article', year: 1987,
+    venue: 'Physical Review Letters 58(23), 2486–2489', doi: '10.1103/PhysRevLett.58.2486', url: 'https://doi.org/10.1103/PhysRevLett.58.2486', access: 'abstract',
+    reading: 'Crossref record and abstract (OpenAlex copy); historical role from Joannopoulos et al. (2008), p. 121', checked: '2026-09-13',
+  },
+  {
+    id: 'leung-1990-fcc-photonic-bands', authors: ['K. M. Leung', 'Y. F. Liu'],
+    title: 'Full vector wave calculation of photonic band structures in face-centered-cubic dielectric media', kind: 'article', year: 1990,
+    venue: 'Physical Review Letters 65(21), 2646–2649', doi: '10.1103/PhysRevLett.65.2646', url: 'https://doi.org/10.1103/PhysRevLett.65.2646', access: 'abstract',
+    reading: 'Crossref record and abstract (OpenAlex copy)', checked: '2026-09-13',
+  },
+  {
+    id: 'zhang-1990-bloch-maxwell', authors: ['Ze Zhang', 'Sashi Satpathy'],
+    title: 'Electromagnetic wave propagation in periodic structures: Bloch wave solution of Maxwell’s equations', kind: 'article', year: 1990,
+    venue: 'Physical Review Letters 65(21), 2650–2653', doi: '10.1103/PhysRevLett.65.2650', url: 'https://doi.org/10.1103/PhysRevLett.65.2650', access: 'abstract',
+    reading: 'Crossref record and abstract (OpenAlex copy)', checked: '2026-09-13',
+  },
+  {
+    id: 'ho-1990-photonic-gap', authors: ['K. M. Ho', 'C. T. Chan', 'C. M. Soukoulis'],
+    title: 'Existence of a photonic gap in periodic dielectric structures', kind: 'article', year: 1990,
+    venue: 'Physical Review Letters 65(25), 3152–3155', doi: '10.1103/PhysRevLett.65.3152', url: 'https://doi.org/10.1103/PhysRevLett.65.3152', access: 'abstract',
+    reading: 'Crossref record and abstract (OpenAlex copy); historical role from Joannopoulos et al. (2008), p. 96', checked: '2026-09-13',
+  },
+  {
+    id: 'johnson-2001-block-iterative-planewave', authors: ['Steven G. Johnson', 'J. D. Joannopoulos'],
+    title: 'Block-iterative frequency-domain methods for Maxwell’s equations in a planewave basis', kind: 'article', year: 2001,
+    venue: 'Optics Express 8(3), 173–190', doi: '10.1364/OE.8.000173', url: 'https://doi.org/10.1364/OE.8.000173', access: 'open',
+    reading: 'Abstract (OpenAlex copy); page range from Oskooi et al. (2010) reference list; program name from Joannopoulos et al. (2008), p. 264', checked: '2026-09-13',
+  },
+  {
+    id: 'andreani-2006-guided-mode-expansion', authors: ['Lucio Claudio Andreani', 'Dario Gerace'],
+    title: 'Photonic-crystal slabs with a triangular lattice of triangular holes investigated using a guided-mode expansion method', kind: 'article', year: 2006,
+    venue: 'Physical Review B 73(23), 235114', doi: '10.1103/PhysRevB.73.235114', url: 'https://doi.org/10.1103/PhysRevB.73.235114', access: 'abstract',
+    openUrl: 'https://arxiv.org/abs/0706.0395',
+    reading: 'arXiv manuscript (v1): abstract and §I introduction, opening of §II', checked: '2026-09-13',
+  },
+  {
+    id: 'zanotti-2024-legume', authors: ['Simone Zanotti', 'Momchil Minkov', 'Davide Nigro', 'Dario Gerace', 'Shanhui Fan', 'Lucio Claudio Andreani'],
+    title: 'Legume: A free implementation of the guided-mode expansion method for photonic crystal slabs', kind: 'article', year: 2024,
+    venue: 'Computer Physics Communications 304, 109286', doi: '10.1016/j.cpc.2024.109286', url: 'https://doi.org/10.1016/j.cpc.2024.109286', access: 'open',
+    reading: 'Crossref record and abstract (OpenAlex copy)', checked: '2026-09-13',
+  },
+
+  // Multipole / T-matrix
+  {
+    id: 'waterman-1965-matrix-scattering', authors: ['P. C. Waterman'],
+    title: 'Matrix formulation of electromagnetic scattering', kind: 'article', year: 1965,
+    venue: 'Proceedings of the IEEE 53(8), 805–812', doi: '10.1109/PROC.1965.4058', url: 'https://doi.org/10.1109/PROC.1965.4058', access: 'abstract',
+    reading: 'Crossref record and abstract (OpenAlex copy)', checked: '2026-09-13',
+  },
+  {
+    id: 'beutel-2024-treams', authors: ['Dominik Beutel', 'Ivan Fernandez-Corbaton', 'Carsten Rockstuhl'],
+    title: 'treams – a T-matrix-based scattering code for nanophotonics', kind: 'article', year: 2024,
+    venue: 'Computer Physics Communications 297, 109076', doi: '10.1016/j.cpc.2023.109076', url: 'https://doi.org/10.1016/j.cpc.2023.109076', access: 'paywalled',
+    openUrl: 'https://arxiv.org/abs/2309.03182',
+    reading: 'arXiv manuscript (v1): abstract, program summary, §1 introduction, opening of §2.2, reference [1]', checked: '2026-09-13',
+  },
+
+  // Active, resonant and time-varying models: one entry point each
+  {
+    id: 'san-miguel-1995-vcsel-polarization', authors: ['M. San Miguel', 'Q. Feng', 'J. V. Moloney'],
+    title: 'Light-polarization dynamics in surface-emitting semiconductor lasers', kind: 'article', year: 1995,
+    venue: 'Physical Review A 52(2), 1728–1739', doi: '10.1103/PhysRevA.52.1728', url: 'https://doi.org/10.1103/PhysRevA.52.1728', access: 'abstract',
+    reading: 'Crossref record and abstract (OpenAlex copy)', checked: '2026-09-13',
+  },
+  {
+    id: 'ziolkowski-1995-maxwell-bloch-fdtd', authors: ['Richard W. Ziolkowski', 'John M. Arnold', 'Daniel M. Gogny'],
+    title: 'Ultrafast pulse interactions with two-level atoms', kind: 'article', year: 1995,
+    venue: 'Physical Review A 52(4), 3082–3094', doi: '10.1103/PhysRevA.52.3082', url: 'https://doi.org/10.1103/PhysRevA.52.3082', access: 'abstract',
+    reading: 'Crossref record and abstract (OpenAlex copy)', checked: '2026-09-13',
+  },
+  {
+    id: 'tureci-2006-self-consistent-lasing', authors: ['Hakan E. Türeci', 'A. Douglas Stone', 'B. Collier'],
+    title: 'Self-consistent multimode lasing theory for complex or random lasing media', kind: 'article', year: 2006,
+    venue: 'Physical Review A 74(4), 043822', doi: '10.1103/PhysRevA.74.043822', url: 'https://doi.org/10.1103/PhysRevA.74.043822', access: 'abstract',
+    openUrl: 'https://arxiv.org/abs/cond-mat/0605673',
+    reading: 'Crossref record and abstract (OpenAlex copy)', checked: '2026-09-13',
+  },
+  {
+    id: 'fan-2003-temporal-coupled-mode', authors: ['Shanhui Fan', 'Wonjoo Suh', 'J. D. Joannopoulos'],
+    title: 'Temporal coupled-mode theory for the Fano resonance in optical resonators', kind: 'article', year: 2003,
+    venue: 'Journal of the Optical Society of America A 20(3), 569', doi: '10.1364/JOSAA.20.000569', url: 'https://doi.org/10.1364/JOSAA.20.000569', access: 'abstract',
+    reading: 'Crossref record and abstract (OpenAlex copy)', checked: '2026-09-13',
+  },
+  {
+    id: 'lalanne-2018-quasinormal-modes', authors: ['Philippe Lalanne', 'Wei Yan', 'Kevin Vynck', 'Christophe Sauvan', 'Jean-Paul Hugonin'],
+    title: 'Light Interaction with Photonic and Plasmonic Resonances', kind: 'article', year: 2018,
+    venue: 'Laser & Photonics Reviews 12(5), 1700113', doi: '10.1002/lpor.201700113', url: 'https://doi.org/10.1002/lpor.201700113', access: 'open',
+    reading: 'Crossref record and abstract', checked: '2026-09-13',
+  },
+  {
+    id: 'galiffi-2022-time-varying-media', authors: ['Emanuele Galiffi', 'Romain Tirole', 'Shixiong Yin', 'Huanan Li', 'Stefano Vezzoli', 'Paloma A. Huidobro', 'Mário G. Silveirinha', 'Riccardo Sapienza', 'Andrea Alù', 'J. B. Pendry'],
+    title: 'Photonics of time-varying media', kind: 'article', year: 2022,
+    venue: 'Advanced Photonics 4(1), 014002', doi: '10.1117/1.AP.4.1.014002', url: 'https://doi.org/10.1117/1.AP.4.1.014002', access: 'open',
+    reading: 'Crossref record and abstract (OpenAlex copy)', checked: '2026-09-13',
+  },
+  {
+    id: 'jensen-2011-topology-optimization', authors: ['J. S. Jensen', 'O. Sigmund'],
+    title: 'Topology optimization for nano-photonics', kind: 'article', year: 2011,
+    venue: 'Laser & Photonics Reviews 5(2), 308–321 (online 2010)', doi: '10.1002/lpor.201000014', url: 'https://doi.org/10.1002/lpor.201000014', access: 'abstract',
+    reading: 'Crossref record and abstract', checked: '2026-09-13',
+  },
+  {
+    id: 'lin-2022-augmented-partial-factorization', authors: ['Ho-Chun Lin', 'Zeyu Wang', 'Chia Wei Hsu'],
+    title: 'Fast multi-source nanophotonic simulations using augmented partial factorization', kind: 'article', year: 2022,
+    venue: 'Nature Computational Science 2(12), 815–822', doi: '10.1038/s43588-022-00370-6', url: 'https://doi.org/10.1038/s43588-022-00370-6', access: 'abstract',
+    reading: 'Crossref record and abstract', checked: '2026-09-13',
+  },
+
+  {
+    id: 'antos-2005-thick-plate-gratings', authors: ['Roman Antos', 'Jaromir Pistora', 'Ivan Ohlidal', 'Kamil Postava', 'Jan Mistrik', 'Tomuo Yamaguchi', 'Stefan Visnovsky', 'Masahiro Horie'],
+    title: 'Specular spectroscopic ellipsometry for the critical dimension monitoring of gratings fabricated on a thick transparent plate', kind: 'article', year: 2005,
+    venue: 'Journal of Applied Physics 97(5), 053107', doi: '10.1063/1.1854728', url: 'https://doi.org/10.1063/1.1854728', access: 'abstract',
+    reading: 'Crossref record and abstract (OpenAlex copy); characterized in Ciompa (2018), §1', checked: '2026-09-13',
+  },
+];

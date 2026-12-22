@@ -1,0 +1,7 @@
+---
+import { docs, docHref } from '../config/docs';
+const { id } = Astro.props;
+---
+<nav class="fm-docs-nav" aria-label="Docs">
+  {docs.map(group => <><h2>{group.title}</h2><ul>{group.pages.map(p => <li><a href={docHref(p.id)} aria-current={p.id === id ? 'page' : undefined}>{p.label}</a></li>)}</ul></>)}
+</nav>

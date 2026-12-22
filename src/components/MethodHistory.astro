@@ -1,0 +1,16 @@
+---
+import '../styles/references.css';
+interface Props {
+  /** Defaults to "History of the method". */
+  title?: string;
+  /** Render as a collapsed disclosure (experiment pages) instead of a section. */
+  collapsed?: boolean;
+  level?: 2 | 3;
+  id?: string;
+}
+const { title = 'History of the method', collapsed = false, level = 2, id = 'method-history' } = Astro.props;
+const H = `h${level}` as 'h2' | 'h3';
+---
+{collapsed
+  ? <details class="method-history" id={id}><summary>{title}</summary><div class="method-history-body"><slot /></div></details>
+  : <section class="method-history" aria-labelledby={`${id}-heading`}><H id={`${id}-heading`}>{title}</H><div class="method-history-body"><slot /></div></section>}
