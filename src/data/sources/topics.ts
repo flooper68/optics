@@ -7,6 +7,7 @@ export const topics: { id: string; title: string; sources: string[] }[] = [
     'byrnes-2016-multilayer', 'byrnes-2024-tmm', 'born-1999-principles-optics', 'kwan-2002-snell', 'rashed-1990-ibn-sahl', 'brewster-1815-polarisation', 'karam-2018-fresnel-complex',
     'young-1802-light-colours', 'rayleigh-1886-reflection', 'perot-1899-interference', 'sella-2017-fabry-perot',
   ] },
+  { id: 'colour', title: 'Colour on a screen', sources: ['wyman-2013-colour-matching', 'stokes-1996-srgb'] },
   { id: 'layered-media', title: 'Layered media and matrix methods', sources: [
     'macleod-2015-coatings-history', 'rouard-1937-metal-films', 'tanner-1946-german-coatings', 'weinstein-1947-thin-coatings', 'abeles-1950-stratified-media', 'berning-1957-induced-transmission', 'baumeister-1958-multilayer-filters',
     'berreman-1972-4x4-matrix', 'yeh-1979-birefringent-layers', 'ko-1988-scattering-matrix-optics', 'ko-1988-scattering-matrix-tunnelling', 'benisty-1998-source-terms', 'pettersson-1999-photocurrent',

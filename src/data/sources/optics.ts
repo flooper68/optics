@@ -18,6 +18,20 @@ export const opticsSources: Source[] = [
     reading: 'Publisher full-text HTML: §1 introduction and review of incoherent methods, §2.3 incoherent propagation including symmetric orders, §3.1 evanescent-mode elimination, reference list', checked: '2026-09-13',
   },
 
+  // Colour on the landing page
+  {
+    id: 'wyman-2013-colour-matching', authors: ['Chris Wyman', 'Peter-Pike Sloan', 'Peter Shirley'],
+    title: 'Simple Analytic Approximations to the CIE XYZ Color Matching Functions', kind: 'article', year: 2013,
+    venue: 'Journal of Computer Graphics Techniques 2(2)', url: 'https://jcgt.org/published/0002/02/01/', openUrl: 'https://jcgt.org/published/0002/02/01/paper.pdf', access: 'open',
+    reading: 'Publisher PDF: abstract, introduction and the coefficients of the multi-lobe fit', checked: '2026-12-22',
+  },
+  {
+    id: 'stokes-1996-srgb', authors: ['Michael Stokes', 'Matthew Anderson', 'Srinivasan Chandrasekar', 'Ricardo Motta'],
+    title: 'A Standard Default Color Space for the Internet – sRGB', kind: 'documentation', year: 1996,
+    venue: 'W3C, version 1.10; the proposal later standardized as IEC 61966-2-1', url: 'https://www.w3.org/Graphics/Color/sRGB', access: 'open',
+    reading: 'Status note, author list and the conversion from CIE XYZ to sRGB', checked: '2026-12-22',
+  },
+
   // Grating theory and the Fourier modal method (RCWA)
   {
     id: 'rayleigh-1907-gratings', authors: ['John William Strutt (Lord Rayleigh)'], citeAs: 'Rayleigh',

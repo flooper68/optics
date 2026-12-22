@@ -1,0 +1,6 @@
+---
+interface Props { name: string; alt: string }
+const { name, alt } = Astro.props;
+---
+<video data-clip muted loop playsinline preload="none" width="640" height="480" poster={`/landing/clips/${name}.jpg`} src={`/landing/clips/${name}.mp4`} role="img" aria-label={alt}></video>
+<style>video { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }</style>
