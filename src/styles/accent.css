@@ -1,0 +1,12 @@
+/* Sky blue on dark; a deep version on the light theme that reads as text. Secondary, cyan, green, orange and red
+   keep the names the experiment styles use. */
+:root {
+  --color-accent: #5CC8E8; --color-accent-secondary: #5CC8E8; --color-accent-cyan: #8AD9F0;
+  --color-accent-green: #91BD9C; --color-accent-orange: #DFB889; --color-accent-red: #EF9191;
+  --color-action: #5CC8E8; --color-on-action: #0A0A0B;
+}
+html.light {
+  --color-accent: #0B6381; --color-accent-secondary: #0B6381; --color-accent-cyan: #094F68;
+  --color-accent-green: #326E46; --color-accent-orange: #825017; --color-accent-red: #B72D38;
+  --color-action: #0B6381; --color-on-action: #FFFFFF;
+}

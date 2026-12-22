@@ -1,0 +1,45 @@
+# Optics
+
+Thirteen optics experiments that compute in the browser: interfaces, thin films, materials, Bragg mirrors, cavities and diffraction gratings.
+
+- **Site**: <https://optics.flooper.me>
+- **Docs**: <https://optics.flooper.me/docs/>
+- **References**: <https://optics.flooper.me/references/>, every paper, book, thesis and dataset with the pages that use it
+- **Methods**: <https://optics.flooper.me/methods/>, a comparison of optical modelling methods
+
+![The computed field volume of the 1D grating, with its reflected and transmitted orders](docs/screenshot.png)
+
+You edit a structure, and the reflection, transmission and fields are solved again. Flat layers use a stable scattering recursion. Gratings use rigorous coupled-wave analysis (RCWA). Each page states its model and its limits. The materials are ideal, or they come from a named dataset.
+
+## Run it
+
+You need [Bun](https://bun.sh/) 1.3 and Node.js 22.23.4 or newer.
+
+```bash
+bun install
+bun run dev       # http://localhost:4321
+bun run test      # solvers against analytic limits and independent references
+bun run check     # source records, citations and types
+bun run build     # dist/, then checks internal links
+bun run preview   # serves dist/
+```
+
+## What is where
+
+- `src/pages/experiments/`: one page per experiment
+- `src/lib/`: solvers, workers and tests
+- `src/data/sources/`: one record per cited work
+- `scripts/`: Python reference generators, reference and link checks
+- `docs/`: notes for people who change the code
+
+More in the docs: [project structure](https://optics.flooper.me/docs/structure/), [how results are verified](https://optics.flooper.me/docs/verification/).
+
+## Deployment
+
+`dist/` is static and is served by Cloudflare (`wrangler.jsonc`). A push to `main` deploys it when the repository has the secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Without them, CI only checks, tests and builds.
+
+## Licence
+
+The code is under the [MIT licence](LICENSE). The optical data have their own terms: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+Built by [Přemysl Ciompa](https://flooper.me). More at [flooper.me/projects](https://flooper.me/projects/).

@@ -1,0 +1,10 @@
+---
+import { getSource, referenceHref } from '../data/sources';
+import { citeLabel, yearLabel } from '../lib/references';
+import '../styles/references.css';
+/** Link from a page's own reference list to the shared entry, which also shows where else the work is used. */
+interface Props { id: string }
+const { id } = Astro.props;
+const source = getSource(id);
+---
+<a class="entry-link" href={referenceHref(id)} aria-label={`Reference entry for ${citeLabel(source)} (${yearLabel(source)})`}>entry</a>

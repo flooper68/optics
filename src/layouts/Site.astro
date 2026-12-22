@@ -1,0 +1,67 @@
+---
+import '@fontsource-variable/hanken-grotesk';
+import '@fontsource-variable/jetbrains-mono';
+import '../styles/tokens.css';
+import '../styles/accent.css';
+import '../styles/family.css';
+import ThemeScript from '../components/ThemeScript.astro';
+import Mark from '../components/Mark.astro';
+import { SITE } from '../config/site';
+import { AUTHOR, PROJECTS_HREF } from '../config/family';
+interface Props { title?: string; description?: string; noindex?: boolean }
+const { title, description = SITE.description, noindex = false } = Astro.props;
+const fullTitle = title ? `${title} · ${SITE.name}` : `${SITE.name}: ${SITE.tagline}`;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const image = new URL('/share.png', Astro.site).href;
+const path = Astro.url.pathname;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    {!noindex && <link rel="canonical" href={canonical} />}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="author" content={AUTHOR.name} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    {!noindex && <meta property="og:url" content={canonical} />}
+    <meta property="og:image" content={image} />
+    <meta property="og:image:alt" content={SITE.shareAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={image} />
+    <ThemeScript />
+    <slot name="head" />
+  </head>
+  <body class="fm">
+    <a class="fm-skip" href="#content">Skip to content</a>
+    <header class="fm-header"><div class="fm-wrap">
+      <a class="fm-brand" href="/"><Mark />{SITE.name}</a>
+      <nav class="fm-nav" aria-label="Main">
+        {SITE.nav.map(item => <a href={item.href} class={item.wide ? 'fm-wide' : undefined} aria-current={path.startsWith(item.match ?? item.href) ? 'page' : undefined}>{item.label}</a>)}
+        <a class="fm-wide" href={SITE.repo}>GitHub ↗</a>
+        <button class="fm-theme" type="button" data-theme-toggle aria-label="Switch between light and dark">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8" /><path d="M12 4v16a8 8 0 0 0 0-16Z" fill="currentColor" /></svg>
+        </button>
+      </nav>
+    </div></header>
+    <main class="fm-main" id="content"><slot /></main>
+    <footer class="fm-footer"><div class="fm-wrap">
+      <nav aria-label="Footer">
+        {SITE.nav.map(item => <a href={item.href}>{item.label}</a>)}
+        <a href={SITE.repo}>GitHub ↗</a>
+        {SITE.related.map(item => <a href={item.href}>{item.label} ↗</a>)}
+      </nav>
+      <div class="fm-family">
+        <p>Built by <a href={AUTHOR.href}>{AUTHOR.name}</a> · <a href={PROJECTS_HREF}>More projects</a></p>
+        <p>{SITE.licence}</p>
+      </div>
+    </div></footer>
+  </body>
+</html>

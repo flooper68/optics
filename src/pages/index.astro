@@ -1,0 +1,39 @@
+---
+import Site from '../layouts/Site.astro';
+import { experimentGroups, experimentHref } from '../data/experiments';
+import { sources } from '../data/sources';
+import { methods } from '../data/optics-methods';
+---
+<Site>
+  <div class="fm-wrap fm-hero">
+    <h1>Optics experiments that compute in the browser</h1>
+    <p class="fm-lead">Edit a layer stack, a material or a grating and calculate its reflection, transmission and fields. Each page names its model, its limits and the papers it follows.</p>
+    <div class="fm-actions"><a class="fm-button fm-button-primary" href="/experiments/rcwa/">Open the 1D grating</a><a class="fm-button" href="/docs/choose/">Choose an experiment</a></div>
+  </div>
+  <div class="fm-wrap" id="experiments">
+    {experimentGroups.map(group => (
+      <section class="fm-section" aria-labelledby={group.id}>
+        <h2 id={group.id}>{group.title}</h2>
+        <ul class="fm-grid group">{group.experiments.map(experiment => (
+          <li><a class="fm-card" href={experimentHref(experiment.id)}>
+            <span class="symbol" aria-hidden="true">{experiment.symbol}</span>
+            <h3>{experiment.title}</h3><p>{experiment.detail}</p><small>{experiment.spec}</small>
+          </a></li>
+        ))}</ul>
+      </section>
+    ))}
+    <section class="fm-section" aria-labelledby="reading">
+      <h2 id="reading">Methods, sources and docs</h2>
+      <ul class="fm-grid group">
+        <li><a class="fm-card" href="/methods/"><h3>Compare modelling methods</h3><p>{methods.length} methods side by side: assumptions, outputs, limits, cost and history.</p></a></li>
+        <li><a class="fm-card" href="/references/"><h3>References</h3><p>{sources.length} papers, books, theses and datasets, with links and the experiments that use them.</p></a></li>
+        <li><a class="fm-card" href="/docs/verification/"><h3>How results are verified</h3><p>The tests, the independent reference solvers and what they do not cover.</p></a></li>
+      </ul>
+    </section>
+  </div>
+</Site>
+<style>
+  .group { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); margin-top: 20px; }
+  .symbol { min-height: 40px; font: 400 1.35rem/1.6 var(--font-mono); color: var(--color-accent); }
+  .fm-card small { margin-top: auto; padding-top: 8px; }
+</style>

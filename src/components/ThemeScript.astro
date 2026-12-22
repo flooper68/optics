@@ -1,0 +1,19 @@
+<script is:inline>
+  (() => {
+    const root = document.documentElement, media = matchMedia('(prefers-color-scheme: light)');
+    let saved = null;
+    try { saved = localStorage.getItem('theme'); } catch {}
+    const apply = () => root.classList.toggle('light', saved === 'light' || (saved !== 'dark' && media.matches));
+    apply();
+    media.addEventListener('change', apply);
+    addEventListener('click', event => {
+      if (!event.target.closest?.('[data-theme-toggle]')) return;
+      saved = root.classList.contains('light') ? 'dark' : 'light';
+      // Following the device again needs no stored value.
+      if ((saved === 'light') === media.matches) saved = null;
+      try { saved ? localStorage.setItem('theme', saved) : localStorage.removeItem('theme'); } catch {}
+      apply();
+      dispatchEvent(new Event('appearancechange'));
+    });
+  })();
+</script>

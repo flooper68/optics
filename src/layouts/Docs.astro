@@ -1,0 +1,26 @@
+---
+import Site from './Site.astro';
+import DocsNav from '../components/DocsNav.astro';
+import { flatDocs, docHref } from '../config/docs';
+interface Props { title: string; description: string; id: string; headings: { depth: number; slug: string; text: string }[] }
+const { title, description, id, headings } = Astro.props;
+const at = flatDocs.findIndex(d => d.id === id);
+const prev = flatDocs[at - 1], next = flatDocs[at + 1];
+const toc = headings.filter(h => h.depth === 2);
+---
+<Site title={title} description={description}>
+  <div class="fm-wrap fm-docs">
+    <DocsNav id={id} />
+    <details class="fm-docs-menu"><summary>Docs menu</summary><div><DocsNav id={id} /></div></details>
+    <article class="fm-prose">
+      <h1>{title}</h1>
+      <p class="fm-lead">{description}</p>
+      <slot />
+      <nav class="fm-pager" aria-label="Previous and next page">
+        {prev ? <a href={docHref(prev.id)}>← {prev.label}</a> : <span />}
+        {next && <a href={docHref(next.id)}>{next.label} →</a>}
+      </nav>
+    </article>
+    {toc.length > 1 && <nav class="fm-docs-toc" aria-label="On this page"><h2>On this page</h2><ul>{toc.map(h => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul></nav>}
+  </div>
+</Site>

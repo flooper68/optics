@@ -1,0 +1,21 @@
+---
+import { getSource, referenceHref } from '../data/sources';
+import { citeLabel, yearLabel } from '../lib/references';
+import '../styles/references.css';
+
+interface Props {
+  /** Source registry ID; the page must list it in <References cited>. */
+  id: string;
+  /** Verified place in the source, e.g. "§6.6" or "p. 391". */
+  locator?: string;
+  /** Narrative form: "Griewank (2012)" instead of "(Griewank, 2012)". */
+  narrative?: boolean;
+}
+const { id, locator, narrative = false } = Astro.props;
+const source = getSource(id);
+const where = locator ? `, ${locator}` : '';
+const label = narrative ? `${citeLabel(source)} (${yearLabel(source)}${where})` : `${citeLabel(source)}, ${yearLabel(source)}${where}`;
+---
+{narrative
+  ? <a class="cite" href={referenceHref(id)} data-cite={id}>{label}</a>
+  : <span class="cite-group">(<a class="cite" href={referenceHref(id)} data-cite={id}>{label}</a>)</span>}

@@ -1,0 +1,21 @@
+.rcwa2d-select { display: flex; flex-direction: column; gap: .5rem; font-size: .75rem; margin-top: .8rem; }
+.rcwa2d-previews { display: grid; grid-template-columns: 1fr 1fr; gap: 1.3rem; }
+.rcwa2d-previews > div { min-width: 0; }
+.rcwa2d-previews h3 { color: var(--color-text-secondary); font-size: .8rem; margin: .3rem 0 1rem; }
+.rcwa2d-cell, .rcwa2d-field { display: block; width: 100%; aspect-ratio: 1; border-radius: 5px; }
+.rcwa2d-wait { display: grid; place-items: center; aspect-ratio: 1; padding: 1.5rem; text-align: center; background: var(--color-bg-primary); color: var(--color-text-secondary); font-size: .8rem; }
+.rcwa2d-field-controls { display: flex; flex-wrap: wrap; align-items: end; gap: .8rem; border-top: 1px solid var(--rcwa-border); padding-top: 1rem; margin-top: 1rem; }
+.rcwa2d-field-controls label { display: flex; flex-direction: column; gap: .4rem; font-size: .7rem; color: var(--color-text-secondary); }
+.rcwa2d-field-controls input { accent-color: var(--color-accent-cyan); height: 40px; }
+.rcwa2d-lab a { color: var(--color-accent); text-decoration: underline; text-underline-offset: 3px; }
+.rcwa2d-order-grid { display: grid; gap: .35rem; margin: 1.2rem auto; max-width: 580px; }
+.rcwa2d-order-grid button { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: .3rem; min-width: 0; aspect-ratio: 1.4; padding: .5rem .15rem; }
+.rcwa2d-order-grid button > span { font: .65rem var(--font-mono); white-space: nowrap; }
+.rcwa2d-order-grid button strong { font: 500 clamp(.65rem, 1.2vw, .95rem) var(--font-mono); }
+.rcwa2d-order-grid button[aria-pressed=true] { outline: 2px solid var(--color-text-primary); outline-offset: 1px; }
+.rcwa2d-order-detail { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem 1.3rem; padding: 1rem; background: var(--color-bg-primary); border-radius: 6px; font-size: .75rem; }
+.rcwa2d-order-detail > span { color: var(--color-text-secondary); }
+.rcwa2d-orders { margin-top: 1rem; font-size: .8rem; }
+.rcwa2d-orders summary { cursor: pointer; }
+@media (max-width: 950px) { .rcwa2d-previews { grid-template-columns: 1fr; } .rcwa2d-previews > div:first-child { max-width: 280px; margin: auto; } }
+@media (max-width: 700px) { .rcwa2d-order-detail { grid-template-columns: 1fr; } .rcwa2d-order-grid { gap: .25rem; } .rcwa2d-order-grid button { aspect-ratio: auto; min-height: 56px; padding: .35rem .05rem; } .rcwa2d-order-grid button > span { font-size: .5rem; } .rcwa2d-order-grid button strong { font-size: .6rem; } }

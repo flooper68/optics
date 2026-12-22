@@ -1,0 +1,35 @@
+.derived-volume { margin: 1rem 0; }
+.derived-volume-toolbar, .derived-volume-options { display: flex; flex-wrap: wrap; gap: .8rem 1.2rem; align-items: end; margin: 1rem 0; }
+.derived-volume-toolbar > label, .derived-volume-options > label { display: flex; flex-direction: column; gap: .45rem; font-size: .73rem; }
+.derived-volume-toolbar :is(select, .ui-select) { max-width: 100%; }
+.derived-volume-stage { position: relative; height: 560px; border: 1px solid #284155; background: #091728; overflow: hidden; border-radius: 8px; }
+.derived-volume-host,.derived-volume-host canvas { width: 100%; height: 100%; display: block; }
+.derived-volume-host canvas { cursor: grab; }.derived-volume-host canvas:active { cursor: grabbing; }
+.derived-volume-overlay { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 1rem; padding: 2rem; color: #bdcedd; text-align: center; background: #091728ed; font-size: .85rem; }
+.derived-volume-badge { position: absolute; left: 12px; bottom: 12px; background: #091728dc; color: #cfdeeb; padding: .4rem .6rem; border-radius: 4px; font: .66rem var(--font-mono); pointer-events: none; }
+.derived-volume-camera { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .9rem; }
+.derived-volume-camera span { color: var(--color-text-secondary); font-size: .7rem; }
+.derived-volume-options input[type=range] { width: 135px; height: 25px; accent-color: var(--color-accent-cyan); }
+.derived-volume-options > .derived-check { flex-direction: row; align-items: center; align-self: center; }
+.derived-volume-options input[type=checkbox] { accent-color: var(--color-accent-cyan); }
+.derived-volume-legend { display: flex; flex-wrap: wrap; gap: .7rem 1.2rem; margin: 1rem 0; font-size: .7rem; }
+.derived-volume-legend span { display: flex; align-items: center; gap: .4rem; }.derived-volume-legend i { width: 14px; height: 3px; }.derived-volume-legend strong { font: .67rem var(--font-mono); width: 100%; }
+.derived-volume-method { margin-top: 1rem; border-top: 1px solid var(--rcwa-border); padding-top: .8rem; }
+.derived-volume-method summary { font-size: .82rem; cursor: pointer; }.derived-volume-method p { font-size: .78rem; line-height: 1.85; color: var(--color-text-secondary); margin: .8rem 0; }.derived-volume-method a { color: var(--color-accent); text-decoration: underline; }
+@media(max-width:650px) { .derived-volume-stage { height: 400px; }.derived-volume-toolbar > label { flex: 1 1 45%; min-width: 0; }.derived-volume-toolbar :is(select, .ui-select) { width: 100%; }.derived-volume-options { gap: .8rem; }.derived-volume-toolbar { gap: .7rem; } }
+.derived-diagnostics { margin: 1.2rem 0; }
+.derived-diagnostics > summary { cursor: pointer; font-size: .88rem; font-weight: 500; }
+.derived-diagnostics > .rcwa-panel { margin: 1rem 0 0; border: 0; padding: 0; }
+#coherent-results > .rcwa-spectrum { margin-bottom: 1.2rem; }
+.derived-order-controls { display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; margin: .8rem 0; }
+.derived-order-controls label { display: flex; align-items: center; gap: .5rem; font-size: .75rem; }
+.derived-order-scroll { overflow-x: auto; padding: 3px; }
+.derived-order-grid { display: grid; gap: .35rem; max-width: 640px; margin: 1rem auto; }
+.derived-order-grid.is-strip { max-width: none; }
+.derived-order-grid button { display: flex; flex-direction: column; gap: .5rem; align-items: center; min-width: 0; padding: .7rem .15rem; }
+.derived-order-grid button span { font: .65rem var(--font-mono); }.derived-order-grid button strong { font: 500 .72rem var(--font-mono); }
+.derived-order-grid button[aria-pressed=true] { outline: 2px solid var(--color-accent); outline-offset: 1px; }
+.derived-order-selection { display: flex; flex-wrap: wrap; gap: .7rem 1.3rem; padding: .8rem; background: var(--color-bg-primary); font: .72rem var(--font-mono); }
+.derived-power-heading h2 { font-size: 1.2rem; font-weight: 600; margin: .8rem 0; }
+@media(max-width:650px){.derived-order-grid{gap:.2rem;}.derived-order-grid button span{font-size:.55rem;}.derived-order-grid button strong{font-size:.58rem;}}
+.derived-diagnostics .rcwa2d-previews { grid-template-columns: minmax(0, 1fr); max-width: 600px; margin: 1rem auto; }

@@ -1,0 +1,51 @@
+---
+import { opticsResearch } from '../data/optics-research';
+interface Props { context: 'incoherent' | 'coherent1d' | 'coherent2d'; }
+const { context } = Astro.props;
+const { thesis, article } = opticsResearch;
+---
+<section class="optics-research" id="optics-research" aria-labelledby="optics-research-title">
+  <p class="research-eyebrow">RESEARCH BEHIND THE OPTICS LAB</p>
+  <h2 id="optics-research-title">Thesis and research paper</h2>
+  <p class="research-intro">The original research behind these experiments: my master’s thesis and a co-authored paper on periodic optical structures.</p>
+  <div class="research-grid">
+    <article class="research-card">
+      <p class="research-kind">MASTER’S THESIS · {thesis.year}</p>
+      <h3><a href={thesis.recordUrl} target="_blank" rel="noopener noreferrer">{thesis.title}</a></h3>
+      <p class="research-byline">{thesis.author}<br/>{thesis.institution}</p>
+      <p>RCWA modelling of lamellar gratings, active optical layers, and a framework for incoherent propagation in periodic structures.</p>
+      <div class="research-links"><a href={thesis.pdfUrl} target="_blank" rel="noopener">Read thesis PDF ↗</a><a href={thesis.downloadUrl}>Download · {thesis.sizeLabel}</a><a href={thesis.recordUrl} target="_blank" rel="noopener noreferrer">University record ↗</a></div>
+      <p class="research-fine">English · {thesis.pages} pages · original university PDF</p>
+    </article>
+    <article class="research-card">
+      <p class="research-kind">CO-AUTHORED PAPER · {article.year}</p>
+      <h3><a href={article.recordUrl} target="_blank" rel="noopener noreferrer">{article.title}</a></h3>
+      <p class="research-byline">{article.authors.join(', ')}<br/><em>{article.journal}</em> {article.citation}</p>
+      <p>Modelling incoherent effects in anisotropic periodic structures using scattering and Mueller matrices, with comparisons to experimental spectra.</p>
+      <div class="research-links"><a href={article.recordUrl} target="_blank" rel="noopener noreferrer">Read the paper ↗</a><a href={article.pdfUrl} target="_blank" rel="noopener noreferrer">PDF at publisher ↗</a><a href={article.dataUrl} target="_blank" rel="noopener noreferrer">Open research data ↗</a></div>
+      <p class="research-fine">DOI: {article.doi} · <a href={article.licenseUrl} target="_blank" rel="noopener noreferrer">Optica open-access terms</a></p>
+    </article>
+  </div>
+  {context === 'coherent2d' ? <p class="research-scope">The 2D lattice solver and its field visualizations are browser extensions of the modelling framework used in the thesis. They are not presented as examples contained in the thesis or as implementations of the 2024 paper’s incoherent formalism. This page uses lossless, isotropic, nondispersive materials.</p> : context === 'coherent1d' ? <p class="research-scope">The 1D browser solver adapts the original Python Fourier and boundary-matching formulation to one coherent, isotropic, lossless grating layer. Its Gaussian-beam visualization is a browser extension. The full thesis and paper also treat active layers and incoherent effects outside this page’s model.</p> : <p class="research-scope">This browser recreation uses original tabulated dispersion with scalar TE/TM scattering, thickness averaging, and incoherent propagation including equal-kz order correlations. The thesis and paper also cover vector polarization, anisotropy and active layers beyond this implementation.</p>}
+</section>
+
+<style>
+  .optics-research { margin: 3rem 0; padding-top: 2rem; border-top: 1px solid color-mix(in srgb, var(--color-text-secondary) 24%, transparent); scroll-margin-top: 100px; }
+  .research-eyebrow, .research-kind { font: 500 .72rem/1.6 var(--font-mono); letter-spacing: .06em; color: var(--color-accent-cyan); }
+  h2 { font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1.25; font-weight: 600; margin: .65rem 0 .8rem; }
+  .research-intro { max-width: 760px; color: var(--color-text-secondary); line-height: 1.8; margin-bottom: 1.5rem; }
+  .research-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+  .research-card { display: flex; flex-direction: column; gap: .85rem; min-width: 0; padding: 1.4rem; border: 1px solid color-mix(in srgb, var(--color-text-secondary) 22%, transparent); border-radius: 10px; background: var(--color-bg-secondary); }
+  .research-card h3 { font-size: 1.13rem; font-weight: 600; line-height: 1.5; color: var(--color-text-primary); }
+  .research-card p { font-size: .85rem; line-height: 1.8; color: var(--color-text-secondary); }
+  .research-card .research-kind { font-size: .7rem; color: var(--color-accent-cyan); }
+  .research-card .research-byline { font-size: .77rem; }
+  .research-links { display: flex; flex-wrap: wrap; gap: .6rem 1rem; margin-top: auto; padding-top: .6rem; }
+  .research-links a { color: var(--color-accent); font-size: .8rem; text-decoration: underline; text-underline-offset: 3px; }
+  .research-card a:hover { color: var(--color-accent-cyan); }
+  .research-card a:focus-visible:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 4px; }
+  .research-card .research-fine { font-size: .71rem; }
+  .research-fine a { text-decoration: underline; text-underline-offset: 2px; }
+  .research-scope { margin-top: 1.1rem; color: var(--color-text-secondary); font-size: .8rem; line-height: 1.8; }
+  @media (max-width: 700px) { .research-grid { grid-template-columns: 1fr; } .research-card { padding: 1.15rem; } }
+</style>

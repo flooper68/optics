@@ -1,0 +1,16 @@
+---
+import '../styles/lab.css';
+import '../styles/primitives.css';
+import '../styles/optics-atlas.css';
+import Site from './Site.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+/** Experiment and method pages. Only this layout loads the reset and the control styles the experiments expect. */
+interface Props { title: string; description: string; currentPage?: string; parent?: { label: string; href: string }; wide?: boolean }
+const { title, description, currentPage = title, parent = { label: 'Experiments', href: '/#experiments' }, wide = false } = Astro.props;
+---
+<Site title={title} description={description}>
+  <div class:list={['lab', wide ? 'lab-wide' : 'oa-shell']}>
+    <Breadcrumbs items={[parent, { label: currentPage }]} />
+    <slot />
+  </div>
+</Site>

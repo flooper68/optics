@@ -1,0 +1,224 @@
+[
+  {
+    "settings": {
+      "wavelength": 633,
+      "periodX": 700,
+      "periodY": 700,
+      "thickness": 220,
+      "fillX": 0.5,
+      "fillY": 0.5,
+      "pillarIndex": 2,
+      "gapIndex": 1,
+      "incidentIndex": 1,
+      "substrateIndex": 1.5,
+      "theta": 0,
+      "phi": 0,
+      "polarization": "s",
+      "harmonics": 1
+    },
+    "orders": [
+      {
+        "m": -1,
+        "n": -1,
+        "reflection": 0.0,
+        "transmission": 0.027481148073907
+      },
+      {
+        "m": 0,
+        "n": -1,
+        "reflection": 0.0022257282541056286,
+        "transmission": 0.08188390588114355
+      },
+      {
+        "m": 1,
+        "n": -1,
+        "reflection": 0.0,
+        "transmission": 0.02748114807390702
+      },
+      {
+        "m": -1,
+        "n": 0,
+        "reflection": 0.017392874383069665,
+        "transmission": 0.15751300800964899
+      },
+      {
+        "m": 0,
+        "n": 0,
+        "reflection": 0.02127066606647479,
+        "transmission": 0.3507737085819619
+      },
+      {
+        "m": 1,
+        "n": 0,
+        "reflection": 0.01739287438306971,
+        "transmission": 0.1575130080096489
+      },
+      {
+        "m": -1,
+        "n": 1,
+        "reflection": 0.0,
+        "transmission": 0.02748114807390698
+      },
+      {
+        "m": 0,
+        "n": 1,
+        "reflection": 0.002225728254105608,
+        "transmission": 0.08188390588114342
+      },
+      {
+        "m": 1,
+        "n": 1,
+        "reflection": 0.0,
+        "transmission": 0.027481148073907006
+      }
+    ]
+  },
+  {
+    "settings": {
+      "wavelength": 633,
+      "periodX": 700,
+      "periodY": 700,
+      "thickness": 220,
+      "fillX": 0.5,
+      "fillY": 0.5,
+      "pillarIndex": 2,
+      "gapIndex": 1,
+      "incidentIndex": 1,
+      "substrateIndex": 1.5,
+      "theta": 23,
+      "phi": 37,
+      "polarization": "p",
+      "harmonics": 1
+    },
+    "orders": [
+      {
+        "m": -1,
+        "n": -1,
+        "reflection": 0.0013071671169903119,
+        "transmission": 0.02361685483792698
+      },
+      {
+        "m": 0,
+        "n": -1,
+        "reflection": 0.00948366183321032,
+        "transmission": 0.12690253531685022
+      },
+      {
+        "m": 1,
+        "n": -1,
+        "reflection": 0.0,
+        "transmission": 0.032012111904025406
+      },
+      {
+        "m": -1,
+        "n": 0,
+        "reflection": 0.004475712498751061,
+        "transmission": 0.12201637815051422
+      },
+      {
+        "m": 0,
+        "n": 0,
+        "reflection": 0.00994662622382778,
+        "transmission": 0.32070174729565903
+      },
+      {
+        "m": 1,
+        "n": 0,
+        "reflection": 0.0,
+        "transmission": 0.13196990443436865
+      },
+      {
+        "m": -1,
+        "n": 1,
+        "reflection": 0.0,
+        "transmission": 0.05346014209516338
+      },
+      {
+        "m": 0,
+        "n": 1,
+        "reflection": 0.0,
+        "transmission": 0.1641071582927137
+      },
+      {
+        "m": 1,
+        "n": 1,
+        "reflection": 0.0,
+        "transmission": 0.0
+      }
+    ]
+  },
+  {
+    "settings": {
+      "wavelength": 633,
+      "periodX": 830,
+      "periodY": 570,
+      "thickness": 170,
+      "fillX": 0.35,
+      "fillY": 0.65,
+      "pillarIndex": 2,
+      "gapIndex": 1,
+      "incidentIndex": 1,
+      "substrateIndex": 1.5,
+      "theta": 18,
+      "phi": 52,
+      "polarization": "circular",
+      "harmonics": 1
+    },
+    "orders": [
+      {
+        "m": -1,
+        "n": -1,
+        "reflection": 0.0,
+        "transmission": 0.011398930945218195
+      },
+      {
+        "m": 0,
+        "n": -1,
+        "reflection": 0.0037132724141556665,
+        "transmission": 0.022900424527423264
+      },
+      {
+        "m": 1,
+        "n": -1,
+        "reflection": 0.0,
+        "transmission": 0.01313392358696472
+      },
+      {
+        "m": -1,
+        "n": 0,
+        "reflection": 0.018641629981869842,
+        "transmission": 0.09990653619188537
+      },
+      {
+        "m": 0,
+        "n": 0,
+        "reflection": 0.00599687619147316,
+        "transmission": 0.5649601722718391
+      },
+      {
+        "m": 1,
+        "n": 0,
+        "reflection": 0.01744499861022237,
+        "transmission": 0.16930388310757036
+      },
+      {
+        "m": -1,
+        "n": 1,
+        "reflection": 0.0,
+        "transmission": 0.017696283247446837
+      },
+      {
+        "m": 0,
+        "n": 1,
+        "reflection": 0.0,
+        "transmission": 0.054903068923930785
+      },
+      {
+        "m": 1,
+        "n": 1,
+        "reflection": 0.0,
+        "transmission": 0.0
+      }
+    ]
+  }
+]

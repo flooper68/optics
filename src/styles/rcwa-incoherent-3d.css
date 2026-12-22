@@ -1,0 +1,81 @@
+.incoh3d { margin: 1.4rem 0 1.6rem; }
+.incoh3d h2 { font-size: clamp(1.15rem, 2vw, 1.5rem); }
+.incoh3d-toolbar, .incoh3d-camera { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem 1rem; margin: 1rem 0; }
+.incoh3d-toolbar > label, .incoh3d-camera > label { display: flex; align-items: center; gap: .4rem; font-size: .75rem; }
+.incoh3d input { accent-color: var(--color-accent-cyan); }
+.incoh3d-grid { display: grid; grid-template-columns: minmax(0, 1fr) 305px; gap: 1.3rem; }
+.incoh3d-visual, .incoh3d-inspector { min-width: 0; }
+.incoh3d-stage { height: 460px; position: relative; border: 1px solid #284155; background: #091728; border-radius: 8px; overflow: hidden; }
+.incoh3d-host, .incoh3d-host canvas { width: 100%; height: 100%; display: block; }
+.incoh3d-badge { position: absolute; left: 12px; right: 12px; bottom: 12px; color: #cbd8e7; background: #091728cc; width: fit-content; max-width: calc(100% - 24px); padding: .4rem .65rem; font: .65rem var(--font-mono); border: 1px solid #284155; border-radius: 4px; pointer-events: none; }
+.incoh3d-fallback { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; padding: 2rem; text-align: center; background: #091728; color: #cbd8e7; font-size: .85rem; }
+.incoh3d-camera { gap: .4rem; }
+.incoh3d-camera input { width: 85px; }
+.incoh3d-camera > label { margin-left: .6rem; }
+.incoh3d-inspector { border: 1px solid var(--rcwa-border); border-radius: 8px; padding: 1.1rem; background: var(--color-bg-primary); }
+.incoh3d-inspector h3 { font-size: 1.15rem; font-weight: 600; }
+.incoh3d-inspector h4 { margin-top: 1.25rem; font-size: .83rem; font-weight: 600; }
+.incoh3d-selection { display: flex; align-items: center; gap: .5rem; font-size: .8rem; margin: .6rem 0 1rem; }
+.incoh3d i { display: inline-block; width: 10px; height: 10px; flex-shrink: 0; border-radius: 2px; border: 1px solid #63777766; }
+.incoh3d-properties { margin: .7rem 0 0; }
+.incoh3d-properties > div { display: grid; gap: .35rem; padding: .55rem 0; border-bottom: 1px solid var(--rcwa-border); font-size: .73rem; }
+.incoh3d-properties dt { color: var(--color-text-secondary); }
+.incoh3d-properties dd { font: .73rem var(--font-mono); overflow-wrap: anywhere; }
+.incoh3d-optical > div { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .4rem; }
+.incoh3d-source { display: flex; flex-direction: column; gap: .6rem; margin-top: 1rem; }
+.incoh3d-source a { font-size: .73rem; color: var(--color-accent); text-decoration: underline; text-underline-offset: 3px; }
+.incoh3d-layer-list { border-top: 1px solid var(--rcwa-border); margin-top: 1.4rem; padding-top: 1rem; }
+.incoh3d-layer { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 1rem; padding: .8rem; border-left: 2px solid transparent; }
+.incoh3d-layer.is-selected { border-left-color: var(--color-accent-cyan); background: var(--color-bg-primary); border-radius: 4px; }
+.incoh3d-layer > div:first-child { display: flex; flex-direction: column; gap: .3rem; }
+.incoh3d-layer strong { font-size: .8rem; font-weight: 500; }
+.incoh3d-layer span { color: var(--color-text-secondary); font: .7rem var(--font-mono); }
+.incoh3d-layer [role=group] { display: flex; flex-wrap: wrap; gap: .5rem; }
+.incoh3d-layer button { display: grid; grid-template-columns: 10px 1fr; align-items: center; column-gap: .5rem; text-align: left; }
+.incoh3d-layer button[aria-pressed=true] { border-color: var(--color-accent-cyan); }
+.incoh3d-layer small { grid-column: 2; display: block; margin-top: .25rem; color: var(--color-text-secondary); font-size: .65rem; }
+.incoh3d-axes b { font-weight: 500; }
+.incoh3d-axes b:nth-child(1) { color: #49ac99; }.incoh3d-axes b:nth-child(2) { color: #bf903c; }.incoh3d-axes b:nth-child(3) { color: #af72d0; }
+@media(max-width: 950px) { .incoh3d-grid { grid-template-columns: minmax(0, 1fr); } .incoh3d-stage { height: 400px; } .incoh3d-properties > div { grid-template-columns: 1fr 1fr; } }
+@media(max-width: 600px) { .incoh3d-stage { height: 350px; } .incoh3d-layer { grid-template-columns: 1fr; gap: .6rem; } .incoh3d-camera > label { margin: .4rem 0; } .incoh3d-properties > div { grid-template-columns: 1fr; } .incoh3d-optical > div { grid-template-columns: minmax(0,1fr) auto; } }
+@media(min-width: 951px) { .incoh3d-properties > div { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: start; } .incoh3d-optical > div { grid-template-columns: minmax(0, 1fr) auto; } }
+.incoh3d-host canvas { cursor: grab; }
+.incoh3d-host canvas:active { cursor: grabbing; }
+.incoh3d-inspector { align-self: start; }
+.incoh3d-toolbar .rcwa-segment button { white-space: nowrap; }
+.incoh3d-mobile-properties { display: none; }
+@media(max-width: 950px) { .incoh3d-mobile-properties { display: block; color: var(--color-accent); font-size: .8rem; text-decoration: underline; line-height: 1.8; margin: .7rem 0; } }
+
+.incoh3d-layer button { cursor: pointer; transition: background-color .15s, border-color .15s, box-shadow .15s; }
+.incoh3d-layer button:hover, .incoh3d-layer button:focus-visible {
+  background: color-mix(in srgb, var(--color-accent-cyan) 12%, var(--color-bg-primary));
+  border-color: var(--color-accent-cyan);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-accent-cyan) 35%, transparent);
+}
+.incoh3d :is(:is(select, .ui-select), input[type=checkbox], input[type=range]) { cursor: pointer; }
+/* The canvas spans the entire panel; the material card floats above it. */
+.incoh3d-grid { display: block; }
+.incoh3d-stage { height: 660px; }
+.incoh3d-inspector { position: absolute; z-index: 2; top: 14px; right: 14px; bottom: 58px; width: 400px; max-width: calc(100% - 28px); overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; padding: 1.2rem; box-shadow: 0 14px 48px #0008; border-color: var(--rcwa-border); }
+.incoh3d-inspector > .rcwa-eyebrow { padding-right: 2rem; }
+.incoh3d .incoh3d-close { position: sticky; float: right; top: 0; z-index: 1; min-height: 32px; width: 32px; padding: 0; margin: -.5rem -.4rem 0 .3rem; font-size: 1.4rem; line-height: 1; }
+.incoh3d-description { font-size: .78rem; line-height: 1.7; color: var(--color-text-secondary); margin: .7rem 0 1rem; }
+.incoh3d-inspect-button { position: absolute; right: 14px; bottom: 12px; z-index: 3; box-shadow: 0 3px 15px #0005; }
+.incoh3d-geometry-details { margin-top: 1rem; }
+.incoh3d-geometry-details summary { font-size: .78rem; cursor: pointer; color: var(--color-accent); }
+.incoh3d-plot-heading { display: flex; align-items: center; justify-content: space-between; gap: .4rem; }
+.incoh3d-plot-heading h4 { margin: 0; }
+.incoh3d-plot-heading [role=group] { display: flex; gap: .25rem; }
+.incoh3d .incoh3d-plot-heading button { min-height: 30px; padding: .3rem .45rem; font-size: .7rem; }
+.incoh3d-plot-heading button[aria-pressed=true] { color: var(--color-accent-cyan); border-color: var(--color-accent-cyan); }
+.incoh3d-dispersion > p { font-size: .67rem; line-height: 1.65; color: var(--color-text-secondary); margin: .5rem 0; }
+.incoh3d-dispersion svg { display: block; width: 100%; background: #091728; border: 1px solid #284155; border-radius: 6px; color: #b7c9dc; font: 9px var(--font-mono); cursor: crosshair; }
+.incoh3d-dispersion svg text { fill: currentColor; }
+.incoh3d-dispersion .incoh3d-plot-label { font-size: 10px; }
+.incoh3d-dispersion > .incoh3d-plot-readout { color: var(--color-text-primary); font: .69rem var(--font-mono); }
+@media(max-width: 600px) { .incoh3d-stage { height: 620px; } .incoh3d-inspector { top: 145px; bottom: 58px; left: 8px; right: 8px; width: auto; max-width: none; padding: 1rem; } .incoh3d-badge { top: 10px; bottom: auto; font-size: .55rem; } }
+.incoh3d-inspector { height: calc(100% - 72px); max-height: calc(100% - 72px); bottom: auto; box-sizing: border-box; }
+@media(max-width: 600px) { .incoh3d-inspector { height: calc(100% - 203px); max-height: calc(100% - 203px); } }
+@media(max-width: 600px) { .incoh3d-dispersion svg { font-size: 12px; } .incoh3d-dispersion .incoh3d-plot-label { font-size: 12px; } }
+.incoh3d-plot-heading [role=group] { flex-shrink: 0; }
+.incoh3d .incoh3d-plot-heading button { white-space: nowrap; }

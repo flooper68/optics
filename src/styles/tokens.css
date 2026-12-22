@@ -1,0 +1,17 @@
+/* Shared flooper.me tokens. Same names and values as flooper.me; each project
+   overrides only the accent group in src/styles/accent.css. */
+:root {
+  --font-sans: 'Hanken Grotesk Variable', 'Hanken Grotesk', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', 'SF Mono', Menlo, monospace;
+  --color-bg-primary: #0A0A0B; --color-bg-secondary: #151518; --color-bg-tertiary: #24242A;
+  --color-text-primary: #F4EFED; --color-text-secondary: #C0BDC5; --color-text-muted: #95929D;
+  --color-border: color-mix(in srgb, var(--color-text-primary) 22%, transparent);
+  --color-control-border: color-mix(in srgb, var(--color-text-primary) 45%, var(--color-bg-primary));
+  --radius-control: .5rem; --radius-panel: .75rem; --radius-badge: .25rem;
+  color-scheme: dark;
+}
+html.light {
+  --color-bg-primary: #F4EFED; --color-bg-secondary: #FFFFFF; --color-bg-tertiary: #E8E2DF;
+  --color-text-primary: #0A0A0B; --color-text-secondary: #4B494F; --color-text-muted: #68646D;
+  color-scheme: light;
+}

@@ -1,0 +1,106 @@
+{
+  "revision": "c5c2f188e848453def5970e347399d653df2ffc2",
+  "retrieved": "2026-09-12",
+  "licence": "CC0-1.0",
+  "datasets": [
+    {
+      "id": "SiO2-Malitson",
+      "name": "Fused silica \u00b7 Malitson",
+      "authors": [
+        "I. H. Malitson",
+        "C. Z. Tan"
+      ],
+      "title": "Interspecimen comparison of the refractive index of fused silica (1965); infrared-range verification by Tan (1998)",
+      "doi": "https://doi.org/10.1364/JOSA.55.001205",
+      "conditions": "Fused silica at 20 \u00b0C. Malitson fit 0.21\u20133.71 \u00b5m; Tan extension to 6.7 \u00b5m. No loss data.",
+      "kind": "Sellmeier fit to refractive-index data.",
+      "file": "SiO2-Malitson.yml",
+      "sourcePath": "database/data/main/SiO2/nk/Malitson.yml",
+      "sourceUrl": "https://raw.githubusercontent.com/polyanskiy/refractiveindex.info-database/c5c2f188e848453def5970e347399d653df2ffc2/database/data/main/SiO2/nk/Malitson.yml",
+      "sha256": "c587670f397241ecb93a1af3279d6fe7ed67888e587e399074b0eab729c92b52"
+    },
+    {
+      "id": "TiO2-Zhukovsky",
+      "name": "TiO\u2082 \u00b7 Zhukovsky",
+      "authors": [
+        "S. V. Zhukovsky",
+        "A. Andryieuski",
+        "O. Takayama",
+        "E. Shkondin",
+        "R. Malureanu",
+        "F. Jensen",
+        "A. V. Lavrinenko"
+      ],
+      "title": "Experimental demonstration of effective medium approximation breakdown in deeply subwavelength all-dielectric multilayers (2015)",
+      "doi": "https://doi.org/10.1103/PhysRevLett.115.177402",
+      "conditions": "20 nm ALD film on Si; deposition temperature 120 \u00b0C. Numerical data provided by Osamu Takayama.",
+      "kind": "Tabulated optical constants for the reported film.",
+      "file": "TiO2-Zhukovsky.yml",
+      "sourcePath": "database/data/main/TiO2/nk/Zhukovsky.yml",
+      "sourceUrl": "https://raw.githubusercontent.com/polyanskiy/refractiveindex.info-database/c5c2f188e848453def5970e347399d653df2ffc2/database/data/main/TiO2/nk/Zhukovsky.yml",
+      "sha256": "29c854b803593dfcdc7e6703281cecefecf69826fd9ec107e8a1673c271a4c43"
+    },
+    {
+      "id": "Si-Green-2008",
+      "name": "Silicon \u00b7 Green",
+      "authors": [
+        "M. A. Green"
+      ],
+      "title": "Self-consistent optical parameters of intrinsic silicon at 300K including temperature coefficients (2008)",
+      "doi": "https://doi.org/10.1016/j.solmat.2008.06.009",
+      "conditions": "300 K. k describes band-to-band absorption.",
+      "kind": "Combination of datasets enforcing Kramers\u2013Kronig consistency.",
+      "file": "Si-Green-2008.yml",
+      "sourcePath": "database/data/main/Si/nk/Green-2008.yml",
+      "sourceUrl": "https://raw.githubusercontent.com/polyanskiy/refractiveindex.info-database/c5c2f188e848453def5970e347399d653df2ffc2/database/data/main/Si/nk/Green-2008.yml",
+      "sha256": "4b785ec47ca9a5ac71626dc90194115fba00575689a52c2baf1e78676c752ce4"
+    },
+    {
+      "id": "Au-Johnson",
+      "name": "Gold \u00b7 Johnson\u2013Christy",
+      "authors": [
+        "P. B. Johnson",
+        "R. W. Christy"
+      ],
+      "title": "Optical constants of the noble metals (1972)",
+      "doi": "https://doi.org/10.1103/PhysRevB.6.4370",
+      "conditions": "Room temperature.",
+      "kind": "Tabulated optical constants.",
+      "file": "Au-Johnson.yml",
+      "sourcePath": "database/data/main/Au/nk/Johnson.yml",
+      "sourceUrl": "https://raw.githubusercontent.com/polyanskiy/refractiveindex.info-database/c5c2f188e848453def5970e347399d653df2ffc2/database/data/main/Au/nk/Johnson.yml",
+      "sha256": "9f4bdab6bd49f7c6a1c48b5fb5482c7448caf4b6de39594a34ecd66dcf592774"
+    },
+    {
+      "id": "Ag-Johnson",
+      "name": "Silver \u00b7 Johnson\u2013Christy",
+      "authors": [
+        "P. B. Johnson",
+        "R. W. Christy"
+      ],
+      "title": "Optical constants of the noble metals (1972)",
+      "doi": "https://doi.org/10.1103/PhysRevB.6.4370",
+      "conditions": "Room temperature.",
+      "kind": "Tabulated optical constants.",
+      "file": "Ag-Johnson.yml",
+      "sourcePath": "database/data/main/Ag/nk/Johnson.yml",
+      "sourceUrl": "https://raw.githubusercontent.com/polyanskiy/refractiveindex.info-database/c5c2f188e848453def5970e347399d653df2ffc2/database/data/main/Ag/nk/Johnson.yml",
+      "sha256": "8c79d5e2529e4d3a51e1502b42f2e96e63b3cb49e1036c66b86eb9dbdd0c65a5"
+    },
+    {
+      "id": "Al-Rakic",
+      "name": "Aluminium \u00b7 Raki\u0107",
+      "authors": [
+        "A. D. Raki\u0107"
+      ],
+      "title": "Algorithm for the determination of intrinsic optical constants of metal films: application to aluminum (1995)",
+      "doi": "https://doi.org/10.1364/AO.34.004755",
+      "conditions": "Evaporated-aluminium optical and electron-energy-loss data.",
+      "kind": "Iterative self-consistent combination of Kramers\u2013Kronig analysis and semiquantum modelling.",
+      "file": "Al-Rakic.yml",
+      "sourcePath": "database/data/main/Al/nk/Rakic.yml",
+      "sourceUrl": "https://raw.githubusercontent.com/polyanskiy/refractiveindex.info-database/c5c2f188e848453def5970e347399d653df2ffc2/database/data/main/Al/nk/Rakic.yml",
+      "sha256": "e93b31fe821551836e5b000949c67c633b8a1ca1f2c5549f4db0f1c03b24844d"
+    }
+  ]
+}

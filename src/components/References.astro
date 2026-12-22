@@ -1,0 +1,55 @@
+---
+import { getSource } from '../data/sources';
+import { accessLabel, anchorFor, compareSources, formatAuthors, venueLabel, yearLabel, type FurtherReading, type Source } from '../lib/references';
+import EntryLink from './EntryLink.astro';
+import '../styles/references.css';
+
+interface Props {
+  /** Every source cited with <Cite> on this page, and nothing else. */
+  cited?: string[];
+  /** Optional reading, each with a short note on what it helps the reader understand. */
+  further?: FurtherReading[];
+  level?: 2 | 3;
+  /** Render as a collapsed disclosure, matching experiment pages. */
+  collapsed?: boolean;
+}
+const { cited = [], further = [], level = 2, collapsed = false } = Astro.props;
+const ids = [...cited, ...further.map(f => f.id)];
+const duplicate = ids.find((id, i) => ids.indexOf(id) !== i);
+if (duplicate) throw new Error(`Source "${duplicate}" is listed twice on this page.`);
+const references = cited.map(getSource).sort(compareSources);
+const reading = further.map(f => ({ note: f.note, source: getSource(f.id) })).sort((a, b) => compareSources(a.source, b.source));
+const both = references.length > 0 && reading.length > 0;
+// A collapsed block is named by its summary; inner headings step down one level.
+const Top = `h${level}` as 'h2' | 'h3';
+const Sub = `h${level + 1}` as 'h3' | 'h4';
+const RefHeading = collapsed ? Sub : Top;
+const ReadHeading = collapsed || references.length ? Sub : Top;
+const showRefHeading = references.length > 0 && (!collapsed || both);
+const showReadHeading = reading.length > 0 && (!collapsed || both);
+const Wrapper = collapsed ? 'details' : 'section';
+const summary = both ? 'References and further reading' : references.length ? 'References' : 'Further reading';
+const authorsOf = (s: Source) => formatAuthors(s.authors);
+---
+{references.length + reading.length > 0 && (
+  <Wrapper class="references" aria-label={collapsed ? undefined : summary}>
+    {collapsed && <summary>{summary}</summary>}
+    <div class="references-body">
+      {showRefHeading && <RefHeading class="references-heading">References</RefHeading>}
+      {references.length > 0 && <ol class="references-list">{references.map(source => (
+        <li id={anchorFor(source.id)} class="reference" tabindex="-1">
+          <span class="reference-authors">{authorsOf(source)}</span>{" "}({yearLabel(source)}).{" "}{source.url ? <a href={source.url} class="reference-title">{source.title}</a> : <span class="reference-title-plain">{source.title}</span>}{/[.?!]$/.test(source.title) ? "" : "."}{" "}<span class="reference-venue">{venueLabel(source)}</span> <EntryLink id={source.id} />
+          <small class="reference-scope">{accessLabel[source.access]}{source.openUrl && <> · <a href={source.openUrl}>{source.openLabel ?? 'open copy'}</a></>} · Read: {source.reading} · Checked {source.checked}</small>
+        </li>
+      ))}</ol>}
+      {showReadHeading && <ReadHeading class="references-heading">Further reading</ReadHeading>}
+      {reading.length > 0 && <ul class="references-list">{reading.map(({ source, note }) => (
+        <li id={anchorFor(source.id)} class="reference" tabindex="-1">
+          <span class="reference-authors">{authorsOf(source)}</span>{" "}({yearLabel(source)}).{" "}{source.url ? <a href={source.url} class="reference-title">{source.title}</a> : <span class="reference-title-plain">{source.title}</span>}{/[.?!]$/.test(source.title) ? "" : "."}{" "}<span class="reference-venue">{venueLabel(source)}</span> <EntryLink id={source.id} />
+          <span class="reference-note">{note}</span>
+          <small class="reference-scope">{accessLabel[source.access]}{source.openUrl && <> · <a href={source.openUrl}>{source.openLabel ?? 'open copy'}</a></>} · Checked {source.checked}</small>
+        </li>
+      ))}</ul>}
+    </div>
+  </Wrapper>
+)}
