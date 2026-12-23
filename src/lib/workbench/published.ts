@@ -1,10 +1,14 @@
-import { air, constant, isSolid, layer, pick, shape, uid, toScene, type Outcome, type Doc, type Run, type Settings, type Structure } from './model';
+import { air, constant, isSolid, layer, pick, shape, uid, toScene, type Outcome, type Doc, type Run, type Settings, type Material, type Structure } from './model';
+import type { Opening } from './experiments';
+import { absorbed, atFrequency, current, resonance, type Tools } from './devices';
+import indium from '../../data/indium-phosphide.json';
 
-export type PublishedValue = { quantity: string; label: string; value: number; polarization?: 'TE' | 'TM'; note?: string; /** The source divides the cross section by this area in nm². */ area?: number };
+export type PublishedValue = { /** A quantity of the ordinary result, or a name that `derive` returns. */ quantity: string; label: string; value: number; polarization?: 'TE' | 'TM'; note?: string; /** The source divides the cross section by this area in nm². */ area?: number };
 export type Example = {
   id: string; title: string; detail: string; structure: Structure; runs: string[]; reference: string; /** Settings that differ from a method's defaults. */ settings?: Record<string, Partial<Settings>>;
   /** Printed results to compare with, and where they come from. */
-  published?: { source: string; locator: string; values: PublishedValue[]; note?: string };
+  published?: { source: string; locator: string; values: PublishedValue[]; note?: string; /** Works out figures that one calculation does not give, and says how. */ derive?: (t: Tools, s: Structure) => Promise<Record<string, number>>; how?: string };
+  /** Panel and range the editor opens with. */ opening?: Opening;
 };
 const base = { periodY: 800, latticeAngle: 90, theta: 0, phi: 0, psi: 0, polarization: 'TE' as const };
 const root = (re: number, im: number) => { const m = Math.hypot(re, im); return [Math.sqrt((m + re) / 2), Math.sqrt((m - re) / 2)] as const; };
@@ -13,6 +17,26 @@ const glass = constant('glass', 'Glass, n = 1.5', 1.5);
 
 /** Diameter in nm for a size given as kD. */
 const across = (kD: number, wavelength: number) => Number((kD * wavelength / (2 * Math.PI)).toFixed(3)), ball = (material: string, d: number) => layer(d, 'air', [shape(material, d, { plan: 'ellipse', profile: 'ellipse', topWidth: 0, topDepth: 0 })]);
+
+const post = (material: string, d: number) => shape(material, d, { plan: 'ellipse' });
+const LASER = [constant('gaas', 'GaAs, n = 3.53', 3.53, 0, 0), constant('algaas', 'AlGaAs, n = 3.08', 3.08, 0, 1), constant('alas', 'AlAs, n = 2.95', 2.95, 0, 2), constant('alox', 'Oxide, n = 1.6', 1.6, 0, 3), constant('well', 'Quantum well, n = 3.53', 3.53, 0, 4), constant('outer', 'Unpumped well, 3.53 + 0.01i', 3.53, 0.01, 6)];
+/** Laser of the COST 268 comparison: two mirrors, a cavity one wavelength long and an oxide ring. `position` counts from 1, the node of the field, to 5, its maximum. */
+export function vcsel(aperture: number, position: number): Structure {
+  const g = 69.49, a = 79.63, x = Number(((5 - position) * a / 5).toFixed(3)), pair = () => [layer(g, 'gaas'), layer(a, 'algaas')];
+  return { ...base, name: 'Surface-emitting laser', kind: 'body', period: 2.4 * aperture, periodY: 2.4 * aperture, wavelength: 980.6, superstrate: 'air', substrate: 'gaas', materials: [air, ...LASER],
+    layers: [...Array.from({ length: 24 }, pair).flat(), layer(g, 'gaas'), layer(Number((0.8 * a - x).toFixed(3)), 'algaas'), layer(0.2 * a, 'alox', [post('alas', aperture)]), ...(x > 0 ? [layer(x, 'algaas')] : []), layer(136.49, 'gaas'), layer(5, 'outer', [post('well', aperture)]), layer(136.49, 'gaas'), ...Array.from({ length: 30 }, () => pair().reverse()).flat()] };
+}
+const silicon = constant('si', 'Silicon, n = 3.47', 3.47, 0, 4), cavity = constant('inp', 'Laser cavity, InP, n = 3.166', 3.1661, 0, 1);
+/** Thin silicon bars that reflect like a whole stack of layers, seen from the laser cavity below them. */
+const bars = (polarization: 'TE' | 'TM', period: number, width: number, thickness: number, gap: number): Structure => ({ ...base, name: `Grating mirror, ${polarization}`, kind: 'grating', polarization, period, wavelength: 1550, superstrate: 'inp', substrate: 'air', materials: [air, cavity, silicon], layers: [layer(gap, 'air'), layer(thickness, 'air', [shape('si', width)])] });
+const mirror = (id: string, title: string, structure: Structure, low: number, at: number, high: number): Example => ({ id, title, detail: 'Silicon bars in air that replace a stack of layers', runs: ['li', 'adaptive', 'fem'], reference: 'li', structure, opening: { sweep: { param: 'wavelength', from: 1400, to: 1700, step: 5 }, quantity: 'r:0,0' },
+  published: { source: 'chung-2015-grating-mirrors', locator: 'figure 7(b)', how: 'the grating at each air gap', note: 'Read from a figure, so about 1 dB is uncertain. The reflected order 0 is meant.', values: [{ quantity: 'contact', label: 'Light lost without an air gap, dB', value: low }, { quantity: 'gap', label: `Light lost with a gap of ${at / 1000} µm, dB`, value: high }],
+    derive: async (t, s) => { const lost = async (gap: number) => 10 * Math.log10(1 - (pick(await t.solve({ ...s, layers: gap ? [{ ...s.layers[0], thickness: gap }, ...s.layers.slice(1)] : s.layers.slice(1) }), 'r:0,0') ?? 0)); return { contact: await lost(0), gap: await lost(at) }; } } });
+const phosphide: Material = { id: 'inp', name: 'Indium phosphide, measured', color: '#8d6f8a', model: { kind: 'tabulated-nk', samples: indium.samples as [number, number, number][] }, range: [288.3, 922.5] };
+/** Wires that fill the share `fill` of a square lattice, standing on glass. */
+export const wires = (period: number, fill: number, height: number): Structure => ({ ...base, name: 'Nanowire solar cell', kind: 'crossed', period, periodY: period, wavelength: 600, superstrate: 'air', substrate: 'silica', materials: [air, phosphide, constant('silica', 'Silica, n = 1.46', 1.46, 0, 2)], layers: [layer(height, 'air', [post('inp', Number((2 * period * Math.sqrt(fill / Math.PI)).toFixed(3)))])] });
+/** Share of the light absorbed from 305 to 922.5 nm. Order 0 light on a square lattice does not depend on the polarization. */
+const harvest = async (t: Tools, s: Structure) => { const list = [...Array.from({ length: 62 }, (_, i) => 305 + 10 * i), 922.5]; return current((await Promise.all(list.map(w => t.solve({ ...s, wavelength: w })))).map((o, i): [number, number] => [list[i], absorbed(o)]), 'direct'); };
 
 export const EXAMPLES: Example[] = [
   { id: 'rods', title: 'Dielectric rods', detail: 'Elliptic cylinders, close to a resonance in TE', runs: ['li', 'differential', 'fem', 'fdfd'], reference: 'fem',
@@ -51,6 +75,19 @@ export const EXAMPLES: Example[] = [
     structure: { ...base, name: 'Two silver spheres', kind: 'body', period: 500, periodY: 400, wavelength: 420, superstrate: 'air', substrate: 'air', materials: [air, constant('ag', 'Silver, 0.05 + 2.3i', 0.05, 2.3, 6)], layers: [layer(80, 'air', [-45, 45].map(x => shape('ag', 80, { x, plan: 'ellipse', profile: 'ellipse', topWidth: 0, topDepth: 0 })))] } },
   { id: 'post', title: 'Silicon disc on glass', detail: 'One resonator standing on a substrate', runs: ['fem', 'fdfd', 'aperiodic', 'fdtd'], reference: 'fem',
     structure: { ...base, name: 'Silicon disc on glass', kind: 'body', period: 1000, periodY: 1000, wavelength: 700, superstrate: 'air', substrate: 'glass', materials: [air, glass, constant('si', 'Silicon, n = 3.77', 3.77, 0.01, 4)], layers: [layer(130, 'air', [shape('si', 180, { plan: 'ellipse' })])] } },
+  { id: 'vcsel', title: 'Surface-emitting laser', detail: 'A whole laser of 115 layers with an oxide ring, for the Modes panel', runs: ['fem'], reference: 'fem', structure: vcsel(6000, 2), opening: { tab: 'modes' },
+    published: { source: 'rozova-2012-vcsel-fem', locator: 'section 4, two-dimensional calculation', how: 'the mode finder with polynomials of degree 10',
+      note: 'The structure is the one of the COST 268 comparison. The source describes the place of the oxide only in words; position 2 of that comparison is assumed, and it fits. Ordinary methods cannot hold a device of this size.', values: [{ quantity: 'wavelength', label: 'Wavelength of the mode, nm', value: 980.587 }, { quantity: 'damping', label: 'Im ω / Re ω, in 10⁻⁵', value: -2.388 }, { quantity: 'index', label: 'Imaginary index of the well at threshold', value: 0.011 }],
+      derive: async t => { const m = (await t.modes({ gain: 'well', degree: 10, from: 979, to: 982, count: 1 })).modes[0]; if (!m) throw new Error('No mode was found.'); return { wavelength: m.wavelength, damping: m.damping * 1e5, index: Math.abs(m.threshold?.index ?? NaN) }; } } },
+  mirror('mirror-tm', 'Grating mirror, TM', bars('TM', 642, 410, 420, 300), -21, 750, -42),
+  mirror('mirror-te', 'Grating mirror, TE', bars('TE', 1084, 322, 245, 1700), -10, 1300, -41),
+  { id: 'slab', title: 'Photonic crystal slab', detail: 'Turned elliptic holes, close to a narrow resonance', runs: ['normal', 'li', 'exponential'], reference: 'normal', opening: { sweep: { param: 'wavelength', from: 1435, to: 1455, step: 0.5 } },
+    structure: atFrequency({ ...base, name: 'Photonic crystal slab', kind: 'crossed', period: 1000, periodY: 1000, wavelength: 1445, superstrate: 'air', substrate: 'air', materials: [air, constant('slab', 'Slab, ε = 4.0804', 2.02, 0, 4)], layers: [layer(500, 'slab', [shape('air', 600, { plan: 'ellipse', depth: 400, turn: 30 })])] }, 0.6922, -0.13, 0.18),
+    published: { source: 'zhang-2024-biperiodic-modes', locator: 'tables 1 and 2', how: 'a fit to 15 reflection values at a fixed wave vector along the slab', values: [{ quantity: 'position', label: 'Frequency of the resonance, period / λ', value: 0.69237 }, { quantity: 'half', label: 'Its half width, in 10⁻⁴', value: 3.539 }],
+      derive: async (t, s) => { const list = Array.from({ length: 15 }, (_, i) => 0.6894 + 0.0004 * i), r = resonance((await Promise.all(list.map(f => t.solve(atFrequency(s, f, -0.13, 0.18))))).map((o, i): [number, number] => [list[i], o.reflected ?? 0])); return { position: r.position, half: r.half * 1e4 }; } } },
+  { id: 'wires', title: 'Nanowire solar cell', detail: 'Indium phosphide wires that absorb most sunlight', runs: ['normal', 'li', 'exponential'], reference: 'normal', structure: wires(350, 0.22, 2330), opening: { tab: 'sunlight', sweep: { param: 'wavelength', from: 310, to: 920, step: 10 }, quantity: 'A' },
+    published: { source: 'sturmberg-2014-nanowire-arrays', locator: 'optimized arrays', how: '63 wavelengths, every absorbed photon counted as one electron', note: 'The source names the AM1.5 spectrum without its version. Its program reads the one for direct sunlight, and only that one fits; with light from the whole sky the first value would be 32.8.', values: [{ quantity: 'wide', label: 'Current, wires 2.33 µm high, mA/cm²', value: 29.2 }, { quantity: 'tall', label: 'Current, wires 4 µm high, period 400 nm, mA/cm²', value: 29.9 }],
+      derive: async (t, s) => ({ wide: await harvest(t, s), tall: await harvest(t, { ...wires(400, 0.17, 4000), materials: s.materials }) }) } },
 ];
 /** A calculated value in the form in which the source prints it. */
 export const printedAs = (o: Outcome, v: PublishedValue) => { const u = pick(o, v.quantity); return u === null ? null : u / (v.area ?? 1); };
@@ -59,6 +96,7 @@ export const PUBLISHED_GAP = { source: 'mpb-scheme-tutorial', lower: 0.282623311
 
 export const runsOf = (ids: string[], settings: Example['settings'] = {}): Run[] => ids.map((method, slot) => ({ method, slot, settings: { ...settings[method] } }));
 export function exampleDoc(id: string): Doc { const e = EXAMPLES.find(v => v.id === id) ?? EXAMPLES[0]; return { version: 1, structure: structuredClone(e.structure), runs: runsOf(e.runs, e.settings), reference: e.reference }; }
+export const exampleOpening = (id: string): Opening | undefined => EXAMPLES.find(e => e.id === id)?.opening;
 export function blankDoc(kind: Structure['kind']): Doc {
   const sub = { ...glass, id: uid('material') }; const crossed = kind === 'crossed', finite = kind === 'finite', body = kind === 'body';
   return { version: 1, runs: runsOf(body ? ['fem', 'fdfd', 'aperiodic'] : finite ? ['fem', 'fdfd'] : crossed ? ['normal', 'li'] : ['li', 'fem', 'fdfd']), reference: finite || body ? 'fem' : crossed ? 'normal' : 'li',
