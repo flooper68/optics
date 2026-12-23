@@ -8,13 +8,13 @@ import { methods } from '../data/optics-methods';
 import { cardArt } from '../lib/landing-art';
 import { HERO } from '../lib/landing-field';
 
-/** Experiments whose picture is a recording of their own 3D view. */
+/** Experiments whose picture is a recording of a computed 3D field. */
 /** The surface takes 0.9 s per period of light at this wavelength (src/scripts/hero.ts); a real period is wavelength / c. */
 const slower = Math.round(.9 * 299792458 / (HERO.wavelength * 1e-9) / 1e13) * 10;
 const clips: Record<string, string> = {
-  rcwa: 'The field of light crossing a 1D grating, in the experiment\'s 3D view',
-  'rcwa-2d': 'The field around a lattice of pillars, in the experiment\'s 3D view',
-  'rcwa-incoherent': 'The field inside a periodic multilayer, in the experiment\'s 3D view',
+  rcwa: 'The field of light crossing a 1D grating, in 3D',
+  'rcwa-2d': 'The field around a lattice of pillars, in 3D',
+  'rcwa-incoherent': 'The field inside a periodic multilayer, in 3D',
 };
 ---
 <Site>

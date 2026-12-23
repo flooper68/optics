@@ -21,7 +21,7 @@ impl Default for Settings { fn default() -> Self { Settings { harmonics: 15, sli
 
 #[derive(Deserialize, Clone, Copy, Debug)]
 #[serde(rename_all = "camelCase")]
-pub struct FieldRequest { pub nx: usize, pub nz: usize, pub above: f64, pub below: f64, #[serde(default)] pub y: f64, #[serde(default)] pub component: usize }
+pub struct FieldRequest { pub nx: usize, pub nz: usize, pub above: f64, pub below: f64, #[serde(default)] pub y: f64, #[serde(default)] pub component: usize, /** Depth in nm of a horizontal cut through a pattern in x and y. The rows then run along y. */ #[serde(default)] pub plan: Option<f64> }
 
 #[derive(Serialize, Clone, Debug)]
 #[serde(rename_all = "camelCase")]
@@ -44,6 +44,10 @@ pub struct Outcome {
     pub notes: Vec<String>,
     pub field: Option<Field>,
 }
+
+/// Points at which a solver is asked for all six field components (Ex, Ey, Ez, Hx, Hy, Hz), with H in units of E/Z0. Rows run over x, then y, then z.
+pub struct Tap { pub x: Vec<f64>, pub y: Vec<f64>, pub z: Vec<f64>, pub out: Vec<[c64; 6]> }
+impl Tap { pub fn new(x: Vec<f64>, y: Vec<f64>, z: Vec<f64>) -> Self { Tap { x, y, z, out: vec![] } } }
 
 pub type Sample = (c64, c64, c64);
 

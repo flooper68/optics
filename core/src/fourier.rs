@@ -226,7 +226,8 @@ fn source_at(s: &Source, z: f64, n: usize) -> (Vec<c64>, Vec<c64>) {
     (u, v)
 }
 
-pub fn solve_scene(sc: &Scene, variant: Variant, set: &Settings, field: Option<&FieldRequest>) -> Result<Outcome, String> {
+pub fn solve_scene(sc: &Scene, variant: Variant, set: &Settings, field: Option<&FieldRequest>) -> Result<Outcome, String> { solve_tapped(sc, variant, set, field, None) }
+pub fn solve_tapped(sc: &Scene, variant: Variant, set: &Settings, field: Option<&FieldRequest>, tap: Option<&mut Tap>) -> Result<Outcome, String> {
     let finite = variant == Variant::Aperiodic;
     if finite != (sc.kind == Kind::Finite) { return Err(if finite { "The aperiodic method needs a finite structure." } else { "This method needs a periodic structure." }.into()); }
     let n = 2 * set.harmonics + 1; let mut notes = vec![];
@@ -405,9 +406,58 @@ pub fn solve_scene(sc: &Scene, variant: Variant, set: &Settings, field: Option<&
             for (i, r) in rows.iter().enumerate() { buf[i] = r.iter().zip(&a).map(|(x, y)| x * y).sum::<c64>() + b.map_or(ZERO, |b| b * cis(a0 * xs[i])); }
         }));
     }
+    if let Some(tap) = tap {
+        // E = i/ε ∇×H and H = −i ∇×E. Ex jumps at a wall and is divided there; Ez does not, so its coefficients are, which keeps it free of ringing.
+        let rows: Vec<_> = tap.x.iter().map(|x| pb.basis.rows(*x)).collect(); let smooth = matches!(pb.basis.map, Map::Identity) && !nodes; let mut last: Option<(usize, usize, CMat)> = None;
+        let dot = |a: &[c64], b: &[c64]| a.iter().zip(b).map(|(x, y)| x * y).sum::<c64>();
+        for z in &tap.z {
+            let (a, d) = coef(*z); let layer = sc.layers.iter().position(|l| *z >= l.z0 && *z < l.z0 + l.h).filter(|i| !sc.layers[*i].shapes.is_empty());
+            let mut mid = 0.0; let slice = layer.map(|i| { let l = &sc.layers[i]; let s = ((z - l.z0) / l.h).clamp(0.0, 1.0); let sl = l.slices(if l.vertical() { 1 } else { pb.slices }); let k = (sl.partition_point(|v| *v <= s).max(1) - 1).min(sl.len() - 2); mid = l.middle(sl[k], sl[k + 1]); (i, k) });
+            let cut = layer.map(|i| sc.layers[i].cut(mid, pb.basis.width, !finite)); let base = sc.eps_background(*z);
+            let ez: Option<Vec<c64>> = if sc.pol == Pol::TM && smooth { let dx: Vec<c64> = a.iter().enumerate().map(|(j, v)| I * pb.basis.alpha(j) * v).collect();
+                Some(match (slice, &cut) { (Some((i, k)), Some(cut)) => { if last.as_ref().is_none_or(|l| (l.0, l.1) != (i, k)) { last = Some((i, k, inv(&pb.basis.conv(&cut.x, &|s, _| cut.eps[s], true)))); } mul_vec(&last.as_ref().unwrap().2, &dx) } _ => dx.iter().map(|v| v / base).collect() }) } else { None };
+            let b = bg.as_ref().map(|b| b.depth(*z));
+            for (x, (r, dr)) in tap.x.iter().zip(&rows) {
+                let (mut u, mut ux, mut uz) = (dot(r, &a), dot(dr, &a), dot(r, &d)); if let Some((v, vz)) = b { let e = cis(a0 * x); u += v * e; ux += I * a0 * v * e; uz += vz * e; }
+                if sc.pol == Pol::TE { tap.out.push([ZERO, u, ZERO, I * uz, ZERO, -I * ux]); continue; }
+                let turned = if finite { *x } else { x - ((x / sc.px) + 0.5).floor() * sc.px }; let e = cut.as_ref().map_or(base, |c| c.at(turned));
+                tap.out.push([-I * uz / e, ZERO, ez.as_ref().map_or(I * ux / e, |v| I * dot(r, v)), ZERO, u, ZERO]);
+            }
+        }
+    }
     if sc.layers.iter().any(|l| !l.vertical()) && !matches!(variant, Variant::Differential) { notes.push(format!("Sloped walls are approximated by {} vertical-walled slices per layer.", pb.slices)); }
     out.notes.extend(notes);
     Ok(out)
+}
+
+/// Scattering of a stack: outgoing from incoming plane-wave amplitudes of u. `r`, `t` for waves from above, `rb`, `tb` from below.
+pub struct Scattering { pub r: CMat, pub t: CMat, pub rb: CMat, pub tb: CMat }
+impl Scattering {
+    /// This stack with another one directly below it.
+    fn above(self, b: &Scattering) -> Scattering {
+        let e = eye(self.r.nrows()); let (d, u) = (inv(&(&e - &(&self.rb * &b.r))), inv(&(&e - &(&b.r * &self.rb))));
+        let down = &d * &self.t; let up = &u * &b.tb;
+        Scattering { r: &self.r + &(&self.tb * &(&b.r * &down)), t: &b.t * &down, rb: &b.rb + &(&b.t * &(&self.rb * &up)), tb: &self.tb * &up }
+    }
+    fn boundary(a: &Modes, b: &Modes) -> Scattering {
+        let (x, y) = (&a.winv * &b.w, &inv(&a.v) * &b.v); let (s, d) = (&x + &y, &x - &y); let i = inv(&s); let r = &d * &i;
+        Scattering { t: scale(&i, c(2.0)), tb: scale(&(&s - &(&r * &d)), c(0.5)), rb: scale(&(&i * &d), c(-1.0)), r }
+    }
+}
+/// A run of layers between two uniform media, by Li's rules. Curved and sloped walls become slices.
+pub fn scatter_layers(sc: &Scene, set: &Settings, layers: &[Layer], top: c64, bottom: c64) -> Result<Scattering, String> {
+    let n = 2 * set.harmonics + 1; let pb = Problem { sc, basis: Basis { n, width: sc.px, q0: sc.alpha(), map: Map::Identity, nodes: false }, variant: Variant::Li, slices: set.slices.max(1) };
+    let flat = |e: c64| modes(&pb.op(&Cut { x: vec![-sc.px / 2.0, sc.px / 2.0], eps: vec![e], slope: vec![] }));
+    let mut last = flat(top)?; let mut out = Scattering { r: Mat::zeros(n, n), t: eye(n), rb: Mat::zeros(n, n), tb: eye(n) };
+    for l in layers {
+        let cuts = l.slices(if l.vertical() { 1 } else { pb.slices });
+        for w in cuts.windows(2) {
+            let next = modes(&pb.op(&l.cut(l.middle(w[0], w[1]), sc.px, true)))?; let h = l.h * (w[1] - w[0]);
+            let x: Vec<c64> = next.g.iter().map(|g| (I * g * h).exp()).collect(); let b = Scattering::boundary(&last, &next);
+            out = out.above(&Scattering { t: row_scale(&x, &b.t), tb: col_scale(&b.tb, &x), rb: row_scale(&x, &col_scale(&b.rb, &x)), r: b.r }); last = next;
+        }
+    }
+    Ok(out.above(&Scattering::boundary(&last, &flat(bottom)?)))
 }
 
 /// Particular solution for the contrast between the layer with shapes and the plain layer.

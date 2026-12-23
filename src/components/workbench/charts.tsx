@@ -16,6 +16,8 @@ export function format(v: number | null | undefined, digits = 4): string {
   if (v === null || v === undefined || !Number.isFinite(v)) return '–'; const a = Math.abs(v); if (a < 1e-12) return '0';
   return a >= 1e5 || a < 1e-4 ? v.toExponential(2).replace('-', '−').replace('e−', 'e−').replace('e+', 'e') : (a < 1 ? v.toFixed(digits + 1) : v.toPrecision(digits + 1)).replace('-', '−');
 }
+export const download = (name: string, type: string, text: string) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
+const cell = (v: string | number | null | undefined) => v === null || v === undefined ? '' : typeof v === 'string' && /[",\n]/.test(v) ? `"${v.replaceAll('"', '""')}"` : String(v);
 /** Lengths and angles as typed, without padding zeros. */
 export const plain = (v: number) => String(Number(v.toPrecision(5))).replace('-', '−');
 export function niceTicks(a: number, b: number, count: number): number[] {
@@ -25,9 +27,9 @@ const logTicks = (a: number, b: number) => { const lo = Math.ceil(Math.log10(a) 
 const tickLabel = (v: number, log: boolean) => log && (v < 0.01 || v >= 1e5) ? `1e${Math.round(Math.log10(v))}`.replace('-', '−') : String(Number(v.toPrecision(log ? 2 : 6))).replace('-', '−');
 
 export type Series = { name: string; slot: number; points: { x: number; y: number | null }[] };
-export function LineChart({ title, xLabel, yLabel, series, yDomain, xLog = false, yLog = false, line, bands, ticks, height = 280, markers = false, table = true, mark, region }: {
+export function LineChart({ title, xLabel, yLabel, series, yDomain, xLog = false, yLog = false, line, bands, ticks, height = 280, markers = false, table = true, mark, region, rules }: {
   title: string; xLabel: string; yLabel: string; series: Series[]; yDomain?: [number, number]; xLog?: boolean; yLog?: boolean; /** Horizontal reference value. */ line?: { y: number; label: string };
-  /** Shaded y intervals. */ bands?: { from: number; to: number; label: string }[]; /** Named x positions instead of numeric ticks. */ ticks?: [number, string][]; height?: number; markers?: boolean; table?: boolean; /** The present value on the x axis. */ mark?: number; /** Shaded x interval. */ region?: { from: number; to: number; label: string };
+  /** Shaded y intervals. */ bands?: { from: number; to: number; label: string }[]; /** Named x positions instead of numeric ticks. */ ticks?: [number, string][]; height?: number; markers?: boolean; table?: boolean; /** The present value on the x axis. */ mark?: number; /** Shaded x interval. */ region?: { from: number; to: number; label: string; /** Writes the label into the interval. */ inside?: boolean }; /** Vertical lines at borders. */ rules?: number[];
 }) {
   const id = useId(), [ref, width] = useWidth<HTMLDivElement>(), [hover, setHover] = useState<number | null>(null);
   const ok = (p: { x: number; y: number | null }): p is { x: number; y: number } => p.y !== null && Number.isFinite(p.y) && Number.isFinite(p.x) && (!yLog || p.y > 0) && (!xLog || p.x > 0);
@@ -42,13 +44,15 @@ export function LineChart({ title, xLabel, yLabel, series, yDomain, xLog = false
   const grid = [...new Set(xs)].sort((a, b) => a - b); const near = hover === null ? null : grid.reduce((a, b) => Math.abs(X(b) - hover) < Math.abs(X(a) - hover) ? b : a);
   const xt = ticks ?? (xLog ? logTicks(x0, x1) : niceTicks(x0, x1, Math.max(3, Math.floor(w / 110)))).map(v => [v, tickLabel(v, xLog)] as [number, string]);
   const ends = direct ? names.map(s => { const p = [...s.points].reverse().find(ok); return p ? { s, y: Y(p.y) } : null; }).filter(v => v !== null).sort((a, b) => a.y - b.y) : []; ends.forEach((e, i) => { if (i && e.y < ends[i - 1].y + 15) e.y = ends[i - 1].y + 15; });
+  const save = () => { const maps = names.map(s => new Map(series.filter(v => v.name === s.name).flatMap(v => v.points).map(p => [p.x, p.y]))); download(`${title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}.csv`, 'text/csv', [[xLabel, ...names.map(s => s.name)], ...grid.map(x => [x, ...maps.map(v => v.get(x))])].map(r => r.map(cell).join(',')).join('\n') + '\n'); };
   const at = near === null ? [] : names.map(s => ({ s, y: s.points.find(p => p.x === near)?.y ?? null }));
-  return <figure className="wb-chart"><figcaption id={id}>{title}{yLabel && <small>{yLabel}</small>}</figcaption>
+  return <figure className="wb-chart"><figcaption><span id={id}>{title}</span>{yLabel && <small>{yLabel}</small>}<button type="button" className="wb-csv" title="Save the values of this chart" aria-label={`Save “${title}” as CSV`} onClick={save}>CSV</button></figcaption>
     {names.length > 1 && <ul className="wb-legend">{names.map(s => <li key={s.name}><i className={`wb-key wb-slot-${s.slot % 8}`} />{s.name}</li>)}</ul>}
     <div ref={ref} className="wb-chart-area" onPointerMove={e => setHover(e.clientX - e.currentTarget.getBoundingClientRect().left)} onPointerLeave={() => setHover(null)}>
       <svg width={w} height={height} role="img" aria-labelledby={id}>
-        {region && region.to > x0 && region.from < x1 && (() => { const a = X(Math.max(x0, region.from)), b = X(Math.min(x1, region.to)); return <g><rect className="wb-region" x={a} width={b - a} y={m.t} height={height - m.t - m.b} />{a - m.l > 90 ? <text x={a - 8} y={m.t + 16} textAnchor="end">{region.label}</text> : width - m.r - b > 90 && <text x={b + 8} y={m.t + 16}>{region.label}</text>}</g>; })()}
+        {region && region.to > x0 && region.from < x1 && (() => { const a = X(Math.max(x0, region.from)), b = X(Math.min(x1, region.to)); return <g><rect className="wb-region" x={a} width={b - a} y={m.t} height={height - m.t - m.b} />{region.inside && b - a > 8 * region.label.length ? <text className="wb-region-name" x={a + 8} y={m.t + 18}>{region.label}</text> : a - m.l > 90 ? <text className="wb-region-name" x={a - 8} y={m.t + 16} textAnchor="end">{region.label}</text> : width - m.r - b > 90 && <text className="wb-region-name" x={b + 8} y={m.t + 16}>{region.label}</text>}</g>; })()}
         {(yLog ? logTicks(y0, y1) : niceTicks(y0, y1, 5)).map(v => <g key={v}><line className="wb-grid" x1={m.l} x2={w - m.r} y1={Y(v)} y2={Y(v)} /><text x={m.l - 8} y={Y(v) + 4} textAnchor="end">{tickLabel(v, yLog)}</text></g>)}
+        {rules?.map((v, i) => v >= x0 && v <= x1 && <line key={i} className="wb-rule" x1={X(v)} x2={X(v)} y1={m.t} y2={height - m.b} />)}
         {bands?.map(b => <g key={b.from}><rect className="wb-band" x={m.l} width={w - m.l - m.r} y={Y(b.to)} height={Math.max(0, Y(b.from) - Y(b.to))} /><text x={m.l + 8} y={(Y(b.from) + Y(b.to)) / 2 + 4}>{b.label}</text></g>)}
         {xt.map(([v, l], i) => <g key={i}>{ticks && <line className="wb-grid" x1={X(v)} x2={X(v)} y1={m.t} y2={height - m.b} />}<text x={X(v)} y={height - m.b + 18} textAnchor="middle">{l}</text></g>)}
         <line className="wb-axis" x1={m.l} x2={w - m.r} y1={height - m.b} y2={height - m.b} />

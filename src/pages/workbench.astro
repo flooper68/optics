@@ -8,13 +8,10 @@ import Cite from '../components/Cite.astro';
 import MathEquation from '../components/MathEquation.astro';
 import MethodHistory from '../components/MethodHistory.astro';
 import References from '../components/References.astro';
-import { getSource } from '../data/sources';
-import { anchorFor, citeLabel, yearLabel } from '../lib/references';
-import { EXAMPLES, PUBLISHED_GAP } from '../lib/workbench/published';
+import { workbenchCitations } from '../lib/workbench/citations';
 import { METHODS } from '../lib/workbench/methods';
 import '../styles/workbench-page.css';
-const ids = [...new Set([...EXAMPLES.flatMap(e => e.published ? [e.published.source] : []), PUBLISHED_GAP.source])];
-const citations = Object.fromEntries(ids.map(id => { const s = getSource(id); return [id, { label: `${citeLabel(s)}, ${yearLabel(s)}`, href: `/references/#${anchorFor(id)}` }]; }));
+const citations = workbenchCitations();
 const kinds = { grating: 'Gratings', crossed: '2D patterns', finite: 'Single objects' };
 ---
 <Site bare title="Workbench" description="Design an optical structure and its materials, then calculate it with Fourier, finite element, finite difference and scattering methods side by side.">
@@ -40,7 +37,7 @@ const kinds = { grating: 'Gratings', crossed: '2D patterns', finite: 'Single obj
     </div></details>
     <details id="wbp-limits"><summary>Limits</summary><div>
       <ul><li>Materials are isotropic, linear and non-magnetic, without gain.</li><li>Finite elements, boundary elements and the volume integral work on cross-sections only, not on 3D shapes.</li><li>FDTD does not run on single objects.</li><li>2D patterns use at most 9 harmonics on each side per axis, which may not be enough for metals.</li><li>Shapes in 2D patterns must not overlap.</li><li>Guided-mode expansion is not included.</li></ul>
-      <p>The solvers are written in Rust and run as WebAssembly in your browser. Your structure is kept in this browser and is not sent anywhere. The experiment pages use separate solvers.</p>
+      <p>The solvers are written in Rust and run as WebAssembly in your browser. Your structure is kept in this browser and is not sent anywhere. The experiment pages embed this same editor.</p>
     </div></details>
     <MethodHistory collapsed title="Where the methods come from">
       <p>Moharam and Gaylord published rigorous coupled-wave analysis in 1981 <Cite id="moharam-1981-rcwa" />. In 1996, two papers reported much faster convergence for TM light on metal lamellar gratings <Cite id="lalanne-1996-tm-convergence" /><Cite id="granet-1996-tm-lamellar" />, and Li explained it with rules for multiplying truncated Fourier series <Cite id="li-1996-fourier-factorization" />. He then reformulated the method for crossed gratings <Cite id="li-1997-crossed-gratings" />.</p>
