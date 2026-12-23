@@ -462,6 +462,48 @@ export const opticsSources: Source[] = [
     reading: 'arXiv version 2 (2022): test cases and table 1', checked: '2026-12-23',
   },
   {
+    id: 'rozova-2012-vcsel-fem', authors: ['Maria Rozova', 'Jan Pomplun', 'Lin Zschiedrich', 'Frank Schmidt', 'Sven Burger'],
+    title: '3D finite element simulation of optical modes in VCSELs', kind: 'article', year: 2012,
+    venue: 'Proceedings of SPIE 8255, 82550K; arXiv:1111.4393', doi: '10.1117/12.906372', url: 'https://doi.org/10.1117/12.906372', access: 'open',
+    reading: 'arXiv version: device, method and numerical results', checked: '2026-12-23',
+  },
+  {
+    id: 'chung-2015-grating-mirrors', authors: ['Il-Sug Chung'],
+    title: 'Study on differences between high contrast grating reflectors for TM and TE polarizations and their impact on VCSEL designs', kind: 'article', year: 2015,
+    venue: 'Optics Express 23, 16730; arXiv:1506.00161', doi: '10.1364/OE.23.016730', url: 'https://doi.org/10.1364/OE.23.016730', access: 'open',
+    reading: 'arXiv version: designs, spectra and figure 7', checked: '2026-12-23',
+  },
+  {
+    id: 'sturmberg-2014-nanowire-arrays', authors: ['Björn C. P. Sturmberg', 'Kokou B. Dossou', 'Lindsay C. Botten', 'Ara A. Asatryan', 'Christopher G. Poulton', 'Ross C. McPhedran', 'C. Martijn de Sterke'],
+    title: 'Optimizing Photovoltaic Charge Generation of Nanowire Arrays: A Simple Semi-Analytic Approach', kind: 'article', year: 2014,
+    venue: 'ACS Photonics 1(8), 683–689; arXiv:1412.5224', doi: '10.1021/ph500212y', url: 'https://doi.org/10.1021/ph500212y', access: 'open',
+    reading: 'arXiv version: model, optimized arrays and currents; material table of the program EMUstack', checked: '2026-12-23',
+  },
+  {
+    id: 'zhang-2024-biperiodic-modes', authors: ['Nan Zhang', 'Ya Yan Lu'],
+    title: 'An efficient method for calculating resonant modes in biperiodic photonic structures', kind: 'preprint', year: 2024,
+    venue: 'arXiv:2403.04459', url: 'https://arxiv.org/abs/2403.04459', access: 'open',
+    reading: 'Section 6: photonic crystal slab, tables 1 and 2', checked: '2026-12-23',
+  },
+  {
+    id: 'camfr-vcsel-tutorial', authors: ['Peter Bienstman'],
+    title: 'CAMFR manual: VCSEL', kind: 'documentation', year: 2007,
+    venue: 'CAMFR documentation', url: 'https://camfr.sourceforge.net/docs/camfr_12.html', access: 'open',
+    reading: 'Layer list and indices of the COST 268 laser', checked: '2026-12-23',
+  },
+  {
+    id: 'astm-g173-sunlight', authors: ['ASTM International'],
+    title: 'ASTM G173-03 reference spectra derived from SMARTS 2.9.2', kind: 'dataset', year: 2003,
+    venue: 'Table distributed with pvlib', url: 'https://github.com/pvlib/pvlib-python/blob/main/pvlib/data/ASTMG173.csv', access: 'open',
+    reading: 'Global and direct columns, 300 to 1200 nm', checked: '2026-12-23',
+  },
+  {
+    id: 'aspnes-1983-semiconductors', authors: ['D. E. Aspnes', 'A. A. Studna'],
+    title: 'Dielectric functions and optical parameters of Si, Ge, GaP, GaAs, GaSb, InP, InAs, and InSb from 1.5 to 6.0 eV', kind: 'article', year: 1983,
+    venue: 'Physical Review B 27, 985–1009', doi: '10.1103/PhysRevB.27.985', url: 'https://doi.org/10.1103/PhysRevB.27.985', access: 'paywalled',
+    reading: 'InP table as distributed by refractiveindex.info', checked: '2026-12-23',
+  },
+  {
     id: 'bohren-1998-small-particles', authors: ['Craig F. Bohren', 'Donald R. Huffman'],
     title: 'Absorption and Scattering of Light by Small Particles', kind: 'book', year: 1998, edition: '1st ed.',
     venue: 'Wiley', doi: '10.1002/9783527618156', url: 'https://doi.org/10.1002/9783527618156', access: 'library record',

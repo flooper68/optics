@@ -37,6 +37,28 @@ The solvers are also checked against printed results, against each other and aga
 | Glass cube | Same | Finite elements within 1e-3, boundary elements within 2e-2. The paper does not print the area it divides by. The value fits the sphere of equal volume. By the face of the cube it would be 5.43 instead of 4.49. |
 | Band gap of rods | [MPB tutorial](/references/#ref-mpb-scheme-tutorial) | Within 0.7 %. A separate real-space calculation agrees with the value here. |
 
+### Devices
+
+These figures need many calculations each. The tests are in `src/lib/workbench/devices.test.js`.
+
+| Case | Source | Printed | Here |
+| --- | --- | --- | --- |
+| Surface-emitting laser, 6 µm aperture: wavelength | [Rozova et al.](/references/#ref-rozova-2012-vcsel-fem) | 980.587 nm | 980.581 nm |
+| Same: Im ω / Re ω | Same | −2.388 · 10⁻⁵ | −2.387 · 10⁻⁵ |
+| Same: imaginary index at threshold | Same | about 0.011 | 0.0112 |
+| Grating mirror, TM: light lost with no air gap, and at 0.75 µm | [Chung](/references/#ref-chung-2015-grating-mirrors), read from figure 7 | −21 and −42 dB | −20.9 and −42.0 dB |
+| Grating mirror, TE: light lost with no air gap, and at 1.3 µm | Same | −10 and −41 dB | −9.6 and −41.7 dB |
+| Photonic crystal slab: frequency of a resonance | [Zhang and Lu](/references/#ref-zhang-2024-biperiodic-modes), tables 1 and 2 | 0.69237 | 0.6924 to 0.6926 |
+| Same: half width | Same | 3.539 · 10⁻⁴ | 3.54 to 3.56 · 10⁻⁴ |
+| Nanowire solar cell, 2.33 µm high: current | [Sturmberg et al.](/references/#ref-sturmberg-2014-nanowire-arrays) | 29.2 mA/cm² | 29.1 to 29.2 mA/cm² |
+| Same, 4 µm high, period 400 nm | Same | 29.9 mA/cm² | 29.8 to 29.9 mA/cm² |
+
+Three things were not printed and had to be worked out:
+
+- **The oxide layer of the laser.** Its place is given only in words. Position 2 of the [layer list](/references/#ref-camfr-vcsel-tutorial) fits. The cavity thickness, 136.49 nm, comes from a position printed elsewhere, because the listed value gives a wavelength 0.3 nm shorter.
+- **The spectrum of the solar cell.** The paper says AM1.5. Its program reads the spectrum of direct sunlight, and only that one fits. With whole-sky light the first current is 32.8 mA/cm².
+- **The index of indium phosphide near its band edge.** The [published table](/references/#ref-aspnes-1983-semiconductors) ends at 827 nm. The last three points come from the program of the authors.
+
 The table gives the closest method. The Published tab shows the others too. On the checkerboard, the pyramids and the holes, 5 to 7 of the 3D methods are tested against the printed values, and the largest difference is 0.007.
 
 For 3D objects, the tests also compare:

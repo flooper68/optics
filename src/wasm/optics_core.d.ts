@@ -2,12 +2,13 @@
 /* eslint-disable */
 export function repeat(request: string): string;
 export function causality(request: string): string;
+export function index(request: string): string;
 export function bands(request: string): string;
 export function coherence(request: string): string;
 export function stack(request: string): string;
 export function solve(request: string): Solution;
 export function volume(request: string): Solution;
-export function index(request: string): string;
+export function cavity(request: string): string;
 export class Solution {
   private constructor();
   free(): void;
@@ -23,6 +24,7 @@ export interface InitOutput {
   readonly __wbg_solution_free: (a: number, b: number) => void;
   readonly bands: (a: number, b: number) => [number, number];
   readonly causality: (a: number, b: number) => [number, number];
+  readonly cavity: (a: number, b: number) => [number, number];
   readonly coherence: (a: number, b: number) => [number, number];
   readonly index: (a: number, b: number) => [number, number];
   readonly repeat: (a: number, b: number) => [number, number];
