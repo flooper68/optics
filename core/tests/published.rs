@@ -45,7 +45,7 @@ fn x(s: &Scene, rule: Rule, harmonics: usize, slices: usize) -> Outcome { solve_
 #[test] fn pyramid() {
     let s = sc(json!({"kind":"crossed","period":1500,"periodY":1000,"superstrate":"a","substrate":"g","wavelength":1533,"theta":30,"phi":45,"psi":0,"materials":mats(),"layers":[{"thickness":250,"material":"a","shapes":[{"material":"g","profile":"trapezoid","width":1500,"topWidth":0,"depth":1000,"topDepth":0}]}]}));
     let o = x(&s, Rule::Normal, 4, 12); near("pyramid R(0,0)", r(&o, 0), 0.01938, 2e-4); near("pyramid R(−1,0)", r(&o, -1), 0.00251, 1e-4); near("pyramid T(0,0)", t(&o, 0, 0), 0.96447, 6e-4); near("pyramid T(0,−1)", t(&o, 0, -1), 0.00692, 3e-4); near("pyramid T(1,0)", t(&o, 1, 0), 0.00290, 3e-4);
-    let o = fdtd3::solve(&s, &Settings { resolution: 18.0, padding: 0.3, ..Default::default() }, None).unwrap(); near("pyramid R(0,0), 3D time domain", r(&o, 0), 0.01938, 1e-3); near("pyramid T(0,0), 3D time domain", t(&o, 0, 0), 0.96447, 0.015);
+    let o = fdtd3::solve(&s, &Settings { resolution: 18.0, padding: 0.3, ..Default::default() }, None, None).unwrap(); near("pyramid R(0,0), 3D time domain", r(&o, 0), 0.01938, 1e-3); near("pyramid T(0,0), 3D time domain", t(&o, 0, 0), 0.96447, 0.015);
 }
 /// Demésy et al., table 5.7. The chapter does not print period, hole diameter and thickness; 1000, 500 and 50 nm are assumed.
 #[test] fn lossy_holes() {

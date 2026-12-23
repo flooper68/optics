@@ -432,6 +432,42 @@ export const opticsSources: Source[] = [
     reading: 'Crossref bibliographic record only', checked: '2026-12-22',
   },
   {
+    id: 'park-2026-mode-free-rcwa', authors: ['Hyoseok Park', 'Yeonsang Park'],
+    title: 'Mode-Free Rigorous Coupled-Wave Analysis with Fast and Accurate Gradients for Inverse Design', kind: 'preprint', year: 2026,
+    venue: 'arXiv:2611.30305', url: 'https://arxiv.org/abs/2611.30305', access: 'open',
+    reading: 'arXiv version: abstract and the propagation of a layer without its modes', checked: '2026-12-23',
+  },
+  {
+    id: 'edee-2018-polynomial-modal', authors: ['K. Edee', 'J.-P. Plumey', 'A. Moreau', 'B. Guizal'],
+    title: 'Matched coordinates in the framework of polynomial modal methods for complex metasurface modeling', kind: 'article', year: 2018,
+    venue: 'Journal of the Optical Society of America A 35(4), 608', doi: '10.1364/JOSAA.35.000608', url: 'https://doi.org/10.1364/JOSAA.35.000608', access: 'library record',
+    reading: 'Crossref bibliographic record only', checked: '2026-12-23',
+  },
+  {
+    id: 'rao-1982-rwg', authors: ['S. Rao', 'D. Wilton', 'A. Glisson'],
+    title: 'Electromagnetic scattering by surfaces of arbitrary shape', kind: 'article', year: 1982,
+    venue: 'IEEE Transactions on Antennas and Propagation 30(3), 409–418', doi: '10.1109/TAP.1982.1142818', url: 'https://doi.org/10.1109/TAP.1982.1142818', access: 'library record',
+    reading: 'Crossref bibliographic record only', checked: '2026-12-23',
+  },
+  {
+    id: 'vico-2016-truncated-kernels', authors: ['Felipe Vico', 'Leslie Greengard', 'Miguel Ferrando'],
+    title: 'Fast convolution with free-space Green’s functions', kind: 'article', year: 2016,
+    venue: 'Journal of Computational Physics 323, 191–203; arXiv:1604.03155', doi: '10.1016/j.jcp.2016.07.028', url: 'https://doi.org/10.1016/j.jcp.2016.07.028', access: 'open',
+    reading: 'Crossref and arXiv bibliographic records only', checked: '2026-12-23',
+  },
+  {
+    id: 'yurkin-2006-dda-convergence', authors: ['Maxim A. Yurkin', 'Valeri P. Maltsev', 'Alfons G. Hoekstra'],
+    title: 'Convergence of the discrete dipole approximation. I. Theoretical analysis', kind: 'article', year: 2006,
+    venue: 'Journal of the Optical Society of America A 23(10), 2578–2591; arXiv:0704.0033', doi: '10.1364/JOSAA.23.002578', url: 'https://doi.org/10.1364/JOSAA.23.002578', access: 'open',
+    reading: 'arXiv version 2 (2022): test cases and table 1', checked: '2026-12-23',
+  },
+  {
+    id: 'bohren-1998-small-particles', authors: ['Craig F. Bohren', 'Donald R. Huffman'],
+    title: 'Absorption and Scattering of Light by Small Particles', kind: 'book', year: 1998, edition: '1st ed.',
+    venue: 'Wiley', doi: '10.1002/9783527618156', url: 'https://doi.org/10.1002/9783527618156', access: 'library record',
+    reading: 'Crossref bibliographic record only', checked: '2026-12-23',
+  },
+  {
     id: 'demesy-2013-fem-chapter', authors: ['Guillaume Demésy', 'Frédéric Zolla', 'André Nicolet', 'Benjamin Vial'],
     title: 'Finite Element Method', kind: 'chapter', year: 2013,
     venue: 'Chapter 5 in Gratings: Theory and Numeric Applications, ed. E. Popov; arXiv:1302.1032', url: 'https://arxiv.org/abs/1302.1032', access: 'open',

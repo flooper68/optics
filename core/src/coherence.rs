@@ -22,7 +22,7 @@ pub fn solve(q: &Request) -> Result<Reply, String> {
     let thick = q.scene.layers.get(q.layer).filter(|l| l.thickness > 0.0).ok_or("Choose a layer that has a thickness.")?;
     if !thick.shapes.is_empty() { return Err("The thick layer must be uniform, without shapes.".into()); }
     if !(q.spread >= 0.0 && 3.0 * q.spread < thick.thickness) { return Err("The layer must be thicker than three times its spread.".into()); }
-    let at = q.scene.layers[..q.layer].iter().filter(|l| l.thickness > 0.0).count(); let e = sc.layers[at].eps; let height = sc.layers[at].h;
+    let top = q.scene.layers[..q.layer].iter().map(|l| l.thickness).sum::<f64>() * sc.k0; let at = sc.layers.iter().position(|l| (l.z0 - top).abs() < 1e-6 * (1.0 + top)).ok_or("Choose a layer that has a thickness.")?; let e = sc.layers[at].eps; let height = sc.layers[at].h;
     if e.re <= 0.0 || e.im > 1e-3 * e.re { return Err("The thick layer must be transparent. In an absorbing layer reflected and transmitted light cannot be separated this way.".into()); }
     let n = 2 * q.settings.harmonics + 1; let mid = q.settings.harmonics; let kx: Vec<f64> = (0..n).map(|j| sc.alpha() + 2.0 * PI / sc.px * (j as f64 - mid as f64)).collect();
     if [sc.sup, e, sc.sub].iter().any(|m| kx.iter().any(|k| (m - k * k).norm() < 1e-10)) { return Err("An order leaves exactly along the surface. Change the wavelength or the angle slightly.".into()); }
