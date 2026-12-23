@@ -1,0 +1,17 @@
+---
+import Workbench from './workbench/Workbench';
+import { workbenchCitations } from '../lib/workbench/citations';
+import { EXPERIMENTS } from '../lib/workbench/experiments';
+/** The whole workbench inside an experiment page, opened with the examples of that experiment. */
+interface Props { experiment: string }
+const setup = EXPERIMENTS[Astro.props.experiment]?.(); if (!setup?.examples.length) throw new Error(`No editor setup for “${Astro.props.experiment}”.`);
+---
+<section class="workbench-embed" id="editor" aria-label="Editor">
+  <Workbench client:visible={{ rootMargin: '400px' }} citations={workbenchCitations()} setup={setup} />
+  <noscript><p>Enable JavaScript to run the editor.</p></noscript>
+</section>
+<style is:global>
+  .workbench-embed { position: relative; left: 50%; width: min(1560px, calc(100vw - 32px)); margin: 32px 0 40px; translate: -50% 0; scroll-margin-top: 72px; }
+  .workbench-embed:has([data-full]) { translate: none; left: 0; }
+  @media (max-width: 760px) { .workbench-embed { width: 100vw; } }
+</style>

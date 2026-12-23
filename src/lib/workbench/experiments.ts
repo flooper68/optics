@@ -1,0 +1,117 @@
+/** What the editor opens with on each experiment page. */
+import { constant, air, layer, shape, type Doc, type Layer, type Material, type Selection, type Structure } from './model';
+import { runsOf } from './published';
+import type { SweepRange } from './sweep';
+import library from '../../data/optics-material-library.json';
+import tables from '../rcwa-material-data.json';
+
+/** How an editor starts: which workspace, panel and range come first. */
+export type Opening = {
+  space?: 'design' | 'compare' | 'materials'; tab?: 'agree' | 'orders' | 'converge' | 'bands' | 'published' | 'depth' | 'matrices' | 'coherence'; sweep?: SweepRange; quantity?: string; show?: 'structure' | 're' | 'abs' | 'diff'; select?: Selection; view?: { zoom: number; x: number; z: number };
+  look?: Partial<{ show: 'index' | 'epsilon' | 'causality'; axis: 'wavelength' | 'energy'; against: string; from: number; to: number; window: [number, number]; intervals: number; tails: number | null }>;
+};
+export type PageExample = Opening & { id: string; title: string; doc: Doc };
+export type Setup = { examples: PageExample[] };
+
+const n = (id: string, name: string, value: number, k = 0, color = 0): Material => constant(id, `${name}, n = ${Number(value.toFixed(3))}${k ? ` + ${k}i` : ''}`, value, k, color);
+const glass = n('glass', 'Glass', 1.5), film = n('film', 'Film', 1.5, 0, 2);
+/** Two quick exact methods and one on a mesh. */
+const FLAT = ['li', 'eme', 'fem'], RULED = ['li', 'laurent', 'fem'], CROSSED = ['li', 'normal', 'laurent'];
+const doc = (structure: Structure, runs: string[]): Doc => ({ version: 1, structure, runs: runsOf(runs), reference: runs[0] });
+// A flat stack has no period of its own. A short one keeps empty diffraction orders out of the lists.
+const flat = (name: string, layers: Layer[], materials: Material[], extra: Partial<Structure> = {}) => doc({ name, kind: 'grating', period: 200, periodY: 200, latticeAngle: 90, phi: 0, psi: 0, wavelength: 550, theta: 30, polarization: 'TE', superstrate: 'air', substrate: 'air', layers, materials: [air, ...materials], ...extra }, FLAT);
+const waves = (from: number, to: number, step: number): SweepRange => ({ param: 'wavelength', from, to, step }), angles: SweepRange = { param: 'theta', from: 0, to: 88, step: 1 }, visible = waves(400, 900, 5);
+const pairs = (count: number, a: [string, number], b: [string, number]) => Array.from({ length: count }, () => [layer(a[1], a[0]), layer(b[1], b[0])]).flat();
+const first = (d: Doc): Selection => ({ type: 'layer', layer: d.structure.layers[0].id });
+const quarter = (index: number, w = 550) => Number((w / 4 / index).toFixed(3));
+
+const coating = n('film', 'Coating', Math.sqrt(1.5), 0, 2), high = n('high', 'High index', 2.3, 0, 4), low = n('low', 'Low index', 1.5, 0, 2);
+const slab = () => flat('Free-standing film', [layer(250, 'film')], [film]), coated = () => flat('Antireflection coating', [layer(quarter(Math.sqrt(1.5)), 'film')], [coating, glass], { substrate: 'glass' }), same = () => flat('Film like its substrate', [layer(250, 'film')], [film, glass], { substrate: 'glass' });
+const mirror = (name: string, h: Material, a: number, b: number) => flat(name, pairs(6, ['high', a], ['low', b]), [h, low, glass], { substrate: 'glass' });
+const cavity = (name: string, above: number, below: number) => flat(name, [...pairs(above, ['high', quarter(2.3)], ['low', quarter(1.5)]), layer(275, 'air'), ...pairs(below, ['low', quarter(1.5)], ['high', quarter(2.3)])], [high, low], { theta: 20 });
+
+/** A layer of one material on glass, with that material open in the materials workspace. */
+const sample = (name: string, m: Material, thickness = 100, extra: Partial<Structure> = {}) => flat(name, [layer(thickness, m.id)], [m, glass], { substrate: 'glass', theta: 0, ...extra });
+const model = (id: string, name: string, terms: { strength: number; omega0: number; gamma: number }[], epsilonInfinity = 1): Material => ({ id, name, color: '#8d6f8a', model: { kind: 'oscillator', epsilonInfinity, terms } });
+const bound = { strength: 9, omega0: 3, gamma: 0.3 }, free = { strength: 9, omega0: 0, gamma: 0.3 };
+type Entry = { id: string; name: string; model: Material['model']; validity: { wavelengthMinNm: number; wavelengthMaxNm: number } };
+const measured = (id: string, color: string): Material => { const m = (library as unknown as Entry[]).find(v => v.id === id)!; return { id: 'sample', name: m.name.replace(' · ', ', '), color, model: m.model, library: m.id, range: [m.validity.wavelengthMinNm, m.validity.wavelengthMaxNm] }; };
+const open = (material = 'sample'): Pick<Opening, 'space' | 'select'> => ({ space: 'materials', select: { type: 'material', material } });
+
+const grating = (name: string, ridge: Material, extra: Partial<Structure> = {}, height = 250, fill = 0.5) => { const period = extra.period ?? 700; return doc({ name, kind: 'grating', period, periodY: period, latticeAngle: 90, phi: 0, psi: 0, wavelength: 633, theta: 0, polarization: 'TE', superstrate: 'air', substrate: 'glass', layers: [layer(height, 'air', [shape(ridge.id, period * fill)])], materials: [air, ridge, glass], ...extra }, RULED); };
+const pillars = (name: string, extra: Partial<Structure> = {}, plan: 'rectangle' | 'ellipse' = 'rectangle', x = 350, y = 350) => doc({ name, kind: 'crossed', period: 700, periodY: 700, latticeAngle: 90, phi: 0, psi: 90, wavelength: 633, theta: 0, polarization: 'TE', superstrate: 'air', substrate: 'glass', layers: [layer(220, 'air', [shape('pillar', x, { depth: y, topDepth: y, plan })])], materials: [air, n('pillar', 'Pillar', 2, 0, 4), glass], ...extra }, CROSSED);
+
+type Rows = { rows: [number, number, number][] };
+/** A table of complex permittivity from the thesis, as n and k. */
+function thesis(id: string, table: keyof typeof tables, name: string, color: string): Material {
+  const samples = (tables[table] as unknown as Rows).rows.map(([w, re, im]): [number, number, number] => { const m = Math.hypot(re, im); return [w, Number(Math.sqrt((m + re) / 2).toPrecision(8)), Number(Math.sqrt(Math.max(0, m - re) / 2).toPrecision(8))]; });
+  return { id, name, color, model: { kind: 'tabulated-nk', samples }, range: [samples[0][0], samples.at(-1)![0]] };
+}
+function relief(name: string, wavelength: number, spacer: number, coat = 0): Doc {
+  const period = Number((1e6 / 740).toFixed(4)), ridge = () => [shape('polymer', period / 2)];
+  const top = coat ? [layer(coat, 'air', [shape('coat', period / 2)]), layer(530 - coat, 'air', ridge()), layer(coat, 'coat', ridge())] : [layer(530, 'air', ridge())];
+  return doc({ name, kind: 'grating', period, periodY: period, latticeAngle: 90, phi: 0, psi: 0, wavelength, theta: 6, polarization: 'TE', superstrate: 'air', substrate: 'air', layers: [...top, layer(spacer, 'polymer')], materials: [air, thesis('polymer', 'CCL_grid_substrate', 'Polymer foil', '#6f8f72'), ...(coat ? [thesis('coat', 'CCL_grid_coating', 'Coating', '#a07860')] : [])] }, ['li', 'laurent']);
+}
+
+export const EXPERIMENTS: Record<string, () => Setup> = {
+  interface: () => {
+    const plain = (name: string, extra: Partial<Structure>) => flat(name, [], [glass], { substrate: 'glass', ...extra }), light = { type: 'source' } as const;
+    return { examples: [
+      { id: 'air-glass', title: 'Air to glass, 45°', doc: plain('Air to glass', { theta: 45 }), sweep: angles, select: light },
+      { id: 'brewster', title: 'Brewster angle', doc: plain('Brewster angle', { theta: Number((Math.atan(1.5) * 180 / Math.PI).toFixed(3)), polarization: 'TM' }), sweep: angles, select: light },
+      { id: 'total', title: 'Total internal reflection', doc: plain('Total internal reflection', { theta: 60, superstrate: 'glass', substrate: 'air' }), sweep: angles, tab: 'matrices', select: light },
+    ] };
+  },
+  'thin-film': () => ({ examples: [
+    { id: 'slab', title: 'Free-standing film', doc: slab(), sweep: visible, tab: 'depth' },
+    { id: 'coating', title: 'Antireflection coating', doc: coated(), sweep: visible, tab: 'agree' },
+    { id: 'same', title: 'Film like its substrate', doc: same(), sweep: visible, tab: 'agree' },
+  ] }),
+  'matrix-methods': () => { const thick = flat('Thick absorbing film', [layer(20000, 'film')], [n('film', 'Metal-like film', 0.3, 6, 6), glass], { substrate: 'glass', period: 2000 }); return { examples: [
+    { id: 'same', title: 'Film like its substrate', doc: same(), sweep: visible, tab: 'matrices' },
+    { id: 'coating', title: 'Antireflection coating', doc: coated(), sweep: visible, tab: 'matrices' },
+    { id: 'thick', title: 'Thick absorbing film', doc: { ...thick, runs: runsOf(['li', 'eme']) }, sweep: visible, tab: 'matrices' },
+  ] }; },
+  'layer-stack': () => { const gold = { ...measured('Au-Johnson', '#B08D3E'), id: 'gold' }, stack = (name: string, layers: Layer[]) => flat(name, layers, [film, gold, { ...measured('TiO2-Zhukovsky', '#8A7A5C'), id: 'tio2' }]), a = stack('One film', [layer(250, 'film')]), b = stack('Film on gold', [layer(250, 'film'), layer(20, 'gold')]), c = stack('Gold on film', [layer(20, 'gold'), layer(250, 'film')]); return { examples: [
+    { id: 'one', title: 'One film', doc: a, sweep: visible, tab: 'agree', select: first(a) },
+    { id: 'gold-below', title: 'Gold below the film', doc: b, sweep: visible, tab: 'depth', quantity: 'A' },
+    { id: 'gold-above', title: 'Gold above the film', doc: c, sweep: visible, tab: 'depth', quantity: 'A' },
+  ] }; },
+  'bragg-mirrors': () => { const a = mirror('High-contrast mirror', high, quarter(2.3), quarter(1.5)), b = mirror('Low-contrast mirror', n('high', 'High index', 1.7, 0, 4), quarter(1.7), quarter(1.5)), c = mirror('Detuned pair', high, 60, 130), d = flat('Mirror with the low index first', pairs(6, ['low', quarter(1.5)], ['high', quarter(2.3)]), [high, low, glass], { substrate: 'glass' }); return { examples: [
+    { id: 'high', title: 'High contrast', doc: a, sweep: visible, tab: 'bands', select: first(a) }, { id: 'low', title: 'Low contrast', doc: b, sweep: visible, tab: 'bands', select: first(b) }, { id: 'detuned', title: 'Detuned pair', doc: c, sweep: visible, tab: 'bands', select: first(c) },
+    { id: 'reversed', title: 'Low index first', doc: d, sweep: visible, tab: 'bands', select: first(d) },
+  ] }; },
+  cavities: () => { const fine = waves(525, 575, 0.25); return { examples: [
+    { id: 'defect', title: 'Cavity between two mirrors', doc: cavity('Bragg cavity', 5, 5), sweep: fine, tab: 'depth', quantity: 'T', show: 'abs' },
+    { id: 'slab', title: 'Bare slab', doc: flat('Bare slab', [layer(Number((550 / 3).toFixed(3)), 'film')], [film], { theta: 20 }), sweep: visible, tab: 'depth', quantity: 'T', show: 'abs' },
+    { id: 'uneven', title: 'Unequal mirrors', doc: cavity('Cavity with unequal mirrors', 5, 3), sweep: fine, tab: 'depth', quantity: 'T', show: 'abs' },
+  ] }; },
+  'material-models': () => ({ examples: [
+    { id: 'bound', title: 'Bound electrons (Lorentz)', doc: sample('Lorentz film', model('sample', 'Bound electrons', [bound])), ...open(), look: { show: 'epsilon', axis: 'energy' } },
+    { id: 'free', title: 'Free electrons (Drude)', doc: sample('Drude film', model('sample', 'Free electrons', [free])), ...open(), look: { show: 'epsilon', axis: 'energy' } },
+  ] }),
+  'material-builder': () => { const own = (id: string, title: string, terms: (typeof bound)[], background = 1, look: Opening['look'] = {}): PageExample => ({ id, title, doc: sample('Film of the model', model('sample', 'My material', terms, background), 250, { theta: 30 }), ...open(), look: { show: 'epsilon', axis: 'energy', ...look }, sweep: visible }); return { examples: [
+    own('one', 'One resonance', [bound]), own('two', 'Resonance and free electrons', [bound, { strength: 2, omega0: 0, gamma: 0.1 }]),
+    own('silica', 'A stand-in for silica', [{ strength: 0.572, omega0: 3.949, gamma: 0.00658 }], 2.07, { show: 'index', axis: 'wavelength', against: 'SiO2-Malitson', from: 350, to: 1700 }),
+  ] }; },
+  'material-library': () => ({ examples: ([['SiO2-Malitson', 'Fused silica', '#8A7A5C'], ['Si-Green-2008', 'Silicon', '#7D8A94'], ['Au-Johnson', 'Gold', '#B08D3E'], ['Ag-Johnson', 'Silver', '#9AA3AB'], ['Al-Rakic', 'Aluminium', '#9AA3AB'], ['TiO2-Zhukovsky', 'Titanium dioxide', '#6F8F72']] as const).map(([id, title, color]) => ({ id, title, doc: sample(`${title} film`, measured(id, color)), ...open(), look: { show: 'index' as const, axis: 'wavelength' as const } })) }),
+  'kramers-kronig': () => { const at = (id: string, title: string, look: Opening['look']): PageExample => ({ id, title, doc: sample('Lorentz film', model('sample', 'Known oscillator', [bound])), ...open(), look: { show: 'causality', intervals: 512, tails: null, ...look } }); return { examples: [
+    at('wide', 'Wide window', { window: [0.1, 8] }), at('narrow', 'Window around the resonance', { window: [2, 4] }), at('tails', 'Narrow window with tails', { window: [2, 4], tails: 1 }), at('coarse', 'Too few intervals', { window: [0.1, 8], intervals: 64 }),
+    { id: 'gold', title: 'Measured gold', doc: sample('Gold film', measured('Au-Johnson', '#B08D3E')), ...open(), look: { show: 'causality', intervals: 2048, tails: null } },
+  ] }; },
+  rcwa: () => { const ridge = n('ridge', 'Ridge', 2, 0, 4), many = grating('Several orders', ridge, { period: 1400, wavelength: 550 }, 400, 0.35), film18 = n('ridge', 'Ridge', 1.8, 0, 4), uniform = grating('Grating that is a film', film18, {}, 200); uniform.structure.layers[0].material = 'ridge'; const gold = { ...measured('Au-Johnson', '#B08D3E'), id: 'ridge' }; return { examples: [
+    { id: 'dielectric', title: 'Dielectric grating', doc: grating('Dielectric grating', ridge), sweep: waves(500, 900, 5), tab: 'orders' },
+    { id: 'orders', title: 'Several orders', doc: many, sweep: waves(450, 650, 2.5), tab: 'orders' },
+    { id: 'gold', title: 'Gold ridges in TM', doc: grating('Gold ridges', gold, { polarization: 'TM' }, 100), sweep: waves(500, 900, 5), tab: 'converge' },
+    { id: 'uniform', title: 'Ridge like its gap', doc: uniform, sweep: waves(500, 900, 5), tab: 'agree' },
+  ] }; },
+  'rcwa-2d': () => ({ examples: [
+    { id: 'pillars', title: 'Square pillars', doc: pillars('Square pillars'), tab: 'orders', sweep: waves(600, 760, 10) },
+    { id: 'discs', title: 'Round pillars', doc: pillars('Round pillars', {}, 'ellipse', 400, 400), tab: 'orders', sweep: waves(600, 760, 10) },
+    { id: 'array', title: 'Rectangular array, tilted light', doc: pillars('Rectangular array', { period: 850, periodY: 580, theta: 20, phi: 35, psi: 0 }, 'rectangle', 297.5, 377), tab: 'orders', sweep: waves(600, 760, 10) },
+    { id: 'film', title: 'Pillars that touch', doc: pillars('Pillars that touch', {}, 'rectangle', 700, 700), tab: 'agree', sweep: waves(600, 760, 10) },
+  ] }),
+  'rcwa-incoherent': () => { const near = waves(620, 646, 0.2), top = { show: 'structure' as const, view: { zoom: 16, x: 0, z: -25100 } }; return { examples: [
+    { id: 'foil', title: 'Relief on a 50 µm foil', doc: relief('Relief on a foil', 633, 50000), sweep: near, tab: 'coherence', ...top }, { id: 'coated', title: 'Coated relief', doc: relief('Coated relief on a foil', 633, 50000, 20), sweep: near, tab: 'coherence', ...top }, { id: 'thin', title: 'Relief on a 2 µm film', doc: relief('Relief on a film', 633, 2000), sweep: waves(560, 700, 1), tab: 'coherence' },
+  ] }; },
+};

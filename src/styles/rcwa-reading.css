@@ -1,0 +1,11 @@
+/* Method notes under the grating editors. */
+.rcwa-reading { margin: 3rem 0; }
+.rcwa-reading h2 { font-size: 1.5rem; font-weight: 600; margin-bottom: 1.25rem; }
+.rcwa-reading details { border-top: 1px solid color-mix(in srgb, var(--color-text-secondary) 25%, transparent); padding: 1rem 0; }
+.rcwa-reading summary { cursor: pointer; font-weight: 500; }
+.rcwa-reading details > div { margin-top: 1rem; color: var(--color-text-secondary); line-height: 1.8; font-size: .9rem; }
+.rcwa-reading p { margin: .8rem 0; }
+.rcwa-reading a { color: var(--color-accent); text-decoration: underline; text-underline-offset: 3px; }
+.rcwa-reading pre { padding: 1.25rem; border-radius: 8px; overflow: auto; max-height: 600px; font-size: .75rem; }
+.rcwa-reading > p { max-width: 75ch; color: var(--color-text-secondary); line-height: 1.8; }
+.rcwa-reading strong { color: var(--color-text-primary); font-weight: 600; }

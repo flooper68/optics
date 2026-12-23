@@ -1,5 +1,8 @@
 # Scientific solver UX and writing conventions
 
+> These notes describe the earlier editors in `src/components/optics/` and `src/components/RCWA*`. The experiment pages now embed the
+> workbench (`src/components/WorkbenchEmbed.astro`), and no page uses the code below.
+
 Interaction, results and writing rules shared by the experiment pages. Follow them when
 you change a page or add one.
 

@@ -27,6 +27,20 @@ export type Outcome = {
   scattering: { scattering: number; absorption: number; extinction: number; up: [number, number][]; down: [number, number][] } | null; unknowns: number; notes: string[]; field: FieldInfo | null;
 };
 export type Bands = { distance: number[]; ticks: [number, string][]; tm: number[][]; te: number[][]; unknowns: number };
+/** A complex number as the core writes it. */
+export type Complex = [number, number];
+export type Matrix = [Complex, Complex, Complex, Complex];
+/** Flat layers in detail. Amplitudes are tangential electric fields. */
+export type Stack = {
+  steps: { layer: number | null; interface: number | null; transfer: Matrix | null; scattering: Matrix }[]; product: Matrix | null; largest: number; direct: [Complex, Complex] | null; r: Complex; t: Complex; reflected: number; transmitted: number;
+  /** Depth in nm, and |E|² relative to the incident wave. */ depth: [number, number][]; parts: { layer: number; top: number; bottom: number; absorbed: number; phase: number }[];
+};
+/** Bands of a repeated group: phase in units of π and loss of amplitude, both per repeat. */
+export type Repeated = { period: number; phase: (number | null)[]; decay: (number | null)[]; gaps: { from: number; to: number; open: [boolean, boolean] }[]; lossy: boolean };
+/** Every triple holds the coherent, the averaged and the incoherent value. */
+type Triple = [number, number, number];
+export type Coherence = { reflected: Triple; transmitted: Triple; orders: { m: number; r: Triple; t: Triple }[]; thicknesses: number; notes: string[] };
+export type Causality = { energy: number[]; real: number[]; loss: number[]; rebuilt: number[]; worst: [number, number]; change: number; background: number };
 export type FieldRequest = { nx: number; nz: number; above: number; below: number; y: number; component: number };
 
 let counter = 0;
@@ -55,6 +69,11 @@ export function toScene(s: Structure) {
   };
 }
 export type Scene = ReturnType<typeof toScene>;
+
+/** Only flat layers: nothing is diffracted. */
+export const isFlat = (s: Structure) => s.kind === 'grating' && s.layers.every(l => !l.shapes.length);
+/** Photon energy in eV times the wavelength in nm. */
+export const EV_NM = 1239.841984;
 
 /** Problems worth stopping for, in the user's terms. The core repeats the checks that protect it. */
 export function problems(s: Structure): string[] {

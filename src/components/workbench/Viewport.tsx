@@ -1,6 +1,6 @@
 /** The drawing area: field, outlines, tools and handles in one coordinate system. */
 import { useEffect, useMemo, useRef, useState, type PointerEvent as Pointer, type RefObject } from 'react';
-import { pick, signed, type Outcome, type Selection, type Shape, type Structure } from '../../lib/workbench/model';
+import { isFlat, pick, signed, type Outcome, type Selection, type Shape, type Structure } from '../../lib/workbench/model';
 import { addShape, drawShape, findShape, handles, insertLayer, placed, resize, sections, shapeName, totalHeight, updateLayer, updateShape, type Edited, type Handle, type ShapeTool } from '../../lib/workbench/edit';
 import { FIT, frame, limitView, paint, readAt, rulerMarks, zoomAt, type FieldPart, type Frame, type Picture, type View } from '../../lib/workbench/view';
 import { gap } from '../../lib/workbench/sweep';
@@ -30,7 +30,7 @@ const colorOf = (s: Structure, id: string) => s.materials.find(m => m.id === id)
 const nameOf = (s: Structure, id: string) => s.materials.find(m => m.id === id)?.name ?? 'no material';
 const same = (a?: Picture, b?: Picture) => a && b && a.data.length === b.data.length && a.info.nx === b.info.nx ? b : undefined;
 const inside = (p: [number, number][], x: number, z: number) => { let on = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > z) !== (p[j][1] > z) && x < (p[j][0] - p[i][0]) * (z - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) on = !on; return on; };
-const repeats = (s: Structure, f: Frame, x0 = -s.period / 2) => s.kind === 'finite' ? [0, 0] as const : [Math.max(-8, Math.floor((f.toX(0) - x0) / s.period)), Math.min(8, Math.ceil((f.toX(f.w) - x0) / s.period) - 1)] as const;
+const repeats = (s: Structure, f: Frame, x0 = -s.period / 2) => s.kind === 'finite' ? [0, 0] as const : [Math.max(-90, Math.floor((f.toX(0) - x0) / s.period)), Math.min(90, Math.ceil((f.toX(f.w) - x0) / s.period) - 1)] as const;
 const range = (a: number, b: number) => Array.from({ length: Math.max(0, b - a + 1) }, (_, i) => a + i);
 /** What is at a point in nm: a shape, a layer or an outer medium. */
 function hit(s: Structure, x: number, z: number, y: number): Selection {
@@ -49,7 +49,7 @@ function Drawing({ s, f, filled, lines, hidden, y, selection }: { s: Structure; 
   return <g>{filled && <><rect width={f.w} height={Math.max(0, f.Z(0))} fill={colorOf(s, s.superstrate)} /><rect y={f.Z(total)} width={f.w} height={Math.max(0, f.h - f.Z(total))} fill={colorOf(s, s.substrate)} /></>}
     {placed(s).map(({ layer: l, top }) => <g key={l.id}>{filled && <rect y={f.Z(top)} width={f.w} height={l.thickness * f.scale} fill={colorOf(s, l.material)} />}{lines && <path className="wb-edge" d={`M0 ${f.Z(top)}H${f.w}M0 ${f.Z(top + l.thickness)}H${f.w}`} />}
       {l.shapes.map(q => hidden[q.id] ? null : sections(s, q, l.thickness, y).map((o, i) => (s.kind === 'finite' ? [0] : range(from - 1, to + 1)).map(c => <polygon key={`${q.id}${i}${c}`} className={lines ? 'wb-outline' : undefined} data-on={active === q.id && !c ? '' : undefined} fill={filled ? colorOf(s, q.material) : 'none'} points={o.map(p => `${f.X(p[0] + c * s.period).toFixed(1)},${f.Z(top + p[1]).toFixed(1)}`).join(' ')} />)))}</g>)}
-    {!hidden.cell && (s.kind === 'finite' ? <rect className="wb-cell" x={f.X(-s.period / 2)} y="1" width={s.period * f.scale} height={f.h - 2} /> : <path className="wb-cell" d={[-0.5, 0.5].map(k => `M${f.X(k * s.period)} 0V${f.h}`).join('')} />)}</g>;
+    {!hidden.cell && !isFlat(s) && (s.kind === 'finite' ? <rect className="wb-cell" x={f.X(-s.period / 2)} y="1" width={s.period * f.scale} height={f.h - 2} /> : <path className="wb-cell" d={[-0.5, 0.5].map(k => `M${f.X(k * s.period)} 0V${f.h}`).join('')} />)}</g>;
 }
 /** Zooms with a pinch or with Ctrl and the wheel. Plain scrolling is left to the page. */
 function useWheelZoom(ref: RefObject<HTMLDivElement | null>, zoom: (factor: number, x: number, y: number) => void) {

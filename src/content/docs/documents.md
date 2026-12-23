@@ -1,48 +1,48 @@
 ---
 title: Save, share and import
-description: How drafts, experiment files and transfers between experiments work.
+description: How structures are saved, shared as files and moved between pages.
 ---
 
-Nothing you edit leaves your browser. To share a setup, export it as a file and send the file.
+Nothing you edit leaves your browser. To share a setup, save it as a file and send the file.
 
-## Experiment files
+## Structure files
 
-These pages export and import a JSON file:
+Every editor on this site reads and writes the same JSON file. Use **File → Save file** and **File → Open file**, on an experiment page or in the [workbench](/workbench/).
 
-- [Light at an Interface](/experiments/interface/), [Thin-Film Interference](/experiments/thin-film/), [matrix methods](/experiments/matrix-methods/), [Layer-Stack Builder](/experiments/layer-stack/), [Bragg Mirrors](/experiments/bragg-mirrors/) and [cavities](/experiments/cavities/): the file button in the editor's header.
-- [Material Builder](/experiments/material-builder/): the export and import controls below the model.
+A file contains the layers and shapes, the materials with their sources, the light and the methods with their settings. It does not contain results. Opening a file checks it first; an invalid file leaves your current structure as it was.
 
-A file contains the layers, the materials with their sources, the illumination and the sweep. It does not contain results or camera position. Import checks every field and names the one that is wrong; an invalid file leaves your current setup as it was.
+## From an experiment to the workbench
 
-The grating pages have no experiment file. They export their spectra as CSV.
+An experiment page starts with its own examples each time you open it. It does not save your changes.
 
-The [workbench](/docs/workbench/#save-your-work) has its own file format. The two do not mix.
+**Open in the workbench** opens the current structure in the [workbench](/workbench/), which keeps the last structure in this browser. If you had another structure there, save it to a file first.
+
+Private windows and cleared site data lose the stored structure.
 
 ## CSV
 
-Spectra, sampled materials and reconstructions export as CSV. The planar CSV also contains the complete experiment document and the solver name, so a table can be traced to its settings. Powers below 1e-12 are shown as zero on the page and keep their value in the file.
+**File → Export sweep as CSV** writes one row per point and method.
 
-## Drafts
+## Undo
 
-Layered and material pages save your last valid setup in this browser. It is not loaded by itself: the page offers **Restore saved draft**. Private windows and cleared site data lose it.
-
-The Material Builder also keeps materials that you save under a name.
-
-Undo holds 50 steps. Fast changes of one control count as one step.
-
-## Send a material to another page
-
-[Lorentz and Drude Models](/experiments/material-models/), [Material Builder](/experiments/material-builder/) and [Material Library](/experiments/material-library/) can open their material in a thin film or a layer stack. The transfer uses this tab's session storage. If you open the resulting address in another tab, the page tells you that the transfer is missing; use a file there.
+Undo holds 100 steps. A drag, or fast changes of one field, count as one step.
 
 ## File format
 
 ```json
 {
-  "schemaVersion": 1,
-  "units": { "length": "nm", "wavelength": "nm", "angularFrequency": "rad/s", "angle": "rad" },
-  "materials": [{ "id": "glass", "model": { "kind": "constant-permittivity", "epsilon": { "re": 2.25, "im": 0 } } }],
-  "model": { "kind": "uniform-stack", "layers": [] }
+  "version": 1,
+  "structure": {
+    "kind": "grating",
+    "period": 700, "wavelength": 633, "theta": 0, "polarization": "TE",
+    "superstrate": "air", "substrate": "glass",
+    "materials": [{ "id": "glass", "name": "Glass", "model": { "kind": "constant", "n": 1.5, "k": 0 } }],
+    "layers": []
+  },
+  "runs": [{ "method": "li", "settings": {} }]
 }
 ```
 
-This is shortened. A complete example is [`uniform-stack-v1.json`](https://github.com/flooper68/optics/blob/main/src/lib/optics/fixtures/uniform-stack-v1.json), and [docs/optics-experiment-documents.md](https://github.com/flooper68/optics/blob/main/docs/optics-experiment-documents.md) describes the rules. Unknown fields and versions are refused.
+This is shortened; save any structure to see a complete file. Lengths are in nm, angles in degrees and oscillator frequencies in eV.
+
+Files that the experiment pages exported before they used this editor have another format and do not open.

@@ -8,8 +8,10 @@ import type { SolveInput } from './engine';
 /** Zoom 1 shows the whole calculated region. The offset is measured in nm from the middle of the structure. */
 export type View = { zoom: number; x: number; z: number };
 export const FIT: View = { zoom: 1, x: 0, z: 0 };
+/** Room on each side of a boundary without layers, in nm. */
+const BARE = 700;
 /** Space shown above and below the structure. It does not depend on the light, so a wavelength sweep keeps its frame. */
-export const margin = (s: Structure) => Math.round(0.62 * Math.max(s.period, totalHeight(s)));
+export const margin = (s: Structure) => Math.max(Math.round(0.62 * Math.max(s.period, totalHeight(s))), s.layers.length ? 0 : BARE);
 export function frame(s: Structure, w: number, h: number, v: View) {
   const t = totalHeight(s), scale = v.zoom * Math.min(h / (t + 2 * margin(s)), w / (1.15 * s.period)), cx = v.x, cz = t / 2 + v.z;
   return { w, h, scale, cx, cz, X: (x: number) => w / 2 + (x - cx) * scale, Z: (z: number) => h / 2 + (z - cz) * scale, toX: (px: number) => cx + (px - w / 2) / scale, toZ: (py: number) => cz + (py - h / 2) / scale };
