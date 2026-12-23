@@ -1,5 +1,6 @@
 ---
 import Site from '../layouts/Site.astro';
+import BuiltBy from '../components/BuiltBy.astro';
 import Clip from '../components/Clip.astro';
 import { experimentGroups, experimentHref } from '../data/experiments';
 import { sources } from '../data/sources';
@@ -84,6 +85,7 @@ const clips: Record<string, string> = {
       </ul>
     </section>
   </div>
+  <BuiltBy />
 </Site>
 <noscript><style>.bench, .bubble label, .bubble [data-play] { display: none !important; }</style></noscript>
 <script>
