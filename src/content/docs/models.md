@@ -13,9 +13,9 @@ Used by the [interface](/experiments/interface/), [thin film](/experiments/thin-
 
 - The powers come from the methods you choose. On flat layers, the Fourier methods are exact.
 - The **Depth** and **Matrices** tabs use a separate flat-layer solution. It forms no growing exponential, so thick absorbing layers stay stable. The **Matrices** tab also shows the plain product, which can fail.
-- At most 100 layers. The medium above them must be transparent; the one below may absorb.
+- At most 300 layers. The medium above them must be transparent; the one below may absorb.
 - The **Bands** tab treats a repeated group as an infinite mirror, at the angle and polarization you set. With absorption there is no sharp gap, and the tab says so.
-- Cavities have no gain, and no linewidth or Q is calculated.
+- Reflection and transmission are calculated without gain. The quality Q of a cavity and the gain it needs to lase are in the **Modes** tab.
 
 ## Materials
 
@@ -53,6 +53,22 @@ Every editor can run one structure through several methods. [How each method wor
 - FDTD matches an absorbing material at one wavelength, so each point of a sweep is a separate run.
 - Bands need lossless materials and treat the pattern as infinitely tall.
 - Guided-mode expansion is not included.
+
+## Laser modes
+
+The **Modes** tab finds wavelengths at which light repeats itself after one round trip, without any light from outside.
+
+- Flat layers, or 3D objects made of upright round cylinders on one axis, at most one in each layer. Each layer goes on sideways without end, and an absorbing ring closes the calculation.
+- Across the radius the field is made of polynomials that meet at the cylinder walls. Along the depth every layer is solved exactly.
+- The wavelength may be complex: its imaginary part gives the loss and the quality Q. For the threshold, the gain of one material is raised until the loss is zero.
+- Gain spreads evenly through that material. Carriers, heat, current and output power are not modelled.
+
+## Solar cells
+
+The **Sunlight** tab multiplies the absorbed share by the [ASTM G173](/references/#ref-astm-g173-sunlight) spectrum, 300 to 1200 nm in steps of 5 nm, and averages two polarizations.
+
+- Every absorbed photon counts as one electron, wherever it is absorbed. The current is therefore an upper limit.
+- Voltage and efficiency are not calculated.
 
 ## A calculation can be stable and still wrong
 

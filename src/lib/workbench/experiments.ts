@@ -8,7 +8,7 @@ import tables from '../rcwa-material-data.json';
 
 /** How an editor starts: which workspace, panel and range come first. */
 export type Opening = {
-  space?: 'design' | 'compare' | 'materials'; tab?: 'agree' | 'orders' | 'converge' | 'bands' | 'published' | 'depth' | 'matrices' | 'coherence'; sweep?: SweepRange; quantity?: string; show?: 'structure' | 're' | 'abs' | 'diff' | '3d'; /** Starting point of the 3D view. */ solid?: Partial<Solid>; select?: Selection; view?: { zoom: number; x: number; z: number };
+  space?: 'design' | 'compare' | 'materials'; tab?: 'agree' | 'orders' | 'converge' | 'bands' | 'published' | 'depth' | 'matrices' | 'coherence' | 'modes' | 'sunlight'; sweep?: SweepRange; quantity?: string; show?: 'structure' | 're' | 'abs' | 'diff' | '3d'; /** Starting point of the 3D view. */ solid?: Partial<Solid>; select?: Selection; view?: { zoom: number; x: number; z: number };
   look?: Partial<{ show: 'index' | 'epsilon' | 'causality' | 'driven'; axis: 'wavelength' | 'energy' | 'frequency' | 'angular'; log: boolean; drive: number; against: string; from: number; to: number; window: [number, number]; intervals: number; tails: number | null }>;
 };
 export type PageExample = Opening & { id: string; title: string; doc: Doc };

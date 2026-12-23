@@ -1,5 +1,5 @@
-import init, { bands, causality, coherence, index, repeat, solve, stack, volume } from '../../wasm/optics_core.js';
-const tasks = { bands, causality, coherence, index, repeat, stack };
+import init, { bands, causality, cavity, coherence, index, repeat, solve, stack, volume } from '../../wasm/optics_core.js';
+const tasks = { bands, causality, cavity, coherence, index, repeat, stack };
 export type WorkerRequest = { id: number; task: 'solve' | 'volume' | keyof typeof tasks; json: string; module?: WebAssembly.Module };
 export type WorkerReply = { id: number; json: string; field?: Float32Array<ArrayBuffer>; ms: number } | { id: number; failure: string };
 let ready: Promise<unknown> | undefined;

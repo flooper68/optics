@@ -96,6 +96,8 @@ Slow methods, such as FDTD, wait until you press **Run**. A method that cannot t
 | Depth | For flat layers: the field through the stack, and the power absorbed in each layer. |
 | Matrices | For flat layers: the transfer or scattering matrix of every boundary and layer, and their product. |
 | Bands | The photonic bands of a 3D pattern, or the reflection bands of repeated flat layers. |
+| Modes | Resonances of flat layers and round lasers, with the gain they need. |
+| Sunlight | The current of a solar cell under standard sunlight. |
 | Coherence | The result with and without interference inside one thick layer, and averaged over its thickness. Also per order, and pass by pass. |
 | Published | Printed results from the literature, recalculated in your browser. |
 
@@ -103,13 +105,21 @@ Slow methods, such as FDTD, wait until you press **Run**. A method that cannot t
 
 Methods can agree and still be wrong if they share an approximation. Use the Convergence tab, and compare methods that work differently. [How each method works](/docs/workbench-methods/) shows how they differ.
 
+## Lasers and solar cells
+
+Two panels answer questions about a whole device.
+
+**Modes** finds light that stays in a structure without any light from outside. It works on flat layers, straight up and down, and on 3D objects made of upright round cylinders on one axis, such as a surface-emitting laser. Set a range of wavelengths and the material that gives gain. For each mode you get its wavelength, its quality, how long the light lives, and the gain at which it no longer decays. Click a mode to see its field. Open the example *Surface-emitting laser* to start.
+
+**Sunlight** gives the current of a solar cell, if every absorbed photon makes one electron. It works on gratings, flat layers and 3D patterns with a material that absorbs. Choose the wavelength range and one of two standard spectra, whole sky or sun only, and select **Calculate**. The reference method does the work. Open the example *Nanowire solar cell* to start.
+
 ## Find a narrow line
 
 A sweep can step over a sharp resonance. Move the playhead near it and press **+** in the plot. The range becomes five times narrower with up to 201 points. **−** widens it again.
 
 ## Repeated layers
 
-Select a layer and open **Repeats** under **Properties**. **Repeat with the next layer** makes a pair out of two layers. Then set the number of repeats, up to 100 layers in all. **Edit all copies together** applies a change of one layer to all its copies.
+Select a layer and open **Repeats** under **Properties**. **Repeat with the next layer** makes a pair out of two layers. Then set the number of repeats, up to 300 layers in all. **Edit all copies together** applies a change of one layer to all its copies.
 
 ## Keyboard
 

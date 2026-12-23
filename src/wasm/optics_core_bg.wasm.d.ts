@@ -4,6 +4,7 @@ export const memory: WebAssembly.Memory;
 export const __wbg_solution_free: (a: number, b: number) => void;
 export const bands: (a: number, b: number) => [number, number];
 export const causality: (a: number, b: number) => [number, number];
+export const cavity: (a: number, b: number) => [number, number];
 export const coherence: (a: number, b: number) => [number, number];
 export const index: (a: number, b: number) => [number, number];
 export const repeat: (a: number, b: number) => [number, number];
