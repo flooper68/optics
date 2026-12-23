@@ -7,7 +7,7 @@ import { METHODS, blocker, getMethod, methodsFor, settingsFor } from './methods'
 import { addShape, assignMaterial, drawShape, duplicateSelected, insertLayer, removeSelected, resize, sections, totalHeight } from './edit';
 import { coarseFirst, defaultSweep, gap, outside, parameters, sweepCsv, sweepPoints, sweepProblem, verdict } from './sweep';
 import { FIT, frame, limitView, rulerMarks, sample, zoomAt } from './view';
-import { EXAMPLES, blankDoc, exampleDoc, matchExample } from './published';
+import { EXAMPLES, blankDoc, exampleDoc, matchExample, printedAs } from './published';
 import library from '../../data/optics-material-library.json';
 import { sources } from '../../data/sources';
 
@@ -24,7 +24,7 @@ describe('examples', () => {
     expect(problems(e.structure)).toEqual([]); expect(matchExample(structuredClone(e.structure))?.id).toBe(e.id);
     for (const id of e.runs) expect(blocker(getMethod(id), e.structure)).toBeNull(); expect(e.runs).toContain(e.reference);
     const r = run(e.structure, e.reference); expect(r.error).toBeUndefined();
-    for (const v of e.published?.values ?? []) { if (v.polarization && v.polarization !== e.structure.polarization) continue; expect(Math.abs(pick(r.ok, v.quantity) - v.value)).toBeLessThan(0.012); }
+    for (const v of e.published?.values ?? []) { if (v.polarization && v.polarization !== e.structure.polarization) continue; expect(Math.abs(printedAs(r.ok, v) - v.value)).toBeLessThan(0.012); }
     if (e.published) expect(sources.some(s => s.id === e.published.source)).toBe(true);
   }, 20000);
   test('an edited structure no longer claims published values', () => { const d = exampleDoc('rods'); d.structure.layers[0].shapes[0].width = 590; expect(matchExample(d.structure)).toBeNull(); });

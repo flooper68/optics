@@ -33,7 +33,19 @@ The solvers are also checked against printed results, against each other and aga
 | Buried silver triangles | Same, table 4.5 | TE within 1e-3, but only with n = 0.06 instead of the printed 0.006. TM order 0 is not reproduced: it differs by 0.02 to 0.03. |
 | Checkerboard, pyramids | Demésy et al., tables 5.4 and 5.5 | Within 5e-4 |
 | Holes in a lossy film | Same, table 5.7 | Within 5e-3, with assumed dimensions that the source does not print |
+| Glass spheres | [Yurkin et al.](/references/#ref-yurkin-2006-dda-convergence), table 1 | The multipole series gives every printed digit at three sizes. |
+| Glass cube | Same | Finite elements within 1e-3, boundary elements within 2e-2. The paper does not print the area it divides by. The value fits the sphere of equal volume. By the face of the cube it would be 5.43 instead of 4.49. |
 | Band gap of rods | [MPB tutorial](/references/#ref-mpb-scheme-tutorial) | Within 0.7 %. A separate real-space calculation agrees with the value here. |
+
+The table gives the closest method. The Published tab shows the others too. On the checkerboard, the pyramids and the holes, 5 to 7 of the 3D methods are tested against the printed values, and the largest difference is 0.007.
+
+For 3D objects, the tests also compare:
+
+- the methods with the exact series for a glass sphere: finite elements, boundary elements and FDTD within 0.004 in extinction efficiency, the volume integral within 0.012;
+- boundary elements with the exact series for a silver sphere: within 0.2 %;
+- the field at points around a sphere and a pattern, method by method: within 5 %;
+- the magnetic field next to a metal surface with the exact series;
+- a pattern with the same pattern moved across the edge of its cell.
 
 Circular cylinders are compared with an exact multipole series. Finite elements stay within 0.3 % of it. FDFD in TM on a metal cylinder is still 6 % off at the tested grid.
 
@@ -55,6 +67,8 @@ Circular cylinders are compared with an exact multipole series. Finite elements 
 ## What is not checked
 
 - No experiment is compared with a measured sample.
+- Effective medium and beam propagation are approximations, so they have no accuracy limit in the tests.
+- In 3D, the aperiodic method was up to 14 % off finite elements for glass cones and domes, and much further off for metals. No test sets a limit there.
 - Fourier convergence is not decided for you. Use the **Convergence** tab.
 - Speed on phones is not measured.
 

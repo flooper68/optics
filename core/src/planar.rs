@@ -2,7 +2,7 @@
 use crate::{math::*, scene::Scene};
 
 struct Slab { z0: f64, h: f64, kappa: c64, p: c64, a: c64, b: c64 }
-pub struct Planar { kx: f64, flip: bool, height: f64, slabs: Vec<Slab>, beta: c64, beta_out: c64, pub r: c64, pub t: c64 }
+pub struct Planar { kx: f64, flip: bool, height: f64, slabs: Vec<Slab>, beta: c64, beta_out: c64, /** Flux factors outside: 1 for TE, 1/ε for TM. */ outer: (c64, c64), pub r: c64, pub t: c64 }
 
 impl Planar {
     /// Unit wave exp(i kx x) arriving from the superstrate (`top`) or from the substrate.
@@ -20,12 +20,17 @@ impl Planar {
         let r = below[0]; let mut down = ONE;
         for i in 0..=n { let f = fresnel(i); let x = if i < n { (I * slabs[i].kappa * slabs[i].h).exp() } else { ZERO }; let back = if i < n { x * below[i + 1] * x } else { ZERO }; let a = down * (ONE + f) / (ONE + f * back); if i < n { slabs[i].a = a; slabs[i].b = below[i + 1] * x * a; down = a * x; } else { down = a; } }
         let u = down;
-        Planar { kx, flip: !top, height: sc.height, slabs, beta: b0, beta_out: b1, r, t: u }
+        Planar { kx, flip: !top, height: sc.height, slabs, beta: b0, beta_out: b1, outer: (sc.p(e0), sc.p(e1)), r, t: u }
     }
     /// (u, ∂x u, ∂z u) at x, z.
     pub fn sample(&self, x: f64, z: f64) -> (c64, c64, c64) {
         let (u, d) = self.depth(z); let e = cis(self.kx * x);
         (u * e, I * self.kx * u * e, d * e)
+    }
+    /// u and p ∂z u. Both are continuous, so the value on a boundary does not depend on the side.
+    pub fn flux(&self, z: f64) -> (c64, c64) {
+        let (u, d) = self.depth(z); let z = if self.flip { self.height - z } else { z };
+        (u, d * if z < 0.0 { self.outer.0 } else { self.slabs.iter().find(|s| z < s.z0 + s.h).map_or(self.outer.1, |s| s.p) })
     }
     pub fn depth(&self, z: f64) -> (c64, c64) {
         let z = if self.flip { self.height - z } else { z };

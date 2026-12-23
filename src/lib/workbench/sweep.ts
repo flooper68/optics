@@ -1,20 +1,26 @@
 /** What a sweep can vary, and the range it starts with. */
-import { deviation, pick, quantities, type Outcome, type Structure } from './model';
+import { crossUnit, deviation, isAlone, isSolid, pick, quantities, type Outcome, type Structure } from './model';
+import { isRound, setDiameter, setEnds } from './edit';
 
 export type Param = { id: string; label: string; unit: string; get: number; set: (s: Structure, v: number) => Structure; /** Values the structure allows. */ limits: [number, number] };
 export type SweepRange = { param: string; from: number; to: number; step: number };
 export const MAX_POINTS = 201;
 
 export function parameters(s: Structure): Param[] {
-  const widest = Math.max(1, ...s.layers.flatMap(l => l.shapes.map(q => Math.max(q.width, q.profile === 'trapezoid' || s.kind === 'crossed' ? q.topWidth : 0))));
+  const widest = Math.max(1, ...s.layers.flatMap(l => l.shapes.map(q => Math.max(q.width, q.profile === 'trapezoid' ? q.topWidth : 0))));
   const list: Param[] = [
     { id: 'wavelength', label: 'Wavelength', unit: 'nm', get: s.wavelength, limits: [1, 1e7], set: (t, wavelength) => ({ ...t, wavelength }) },
     { id: 'theta', label: 'Angle', unit: '°', get: s.theta, limits: [-89, 89], set: (t, theta) => ({ ...t, theta }) },
   ];
-  if (s.kind !== 'finite') list.push({ id: 'period', label: s.kind === 'crossed' ? 'Period x' : 'Period', unit: 'nm', get: s.period, limits: [widest, 1e6], set: (t, period) => ({ ...t, period }) });
+  if (isSolid(s.kind)) list.push({ id: 'phi', label: 'Azimuth', unit: '°', get: s.phi, limits: [-180, 180], set: (t, phi) => ({ ...t, phi }) });
+  if (!isAlone(s.kind)) list.push({ id: 'period', label: s.kind === 'crossed' ? 'Period x' : 'Period', unit: 'nm', get: s.period, limits: [widest, 1e6], set: (t, period) => ({ ...t, period }) });
   s.layers.forEach((l, i) => {
     list.push({ id: `t:${l.id}`, label: `Layer ${i + 1} thickness`, unit: 'nm', get: l.thickness, limits: [0, 1e6], set: (t, thickness) => ({ ...t, layers: t.layers.map(q => q.id === l.id ? { ...q, thickness } : q) }) });
     // The top follows in proportion. Rounding the ratio gives the same one back at every step of the sweep.
+    if (isSolid(s.kind)) l.shapes.forEach((q, j) => { const name = `Layer ${i + 1}, shape ${j + 1}`;
+      if (isRound(q)) list.push({ id: `d:${q.id}`, label: `${name} diameter`, unit: 'nm', get: q.width, limits: [1, s.kind === 'body' ? 1e5 : Math.min(s.period, s.periodY)], set: (t, v) => setDiameter(t, q.id, v) });
+      if (q.height !== undefined) list.push({ id: `h:${q.id}`, label: `${name} height`, unit: 'nm', get: q.height, limits: [1, 1e5], set: (t, height) => setEnds(t, q.id, { height }) });
+      if (q.plan !== 'ellipse') list.push({ id: `a:${q.id}`, label: `${name} rotation`, unit: '°', get: q.turn ?? 0, limits: [-180, 180], set: (t, turn) => ({ ...t, layers: t.layers.map(a => ({ ...a, shapes: a.shapes.map(b => b.id === q.id ? { ...b, turn: turn || undefined } : b) })) }) }); });
     l.shapes.forEach((q, j) => { const ratio = q.width > 0 ? Number((q.topWidth / q.width).toFixed(5)) : 0; if (q.width > 0) list.push({ id: `w:${q.id}`, label: `Layer ${i + 1}, shape ${j + 1} width`, unit: 'nm', get: q.width, limits: [0, s.period / Math.max(1, ratio)], set: (t, width) => ({ ...t, layers: t.layers.map(a => ({ ...a, shapes: a.shapes.map(b => b.id === q.id ? { ...b, width, topWidth: Number((width * ratio).toFixed(4)) } : b) })) }) }); });
   });
   return list;
@@ -24,6 +30,7 @@ const nice = (v: number) => { const p = 10 ** Math.floor(Math.log10(v)), m = v /
 export function defaultSweep(s: Structure, id = 'wavelength'): SweepRange {
   const list = parameters(s), p = list.find(v => v.id === id) ?? list[0]; let range: [number, number, number];
   if (p.id === 'theta') range = [Math.min(0, Math.floor(p.get / 10) * 10), Math.max(60, Math.min(88, Math.ceil(p.get / 10) * 10)), 2];
+  else if (p.unit === '°') range = [Math.floor(p.get / 10) * 10 - 40, Math.floor(p.get / 10) * 10 + 50, 5];
   else { const step = nice(Math.max(p.get, 10) * (p.id === 'wavelength' ? 0.13 : 0.3) / 16), mid = Math.round(p.get / step) * step; range = [mid - 16 * step, mid + 16 * step, step]; }
   let [from, to, step] = range; if (p.id === 'wavelength') for (const m of s.materials) if (m.range && s.wavelength >= m.range[0] && s.wavelength <= m.range[1]) { from = Math.max(from, m.range[0]); to = Math.min(to, m.range[1]); }
   from = Math.max(from, p.limits[0]); to = Math.min(to, p.limits[1]);
@@ -59,8 +66,8 @@ const CLOSE = 0.02;
 /** One sentence on how far the methods are from the reference. */
 export function verdict(kind: Structure['kind'], reference: { name: string; outcome: Outcome }, others: { name: string; outcome: Outcome }[]): string {
   const far = others.flatMap(o => { const d = deviation(o.outcome, reference.outcome, kind); return d === null ? [] : [{ name: o.name, d }]; }).sort((a, b) => b.d - a.d); if (!far.length) return '';
-  const show = (d: number) => kind === 'finite' ? `${gap(100 * d)} %` : gap(d); const [worst, second] = far;
-  if (far.length === 1 && worst.d <= CLOSE) return `${worst.name} agrees with ${reference.name} to ${worst.d > 0 && worst.d < 1e-6 && kind !== 'finite' ? 'better than 0.000001' : show(worst.d)}.`;
+  const show = (d: number) => isAlone(kind) ? `${gap(100 * d)} %` : gap(d); const [worst, second] = far;
+  if (far.length === 1 && worst.d <= CLOSE) return `${worst.name} agrees with ${reference.name} to ${worst.d > 0 && worst.d < 1e-6 && !isAlone(kind) ? 'better than 0.000001' : show(worst.d)}.`;
   if (far.length === 1 || worst.d > 10 * second.d) return `${worst.name} is ${show(worst.d)} away from ${reference.name}.${second ? far.length === 2 ? ` ${second.name} agrees to ${show(second.d)}.` : ` The others agree to ${show(second.d)}.` : ''}`;
   return worst.d > CLOSE ? `The methods differ from ${reference.name} by up to ${show(worst.d)}.` : `All ${far.length + 1} methods agree to ${show(worst.d)}.`;
 }
@@ -68,5 +75,5 @@ export function verdict(kind: Structure['kind'], reference: { name: string; outc
 /** One row per point and method, one column per quantity that any of them reports. */
 export function sweepCsv(p: Param, kind: Structure['kind'], tracks: { name: string; xs: number[]; outcomes: (Outcome | null)[] }[]): string {
   const cell = (v: string | number | null) => v === null ? '' : typeof v === 'string' && /[",\n]/.test(v) ? `"${v.replaceAll('"', '""')}"` : String(v), columns = quantities(kind, tracks.flatMap(t => t.outcomes.filter(o => o !== null)));
-  return [[`${p.label} (${p.unit})`, 'Method', ...columns.map(q => q.label + (kind === 'finite' ? ' (nm)' : ''))], ...tracks.flatMap(t => t.xs.flatMap((x, i) => { const o = t.outcomes[i]; return o ? [[x, t.name, ...columns.map(q => pick(o, q.id))]] : []; }))].map(r => r.map(cell).join(',')).join('\n') + '\n';
+  return [[`${p.label} (${p.unit})`, 'Method', ...columns.map(q => q.label + (isAlone(kind) ? ` (${crossUnit(kind)})` : ''))], ...tracks.flatMap(t => t.xs.flatMap((x, i) => { const o = t.outcomes[i]; return o ? [[x, t.name, ...columns.map(q => pick(o, q.id))]] : []; }))].map(r => r.map(cell).join(',')).join('\n') + '\n';
 }

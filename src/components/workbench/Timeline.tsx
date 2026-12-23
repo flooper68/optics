@@ -1,7 +1,7 @@
 /** The sweep: one curve per method, and a playhead that moves the whole editor. */
 import { useRef } from 'react';
 import { getMethod } from '../../lib/workbench/methods';
-import { pick, quantities, type Doc } from '../../lib/workbench/model';
+import { isAlone, pick, quantities, type Doc } from '../../lib/workbench/model';
 import { outside, zoomSweep, type SweepRange } from '../../lib/workbench/sweep';
 import { format, niceTicks, plain } from './charts';
 import { IconButton, Num, Pick } from './controls';
@@ -13,7 +13,7 @@ const duration = (s: number) => s < 90 ? `${Math.max(1, Math.round(s))} s` : `${
 export function Timeline({ doc, sweep, range, results, hidden, quantity, playing, onQuantity, onRange, onParam, onSeek, onPlay }: { doc: Doc; sweep: SweepState; range: SweepRange; results: Results; hidden: Record<string, boolean>; quantity: string; playing: boolean; onQuantity: (id: string) => void; onRange: (r: SweepRange) => void; onParam: (id: string) => void; onSeek: (v: number) => void; onPlay: () => void }) {
   const { param, xs, tracks } = sweep, kind = doc.structure.kind, [ref, size] = useSize<HTMLDivElement>(700, 190), seeking = useRef(false), w = size.w, h = size.h, top = 32, base = h - 10;
   const outcomes = [...doc.runs.flatMap(r => results[r.method]?.solved ? [results[r.method].solved!.outcome] : []), ...doc.runs.flatMap(r => tracks[r.method]?.points.flatMap(p => p ? [p.outcome] : []) ?? [])], list = quantities(kind, outcomes), q = list.find(v => v.id === quantity) ?? list[0];
-  const shown = doc.runs.filter(r => !hidden[r.method] && tracks[r.method]); const lines = shown.map(r => ({ r, t: tracks[r.method], ys: tracks[r.method].points.map(p => p ? pick(p.outcome, q.id) : null) })), values = lines.flatMap(l => l.ys.filter((v): v is number => v !== null)), peak = Math.max(0, ...values), low = Math.min(0, ...values), max = kind !== 'finite' && peak > 0.5 ? Math.max(1, peak > 1.001 ? ceiling(peak) : 1) : ceiling(Math.max(peak, 1e-6)), min = low < -0.001 * max ? -ceiling(-low) : 0;
+  const shown = doc.runs.filter(r => !hidden[r.method] && tracks[r.method]); const lines = shown.map(r => ({ r, t: tracks[r.method], ys: tracks[r.method].points.map(p => p ? pick(p.outcome, q.id) : null) })), values = lines.flatMap(l => l.ys.filter((v): v is number => v !== null)), peak = Math.max(0, ...values), low = Math.min(0, ...values), max = !isAlone(kind) && peak > 0.5 ? Math.max(1, peak > 1.001 ? ceiling(peak) : 1) : ceiling(Math.max(peak, 1e-6)), min = low < -0.001 * max ? -ceiling(-low) : 0;
   const from = range.from, to = range.to, X = (v: number) => (v - from) / (to - from || 1) * w, Y = (v: number) => base - (v - min) / (max - min) * (base - top), value = param.get, i = xs.length ? xs.reduce((b, v, k) => Math.abs(v - value) < Math.abs(xs[b] - value) ? k : b, 0) : 0, head = Math.max(0, Math.min(w, X(value))), out = outside(range, value);
   const go = (k: number) => { if (xs.length) onSeek(xs[Math.max(0, Math.min(xs.length - 1, k))]); }, seek = (e: React.PointerEvent<HTMLDivElement>) => { const b = e.currentTarget.getBoundingClientRect(); go(Math.round((e.clientX - b.left) / b.width * (to - from) / range.step)); };
   const big = niceTicks(from, to, Math.max(3, Math.floor(w / 70))), dense = xs.length > 1 && w / xs.length > 5;

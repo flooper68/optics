@@ -25,7 +25,7 @@ pub fn multipole(sc: &Scene, rq: Option<&FieldRequest>) -> Result<Outcome, Strin
     let (bg, n0) = prepare(sc)?;
     struct Cyl { x: f64, z: f64, r: f64, m: c64, t: Vec<c64>, inn: Vec<c64> }
     let mut cy: Vec<Cyl> = vec![];
-    for l in &sc.layers { for s in &l.shapes {
+    for (l, s) in sc.objects.iter().map(|o| (o, &o.shape)) { {
         if s.profile != Profile::Ellipse || (s.wb - l.h).abs() > 1e-6 * l.h { return Err("The multipole series needs circles: an ellipse whose width equals the layer thickness.".into()); }
         cy.push(Cyl { x: s.x, z: l.z0 + l.h / 2.0, r: l.h / 2.0, m: s.eps.sqrt(), t: vec![], inn: vec![] });
     } }
@@ -70,8 +70,8 @@ struct Elem { x: f64, z: f64, tx: f64, tz: f64, len: f64 }
 pub fn boundary(sc: &Scene, set: &Settings, rq: Option<&FieldRequest>) -> Result<Outcome, String> {
     let (bg, n0) = prepare(sc)?;
     let mut objs: Vec<(std::ops::Range<usize>, c64)> = vec![]; let mut el: Vec<Elem> = vec![];
-    let count: usize = sc.layers.iter().map(|l| l.shapes.len()).sum();
-    for l in &sc.layers { for s in &l.shapes {
+    let count = sc.objects.len();
+    for (l, s) in sc.objects.iter().map(|o| (Layer { z0: o.z0, h: o.h, eps: sc.sup, shapes: vec![] }, &o.shape)) { let l = &l; {
         let m = s.eps.norm().sqrt().max(n0); let size = 2.0 * PI / (m * set.resolution); let outline = outline(s, l, size); let from = el.len();
         for i in 0..outline.len() { let (a, b) = (outline[i], outline[(i + 1) % outline.len()]); let (dx, dz) = (b.0 - a.0, b.1 - a.1); let len = dx.hypot(dz); if len < 1e-9 { continue; }
             let k = (len / size).ceil().max(if s.profile == Profile::Trapezoid { 6.0 } else { 1.0 }) as usize;
