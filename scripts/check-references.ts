@@ -12,7 +12,7 @@ import { scanPage, unknownLinks, type SourceFiles } from '../src/lib/source-usag
 /** Outside links that are not literature: this project, the author's site and software documentation. */
 const allowed = [
   /^https:\/\/github\.com\/flooper68\/(optics|SciApp)\b/,
-  /^https:\/\/flooper\.me\//, /^https:\/\/robots\.flooper\.me\//, /^https:\/\/optics\.flooper\.me\//,
+  /^https:\/\/flooper\.me\//, /^https:\/\/(robots|optics|agent-kit|count-in)\.flooper\.me\//,
   /^https:\/\/dspace\.vsb\.cz\//, /^https:\/\/opg\.optica\.org\//,
   /^https:\/\/bun\.sh\//, /^http:\/\/localhost\b/,
   /^http:\/\/www\.w3\.org\//,
