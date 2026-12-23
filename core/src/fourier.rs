@@ -410,6 +410,36 @@ pub fn solve_scene(sc: &Scene, variant: Variant, set: &Settings, field: Option<&
     Ok(out)
 }
 
+/// Scattering of a stack: outgoing from incoming plane-wave amplitudes of u. `r`, `t` for waves from above, `rb`, `tb` from below.
+pub struct Scattering { pub r: CMat, pub t: CMat, pub rb: CMat, pub tb: CMat }
+impl Scattering {
+    /// This stack with another one directly below it.
+    fn above(self, b: &Scattering) -> Scattering {
+        let e = eye(self.r.nrows()); let (d, u) = (inv(&(&e - &(&self.rb * &b.r))), inv(&(&e - &(&b.r * &self.rb))));
+        let down = &d * &self.t; let up = &u * &b.tb;
+        Scattering { r: &self.r + &(&self.tb * &(&b.r * &down)), t: &b.t * &down, rb: &b.rb + &(&b.t * &(&self.rb * &up)), tb: &self.tb * &up }
+    }
+    fn boundary(a: &Modes, b: &Modes) -> Scattering {
+        let (x, y) = (&a.winv * &b.w, &inv(&a.v) * &b.v); let (s, d) = (&x + &y, &x - &y); let i = inv(&s); let r = &d * &i;
+        Scattering { t: scale(&i, c(2.0)), tb: scale(&(&s - &(&r * &d)), c(0.5)), rb: scale(&(&i * &d), c(-1.0)), r }
+    }
+}
+/// A run of layers between two uniform media, by Li's rules. Curved and sloped walls become slices.
+pub fn scatter_layers(sc: &Scene, set: &Settings, layers: &[Layer], top: c64, bottom: c64) -> Result<Scattering, String> {
+    let n = 2 * set.harmonics + 1; let pb = Problem { sc, basis: Basis { n, width: sc.px, q0: sc.alpha(), map: Map::Identity, nodes: false }, variant: Variant::Li, slices: set.slices.max(1) };
+    let flat = |e: c64| modes(&pb.op(&Cut { x: vec![-sc.px / 2.0, sc.px / 2.0], eps: vec![e], slope: vec![] }));
+    let mut last = flat(top)?; let mut out = Scattering { r: Mat::zeros(n, n), t: eye(n), rb: Mat::zeros(n, n), tb: eye(n) };
+    for l in layers {
+        let cuts = l.slices(if l.vertical() { 1 } else { pb.slices });
+        for w in cuts.windows(2) {
+            let next = modes(&pb.op(&l.cut(l.middle(w[0], w[1]), sc.px, true)))?; let h = l.h * (w[1] - w[0]);
+            let x: Vec<c64> = next.g.iter().map(|g| (I * g * h).exp()).collect(); let b = Scattering::boundary(&last, &next);
+            out = out.above(&Scattering { t: row_scale(&x, &b.t), tb: col_scale(&b.tb, &x), rb: row_scale(&x, &col_scale(&b.rb, &x)), r: b.r }); last = next;
+        }
+    }
+    Ok(out.above(&Scattering::boundary(&last, &flat(bottom)?)))
+}
+
 /// Particular solution for the contrast between the layer with shapes and the plain layer.
 fn contrast(pb: &Problem, cut: &Cut, eps_bg: c64, op: &Op, (a, b, kappa): (c64, c64, c64), dz: f64, layer_h: f64) -> Source {
     let sc = pb.sc; let bs = &pb.basis; let n = bs.n; let alpha = sc.alpha(); let te = sc.pol == Pol::TE; let pbg = sc.p(eps_bg);

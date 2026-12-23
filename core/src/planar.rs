@@ -1,4 +1,4 @@
-//! Exact field of the uniform layers without shapes (transfer through admittances).
+//! Exact field of the uniform layers without shapes.
 use crate::{math::*, scene::Scene};
 
 struct Slab { z0: f64, h: f64, kappa: c64, p: c64, a: c64, b: c64 }
@@ -13,17 +13,13 @@ impl Planar {
         let k = |e: c64| wave_sqrt(e - kx * kx);
         let mut slabs: Vec<Slab> = ls.iter().map(|&(z0, h, e)| { let kp = k(e); Slab { z0, h, kappa: if kp.norm() < 1e-9 { c(1e-9) } else { kp }, p: sc.p(e), a: ZERO, b: ZERO } }).collect();
         let (b0, b1) = (k(e0), k(e1));
-        let mut y = I * b1 * sc.p(e1); let mut refl = vec![ZERO; slabs.len()];
-        for (i, s) in slabs.iter().enumerate().rev() {
-            let v = I * s.kappa * s.p; let x = (I * s.kappa * s.h).exp();
-            refl[i] = (v - y) / (v + y); let q = x * refl[i] * x;
-            y = v * (ONE - q) / (ONE + q);
-        }
-        let y0 = I * b0 * sc.p(e0); let mut u = y0 * 2.0 / (y0 + y); let r = u - ONE;
-        for (i, s) in slabs.iter_mut().enumerate() {
-            let x = (I * s.kappa * s.h).exp();
-            s.a = u / (ONE + x * refl[i] * x); s.b = refl[i] * x * s.a; u = x * s.a + s.b;
-        }
+        // Works with reflections, never with the field at a boundary: that is zero at the nodes of a mirror.
+        let v: Vec<c64> = [b0 * sc.p(e0)].into_iter().chain(slabs.iter().map(|s| s.kappa * s.p)).chain([b1 * sc.p(e1)]).collect();
+        let fresnel = |i: usize| (v[i] - v[i + 1]) / (v[i] + v[i + 1]); let n = slabs.len(); let mut below = vec![ZERO; n + 1]; // Reflection just above boundary i.
+        let mut inner = ZERO; for i in (0..=n).rev() { let f = fresnel(i); below[i] = (f + inner) / (ONE + f * inner); if i > 0 { let x = (I * slabs[i - 1].kappa * slabs[i - 1].h).exp(); inner = x * below[i] * x; } }
+        let r = below[0]; let mut down = ONE;
+        for i in 0..=n { let f = fresnel(i); let x = if i < n { (I * slabs[i].kappa * slabs[i].h).exp() } else { ZERO }; let back = if i < n { x * below[i + 1] * x } else { ZERO }; let a = down * (ONE + f) / (ONE + f * back); if i < n { slabs[i].a = a; slabs[i].b = below[i + 1] * x * a; down = a * x; } else { down = a; } }
+        let u = down;
         Planar { kx, flip: !top, height: sc.height, slabs, beta: b0, beta_out: b1, r, t: u }
     }
     /// (u, ∂x u, ∂z u) at x, z.
