@@ -1,6 +1,10 @@
 /* tslint:disable */
 /* eslint-disable */
+export function causality(request: string): string;
 export function index(request: string): string;
+export function coherence(request: string): string;
+export function stack(request: string): string;
+export function repeat(request: string): string;
 export function solve(request: string): Solution;
 export function bands(request: string): string;
 export class Solution {
@@ -17,10 +21,14 @@ export interface InitOutput {
   readonly memory: WebAssembly.Memory;
   readonly __wbg_solution_free: (a: number, b: number) => void;
   readonly bands: (a: number, b: number) => [number, number];
+  readonly causality: (a: number, b: number) => [number, number];
+  readonly coherence: (a: number, b: number) => [number, number];
   readonly index: (a: number, b: number) => [number, number];
+  readonly repeat: (a: number, b: number) => [number, number];
   readonly solution_field: (a: number) => [number, number];
   readonly solution_json: (a: number) => [number, number];
   readonly solve: (a: number, b: number) => number;
+  readonly stack: (a: number, b: number) => [number, number];
   readonly __wbindgen_export_0: WebAssembly.Table;
   readonly __wbindgen_malloc: (a: number, b: number) => number;
   readonly __wbindgen_realloc: (a: number, b: number, c: number, d: number) => number;

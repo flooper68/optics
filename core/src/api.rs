@@ -1,5 +1,5 @@
 //! One entry point for every solver: JSON in, JSON plus a flat field array out.
-use crate::{chandezon, crossed, fdtd3, fem, fourier::{self, Variant}, grid, material::Material, math::c64, outcome::*, scatter, scene::*};
+use crate::{causality, chandezon, coherence, crossed, fdtd3, fem, fourier::{self, Variant}, grid, material::Material, math::c64, outcome::*, scatter, scene::*, stack};
 use serde::{Deserialize, Serialize};
 
 #[derive(Deserialize)]
@@ -30,6 +30,10 @@ pub fn run(json: &str) -> (String, Vec<f32>) {
 }
 #[derive(Deserialize)] pub struct BandRequest { pub scene: SceneInput, #[serde(default)] pub settings: Settings, pub count: usize, pub steps: usize }
 pub fn run_bands(json: &str) -> String { reply(parse::<BandRequest>(json).and_then(|q| crossed::bands(&q.scene.resolve()?, &q.settings, q.count.clamp(1, 40), q.steps.clamp(1, 60)))) }
+pub fn run_coherence(json: &str) -> String { reply(parse::<coherence::Request>(json).and_then(|q| coherence::solve(&q))) }
+pub fn run_stack(json: &str) -> String { reply(parse::<stack::Request>(json).and_then(|q| stack::solve(&q))) }
+pub fn run_repeat(json: &str) -> String { reply(parse::<stack::RepeatRequest>(json).and_then(|q| stack::repeat(&q))) }
+pub fn run_causality(json: &str) -> String { reply(parse::<causality::Request>(json).and_then(|q| causality::check(&q))) }
 #[derive(Deserialize)] pub struct IndexRequest { pub material: Material, pub wavelengths: Vec<f64> }
 /// (n, k) at each wavelength, or null where the data do not reach.
 pub fn run_index(json: &str) -> String { reply(parse::<IndexRequest>(json).map(|q| q.wavelengths.iter().map(|w| q.material.eps(*w).ok().map(|e: c64| { let n = e.sqrt(); (n.re, n.im) })).collect::<Vec<_>>())) }
@@ -41,5 +45,9 @@ mod wasm {
     #[wasm_bindgen] impl Solution { #[wasm_bindgen(getter)] pub fn json(&self) -> String { self.json.clone() } #[wasm_bindgen(getter)] pub fn field(&self) -> Vec<f32> { self.field.clone() } }
     #[wasm_bindgen] pub fn solve(request: &str) -> Solution { let (json, field) = super::run(request); Solution { json, field } }
     #[wasm_bindgen] pub fn bands(request: &str) -> String { super::run_bands(request) }
+    #[wasm_bindgen] pub fn coherence(request: &str) -> String { super::run_coherence(request) }
+    #[wasm_bindgen] pub fn stack(request: &str) -> String { super::run_stack(request) }
+    #[wasm_bindgen] pub fn repeat(request: &str) -> String { super::run_repeat(request) }
+    #[wasm_bindgen] pub fn causality(request: &str) -> String { super::run_causality(request) }
     #[wasm_bindgen] pub fn index(request: &str) -> String { super::run_index(request) }
 }
