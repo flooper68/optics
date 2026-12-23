@@ -42,12 +42,14 @@ Every editor can run one structure through several methods. [How each method wor
 | Kind of structure | Methods |
 | --- | --- |
 | Grating, periodic along x | Fourier modal (Laurent's rule, Li's rules, adaptive resolution), matrix exponential, differential, coordinate transformation, finite elements, FDFD, FDTD, grid modes, effective medium, beam propagation |
-| Pattern, periodic along x and y | Fourier modal (Laurent's rule, Li's rules, normal vector), FDTD, effective medium, plane-wave bands |
-| Single object | Multipole, boundary elements, volume integral, finite elements, FDFD, aperiodic Fourier modal |
+| 3D pattern, periodic along x and y | Fourier modal (Laurent's rule, Li's rules, normal vector, adaptive resolution), matrix exponential, differential, coordinate transformation, finite elements, FDFD, FDTD, grid modes, effective medium, beam propagation, plane-wave bands |
+| Long object, endless along y | Multipole, boundary elements, volume integral, finite elements, FDFD, aperiodic Fourier modal |
+| 3D object | Multipole, boundary elements, volume integral, finite elements, FDFD, FDTD, aperiodic Fourier modal, beam propagation |
 
-- At most 9 harmonics on each side per axis for 2D patterns, 60,000 unknowns for finite elements, 70,000 cells for FDFD, 120,000 for FDTD on gratings and 420,000 on 2D patterns.
-- Shapes in a 2D pattern must not overlap. Li's rules and FDTD need a rectangular lattice there.
-- Finite elements, boundary elements and the volume integral take cross-sections only. FDTD does not take single objects.
+- In 3D, at most 10 harmonics on each side per axis, and fewer for some methods.
+- In cross-sections, at most 60,000 unknowns for finite elements, 70,000 cells for FDFD and 120,000 for FDTD. In 3D, about 420,000 grid points for all three. Above that the 3D methods make their grid coarser and tell you.
+- Boundary elements use at most 720 triangles in 3D, and the volume integral at most 45,000 cubes. Both, and the multipole series, need the same transparent material everywhere around the objects.
+- For the pure Fourier methods, shapes in a 3D pattern must not overlap. Li's rules, adaptive resolution, grid modes, finite elements, FDFD and FDTD need a rectangular lattice.
 - FDTD matches an absorbing material at one wavelength, so each point of a sweep is a separate run.
 - Bands need lossless materials and treat the pattern as infinitely tall.
 - Guided-mode expansion is not included.

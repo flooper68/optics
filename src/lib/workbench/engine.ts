@@ -70,7 +70,7 @@ export const ask = async <T>(task: Exclude<WorkerRequest['task'], 'solve' | 'vol
 export const bands = (scene: Scene, harmonics: number, count: number, steps: number, signal?: AbortSignal) => ask<Bands>('bands', { scene, settings: { harmonics }, count, steps }, signal);
 export const refractiveIndex = (material: MaterialModel, wavelengths: number[], signal?: AbortSignal) => ask<([number, number] | null)[]>('index', { material, wavelengths }, signal);
 
-export type VolumeRequest = { scene: Scene; settings: Partial<Settings>; size: [number, number, number]; width: number; depth: number; from: number; to: number; beam?: Beam; average?: { layer: number; spread: number } };
+export type VolumeRequest = { scene: Scene; /** Only for structures in three dimensions; others have one method each. */ method?: string; settings: Partial<Settings>; size: [number, number, number]; width: number; depth: number; from: number; to: number; beam?: Beam; average?: { layer: number; spread: number } };
 export type Volume = { info: VolumeInfo; data: Float32Array<ArrayBuffer> };
 const volumes = new Map<string, Volume>();
 /** Fields in space. A few of them are kept. */

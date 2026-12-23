@@ -3,19 +3,28 @@ title: Use the workbench
 description: Draw a structure, choose its materials and compare up to eight methods on it.
 ---
 
-The [workbench](/workbench/) is an editor for optical structures. You draw a cross-section, and several methods calculate the same structure side by side. Everything runs in your browser. The [experiment pages](/docs/choose/) contain the same editor, with examples for their topic.
+The [workbench](/workbench/) is an editor for optical structures. You draw a cross-section or build a 3D shape, and several methods calculate the same structure side by side. Everything runs in your browser. The [experiment pages](/docs/choose/) contain the same editor, with examples for their topic.
 
 ![The workbench: methods and materials on the left, the field in the middle, the outliner and properties on the right, the sweep and the results below](/docs/workbench.webp)
 
 ## Start
 
-1. Choose **File → New structure**. Take a blank grating, 2D pattern or single object, or open an example that was checked against a published result.
+1. Choose **File → New structure**. Start with an empty structure, or open an example. Most examples were checked against a published result.
 2. Draw with the block, ellipse, sine and layer tools. Drag a part to move it, or type exact sizes under **Properties**.
 3. Set the wavelength, angle and polarization in the bar at the top.
 4. Add methods with **+** in the **Methods** panel. You can run eight at once.
 5. Read how far they are apart in the **Agreement** tab.
 
 Results update as you edit. If that is too slow, turn off **Calculate as I edit** and press **Calculate**.
+
+There are four kinds of structure:
+
+| Kind | What it is |
+| --- | --- |
+| Grating | Lines that repeat along x and never end along y. |
+| 3D pattern | Shapes that repeat along x and y, such as posts, holes or pyramids. |
+| Long object | One or a few objects that never end along y, such as a wire. |
+| 3D object | One or a few objects with a size in all three directions, such as a sphere or a disc on glass. |
 
 ## The panels
 
@@ -27,7 +36,7 @@ Results update as you edit. If that is too slow, turn off **Calculate as I edit*
 | View | The structure, the field at one instant, its magnitude, the difference between A and B, or everything in 3D. |
 | Outliner | Every part of the structure, from the light to the substrate. |
 | Properties | The settings of whatever you selected: a shape, a layer, a material or a method. |
-| Sweep | One curve per method over wavelength, angle, period, thickness or width. The playhead moves the whole editor. |
+| Sweep | One curve per method over wavelength, angles, period, thickness or the sizes of a shape. The playhead moves the whole editor. |
 | Results | The tabs described below. |
 
 The three tabs at the top change the layout. **Design** is for drawing, **Compare** shows the field of every method next to each other, and **Materials** plots n and k, the permittivity, the charges that the light moves, or a Kramers–Kronig check.
@@ -45,11 +54,29 @@ Press **Focus** above the view, or the F key. All panels disappear. One bar stay
 - Arrows show the directions of the diffraction orders. Point at one to read how much light it carries.
 - **Average over thicknesses** shows the mean field while the thickness of one layer varies.
 
-The 3D field always comes from one method: the Fourier modal method with Li's rules, or the aperiodic Fourier method for single objects. Stored energy has no simple definition where a material absorbs, so those places stay empty.
+In 3D patterns and 3D objects, **Field from** chooses the method that fills the space. Each one shows the field it calculated itself. For gratings the field comes from the Fourier modal method with Li's rules, and for long objects from the aperiodic Fourier method. Stored energy has no simple definition where a material absorbs, so those places stay empty.
+
+## Build in 3D
+
+![A silicon disc on glass in the 3D view, with the handles that change its size](/docs/workbench-3d.webp)
+
+You can edit 3D patterns and 3D objects directly in the 3D view.
+
+- **Add** places a block, cylinder, sphere, cone, pyramid, hexagon, triangle or dome. Or pick the block or ellipse tool and click where the shape should stand.
+- Drag a shape to move it over the floor. Its arrow lifts it.
+- Drag a dot to pull that side. The dot beside the shape turns it.
+- The arrow keys move the chosen shape. Page Up and Page Down lift and lower it.
+- Drag beside the shapes to turn the view.
+
+Exact sizes are under **Properties**: position, width and depth at both ends, height, distance from the bottom of the layer, and rotation. **Form** changes one shape into another.
+
+A 3D object sits in a window. The window grows when a shape comes near its edge. In a 3D pattern, a shape may cross the edge of the cell and comes back on the other side. Several Fourier methods cannot take shapes that overlap a neighbour, and say so.
+
+For a 3D object, **Scattered light** draws a surface around it. The further the surface is from the middle, the more light goes that way.
 
 ## Light it with a beam
 
-Select the light and switch on **Beam**. The pictures then show a beam of finite width, in 2D and in 3D. Tables and curves stay those of the plane wave in its middle. Patterns in x and y have no beam, but they can have circular light.
+Select the light and switch on **Beam**. The pictures then show a beam of finite width, in 2D and in 3D. Tables and curves stay those of the plane wave in its middle. 3D patterns and 3D objects have no beam, but they can have circular light.
 
 **Moving wave** lets the picture at one instant run through one period after another.
 
@@ -64,15 +91,15 @@ Slow methods, such as FDTD, wait until you press **Run**. A method that cannot t
 | Tab | What it shows |
 | --- | --- |
 | Agreement | Reflected and transmitted power for each method, and its distance from A. |
-| Orders | How much light goes into each diffraction order, as a table or as a map. For a single object this tab is **Directions**. |
+| Orders | How much light goes into each diffraction order, as a table or as a map. For objects this tab is **Directions**. |
 | Convergence | The error as every method is refined step by step. |
 | Depth | For flat layers: the field through the stack, and the power absorbed in each layer. |
 | Matrices | For flat layers: the transfer or scattering matrix of every boundary and layer, and their product. |
-| Bands | The photonic bands of a 2D pattern, or the reflection bands of repeated flat layers. |
+| Bands | The photonic bands of a 3D pattern, or the reflection bands of repeated flat layers. |
 | Coherence | The result with and without interference inside one thick layer, and averaged over its thickness. Also per order, and pass by pass. |
 | Published | Printed results from the literature, recalculated in your browser. |
 
-**Distance** is the largest difference over every quantity both methods report. For a single object it is the relative difference in scattering.
+**Distance** is the largest difference over every quantity both methods report. For objects it is the relative difference in scattering.
 
 Methods can agree and still be wrong if they share an approximation. Use the Convergence tab, and compare methods that work differently. [How each method works](/docs/workbench-methods/) shows how they differ.
 
@@ -93,6 +120,7 @@ On Windows and Linux, use Ctrl instead of ⌘.
 | V, R, E, S, L | Select, block, ellipse, sine, layer |
 | I, P, H, Z | Light, probe, pan, zoom |
 | 1, 2, 3, 4, 5 | Structure, instant, magnitude, difference, 3D |
+| Arrows, Page Up, Page Down | In the 3D view, move the chosen shape |
 | F | Focus view |
 | 0, +, − | Fit, zoom in, zoom out |
 | Space | Play or pause the sweep |

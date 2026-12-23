@@ -5,27 +5,29 @@ description: One short film per workbench method, with what it is good at and wh
 
 The [workbench](/workbench/) has 17 methods. Each film below takes under a minute: three drawings that show the idea, then a demonstration in the editor. The films have captions and no sound.
 
+The films show gratings and long objects. Most methods also work on 3D structures, and the text says what changes there.
+
 Distances in the text are the largest difference from the reference, as the Agreement tab shows it. They hold for the structure in the film, not in general. [Use the workbench](/docs/workbench/) explains the editor.
 
 | Method | Works on | Good for |
 | --- | --- | --- |
-| [Fourier modal, Li’s rules](#fourier-modal-lis-rules) | Gratings, 2D patterns | Usually the first choice for gratings. |
-| [Fourier modal, Laurent’s rule](#fourier-modal-laurents-rule) | Gratings, 2D patterns | Kept to show what the later rules fixed. |
-| [Fourier modal, normal vector](#fourier-modal-normal-vector) | 2D patterns | For round and slanted patterns. |
-| [Fourier modal, adaptive resolution](#fourier-modal-adaptive-resolution) | Gratings | For deep metal gratings with straight walls. |
-| [Differential method](#differential-method) | Gratings | For curved and sloped walls. |
-| [Matrix exponential](#matrix-exponential) | Gratings | An independent check on the modal solver. |
-| [Coordinate transformation (C method)](#coordinate-transformation-c-method) | Gratings | For one smooth surface. |
-| [Aperiodic Fourier modal](#aperiodic-fourier-modal) | Single objects | Fourier modes without the repetition. |
-| [Finite elements](#finite-elements) | Gratings, single objects | The reference for awkward shapes. |
-| [Finite differences, one frequency (FDFD)](#finite-differences-one-frequency-fdfd) | Gratings, single objects | Simple, and it handles any shape. |
-| [Finite differences in time (FDTD)](#finite-differences-in-time-fdtd) | Gratings, 2D patterns | Slow, but it follows light in time. |
-| [Grid modes (eigenmode expansion)](#grid-modes-eigenmode-expansion) | Gratings | Layer modes without Fourier waves. |
-| [Multipole series](#multipole-series) | Single objects | The reference for circles. |
-| [Boundary elements](#boundary-elements) | Single objects | Few unknowns, any outline. |
-| [Volume integral (coupled dipoles)](#volume-integral-coupled-dipoles) | Single objects | Simple cells for any shape. |
-| [Effective medium](#effective-medium) | Gratings, 2D patterns | A quick estimate for very fine patterns. |
-| [Beam propagation](#beam-propagation) | Gratings | For weak contrast, going forward. |
+| [Fourier modal, Li’s rules](#fourier-modal-lis-rules) | Gratings, 3D patterns | Usually the first choice for gratings. |
+| [Fourier modal, Laurent’s rule](#fourier-modal-laurents-rule) | Gratings, 3D patterns | Kept to show what the later rules fixed. |
+| [Fourier modal, normal vector](#fourier-modal-normal-vector) | 3D patterns | For round and slanted patterns. |
+| [Fourier modal, adaptive resolution](#fourier-modal-adaptive-resolution) | Gratings, 3D patterns | For deep metal gratings with straight walls. |
+| [Differential method](#differential-method) | Gratings, 3D patterns | For curved and sloped walls. |
+| [Matrix exponential](#matrix-exponential) | Gratings, 3D patterns | An independent check on the modal solver. |
+| [Coordinate transformation (C method)](#coordinate-transformation-c-method) | Gratings, 3D patterns | For one smooth surface. |
+| [Aperiodic Fourier modal](#aperiodic-fourier-modal) | Objects, long or 3D | Fourier modes without the repetition. |
+| [Finite elements](#finite-elements) | Everything | The reference for awkward shapes. |
+| [Finite differences, one frequency (FDFD)](#finite-differences-one-frequency-fdfd) | Everything | Simple, and it handles any shape. |
+| [Finite differences in time (FDTD)](#finite-differences-in-time-fdtd) | Gratings, 3D patterns, 3D objects | Slow, but it follows light in time. |
+| [Grid modes (eigenmode expansion)](#grid-modes-eigenmode-expansion) | Gratings, 3D patterns | Layer modes without Fourier waves. |
+| [Multipole series](#multipole-series) | Objects, long or 3D | The reference for circles. |
+| [Boundary elements](#boundary-elements) | Objects, long or 3D | Few unknowns, any outline. |
+| [Volume integral (coupled dipoles)](#volume-integral-coupled-dipoles) | Objects, long or 3D | Simple cells for any shape. |
+| [Effective medium](#effective-medium) | Gratings, 3D patterns | A quick estimate for very fine patterns. |
+| [Beam propagation](#beam-propagation) | Gratings, 3D patterns, 3D objects | For weak contrast, going forward. |
 
 ## Fourier methods
 
@@ -69,7 +71,9 @@ On metal, the field rises sharply at the walls. Stretching the coordinate gather
 
 **In the film:** With 8 harmonics, Adaptive is 0.0013 from finite elements and Li 0.0099.
 
-**Watch for:** It takes vertical walls only. Source: [Granet 1999](/references/#ref-granet-1999-adaptive-resolution).
+**In 3D patterns:** x and y are both stretched. Slopes and round outlines gain less, because every new wall position needs waves of its own.
+
+**Watch for:** In gratings it takes vertical walls only. Source: [Granet 1999](/references/#ref-granet-1999-adaptive-resolution).
 
 ### Differential method
 
@@ -78,6 +82,8 @@ On metal, the field rises sharply at the walls. Stretching the coordinate gather
 It starts with a set of waves and follows them through the depth, step by step. The slope of the wall is part of the equations, so there is no staircase.
 
 **In the film:** On elliptic rods cut to 4 slices, Li is 0.15 from finite elements and Differential 0.033.
+
+**In 3D patterns:** the direction of the outline and its slope are both part of the equations.
 
 **Watch for:** It can become unstable for weakly absorbing metals in TM. Source: [Popov and Nevière 2001](/references/#ref-popov-2001-differential).
 
@@ -89,6 +95,8 @@ It solves the same equations as Li’s rules without looking for layer modes. A 
 
 **In the film:** Its results match Li’s to better than 0.000001, also after the wavelength changes.
 
+**In 3D patterns:** it finds how a thin slice reflects and transmits, then doubles it until the layer is whole. No layer modes are needed, which avoids the slowest step of the other Fourier methods. The idea follows [Park and Park 2026](/references/#ref-park-2026-mode-free-rcwa). It uses the normal-vector rule, so compare it with that method.
+
 **Watch for:** If it differs from Li, look for a numerical problem. It shares Li’s staircase, so it does not check that part.
 
 ### Coordinate transformation (C method)
@@ -99,6 +107,8 @@ New coordinates follow the surface. In them the surface is flat, so nothing has 
 
 **In the film:** On an aluminium sine surface, 5 harmonics are enough to stay within 0.0003 of finite elements. Li, with its staircase, is 0.0074 away.
 
+**In 3D patterns:** it follows any surface whose walls slope outwards, such as pyramids and domes.
+
 **Watch for:** It takes one continuous surface between two materials. Steep profiles lose accuracy. Source: [Chandezon and others 1980](/references/#ref-chandezon-1980-coordinate).
 
 ### Aperiodic Fourier modal
@@ -108,6 +118,8 @@ New coordinates follow the surface. In them the surface is flat, so nothing has 
 Fourier waves repeat, so a single object would get neighbours that are not there. Absorbing sides stop the waves between them.
 
 **In the film:** On an absorbing cylinder, it is within 0.1 % of the exact series.
+
+**In 3D objects:** polynomials that meet at the walls take the place of the waves, after [Edee and others 2018](/references/#ref-edee-2018-polynomial-modal). It suits blocks and cylinders, also when they stand on a layer. A glass cube comes out within 1 %, and a silicon disc within 4 %. Cones and domes can be up to 14 % off, and metals far more.
 
 **Watch for:** Leave room around the shapes. Metal in TM converges slowly. Source: [Silberstein and others 2001](/references/#ref-silberstein-2001-aperiodic).
 
@@ -122,6 +134,8 @@ They divide space into small pieces and solve for the field in each. The setting
 Curved triangles fill the space and follow the outline. They are smaller where more detail is needed, and all of them are solved together.
 
 **In the film:** A buried silver triangle is turned into an ellipse. As every method is refined, Li levels off at the error of its staircase.
+
+**In 3D:** curved bricks take the place of triangles and bend to follow the outlines. They use third-order edge elements. The flat layers are solved exactly, and the solver only has to work out what the shapes change.
 
 **Watch for:** Memory limits the mesh on large metal structures. Source: [Demésy and others 2013](/references/#ref-demesy-2013-fem-chapter).
 
@@ -153,11 +167,13 @@ Points across the period hold the field. Each layer has its own patterns, called
 
 **In the film:** On a deep metal grating, raising the resolution from 10 to 40 brings the distance from 0.68 to 0.018.
 
+**In 3D patterns:** finite elements that meet at the walls take the place of the points.
+
 **Watch for:** Sloped walls become a staircase.
 
 ## Scattering methods
 
-They solve single objects in uniform surroundings, and need the same material everywhere around the shapes.
+They solve objects in uniform surroundings, and need the same material everywhere around the shapes.
 
 ### Multipole series
 
@@ -167,7 +183,9 @@ Ring-shaped waves fit naturally around a circle. They are added one by one, and 
 
 **In the film:** An absorbing cylinder needs 31 unknowns. The other methods are measured against this result.
 
-**Watch for:** It takes circles only: ellipses as wide as their layer is thick. Source: [Waterman 1965](/references/#ref-waterman-1965-matrix-scattering).
+**In 3D objects:** it takes one or many spheres, also with a core of another material.
+
+**Watch for:** It takes circles and spheres only. Source: [Waterman 1965](/references/#ref-waterman-1965-matrix-scattering).
 
 ### Boundary elements
 
@@ -176,6 +194,8 @@ Ring-shaped waves fit naturally around a circle. They are added one by one, and 
 Inside and outside are uniform, so only the outline matters. It is split into short pieces that send out waves.
 
 **In the film:** The cylinder is widened to an ellipse. The multipole series no longer applies, and Boundary still agrees with finite elements to 0.21 %.
+
+**In 3D objects:** triangles cover the surface and carry electric and magnetic currents, after [Rao, Wilton and Glisson 1982](/references/#ref-rao-1982-rwg). Metals are no harder than glass.
 
 **Watch for:** It needs one uniform material around the shapes. Source: [Maystre and Popov 2014](/references/#ref-maystre-2014-integral-method).
 
@@ -187,7 +207,9 @@ The object is filled with small cells. Each one radiates onto all the others, an
 
 **In the film:** With 8 cells per wavelength it is 6.67 % from the exact series. With 30 it is 0.02 %.
 
-**Watch for:** It is poor for metals in TM. Source: [Richmond 1965](/references/#ref-richmond-1965-dielectric-cylinder).
+**In 3D objects:** the cells are small cubes. A fast Fourier transform adds up all pairs at once, with the smooth kernel of [Vico, Greengard and Ferrando 2016](/references/#ref-vico-2016-truncated-kernels).
+
+**Watch for:** It is poor for metals: in long objects only in TM, in 3D objects always. Source: [Richmond 1965](/references/#ref-richmond-1965-dielectric-cylinder).
 
 ## Approximations
 

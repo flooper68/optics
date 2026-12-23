@@ -1,5 +1,5 @@
 //! One entry point for every solver: JSON in, JSON plus a flat field array out.
-use crate::{causality, chandezon, coherence, crossed, fdtd3, fem, fourier::{self, Variant}, grid, material::Material, math::c64, outcome::*, scatter, scene::*, stack, volume};
+use crate::{beam3, boundary3, chandezon3, volume3, elements, march3, mie, modal3, causality, chandezon, coherence, crossed, fdtd3, fem, fourier::{self, Variant}, grid, material::Material, math::c64, outcome::*, scatter, scene::*, stack, volume};
 use serde::{Deserialize, Serialize};
 
 #[derive(Deserialize)]
@@ -7,20 +7,39 @@ pub struct Request { pub scene: SceneInput, pub method: String, #[serde(default)
 
 pub fn solve(q: &Request) -> Result<Outcome, String> { match (&q.beam, &q.field) { (Some(b), Some(_)) => volume::beam_picture(&q.scene, b, q.periods, &|s| solve_scene(s, q)), _ => solve_scene(&q.scene, q) } }
 fn solve_scene(scene: &SceneInput, q: &Request) -> Result<Outcome, String> {
-    if q.field.is_some_and(|f| f.plan.is_some()) && !(scene.kind == Kind::Crossed && ["li", "laurent", "normal"].contains(&q.method.as_str())) { return Err("Only the Fourier methods can cut a pattern horizontally.".into()); }
-    let sc = scene.resolve()?; let (set, rq) = (&q.settings, q.field.as_ref()); let f = |v| fourier::solve_scene(&sc, v, set, rq); let x = |r| crossed::solve_crossed(&sc, r, set, rq);
+    if q.field.is_some_and(|f| f.plan.is_some()) && !scene.kind.solid() { return Err("A horizontal cut needs a structure in three dimensions.".into()); }
+    let sc = scene.resolve()?; let (set, rq) = (&q.settings, q.field.as_ref()); let f = |v| fourier::solve_scene(&sc, v, set, rq);
     let mut o = match q.method.as_str() {
-        "laurent" if sc.kind == Kind::Crossed => x(crossed::Rule::Laurent), "li" if sc.kind == Kind::Crossed => x(crossed::Rule::Zigzag), "normal" => x(crossed::Rule::Normal),
+        m if sc.kind.solid() => three(&sc, m, set, rq, None), "normal" => Err("Normal vectors need a pattern in x and y. Use Li’s rules for a grating.".into()),
         "laurent" => f(Variant::Laurent), "li" => f(Variant::Li), "adaptive" => f(Variant::Adaptive), "aperiodic" => f(Variant::Aperiodic), "exponential" => f(Variant::Exponential), "differential" => f(Variant::Differential), "eme" => f(Variant::FiniteDifference),
-        "effective" => { let s = Settings { harmonics: 0, ..*set }; let mut o = if sc.kind == Kind::Crossed { crossed::solve_crossed(&sc, crossed::Rule::Zigzag, &s, rq) } else { fourier::solve_scene(&sc, Variant::Li, &s, rq) }?; o.notes.push("Approximation: each slice is replaced by an average medium, so only the zeroth order exists.".into()); Ok(o) }
+        "effective" => fourier::solve_scene(&sc, Variant::Li, &Settings { harmonics: 0, ..*set }, rq).map(|mut o| { o.notes.push(AVERAGE.into()); o }),
         "chandezon" => chandezon::solve(&sc, set, rq), "fem" => fem::solve(&sc, set, rq), "fdfd" => grid::frequency_domain(&sc, set, rq),
-        "fdtd" if sc.kind == Kind::Crossed => fdtd3::solve(&sc, set, rq), "fdtd" => grid::time_domain(&sc, set, rq), "beam" => grid::beam(&sc, set, rq),
+        "fdtd" => grid::time_domain(&sc, set, rq), "beam" => grid::beam(&sc, set, rq),
         "multipole" => scatter::multipole(&sc, rq), "boundary" => scatter::boundary(&sc, set, rq), "volume" => scatter::volume(&sc, set, rq), m => Err(format!("Unknown method “{m}”.")),
     }?;
     let bad = |v: Option<f64>| v.is_some_and(|v| !v.is_finite());
     if bad(o.reflected) || bad(o.transmitted) || o.scattering.as_ref().is_some_and(|s| !s.scattering.is_finite()) { return Err("The calculation became numerically unstable. Reduce the harmonics or increase the slices.".into()); }
-    let warn = "Energy is not conserved"; if o.balance.is_some_and(|b| b < -0.02) && !o.notes.iter().any(|n| n.starts_with(warn)) { o.notes.push(format!("{warn}: R + T = {:.3}. Do not trust this result.", 1.0 - o.balance.unwrap())); }
+    if sc.kind.solid() && sc.absorbs_nothing() && o.balance.is_some_and(|b| b.abs() > 0.02) && !o.notes.iter().any(|n| n.contains("balanced")) { o.notes.push(format!("Power is not balanced yet: R + T = {:.3}. Increase the resolution or the harmonics.", 1.0 - o.balance.unwrap())); }
+    let warn = "Energy is not conserved"; if o.balance.is_some_and(|b| b < -0.02) && !o.notes.iter().any(|n| n.starts_with(warn) || n.contains("balanced yet")) { o.notes.push(format!("{warn}: R + T = {:.3}. Do not trust this result.", 1.0 - o.balance.unwrap())); }
     Ok(o)
+}
+
+const AVERAGE: &str = "Approximation: each slice is replaced by an average medium, so only the zeroth order exists.";
+/// Methods for structures in three dimensions. With `tap`, all six field components are returned at its points.
+pub fn three(sc: &Scene, method: &str, set: &Settings, rq: Option<&FieldRequest>, tap: Option<&mut Tap>) -> Result<Outcome, String> {
+    let only = |k: Kind| if sc.kind == k { Ok(()) } else { Err(if k == Kind::Body { "This method calculates single objects, not periodic patterns.".to_string() } else { "This method needs a structure that is periodic in x and y.".to_string() }) };
+    match method {
+        "li" | "laurent" | "normal" | "effective" => { only(Kind::Crossed)?; let rule = match method { "laurent" => crossed::Rule::Laurent, "normal" => crossed::Rule::Normal, /* Li’s rules need a rectangular lattice. */ "effective" if (sc.lattice - std::f64::consts::FRAC_PI_2).abs() > 1e-9 => crossed::Rule::Normal, _ => crossed::Rule::Zigzag }; let mut o = crossed::solve_tapped(sc, rule, &if method == "effective" { Settings { harmonics: 0, ..*set } } else { *set }, rq, tap)?; if method == "effective" { o.notes.push(AVERAGE.into()); } Ok(o) }
+        "fdfd" => elements::solve(sc, 1, (set.resolution * 1.25).max(6.0), set, rq, tap), "fem" => elements::solve(sc, 3, (set.resolution * 0.8).max(6.0), set, rq, tap),
+        "multipole" => { only(Kind::Body)?; mie::solve(sc, set, rq, tap) }
+        "fdtd" => fdtd3::solve(sc, set, rq, tap),
+        "adaptive" => { only(Kind::Crossed)?; modal3::periodic(sc, modal3::Style::Stretched, set, rq, tap) } "eme" => { only(Kind::Crossed)?; modal3::periodic(sc, modal3::Style::Elements, set, rq, tap) }
+        "exponential" => { only(Kind::Crossed)?; march3::solve(sc, march3::Style::Exponential, set, rq, tap) } "differential" => { only(Kind::Crossed)?; march3::solve(sc, march3::Style::Differential, set, rq, tap) }
+        "chandezon" => { only(Kind::Crossed)?; chandezon3::solve(sc, set, rq, tap) } "beam" => beam3::solve(sc, set, rq, tap),
+        "boundary" => { only(Kind::Body)?; boundary3::solve(sc, set, rq, tap) } "volume" => { only(Kind::Body)?; volume3::solve(sc, set, rq, tap) }
+        "aperiodic" => { only(Kind::Body)?; modal3::aperiodic(sc, set, rq, tap) }
+        m => Err(format!("Unknown method “{m}”.")),
+    }
 }
 
 #[derive(Serialize)] #[serde(untagged)] enum Reply<T: Serialize> { Ok { ok: T }, Err { error: String } }

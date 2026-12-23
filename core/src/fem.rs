@@ -103,7 +103,7 @@ impl Locator {
 }
 
 pub fn solve(sc: &Scene, set: &Settings, rq: Option<&FieldRequest>) -> Result<Outcome, String> {
-    let periodic = match sc.kind { Kind::Grating => true, Kind::Finite => false, Kind::Crossed => return Err("The finite element solver covers x–z cross-sections. Crossed gratings need a 3D mesh.".into()) };
+    let periodic = match sc.kind { Kind::Grating => true, Kind::Finite => false, Kind::Crossed | Kind::Body => return Err("This solver covers x–z cross-sections only.".into()) };
     // Two elements of quadratic order span about four grid cells of the resolution setting.
     let res = (set.resolution / 2.0).max(3.0); let pad = set.padding.max(0.1) * 2.0 * PI; let a0 = sc.alpha(); let te = sc.pol == Pol::TE;
     let mut local = sc.clone();

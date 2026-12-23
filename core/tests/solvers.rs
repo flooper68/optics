@@ -15,7 +15,7 @@ fn grid_band(n: usize, k: (f64, f64), near: f64) -> f64 {
 #[test] fn band_edges_on_a_real_space_grid() { for (k, near, want) in [((0.5, 0.5), 0.27, 0.280655), ((0.5, 0.0), 0.41, 0.417151)] { let (a, b) = (grid_band(32, k, near), grid_band(64, k, near)); let v = b + (b - a) / 3.0; println!("{v}"); assert!((v - want).abs() < 6e-5); } }
 #[test] fn three_dimensional_grid_converges_at_second_order() {
     let s = serde_json::from_value::<SceneInput>(json!({"kind":"crossed","period":300,"superstrate":"a","substrate":"g","wavelength":600,"theta":30,"phi":20,"psi":35,"materials":{"a":{"kind":"constant","n":1},"g":{"kind":"constant","n":1.5}},"layers":[]})).unwrap().resolve().unwrap();
-    let e = [12.0, 24.0].map(|r| fdtd3::solve(&s, &Settings { resolution: r, padding: 0.3, ..Default::default() }, None).unwrap().reflected.unwrap() - 0.03596); println!("{e:?}"); assert!(e[1].abs() < 1e-3 && e[0] / e[1] > 3.0 && e[0] / e[1] < 5.5);
+    let e = [12.0, 24.0].map(|r| fdtd3::solve(&s, &Settings { resolution: r, padding: 0.3, ..Default::default() }, None, None).unwrap().reflected.unwrap() - 0.03596); println!("{e:?}"); assert!(e[1].abs() < 1e-3 && e[0] / e[1] > 3.0 && e[0] / e[1] < 5.5);
 }
 #[test] fn grids_agree_with_finite_elements() { for p in ["TE", "TM"] {
     let s = serde_json::from_value::<SceneInput>(json!({"kind":"grating","period":800,"superstrate":"a","substrate":"a","wavelength":600,"theta":20,"polarization":p,"materials":{"a":{"kind":"constant","n":1},"g":{"kind":"constant","n":1.4}},"layers":[{"thickness":400,"material":"a","shapes":[{"material":"g","profile":"trapezoid","width":600,"topWidth":600}]}]})).unwrap().resolve().unwrap(); let set = Settings { resolution: 20.0, ..Default::default() };
