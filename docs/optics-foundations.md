@@ -1,5 +1,8 @@
 # Optics foundations: implementation and numerical boundary
 
+> These notes describe the earlier editors in `src/components/optics/`. The experiment pages now embed the
+> workbench (`src/components/WorkbenchEmbed.astro`), and no page shows the editors below.
+
 The ten interface, material and layered-structure pages use portable `ExperimentDocument` v1 input, the shared
 3D `ExperimentWorkspace`, explicit material definitions and separate view state.
 

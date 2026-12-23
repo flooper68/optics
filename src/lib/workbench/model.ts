@@ -4,7 +4,7 @@ export type Profile = 'trapezoid' | 'ellipse' | 'sine';
 export type Plan = 'rectangle' | 'ellipse' | 'diamond';
 export type MaterialModel =
   | { kind: 'constant'; n: number; k: number }
-  | { kind: 'oscillator'; epsilonInfinity: number; terms: { strength: number; omega0: number; gamma: number }[] }
+  | { kind: 'oscillator'; epsilonInfinity: number; terms: { strength: number; omega0: number; gamma: number; /** Kept in the list but left out of the calculation. */ off?: true }[] }
   | { kind: 'sellmeier'; coefficients: number[] }
   | { kind: 'tabulated-nk'; samples: [number, number, number][] };
 export type Material = { id: string; name: string; color: string; model: MaterialModel; /** Library entry the data came from. */ library?: string; /** Measured range in nm; a formula has no other limit. */ range?: [number, number] };
@@ -13,8 +13,10 @@ export type Layer = { id: string; thickness: number; material: string; shapes: S
 export type Settings = { harmonics: number; slices: number; resolution: number; pml: number; padding: number };
 export type Structure = {
   name: string; kind: Kind; period: number; periodY: number; latticeAngle: number; superstrate: string; substrate: string; layers: Layer[]; materials: Material[];
-  wavelength: number; theta: number; phi: number; psi: number; polarization: 'TE' | 'TM';
+  wavelength: number; theta: number; phi: number; psi: number; polarization: 'TE' | 'TM'; /** Circular light on a pattern in x and y; ψ is then ignored. */ circular?: boolean; /** Lights the pictures with a beam. Powers stay those of the plane wave in its middle. */ beam?: Beam;
 };
+/** Radius in vacuum wavelengths, and the number of plane waves that make up the beam. */
+export type Beam = { radius: number; samples: number };
 /** A method that takes part in the comparison. `slot` fixes its chart colour while it stays in the list. */
 export type Run = { method: string; slot: number; settings: Partial<Settings> };
 export type Doc = { version: 1; structure: Structure; runs: Run[]; reference: string };
@@ -27,7 +29,24 @@ export type Outcome = {
   scattering: { scattering: number; absorption: number; extinction: number; up: [number, number][]; down: [number, number][] } | null; unknowns: number; notes: string[]; field: FieldInfo | null;
 };
 export type Bands = { distance: number[]; ticks: [number, string][]; tm: number[][]; te: number[][]; unknowns: number };
-export type FieldRequest = { nx: number; nz: number; above: number; below: number; y: number; component: number };
+/** A complex number as the core writes it. */
+export type Complex = [number, number];
+export type Matrix = [Complex, Complex, Complex, Complex];
+/** Flat layers in detail. Amplitudes are tangential electric fields. */
+export type Stack = {
+  steps: { layer: number | null; interface: number | null; transfer: Matrix | null; scattering: Matrix }[]; product: Matrix | null; largest: number; direct: [Complex, Complex] | null; r: Complex; t: Complex; reflected: number; transmitted: number;
+  /** Depth in nm, and |E|² relative to the incident wave. */ depth: [number, number][]; parts: { layer: number; top: number; bottom: number; absorbed: number; phase: number }[];
+};
+/** Bands of a repeated group: phase in units of π and loss of amplitude, both per repeat. */
+export type Repeated = { period: number; phase: (number | null)[]; decay: (number | null)[]; gaps: { from: number; to: number; open: [boolean, boolean] }[]; lossy: boolean };
+/** Every triple holds the coherent, the averaged and the incoherent value. */
+type Triple = [number, number, number];
+export type Coherence = { reflected: Triple; transmitted: Triple; /** Reflected and transmitted power of each pass of the incoherent sum. */ passes: [number, number][]; orders: { m: number; r: Triple; t: Triple }[]; thicknesses: number; notes: string[] };
+export type Causality = { energy: number[]; real: number[]; loss: number[]; rebuilt: number[]; worst: [number, number]; change: number; background: number };
+export type FieldRequest = { nx: number; nz: number; above: number; below: number; y: number; component: number; /** Depth of a horizontal cut; the rows then run along y. */ plan?: number };
+export type Arrow = { m: number; n: number; up: boolean; power: number; direction: [number, number, number] };
+/** Field quantities on a grid. The numbers follow separately, one grid after the other. */
+export type VolumeInfo = { size: [number, number, number]; width: number; depth: number; from: number; to: number; peaks: number[]; undefined: number; incident: [number, number, number]; arrows: Arrow[]; solutions: number; notes: string[] };
 
 let counter = 0;
 export const uid = (prefix: string) => `${prefix}-${Date.now().toString(36)}${(counter++).toString(36)}`;
@@ -40,6 +59,8 @@ export const air = constant('air', 'Air', 1, 0, -1);
 export const shape = (material: string, width: number, extra: Partial<Shape> = {}): Shape => ({ id: uid('shape'), material, profile: 'trapezoid', plan: 'rectangle', x: 0, y: 0, width, topWidth: width, skew: 0, depth: extra.depth ?? width, topDepth: extra.topDepth ?? extra.depth ?? width, ...extra });
 export const layer = (thickness: number, material: string, shapes: Shape[] = []): Layer => ({ id: uid('layer'), thickness, material, shapes });
 
+/** A material as the core reads it: only the oscillators that are switched on. */
+export const active = (m: MaterialModel): MaterialModel => m.kind === 'oscillator' && m.terms.some(t => t.off) ? { ...m, terms: m.terms.filter(t => !t.off) } : m;
 /** The JSON the solver core reads. Drawing data and names stay out, so it also serves as a cache key. */
 export function toScene(s: Structure) {
   const used = new Set([s.superstrate, s.substrate, ...s.layers.flatMap(l => [l.material, ...l.shapes.map(q => q.material)])]);
@@ -50,11 +71,16 @@ export function toScene(s: Structure) {
       material: q.material, profile: crossed ? 'trapezoid' : q.profile, x: q.x, width: q.width, topWidth: q.profile === 'trapezoid' || crossed ? q.topWidth : 0, skew: q.profile === 'trapezoid' || crossed ? q.skew : 0,
       ...(crossed ? { y: q.y, depth: q.depth, topDepth: q.topDepth, plan: q.plan } : {}),
     })) })),
-    materials: Object.fromEntries([...used].sort().map(id => [id, s.materials.find(m => m.id === id)?.model ?? null])),
-    wavelength: s.wavelength, theta: s.theta, phi: crossed ? s.phi : 0, psi: crossed ? s.psi : 0, polarization: crossed ? 'TE' : s.polarization,
+    materials: Object.fromEntries([...used].sort().map(id => [id, s.materials.filter(m => m.id === id).map(m => active(m.model))[0] ?? null])),
+    wavelength: s.wavelength, theta: s.theta, phi: crossed ? s.phi : 0, psi: crossed ? s.psi : 0, polarization: crossed ? 'TE' : s.polarization, ...(crossed && s.circular ? { circular: true } : {}),
   };
 }
 export type Scene = ReturnType<typeof toScene>;
+
+/** Only flat layers: nothing is diffracted. */
+export const isFlat = (s: Structure) => s.kind === 'grating' && s.layers.every(l => !l.shapes.length);
+/** Photon energy in eV times the wavelength in nm. */
+export const EV_NM = 1239.841984;
 
 /** Problems worth stopping for, in the user's terms. The core repeats the checks that protect it. */
 export function problems(s: Structure): string[] {
@@ -128,6 +154,7 @@ export function parseDoc(text: string): Doc {
   const s = d?.structure; const num = (v: unknown) => typeof v === 'number' && Number.isFinite(v);
   if (d?.version !== 1 || !s || !Array.isArray(s.layers) || !Array.isArray(s.materials) || !Array.isArray(d.runs)) throw new Error('This file is not a workbench structure.');
   if (!['grating', 'finite', 'crossed'].includes(s.kind) || ![s.period, s.periodY, s.latticeAngle, s.wavelength, s.theta, s.phi, s.psi].every(num)) throw new Error('The file is missing geometry or light-source values.');
+  if (s.beam && !(num(s.beam.radius) && s.beam.radius >= 0.5 && s.beam.radius <= 20 && num(s.beam.samples) && s.beam.samples >= 11 && s.beam.samples <= 401)) throw new Error('The beam in the file is not usable.');
   if (s.layers.length > 100) throw new Error('At most 100 layers are supported.');
   for (const l of s.layers) if (!num(l.thickness) || typeof l.id !== 'string' || !Array.isArray(l.shapes) || l.shapes.some(q => ![q.x, q.y, q.width, q.topWidth, q.skew, q.depth, q.topDepth].every(num) || typeof q.id !== 'string')) throw new Error('A layer in the file is incomplete.');
   for (const m of s.materials) if (typeof m.id !== 'string' || typeof m.name !== 'string' || !['constant', 'oscillator', 'sellmeier', 'tabulated-nk'].includes(m.model?.kind) || (m.range && !(Array.isArray(m.range) && m.range.length === 2 && m.range.every(num)))) throw new Error('A material in the file is incomplete.');

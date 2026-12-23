@@ -8,6 +8,7 @@ import { gap, verdict } from '../../lib/workbench/sweep';
 import { LineChart, format, type Series } from './charts';
 import { Pick, Segments } from './controls';
 import { useBatch, type Results } from './hooks';
+import { OrderMap } from './OrderMap';
 
 export const shortName = (id: string) => getMethod(id)?.short ?? id;
 /** Short citation and link for each source the workbench names, prepared by the page. */
@@ -38,12 +39,15 @@ function Notes({ doc, results }: { doc: Doc; results: Results }) {
 
 /** Diffraction orders method by method, or the angular pattern of one object. */
 export function Orders({ doc, results, height }: { doc: Doc; results: Results; height: number }) {
+  const [map, setMap] = useState(false), [method, setMethod] = useState('');
   const s = doc.structure; const have = doc.runs.flatMap(r => { const o = results[r.method]?.solved?.outcome; return o ? [{ r, o }] : []; }); if (!have.length) return <p className="wb-empty">Waiting for a result.</p>;
   if (s.kind === 'finite') { const part = (k: 'up' | 'down'): Series[] => have.flatMap(({ r, o }) => o.scattering?.[k].length ? [{ name: shortName(r.method), slot: r.slot, points: o.scattering[k].map(([x, y]) => ({ x, y })) }] : []);
     return <div className="wb-pair"><LineChart title="Scattered back, above the object" xLabel="Direction (°)" yLabel="Scattering per angle (nm/rad)" height={height} series={part('up')} /><LineChart title="Scattered forward, below the object" xLabel="Direction (°)" yLabel="Scattering per angle (nm/rad)" height={height} series={part('down')} /></div>; }
   const rows = quantities(s.kind, have.map(h => h.o)).slice(3); const ang = (id: string) => { const [side, key] = id.split(':'); for (const { o } of have) { const q = o.orders.find(v => `${v.m},${v.n}` === key); const a = q && (side === 'r' ? q.angleR : q.angleT); if (a !== null && a !== undefined) return a; } return null; };
-  return <div className="wb-scroll"><table className="wb-t"><thead><tr><th>Order</th><th>Angle</th>{have.map(({ r }) => <th key={r.method}><Key slot={r.slot} />{shortName(r.method)}</th>)}</tr></thead>
-    <tbody>{rows.map(q => { const a = ang(q.id); return <tr key={q.id}><th scope="row">{q.label}</th><td>{a === null ? '–' : `${a.toFixed(1).replace('-', '−')}°`}</td>{have.map(({ r, o }) => <td key={r.method}>{format(pick(o, q.id))}</td>)}</tr>; })}</tbody></table></div>;
+  const now = have.find(h => h.r.method === method) ?? have.find(h => h.r.method === doc.reference) ?? have[0], look = <Segments label="Orders as" value={map ? 'map' : 'table'} options={[{ value: 'table', label: 'Table' }, { value: 'map', label: 'Map' }]} onChange={v => setMap(v === 'map')} />;
+  if (map) return <OrderMap orders={now.o.orders} square={s.kind === 'crossed'}>{look}<Pick label="Method" value={now.r.method} onChange={setMethod}>{have.map(({ r }) => <option key={r.method} value={r.method}>{shortName(r.method)}</option>)}</Pick></OrderMap>;
+  return <div className="wb-stack"><div className="wb-bar">{look}</div><div className="wb-scroll"><table className="wb-t"><thead><tr><th>Order</th><th>Angle</th>{have.map(({ r }) => <th key={r.method}><Key slot={r.slot} />{shortName(r.method)}</th>)}</tr></thead>
+    <tbody>{rows.map(q => { const a = ang(q.id); return <tr key={q.id}><th scope="row">{q.label}</th><td>{a === null ? '–' : `${a.toFixed(1).replace('-', '−')}°`}</td>{have.map(({ r, o }) => <td key={r.method}>{format(pick(o, q.id))}</td>)}</tr>; })}</tbody></table></div></div>;
 }
 
 const Progress = ({ left, total, onStop }: { left: number; total: number; onStop: () => void }) => left > 0 ? <span className="wb-progress" role="status"><progress max={total} value={total - left} aria-label="Calculations done" />{total - left} of {total}<button type="button" className="wb-action" onClick={onStop}>Stop</button></span> : null;

@@ -10,9 +10,10 @@ use std::f64::consts::PI;
 pub enum Rule { Laurent, Zigzag, Normal }
 
 /// Tangential incident field and in-plane wave vector. ψ = 0 puts E in the plane of incidence.
-pub fn incident(sc: &Scene) -> ([f64; 3], f64, f64) {
-    let (st, ct) = sc.theta.sin_cos(); let (sf, cf) = sc.phi.sin_cos(); let (sp, cp) = sc.psi.sin_cos(); let n = sc.sup.sqrt().re;
-    ([cp * ct * cf - sp * sf, cp * ct * sf + sp * cf, -cp * st], n * st * cf, n * st * sf)
+pub fn incident(sc: &Scene) -> ([c64; 3], f64, f64) {
+    let (st, ct) = sc.theta.sin_cos(); let (sf, cf) = sc.phi.sin_cos(); let n = sc.sup.sqrt().re; let half = 0.5f64.sqrt();
+    let (p, s) = if sc.circular { (c64::new(0.0, half), c(half)) } else { (c(sc.psi.cos()), c(sc.psi.sin())) };
+    ([p * (ct * cf) - s * sf, p * (ct * sf) + s * cf, -p * st], n * st * cf, n * st * sf)
 }
 /// Reciprocal vector m b1 + n b2.
 pub fn reciprocal(sc: &Scene, m: i32, n: i32) -> (f64, f64) {
@@ -27,7 +28,7 @@ fn flux(y: &[c64; 4], ex: c64, ey: c64) -> f64 { let (hx, hy) = (y[0] * ex + y[1
 
 /// Diffraction efficiencies from tangential amplitudes at the two interfaces.
 pub fn crossed_orders(sc: &Scene, amps: &[(i32, i32, [c64; 2], [c64; 2])]) -> Outcome {
-    let (e0, k0x, k0y) = incident(sc); let f0 = flux(&admittance(sc.sup, k0x, k0y), c(e0[0]), c(e0[1])); let mut o = Outcome::default();
+    let (e0, k0x, k0y) = incident(sc); let f0 = flux(&admittance(sc.sup, k0x, k0y), e0[0], e0[1]); let mut o = Outcome::default();
     for (m, n, r, t) in amps {
         let g = reciprocal(sc, *m, *n); let (kx, ky) = (k0x + g.0, k0y + g.1); let k2 = kx * kx + ky * ky;
         let ang = |e: c64| (e.im.abs() < 1e-9 && k2 < e.re).then(|| (k2 / e.re).sqrt().asin() * 180.0 / PI); let (ar, at) = (ang(sc.sup), ang(sc.sub));
@@ -136,7 +137,8 @@ fn zigzag(b: &Basis, cut: &PlanCut) -> Result<(CMat, CMat), String> {
     Ok((run(cut.px, cut.py, false), run(cut.py, cut.px, true)))
 }
 
-pub fn solve_crossed(sc: &Scene, rule: Rule, set: &Settings, rq: Option<&FieldRequest>) -> Result<Outcome, String> {
+pub fn solve_crossed(sc: &Scene, rule: Rule, set: &Settings, rq: Option<&FieldRequest>) -> Result<Outcome, String> { solve_tapped(sc, rule, set, rq, None) }
+pub fn solve_tapped(sc: &Scene, rule: Rule, set: &Settings, rq: Option<&FieldRequest>, tap: Option<&mut Tap>) -> Result<Outcome, String> {
     if sc.kind != Kind::Crossed { return Err("This method needs a structure that is periodic in x and y.".into()); }
     let m = set.harmonics as i32; if m > 9 { return Err("Use at most 9 harmonics per axis: memory grows with the fourth power.".into()); }
     let (e0, k0x, k0y) = incident(sc); let s = 2 * m + 1; let (kx, ky): (Vec<f64>, Vec<f64>) = (0..s * s).map(|i| { let g = reciprocal(sc, i % s - m, i / s - m); (k0x + g.0, k0y + g.1) }).unzip(); let b = Basis { m, kx, ky }; let n = b.n(); let n2 = 2 * n;
@@ -153,22 +155,34 @@ pub fn solve_crossed(sc: &Scene, rule: Rule, set: &Settings, rq: Option<&FieldRe
         y = &(&(&p.v * &(&eye(n2) - &q)) * &g) * &p.winv; ups.push((r, g));
     }
     ups.reverse(); if !all_finite(&y) { return Err("The calculation became numerically unstable.".into()); }
-    let i0 = (n - 1) / 2; let mut inc = vec![ZERO; n2]; inc[i0] = c(e0[0]); inc[i0 + n] = c(e0[1]); let r = to_vec(&(&top.v + &y).partial_piv_lu().solve(&col(&mul_vec(&(&top.v - &y), &inc))));
+    let i0 = (n - 1) / 2; let mut inc = vec![ZERO; n2]; inc[i0] = e0[0]; inc[i0 + n] = e0[1]; let r = to_vec(&(&top.v + &y).partial_piv_lu().solve(&col(&mul_vec(&(&top.v - &y), &inc))));
     let mut e: Vec<c64> = inc.iter().zip(&r).map(|(a, b)| a + b).collect(); let mut waves = vec![];
     for ((_, h, p), (r, g)) in pieces.iter().zip(&ups) {
         let a = mul_vec(g, &mul_vec(&p.winv, &e)); let xa: Vec<c64> = a.iter().zip(&p.g).map(|(a, g)| a * (I * g * *h).exp()).collect(); let bb = mul_vec(r, &xa); e = mul_vec(&p.w, &xa.iter().zip(&bb).map(|(a, b)| a + b).collect::<Vec<_>>()); waves.push((a, bb));
     }
     let amps: Vec<_> = (0..n).map(|i| { let (a, d) = b.index(i); (a, d, [r[i], r[i + n]], [e[i], e[i + n]]) }).collect();
     let mut o = crossed_orders(sc, &amps); o.unknowns = n2; if o.balance.unwrap() < -0.02 { o.notes.push("R + T exceeds 1: the harmonics are not converged.".into()); }
-    if let Some(rq) = rq { let comp = rq.component; let y0 = rq.y * sc.k0;
-        o.field = Some(field_map(sc, rq, sc.px, |z, xs, buf| {
+    // Coefficients of E and of the tangential H at depth z.
+    let at = |z: f64| -> [Vec<c64>; 3] {
             let (slab, up, down): (&Slab, Vec<c64>, Vec<c64>) = if z < 0.0 { (&top, (0..n2).map(|i| inc[i] * (I * top.g[i] * z).exp()).collect(), (0..n2).map(|i| r[i] * (-I * top.g[i] * z).exp()).collect()) }
                 else if z >= sc.height { (&bottom, (0..n2).map(|i| e[i] * (I * bottom.g[i] * (z - sc.height)).exp()).collect(), vec![ZERO; n2]) }
                 else { let k = pieces.partition_point(|p| p.0 <= z).max(1) - 1; let (z0, h, p) = &pieces[k]; let (a, bb) = &waves[k]; (&**p, (0..n2).map(|i| a[i] * (I * p.g[i] * (z - z0)).exp()).collect(), (0..n2).map(|i| bb[i] * (I * p.g[i] * (z0 + h - z)).exp()).collect()) };
             let et = mul_vec(&slab.w, &up.iter().zip(&down).map(|(a, b)| a + b).collect::<Vec<_>>()); let ht = mul_vec(&slab.v, &up.iter().zip(&down).map(|(a, b)| a - b).collect::<Vec<_>>());
             let ez = mul_vec(&slab.ez, &(0..n).map(|i| ht[i] * b.ky[i] - ht[i + n] * b.kx[i]).collect::<Vec<_>>());
+            [et, ez, ht]
+    };
+    if let Some(rq) = rq { let comp = rq.component;
+        let window = match rq.plan { Some(_) => { let half = sc.py * sc.lattice.sin() / 2.0; FieldRequest { above: half / sc.k0, below: (half - sc.height) / sc.k0, ..*rq } }, None => *rq }; let level = rq.plan.map(|z| at(z * sc.k0));
+        o.field = Some(field_map(sc, &window, sc.px, |z, xs, buf| { let own; let ([et, ez, _], y0) = match &level { Some(l) => (l, z), None => { own = at(z); (&own, rq.y * sc.k0) } };
             for (o, x) in buf.iter_mut().zip(xs) { let mut v = [ZERO; 3]; for i in 0..n { let p = cis(b.kx[i] * x + b.ky[i] * y0); v[0] += et[i] * p; v[1] += et[i + n] * p; v[2] += ez[i] * p; } *o = if comp < 3 { v[comp] } else { c(v.iter().map(|v| v.norm_sqr()).sum::<f64>().sqrt()) }; }
         })); }
+    if let Some(tap) = tap {
+        let ph = |k: &[f64], v: &[f64]| -> Vec<Vec<c64>> { v.iter().map(|v| k.iter().map(|k| cis(k * v)).collect()).collect() }; let (px, py) = (ph(&b.kx, &tap.x), ph(&b.ky, &tap.y));
+        for z in &tap.z {
+            let [et, ez, ht] = at(*z); let co: Vec<[c64; 6]> = (0..n).map(|i| [et[i], et[i + n], ez[i], ht[i], ht[i + n], et[i + n] * b.kx[i] - et[i] * b.ky[i]]).collect();
+            for y in &py { let row: Vec<[c64; 6]> = co.iter().zip(y).map(|(v, p)| v.map(|v| v * p)).collect(); for x in &px { let mut s = [ZERO; 6]; for (v, p) in row.iter().zip(x) { for k in 0..6 { s[k] += v[k] * p; } } tap.out.push(s); } }
+        }
+    }
     Ok(o)
 }
 

@@ -21,14 +21,14 @@ The files in `public/optics-material-sources/` are unchanged copies. `manifest.j
 
 ## Grating tables
 
-[Coherence in periodic multilayers](/experiments/rcwa-incoherent/) uses seven tables of fitted permittivity from the author's thesis and paper work. Each has 1,088 samples from 193 to 1700 nm. They describe polymer substrates, coatings and lacquers of specific samples.
+[Coherence in periodic multilayers](/experiments/rcwa-incoherent/) offers seven tables of fitted permittivity from the author's thesis and paper work as files, and uses two of them in its examples. Each has 1,088 samples from 193 to 1700 nm. They describe polymer substrates, coatings and lacquers of specific samples.
 
 - The columns are the real and imaginary permittivity, not n and k. The first column is in ångström.
-- They are published unchanged. One lacquer fit has slightly negative absorption from 1640 to 1700 nm, and the solver refuses those wavelengths.
+- The files are unchanged. The two tables in the editor are converted to n and k. One lacquer fit has slightly negative absorption from 1640 to 1700 nm, so the solvers would refuse it there.
 - Their source files state no separate licence. [THIRD_PARTY_NOTICES.md](https://github.com/flooper68/optics/blob/main/THIRD_PARTY_NOTICES.md) says so too.
 
 The measurements behind the 2024 paper are in [an open dataset](/references/#ref-postava-2024-dataset) under CC BY 4.0. They are not copied here.
 
 ## Your own materials
 
-Use the [Material Builder](/experiments/material-builder/) for oscillator models. Importing your own n and k table is not supported.
+In any editor, press **+** in the **Materials** panel. A material can be a constant n and k, a sum of oscillators, or your own table: paste rows of wavelength, n and k. A table is interpolated linearly and never extrapolated.
