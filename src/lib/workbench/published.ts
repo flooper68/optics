@@ -1,6 +1,7 @@
 import { air, constant, isSolid, layer, pick, shape, uid, toScene, type Outcome, type Doc, type Run, type Settings, type Material, type Structure } from './model';
 import type { Opening } from './experiments';
 import { absorbed, atFrequency, current, resonance, type Tools } from './devices';
+import { TEMPLATES } from './templates';
 import indium from '../../data/indium-phosphide.json';
 
 export type PublishedValue = { /** A quantity of the ordinary result, or a name that `derive` returns. */ quantity: string; label: string; value: number; polarization?: 'TE' | 'TM'; note?: string; /** The source divides the cross section by this area in nm². */ area?: number };
@@ -95,8 +96,10 @@ export const printedAs = (o: Outcome, v: PublishedValue) => { const u = pick(o, 
 export const PUBLISHED_GAP = { source: 'mpb-scheme-tutorial', lower: 0.282623311, upper: 0.419334799 };
 
 export const runsOf = (ids: string[], settings: Example['settings'] = {}): Run[] => ids.map((method, slot) => ({ method, slot, settings: { ...settings[method] } }));
-export function exampleDoc(id: string): Doc { const e = EXAMPLES.find(v => v.id === id) ?? EXAMPLES[0]; return { version: 1, structure: structuredClone(e.structure), runs: runsOf(e.runs, e.settings), reference: e.reference }; }
-export const exampleOpening = (id: string): Opening | undefined => EXAMPLES.find(e => e.id === id)?.opening;
+/** Everything the New structure dialog can open. */
+const ready = (id: string): Example | undefined => EXAMPLES.find(e => e.id === id) ?? TEMPLATES.find(e => e.id === id);
+export function exampleDoc(id: string): Doc { const e = ready(id) ?? EXAMPLES[0]; return { version: 1, structure: structuredClone(e.structure), runs: runsOf(e.runs, e.settings), reference: e.reference }; }
+export const exampleOpening = (id: string): Opening | undefined => ready(id)?.opening;
 export function blankDoc(kind: Structure['kind']): Doc {
   const sub = { ...glass, id: uid('material') }; const crossed = kind === 'crossed', finite = kind === 'finite', body = kind === 'body';
   return { version: 1, runs: runsOf(body ? ['fem', 'fdfd', 'aperiodic'] : finite ? ['fem', 'fdfd'] : crossed ? ['normal', 'li'] : ['li', 'fem', 'fdfd']), reference: finite || body ? 'fem' : crossed ? 'normal' : 'li',
