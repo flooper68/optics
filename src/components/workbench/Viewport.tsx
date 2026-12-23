@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as Pointer, type RefObject } from 'react';
 import { isFlat, pick, signed, type Outcome, type Selection, type Shape, type Structure } from '../../lib/workbench/model';
 import { addShape, drawShape, findShape, handles, insertLayer, placed, resize, sections, shapeName, totalHeight, updateLayer, updateShape, type Edited, type Handle, type ShapeTool } from '../../lib/workbench/edit';
-import { FIT, frame, limitView, paint, readAt, rulerMarks, zoomAt, type FieldPart, type Frame, type Picture, type View } from '../../lib/workbench/view';
+import { FIT, frame, limitView, lit, paint, readAt, rulerMarks, zoomAt, type FieldPart, type Frame, type Picture, type View } from '../../lib/workbench/view';
 import { gap } from '../../lib/workbench/sweep';
 import { format, plain, useLightTheme } from './charts';
 import { useSize, type FieldState } from './hooks';
@@ -20,9 +20,9 @@ export const TOOLS: { id: Tool; name: string; key: string; glyph: GlyphName; hin
   { id: 'pan', name: 'Pan', key: 'H', glyph: 'hand', hint: 'Drag to move the view.' },
   { id: 'zoom', name: 'Zoom', key: 'Z', glyph: 'zoom', hint: 'Click to zoom in, hold Alt to zoom out.' },
 ];
-export type Show = 'structure' | 're' | 'abs' | 'diff';
+export type Show = 'structure' | 're' | 'abs' | 'diff' | '3d';
 export type Pane = { method: string; name: string; slot: number; state?: FieldState };
-type Common = { structure: Structure; view: View; onView: (v: View) => void; show: Show; lines: boolean; hidden: Record<string, boolean>; y: number; /** Phase step from one period to the next. */ phase: number };
+type Common = { structure: Structure; view: View; onView: (v: View) => void; show: Show; lines: boolean; hidden: Record<string, boolean>; y: number; /** Phase step from one period to the next. */ phase: number; /** Shows the wave moving. */ wave: boolean };
 type Drag = { kind: 'move' | 'resize' | 'thickness' | 'draw' | 'light' | 'pan'; px: number; py: number; x: number; z: number; key: string; moved: boolean; from: Structure; handle?: Handle; id?: string; view: View };
 
 export const partOf = (show: Show): FieldPart => show === 're' ? 're' : 'abs';
@@ -38,9 +38,13 @@ function hit(s: Structure, x: number, z: number, y: number): Selection {
   const q = p.layer.shapes.findLast(v => sections(s, v, p.layer.thickness, y).some(o => turns.some(t => inside(o, home + t * s.period, z - p.top)))); return q ? { type: 'shape', layer: p.layer.id, shape: q.id } : { type: 'layer', layer: p.layer.id };
 }
 
-function FieldLayer({ picture, minus, part, limit, f, s, phase, clip, dim, label }: { picture: Picture; minus?: Picture; part: FieldPart; limit: number; f: Frame; s: Structure; phase: number; clip?: string; dim?: boolean; label: string }) {
-  const canvas = useRef<HTMLCanvasElement>(null), light = useLightTheme(), { info } = picture, period = info.x1 - info.x0, [from, to] = repeats({ ...s, period }, f, info.x0);
-  useEffect(() => { if (canvas.current && to >= from) paint(canvas.current, picture, minus, part, limit || 1, light, from, to, phase); }, [picture, minus, part, limit, light, from, to, phase]);
+function FieldLayer({ picture, minus, part, limit, f, s, phase, clip, dim, label, wave }: { picture: Picture; /** Lets time run. */ wave?: boolean; minus?: Picture; part: FieldPart; limit: number; f: Frame; s: Structure; phase: number; clip?: string; dim?: boolean; label: string }) {
+  const canvas = useRef<HTMLCanvasElement>(null), light = useLightTheme(), { info } = picture, period = info.x1 - info.x0, [from, to] = lit(s) ? [0, 0] : repeats({ ...s, period }, f, info.x0);
+  useEffect(() => {
+    if (!canvas.current || to < from) return; const draw = (turn: number) => paint(canvas.current!, picture, minus, part, limit || 1, light, from, to, phase, turn); draw(0); if (!wave || part !== 're') return;
+    // One period of the light takes 1.6 seconds, in 32 steps.
+    let last = 0, id = 0; const step = (t: number) => { const k = Math.floor(t / 50) % 32; if (k !== last && !document.hidden) { last = k; draw(-2 * Math.PI * k / 32); } id = requestAnimationFrame(step); }; id = requestAnimationFrame(step); return () => cancelAnimationFrame(id);
+  }, [picture, minus, part, limit, light, from, to, phase, wave]);
   return <div className="wb-layer" style={{ clipPath: clip }}><canvas ref={canvas} role="img" aria-label={label} data-dim={dim ? '' : undefined} style={{ left: f.X(info.x0 + from * period), top: f.Z(info.z0), width: Math.max(1, (to - from + 1) * period * f.scale), height: (info.z1 - info.z0) * f.scale }} /></div>;
 }
 /** Outlines, or the filled structure when no field is shown. */
@@ -63,7 +67,7 @@ function Status({ state, name, onCalculate }: { state?: FieldState; name: string
   return state?.busy && !state.picture ? <p className="wb-over" role="status">Calculating the field…</p> : null;
 }
 
-export function Viewport({ structure: s, selection, tool, show, split, lines, rulers, hidden, view, onView, y, phase, snap, a, b, limit, outcome, wipe, material, onWipe, onSelect, onEdit, onApply, onTool, onCalculate, status, problem }: Common & {
+export function Viewport({ structure: s, selection, tool, show, split, lines, rulers, hidden, view, onView, y, phase, wave, snap, a, b, limit, outcome, wipe, material, onWipe, onSelect, onEdit, onApply, onTool, onCalculate, status, problem }: Common & {
   selection: Selection; tool: Tool; split: boolean; rulers: boolean; snap: number; a?: Pane; b?: Pane; /** Colour limits for the fields and for their difference. */ limit: { field: number; diff: number }; outcome?: Outcome; wipe: number; /** Material for new shapes. */ material?: string; onWipe: (v: number) => void;
   onSelect: (s: Selection) => void; onEdit: (s: Structure, merge?: string) => void; onApply: (e: Edited) => void; onTool: (t: Tool) => void; onCalculate: () => void; /** Shows the cursor position without redrawing the editor. */ status: RefObject<HTMLSpanElement | null>; problem?: string;
 }) {
@@ -110,14 +114,14 @@ export function Viewport({ structure: s, selection, tool, show, split, lines, ru
   const cancel = () => { drag.current = null; setDraw(null); };
   const key = (e: React.KeyboardEvent) => { const d = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0; if (e.key === 'Escape') { cancel(); onTool('select'); } if (d && found && e.target === e.currentTarget) { e.preventDefault(); onEdit(updateShape(s, found.shape.id, { x: Number((found.shape.x + d * (e.shiftKey ? 1 : snap || 1)).toFixed(3)) }), `nudge-${found.shape.id}`); } };
   const arrows = show === 'structure' && outcome && s.kind === 'grating' ? outcome.orders.flatMap(o => [o.angleR !== null && o.r > 1e-4 ? { m: o.m, a: o.angleR, v: o.r, up: true } : null, o.angleT !== null && o.t > 1e-4 ? { m: o.m, a: o.angleT, v: o.t, up: false } : null]).filter(v => v !== null) : [];
-  const px = at?.px ?? 0, py = at?.py ?? 0, x = f.toX(px), z = f.toZ(py), over = at && (tool === 'probe' || tool === 'layer') ? at : null, under = over && tool === 'probe' ? hit(s, x, z, y) : null, period = s.kind === 'finite' ? null : s.period;
+  const px = at?.px ?? 0, py = at?.py ?? 0, x = f.toX(px), z = f.toZ(py), over = at && (tool === 'probe' || tool === 'layer') ? at : null, under = over && tool === 'probe' ? hit(s, x, z, y) : null, period = s.kind === 'finite' || lit(s) ? null : s.period;
   const read = (p?: Picture, minus?: Picture) => p ? readAt(p, minus, part, x, z, period, phase) : null; const boundary = nearest(z);
   const ghost = draw && (() => { const p = draw.z0 >= 0 && draw.z0 < total ? placed(s).findLast(v => draw.z0 >= v.top) : undefined, l = Math.min(draw.x0, draw.x1), w = Math.min(s.period, Math.abs(draw.x1 - draw.x0)), top = p ? p.top : draw.z0 < 0 ? -Math.abs(draw.z1 - draw.z0) : total, h = p ? p.layer.thickness : Math.abs(draw.z1 - draw.z0); return { l, w, top, h }; })();
   const cursor = tool === 'select' ? grab || 'default' : tool === 'pan' ? 'grab' : tool === 'zoom' ? 'zoom-in' : tool === 'light' ? 'move' : 'crosshair', splitting = split && !!other && !!A && (show === 're' || show === 'abs');
   return <div ref={ref} className="wb-vp" tabIndex={0} role="group" aria-label={`Cross-section, drawn to scale. ${found ? `${shapeName(s, found.shape.id)} is selected; the left and right arrow keys move it.` : 'Parts can also be selected in the outliner.'}`} style={{ cursor, touchAction: tool === 'select' ? 'pan-y' : 'none' }}
     onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={cancel} onPointerLeave={() => { if (!drag.current) { setAt(null); if (status.current) status.current.textContent = ''; } }} onKeyDown={key} onDoubleClick={() => { if (tool === 'pan') onView(FIT); }}>
-    {show !== 'structure' && A && !(diff && !B) && <FieldLayer picture={A} minus={diff ? B : undefined} part={part} limit={diff ? limit.diff : limit.field} f={f} s={s} phase={phase} dim={a!.state!.stale || (diff && b!.state!.stale)} label={diff ? `Difference between ${a!.name} and ${b!.name}` : `Field from ${a!.name}`} />}
-    {splitting && <FieldLayer picture={other} part={part} limit={limit.field} f={f} s={s} phase={phase} clip={`inset(0 0 0 ${wipe}%)`} dim={b!.state!.stale} label={`Field from ${b!.name}`} />}
+    {show !== 'structure' && A && !(diff && !B) && <FieldLayer picture={A} minus={diff ? B : undefined} part={part} limit={diff ? limit.diff : limit.field} f={f} s={s} phase={phase} wave={wave} dim={a!.state!.stale || (diff && b!.state!.stale)} label={diff ? `Difference between ${a!.name} and ${b!.name}` : `Field from ${a!.name}`} />}
+    {splitting && <FieldLayer picture={other} part={part} limit={limit.field} f={f} s={s} phase={phase} wave={wave} clip={`inset(0 0 0 ${wipe}%)`} dim={b!.state!.stale} label={`Field from ${b!.name}`} />}
     <svg className="wb-svg" width={f.w} height={f.h} aria-hidden="true">
       <Drawing s={s} f={f} filled={show === 'structure'} lines={lines} hidden={hidden} y={y} selection={selection} />
       {arrows.map(o => { const r = o.a * Math.PI / 180, L = 16 + 40 * Math.sqrt(o.v), y0 = o.up ? f.Z(0) - 6 : f.Z(total) + 6, x1 = f.X(0) + Math.sin(r) * L, y1 = y0 + (o.up ? -1 : 1) * Math.cos(r) * L; return <g key={`${o.m}${o.up}`} className="wb-order"><path d={`M${f.X(0)} ${y0}L${x1} ${y1}`} markerEnd="url(#wb-tip)" /><text x={x1 + Math.sin(r) * 13} y={y1 + (o.up ? -7 : 15)} textAnchor="middle">{signed(o.m)}</text></g>; })}
@@ -139,18 +143,28 @@ export function Viewport({ structure: s, selection, tool, show, split, lines, ru
 }
 
 /** One method of the comparison. All tiles share the view and, for fields, the colour scale. */
-export function Tile({ structure: s, view, onView, show, lines, hidden, y, phase, pane, letter, reference, limit, outcome, distance, stale, onPick, onCalculate }: Common & { pane: Pane; letter?: string; reference?: Pane; limit: { field: number; diff: number }; outcome?: Outcome; distance: number | null; stale?: boolean; onPick: () => void; onCalculate: () => void }) {
+export function Tile({ structure: s, view, onView, show, lines, hidden, y, phase, wave, pane, letter, reference, limit, outcome, distance, stale, onPick, onCalculate }: Common & { pane: Pane; letter?: string; reference?: Pane; limit: { field: number; diff: number }; outcome?: Outcome; distance: number | null; stale?: boolean; onPick: () => void; onCalculate: () => void }) {
   const [ref, size] = useSize<HTMLDivElement>(500, 300), f = frame(s, size.w, size.h, view), drag = useRef<{ x: number; y: number; view: View } | null>(null), own = pane.state?.picture, diff = show === 'diff' && reference && reference.method !== pane.method ? same(own, reference.state?.picture) : undefined, part = partOf(show); const main = s.kind === 'finite' ? 'sca' : 'R', value = outcome ? pick(outcome, main) : null;
   useWheelZoom(ref, (k, px, py) => onView(zoomAt(s, f, view, k, px, py)));
   return <div ref={ref} className="wb-vp" data-picked={letter === 'B' ? '' : undefined} style={{ cursor: 'grab', touchAction: 'pan-y' }} onPointerDown={e => { if (e.button > 1 || (e.target as HTMLElement).closest('button')) return; e.currentTarget.setPointerCapture(e.pointerId); drag.current = { x: e.clientX, y: e.clientY, view }; }} onPointerMove={e => { const d = drag.current; if (d) onView(limitView(s, { ...d.view, x: d.view.x - (e.clientX - d.x) / f.scale, z: d.view.z - (e.clientY - d.y) / f.scale })); }} onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }}>
-    {show !== 'structure' && own && <FieldLayer picture={own} minus={diff} part={part} limit={diff ? limit.diff : limit.field} f={f} s={s} phase={phase} dim={pane.state!.stale} label={diff ? `Difference between ${pane.name} and ${reference!.name}` : `Field from ${pane.name}`} />}
+    {show !== 'structure' && own && <FieldLayer picture={own} minus={diff} part={part} limit={diff ? limit.diff : limit.field} f={f} s={s} phase={phase} wave={wave} dim={pane.state!.stale} label={diff ? `Difference between ${pane.name} and ${reference!.name}` : `Field from ${pane.name}`} />}
     <svg className="wb-svg" width={f.w} height={f.h} aria-hidden="true"><Drawing s={s} f={f} filled={show === 'structure'} lines={lines} hidden={hidden} y={y} /></svg>
     <button type="button" className="wb-tag" onClick={onPick}>{letter && <b>{letter}</b>}<i className={`wb-key wb-slot-${pane.slot % 8}`} />{pane.name}</button>{show !== 'structure' && <Status state={pane.state} name={pane.name} onCalculate={onCalculate} />}
     <div className="wb-tag wb-tag-low" data-dim={stale ? '' : undefined}>{main === 'R' ? 'Reflected' : 'Scattering'} {format(value)}{main === 'sca' && ' nm'}<span>{letter === 'A' ? 'Reference' : distance === null ? '' : `${s.kind === 'finite' ? `${gap(100 * distance)} %` : gap(distance)} away`}</span></div></div>;
 }
 
+/** Rows of cells above each other; every row is shifted by the lattice and turned by its phase. */
+function PlanField({ picture, part, limit, phase, wave, name, s, k, w, h, shift }: { picture: Picture; part: FieldPart; limit: number; phase: [number, number]; wave: boolean; name: string; s: Structure; k: number; w: number; h: number; shift: number }) {
+  const canvas = useRef<HTMLCanvasElement>(null), light = useLightTheme(), high = picture.info.z1 - picture.info.z0, rows = Math.min(4, Math.ceil((h / k / high - 1) / 2)), cols = Math.min(6, Math.ceil((w / k / s.period - 1) / 2 + rows * Math.abs(shift) / s.period));
+  useEffect(() => {
+    const el = canvas.current, g = el?.getContext('2d'); if (!el || !g) return; const row = document.createElement('canvas'), { nx, nz } = picture.info, wide = nx * (2 * cols + 1); el.width = wide; el.height = nz * (2 * rows + 1);
+    const draw = (turn: number) => { for (let j = -rows; j <= rows; j++) { paint(row, picture, undefined, part, limit || 1, light, -cols, cols, phase[0], turn + j * phase[1]); g.save(); g.translate(0, (rows - j) * nz); g.scale(1, -1); g.drawImage(row, j * shift / s.period * nx, -nz); g.restore(); } }; draw(0); if (!wave || part !== 're') return;
+    let last = 0, id = 0; const step = (t: number) => { const i = Math.floor(t / 50) % 32; if (i !== last && !document.hidden) { last = i; draw(-2 * Math.PI * i / 32); } id = requestAnimationFrame(step); }; id = requestAnimationFrame(step); return () => cancelAnimationFrame(id);
+  }, [picture, part, limit, light, phase[0], phase[1], wave, rows, cols, shift, s.period]); // eslint-disable-line react-hooks/exhaustive-deps
+  const width = (2 * cols + 1) * s.period * k, height = (2 * rows + 1) * high * k; return <div className="wb-layer"><canvas ref={canvas} role="img" aria-label={`Horizontal cut through the field from ${name}`} style={{ left: (w - width) / 2, top: (h - height) / 2, width, height }} /></div>;
+}
 /** Plan of one layer for patterns in x and y. The dashed line marks the cross-section. */
-export function PlanView({ structure: s, selection, tool, snap, y, material, onCut, onSelect, onEdit, onApply, onTool }: { structure: Structure; selection: Selection; tool: Tool; snap: number; y: number; material?: string; onCut: (y: number) => void; onSelect: (s: Selection) => void; onEdit: (s: Structure, merge?: string) => void; onApply: (e: Edited) => void; onTool: (t: Tool) => void }) {
+export function PlanView({ structure: s, field, selection, tool, snap, y, material, onCut, onSelect, onEdit, onApply, onTool }: { structure: Structure; /** A horizontal cut through the field, drawn behind the outlines. */ field?: { picture?: Picture; part: FieldPart; limit: number; phase: [number, number]; wave: boolean; name: string; depth: number }; selection: Selection; tool: Tool; snap: number; y: number; material?: string; onCut: (y: number) => void; onSelect: (s: Selection) => void; onEdit: (s: Structure, merge?: string) => void; onApply: (e: Edited) => void; onTool: (t: Tool) => void }) {
   const [ref, size] = useSize<HTMLDivElement>(320, 460), l = s.layers.find(v => 'layer' in selection && v.id === selection.layer) ?? s.layers.find(v => v.shapes.length) ?? s.layers[0], a = s.latticeAngle * Math.PI / 180, vx = s.periodY * Math.cos(a), vy = s.periodY * Math.sin(a);
   const k = Math.min(size.w * 0.7 / (s.period + Math.abs(vx)), size.h * 0.7 / vy), X = (x: number) => size.w / 2 + x * k, Y = (v: number) => size.h / 2 - v * k; const drag = useRef<{ kind: 'move' | 'draw' | 'cut' | 'size'; x: number; y: number; key: string; from: Structure; shape?: Shape; handle?: Handle } | null>(null), [draw, setDraw] = useState<{ x0: number; y0: number; x1: number; y1: number } | null>(null);
   const corners = (q: Shape, w: number, d: number, dx = 0, dy = 0, x = q.x): [number, number][] => q.plan === 'ellipse' ? Array.from({ length: 48 }, (_, i) => { const t = i / 24 * Math.PI; return [x + dx + w / 2 * Math.cos(t), q.y + dy + d / 2 * Math.sin(t)]; }) : (q.plan === 'diamond' ? [[1, 0], [0, 1], [-1, 0], [0, -1]] : [[1, 1], [-1, 1], [-1, -1], [1, -1]]).map(([u, v]) => [x + dx + u * w / 2, q.y + dy + v * d / 2]);
@@ -173,12 +187,13 @@ export function PlanView({ structure: s, selection, tool, snap, y, material, onC
   };
   const up = () => { const d = drag.current; drag.current = null; if (d?.kind !== 'draw' || !draw || !l) return; setDraw(null); const w = Math.abs(draw.x1 - draw.x0), h = Math.abs(draw.y1 - draw.y0), click = w * k < 4 || h * k < 4; onApply(drawShape(s, { tool: tool as ShapeTool, x: click ? draw.x0 : (draw.x0 + draw.x1) / 2, y: click ? draw.y0 : (draw.y0 + draw.y1) / 2, width: click ? s.period * 0.3 : w, depth: click ? s.periodY * 0.3 : h, layer: l.id, material })); onTool('select'); };
   return <div ref={ref} className="wb-vp wb-plan" style={{ touchAction: 'none', cursor: tool === 'block' || tool === 'ellipse' ? 'crosshair' : 'default' }} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { drag.current = null; setDraw(null); }}>
-    <svg className="wb-svg" width={size.w} height={size.h} role="img" aria-label={`Plan of ${l ? `layer ${s.layers.indexOf(l) + 1}` : 'the structure'}, drawn to scale`}>{l && <rect width={size.w} height={size.h} fill={colorOf(s, l.material)} />}
-      {l && cells.map(([i, j]) => l.shapes.map(q => <polygon key={`${i} ${j} ${q.id}`} className="wb-outline" data-copy={i || j ? '' : undefined} data-on={q === chosen && !i && !j ? '' : undefined} fill={colorOf(s, q.material)} points={draws(corners(q, q.width, q.depth, i * s.period + j * vx, j * vy))} />))}
+    {field?.picture && <PlanField {...field} picture={field.picture} s={s} k={k} w={size.w} h={size.h} shift={vx} />}
+    <svg className="wb-svg" width={size.w} height={size.h} role="img" aria-label={`Plan of ${l ? `layer ${s.layers.indexOf(l) + 1}` : 'the structure'}, drawn to scale`}>{l && !field?.picture && <rect width={size.w} height={size.h} fill={colorOf(s, l.material)} />}
+      {l && cells.map(([i, j]) => l.shapes.map(q => <polygon key={`${i} ${j} ${q.id}`} className="wb-outline" data-copy={i || j ? '' : undefined} data-on={q === chosen && !i && !j ? '' : undefined} fill={field?.picture ? 'none' : colorOf(s, q.material)} points={draws(corners(q, q.width, q.depth, i * s.period + j * vx, j * vy))} />))}
       {l?.shapes.map(q => (q.topWidth !== q.width || q.topDepth !== q.depth) && <polygon key={q.id} className="wb-outline" fill="none" points={draws(corners(q, q.topWidth, q.topDepth, 0, 0, q.x + q.skew))} />)}
       <polygon className="wb-cell" points={draws([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => [u * s.period / 2 + v * vx / 2, v * vy / 2]))} />
       <g className="wb-cut"><path d={`M0 ${Y(y)}H${size.w}`} /></g>
       {marks.length > 0 && <g className="wb-select"><rect x={X(chosen!.x - chosen!.width / 2)} y={Y(chosen!.y + chosen!.depth / 2)} width={chosen!.width * k} height={chosen!.depth * k} />{marks.map(m => <rect key={m.id} className="wb-handle" x={X(m.x) - 4} y={Y(m.y) - 4} width="8" height="8" />)}</g>}
       {draw && <g className="wb-ghost">{tool === 'ellipse' ? <ellipse cx={X((draw.x0 + draw.x1) / 2)} cy={Y((draw.y0 + draw.y1) / 2)} rx={Math.abs(draw.x1 - draw.x0) * k / 2} ry={Math.abs(draw.y1 - draw.y0) * k / 2} /> : <rect x={X(Math.min(draw.x0, draw.x1))} y={Y(Math.max(draw.y0, draw.y1))} width={Math.abs(draw.x1 - draw.x0) * k} height={Math.abs(draw.y1 - draw.y0) * k} />}</g>}</svg>
-    <div className="wb-tag">Plan, x–y{l && s.layers.length > 1 ? `, layer ${s.layers.indexOf(l) + 1}` : ''}</div></div>;
+    <div className="wb-tag">{field?.picture ? `${field.name} at z = ${plain(Math.round(field.depth))} nm` : 'Plan, x–y'}{!field?.picture && l && s.layers.length > 1 ? `, layer ${s.layers.indexOf(l) + 1}` : ''}</div></div>;
 }

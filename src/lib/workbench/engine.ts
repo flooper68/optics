@@ -1,11 +1,11 @@
 /** Runs solver calls in a small pool of workers. Aborting a call that already started terminates its worker. */
 import wasmUrl from '../../wasm/optics_core_bg.wasm?url';
-import type { Bands, FieldRequest, MaterialModel, Outcome, Settings } from './model';
+import type { Bands, Beam, FieldRequest, MaterialModel, Outcome, Settings, VolumeInfo } from './model';
 import type { Scene } from './model';
 import type { WorkerReply, WorkerRequest } from './solver.worker';
 
 export type Solved = { outcome: Outcome; field?: Float32Array<ArrayBuffer>; ms: number };
-export type SolveInput = { scene: Scene; method: string; settings: Settings; field?: FieldRequest };
+export type SolveInput = { scene: Scene; method: string; settings: Settings; field?: FieldRequest; /** Lights the picture with a beam over `periods` cells to each side. */ beam?: Beam & { part?: number; parts?: number }; periods?: number };
 type Job = { task: WorkerRequest['task']; json: string; signal?: AbortSignal; /** Sweeps and studies wait behind what is on screen. */ background: boolean; resolve: (r: { json: string; field?: Float32Array<ArrayBuffer>; ms: number }) => void; reject: (e: Error) => void };
 type Slot = { worker: Worker; sent: boolean; job?: Job; id: number };
 
@@ -52,15 +52,28 @@ function call(task: Job['task'], json: string, signal?: AbortSignal, background 
 }
 function unwrap<T>(json: string): T { const r = JSON.parse(json) as { ok?: T; error?: string }; if (r.error !== undefined || r.ok === undefined) throw new Error(r.error ?? 'The solver returned nothing.'); return r.ok; }
 
+/** The plane waves of a beam are divided between the workers, and their fields are added. */
+async function shared(input: SolveInput, signal?: AbortSignal, background = false) {
+  const n = Math.max(1, Math.min(3, LIMIT)), parts = await Promise.all(Array.from({ length: n }, (_, part) => call('solve', JSON.stringify({ ...input, beam: { ...input.beam, part, parts: n } }), signal, background))), sum = parts[0];
+  for (const p of parts) if (JSON.parse(p.json).error) return p; for (const p of parts.slice(1)) for (let i = 0; i < sum.field!.length; i++) sum.field![i] += p.field![i]; return { ...sum, ms: Math.max(...parts.map(p => p.ms)) };
+}
 function recall(json: string, field: boolean) { const store = field ? fields : numbers, hit = store.get(json); if (hit) { store.delete(json); store.set(json, hit); } return hit; }
 /** A result that is already known, without waiting for a worker. */
 export const peek = (input: SolveInput) => recall(JSON.stringify(input), !!input.field);
 export async function solve(input: SolveInput, signal?: AbortSignal, background = false): Promise<Solved> {
   const json = JSON.stringify(input), hit = recall(json, !!input.field); if (hit) return hit;
-  const r = await call('solve', json, signal, background); const s = { outcome: unwrap<Outcome>(r.json), field: r.field?.length ? r.field : undefined, ms: r.ms };
+  const r = input.beam && input.field && !input.beam.parts ? await shared(input, signal, background) : await call('solve', json, signal, background); const s = { outcome: unwrap<Outcome>(r.json), field: r.field?.length ? r.field : undefined, ms: r.ms };
   const store = input.field ? fields : numbers; store.set(json, s); if (store.size > (input.field ? 260 : 4000)) store.delete(store.keys().next().value!); return s;
 }
 /** Any other question to the core, by the name of its function. */
-export const ask = async <T>(task: Exclude<WorkerRequest['task'], 'solve'>, request: unknown, signal?: AbortSignal, background = false) => unwrap<T>((await call(task, JSON.stringify(request), signal, background)).json);
+export const ask = async <T>(task: Exclude<WorkerRequest['task'], 'solve' | 'volume'>, request: unknown, signal?: AbortSignal, background = false) => unwrap<T>((await call(task, JSON.stringify(request), signal, background)).json);
 export const bands = (scene: Scene, harmonics: number, count: number, steps: number, signal?: AbortSignal) => ask<Bands>('bands', { scene, settings: { harmonics }, count, steps }, signal);
 export const refractiveIndex = (material: MaterialModel, wavelengths: number[], signal?: AbortSignal) => ask<([number, number] | null)[]>('index', { material, wavelengths }, signal);
+
+export type VolumeRequest = { scene: Scene; settings: Partial<Settings>; size: [number, number, number]; width: number; depth: number; from: number; to: number; beam?: Beam; average?: { layer: number; spread: number } };
+export type Volume = { info: VolumeInfo; data: Float32Array<ArrayBuffer> };
+const volumes = new Map<string, Volume>();
+/** Fields in space. A few of them are kept. */
+export async function volume(request: VolumeRequest, signal?: AbortSignal): Promise<Volume> {
+  const json = JSON.stringify(request), hit = volumes.get(json); if (hit) return hit; const r = await call('volume', json, signal), v = { info: unwrap<VolumeInfo>(r.json), data: r.field! }; volumes.set(json, v); if (volumes.size > 6) volumes.delete(volumes.keys().next().value!); return v;
+}

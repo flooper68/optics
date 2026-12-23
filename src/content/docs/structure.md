@@ -11,7 +11,7 @@ description: Where the pages, solvers, sources and tests are, and how to add a s
 | `src/lib/workbench/`, `src/components/workbench/` | The editor: structure model, method list, published cases, worker pool and interface. |
 | `src/lib/workbench/experiments.ts` | The examples that each experiment page opens with. |
 | `src/components/WorkbenchEmbed.astro` | Puts the editor on a page. |
-| `src/lib/rcwa*`, `src/lib/optics/` | The earlier TypeScript solvers. The landing page still draws its pictures with some of them. |
+| `src/lib/rcwa*`, `src/lib/optics/` | The earlier TypeScript solvers. The landing page still draws its pictures with some of them, the tests compare the new solvers with them, and the editor reads old files through `src/lib/optics/`. |
 | `src/components/RCWA*`, `src/components/optics/` | The earlier editors. No page uses them. |
 | `src/data/sources/` | One record per paper, book, thesis or dataset. |
 | `src/data/experiments.ts` | The catalogue on the landing page. |

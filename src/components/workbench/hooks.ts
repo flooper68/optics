@@ -1,7 +1,7 @@
 /** Keeps numbers, fields and sweeps up to date with the structure. */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { blocker, getMethod } from '../../lib/workbench/methods';
-import { problems, type Doc, type Run, type Structure } from '../../lib/workbench/model';
+import { active, problems, type Doc, type Run, type Structure } from '../../lib/workbench/model';
 import { WORKERS, ask, isAbort, peek, refractiveIndex, solve, type SolveInput, type Solved } from '../../lib/workbench/engine';
 import { coarseFirst, parameters, sweepPoints, sweepProblem, type Param, type SweepRange } from '../../lib/workbench/sweep';
 import { fieldInput, runInput, type FieldOptions, type Picture } from '../../lib/workbench/view';
@@ -96,7 +96,7 @@ export function useSweep(doc: Doc, range: SweepRange, hidden: Record<string, boo
 export function useIndices(materials: { id: string; model: Structure['materials'][number]['model']; range?: [number, number] }[], wavelength: number): Record<string, [number, number] | null> {
   const [values, setValues] = useState<Record<string, [number, number] | null>>({}); const key = JSON.stringify(materials.map(m => [m.id, m.model, m.range]));
   useEffect(() => { const c = new AbortController(), list = JSON.parse(key) as [string, Structure['materials'][number]['model'], [number, number] | null][];
-    for (const [id, model, range] of list) { if (range && (wavelength < range[0] || wavelength > range[1])) { setValues(v => ({ ...v, [id]: null })); continue; } if (model.kind === 'constant') { setValues(v => ({ ...v, [id]: [model.n, model.k] })); continue; } refractiveIndex(model, [wavelength], c.signal).then(r => setValues(v => ({ ...v, [id]: r[0] })), e => { if (!isAbort(e)) setValues(v => ({ ...v, [id]: null })); }); }
+    for (const [id, given, range] of list) { const model = active(given); if (range && (wavelength < range[0] || wavelength > range[1])) { setValues(v => ({ ...v, [id]: null })); continue; } if (model.kind === 'constant') { setValues(v => ({ ...v, [id]: [model.n, model.k] })); continue; } refractiveIndex(model, [wavelength], c.signal).then(r => setValues(v => ({ ...v, [id]: r[0] })), e => { if (!isAbort(e)) setValues(v => ({ ...v, [id]: null })); }); }
     return () => c.abort(); }, [key, wavelength]);
   return values;
 }

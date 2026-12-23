@@ -34,6 +34,11 @@ export function defaultSweep(s: Structure, id = 'wavelength'): SweepRange {
   if (!(to > from)) { from = Math.max(p.limits[0], p.get - step); to = Math.min(p.limits[1], p.get + step); }
   return { param: p.id, from: Number(from.toFixed(4)), to: Number(to.toFixed(4)), step };
 }
+/** A narrower or wider range around the present value, with enough points to follow a sharp line. */
+export function zoomSweep(r: SweepRange, p: Param, factor: number): SweepRange {
+  const span = Math.min(p.limits[1] - p.limits[0], Math.max(0.02, (r.to - r.from) * factor)), step = Math.max(1e-4, Number((span / (MAX_POINTS - 1)).toPrecision(2))), side = Math.min((MAX_POINTS - 1) / 2, Math.floor(span / 2 / step + 1e-6)), below = Math.min(side, Math.floor((p.get - p.limits[0]) / step + 1e-6)), above = Math.min(side, Math.floor((p.limits[1] - p.get) / step + 1e-6));
+  return { param: r.param, from: Number((p.get - below * step).toFixed(4)), to: Number((p.get + above * step).toFixed(4)), step };
+}
 /** Whether a value lies outside the range by more than rounding. */
 export const outside = (r: SweepRange, v: number) => v < r.from - 1e-3 || v > r.to + 1e-3;
 export function sweepPoints(r: SweepRange): number[] {

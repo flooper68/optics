@@ -1,12 +1,14 @@
 //! One entry point for every solver: JSON in, JSON plus a flat field array out.
-use crate::{causality, chandezon, coherence, crossed, fdtd3, fem, fourier::{self, Variant}, grid, material::Material, math::c64, outcome::*, scatter, scene::*, stack};
+use crate::{causality, chandezon, coherence, crossed, fdtd3, fem, fourier::{self, Variant}, grid, material::Material, math::c64, outcome::*, scatter, scene::*, stack, volume};
 use serde::{Deserialize, Serialize};
 
 #[derive(Deserialize)]
-pub struct Request { pub scene: SceneInput, pub method: String, #[serde(default)] pub settings: Settings, #[serde(default)] pub field: Option<FieldRequest> }
+pub struct Request { pub scene: SceneInput, pub method: String, #[serde(default)] pub settings: Settings, #[serde(default)] pub field: Option<FieldRequest>, /** Lights the picture with a beam. The powers stay those of the plane wave in its middle. */ #[serde(default)] pub beam: Option<volume::Beam>, #[serde(default)] pub periods: usize }
 
-pub fn solve(q: &Request) -> Result<Outcome, String> {
-    let sc = q.scene.resolve()?; let (set, rq) = (&q.settings, q.field.as_ref()); let f = |v| fourier::solve_scene(&sc, v, set, rq); let x = |r| crossed::solve_crossed(&sc, r, set, rq);
+pub fn solve(q: &Request) -> Result<Outcome, String> { match (&q.beam, &q.field) { (Some(b), Some(_)) => volume::beam_picture(&q.scene, b, q.periods, &|s| solve_scene(s, q)), _ => solve_scene(&q.scene, q) } }
+fn solve_scene(scene: &SceneInput, q: &Request) -> Result<Outcome, String> {
+    if q.field.is_some_and(|f| f.plan.is_some()) && !(scene.kind == Kind::Crossed && ["li", "laurent", "normal"].contains(&q.method.as_str())) { return Err("Only the Fourier methods can cut a pattern horizontally.".into()); }
+    let sc = scene.resolve()?; let (set, rq) = (&q.settings, q.field.as_ref()); let f = |v| fourier::solve_scene(&sc, v, set, rq); let x = |r| crossed::solve_crossed(&sc, r, set, rq);
     let mut o = match q.method.as_str() {
         "laurent" if sc.kind == Kind::Crossed => x(crossed::Rule::Laurent), "li" if sc.kind == Kind::Crossed => x(crossed::Rule::Zigzag), "normal" => x(crossed::Rule::Normal),
         "laurent" => f(Variant::Laurent), "li" => f(Variant::Li), "adaptive" => f(Variant::Adaptive), "aperiodic" => f(Variant::Aperiodic), "exponential" => f(Variant::Exponential), "differential" => f(Variant::Differential), "eme" => f(Variant::FiniteDifference),
@@ -28,6 +30,7 @@ fn parse<'a, T: Deserialize<'a>>(s: &'a str) -> Result<T, String> { serde_json::
 pub fn run(json: &str) -> (String, Vec<f32>) {
     let mut r = parse::<Request>(json).and_then(|q| solve(&q)); let data = r.as_mut().ok().and_then(|o| o.field.as_mut()).map(|f| std::mem::take(&mut f.data)).unwrap_or_default(); (reply(r), data)
 }
+pub fn run_volume(json: &str) -> (String, Vec<f32>) { match parse::<volume::Request>(json).and_then(|q| volume::solve(&q)) { Ok((r, data)) => (reply(Ok(r)), data), Err(e) => (reply::<volume::Reply>(Err(e)), vec![]) } }
 #[derive(Deserialize)] pub struct BandRequest { pub scene: SceneInput, #[serde(default)] pub settings: Settings, pub count: usize, pub steps: usize }
 pub fn run_bands(json: &str) -> String { reply(parse::<BandRequest>(json).and_then(|q| crossed::bands(&q.scene.resolve()?, &q.settings, q.count.clamp(1, 40), q.steps.clamp(1, 60)))) }
 pub fn run_coherence(json: &str) -> String { reply(parse::<coherence::Request>(json).and_then(|q| coherence::solve(&q))) }
@@ -44,6 +47,7 @@ mod wasm {
     #[wasm_bindgen] pub struct Solution { json: String, field: Vec<f32> }
     #[wasm_bindgen] impl Solution { #[wasm_bindgen(getter)] pub fn json(&self) -> String { self.json.clone() } #[wasm_bindgen(getter)] pub fn field(&self) -> Vec<f32> { self.field.clone() } }
     #[wasm_bindgen] pub fn solve(request: &str) -> Solution { let (json, field) = super::run(request); Solution { json, field } }
+    #[wasm_bindgen] pub fn volume(request: &str) -> Solution { let (json, field) = super::run_volume(request); Solution { json, field } }
     #[wasm_bindgen] pub fn bands(request: &str) -> String { super::run_bands(request) }
     #[wasm_bindgen] pub fn coherence(request: &str) -> String { super::run_coherence(request) }
     #[wasm_bindgen] pub fn stack(request: &str) -> String { super::run_stack(request) }

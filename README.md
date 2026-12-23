@@ -30,7 +30,7 @@ bun run preview   # serves dist/
 - `src/pages/experiments/`: one page per experiment
 - `core/`: the solvers in Rust; `src/wasm/` is their build
 - `src/lib/workbench/`, `src/components/workbench/`: the editor, its examples and tests
-- `src/lib/rcwa*`, `src/lib/optics/`: earlier TypeScript solvers, partly used by the landing page
+- `src/lib/rcwa*`, `src/lib/optics/`: earlier TypeScript solvers, partly used by the landing page, the tests and the reader for old files
 - `src/data/sources/`: one record per cited work
 - `scripts/`: Python reference generators, reference and link checks
 - `docs/`: notes for people who change the code
