@@ -26,6 +26,18 @@ describe('modes', () => {
     for (let w = m.wavelength - 3; w < m.wavelength + 3; w += 0.05) { const r = solve(JSON.stringify({ scene: toScene({ ...s, wavelength: w }), method: 'li', settings: settingsFor(getMethod('li'), 'grating', { harmonics: 0 }) })), t = JSON.parse(r.json).ok.transmitted; r.free(); if (t > best[0]) best = [t, w]; }
     expect(best[0]).toBeGreaterThan(0.99); expect(Math.abs(best[1] - m.wavelength)).toBeLessThan(0.1); expect(m.threshold.gain).toBeGreaterThan(0);
   });
+  // Light needs a sheet of dipoles with gain that makes up for what both sides carry away: the sum of their admittances, seen from the well.
+  test('a thin sheet of dipoles reaches its threshold where the mode finder says', () => {
+    const s = vcsel(6000, 5); s.layers = s.layers.map(l => ({ ...l, material: l.shapes[0]?.material ?? l.material, shapes: [] })); s.kind = 'grating'; const n = s.layers.map(l => s.materials.find(m => m.id === l.material).model.n), at = s.layers.findIndex(l => l.material === 'well'), d = s.layers[at].thickness;
+    const side = (list, end, k) => list.reduceRight(([a, b], [m, h]) => { const c = Math.cos(m * k * h), q = Math.sin(m * k * h), x = [a * c, b * c - m * q], y = [c + b * q / m, -a * q / m], z = y[0] ** 2 + y[1] ** 2; return [(x[0] * y[0] + x[1] * y[1]) / z, (x[1] * y[0] - x[0] * y[1]) / z]; }, [end, 0]);
+    const stack = (from, to) => s.layers.slice(from, to).map((l, i) => [n[from + i], l.thickness]), both = w => { const k = 2 * Math.PI / w, a = side([[n[at], d / 2], ...stack(0, at).reverse()], 1, k), b = side([[n[at], d / 2], ...stack(at + 1)], 3.53, k); return [a[0] + b[0], a[1] + b[1]]; };
+    let [a, b] = [980, 981]; for (let i = 0; i < 50; i++) { const c = (a + b) / 2; if (both(a)[1] * both(c)[1] <= 0) b = c; else a = c; } const index = both(a)[0] / (2 * n[at] * (2 * Math.PI / a) * d);
+    const t = modes(s, { from: 978, to: 983, count: 1, gain: 'well' }).modes[0].threshold; expect(Math.abs(a - t.wavelength)).toBeLessThan(0.001); expect(Math.abs(index / Math.abs(t.index) - 1)).toBeLessThan(0.01);
+  });
+  test('a mode is found although a mirror layer is optically thicker than any layer of the cavity', () => {
+    const c = (id, n) => constant(id, id, n), pair = () => [layer(80, 'l'), layer(70, 'h')], s = { ...exampleDoc('rods').structure, kind: 'grating', theta: 0, wavelength: 980, superstrate: 'air', substrate: 'h', materials: [air, c('h', 3.5), c('l', 3.0), c('b', 3.2), c('w', 3.9)], layers: [...Array.from({ length: 15 }, () => pair().reverse()).flat(), ...Array.from({ length: 10 }, () => [layer(9.5, 'b'), layer(5, 'w')]).flat(), ...Array.from({ length: 25 }, pair).flat()] };
+    const m = modes(s, { from: 940, to: 1020, count: 1 }).modes[0]; expect(m).toBeDefined(); expect(m.q).toBeGreaterThan(500);
+  });
   test('a smaller aperture needs more gain and has a shorter wavelength', () => { const [a, b] = [7000, 6000].map(d => modes(vcsel(d, 3), { from: 979, to: 982, count: 1, gain: 'well' }).modes[0]); expect(b.wavelength).toBeLessThan(a.wavelength); expect(b.threshold.gain).toBeGreaterThan(a.threshold.gain); }, 60000);
   test('the picture is brightest on the axis, in the cavity', () => { const s = vcsel(6000, 2), f = modes(s, { from: 980.4, to: 980.8, count: 1, field: [12, 240] }).field, i = f.values.indexOf(1), depth = f.height * (Math.floor(i / f.nr) + 0.5) / f.nz; expect(i % f.nr).toBe(0); expect(depth).toBeGreaterThan(3500); expect(depth).toBeLessThan(4100); expect(f.values.every(v => v >= 0 && v <= 1)).toBe(true); }, 60000);
   test('says why other shapes are refused', () => { expect(() => modes(exampleDoc('cube').structure, { from: 590, to: 610 })).toThrow('upright round cylinders'); });
