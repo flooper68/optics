@@ -6,6 +6,7 @@ const PATHS = {
   first: 'M6 5v14M19 5l-9 7 9 7z', prev: 'M16 5l-9 7 9 7z', next: 'M8 5l9 7-9 7z', pause: 'M8 5v14M16 5v14', last: 'M18 5v14M5 5l9 7-9 7z', table: 'M3 5h18v14H3zM3 10h18M10 10v9', expand: 'M5 14l7-7 7 7M5 20h14', full: 'M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5', unfull: 'M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5', shrink: 'M5 7l7 7 7-7M5 20h14',
   arrow: 'M5 3l14 9-6.5 1.5L9 20z', block: 'M4 7h16v10H4z', ellipse: 'M3 12a9 6 0 1 0 18 0 9 6 0 1 0-18 0', sine: 'M3 12c3-9 6-9 9 0s6 9 9 0', layer: 'M3 9h18v6H3zM3 4h18M3 20h18', light: 'M5 3l12 15M17 11v7h-7M4 21h16', probe: 'M12 3v5M12 16v5M3 12h5M16 12h5M12 11.5v1',
   hand: 'M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3', zoom: 'M4 10.5a6.5 6.5 0 1 0 13 0 6.5 6.5 0 1 0-13 0M15.5 15.5 21 21M10.5 8v5M8 10.5h5', cell: 'M5 3v18M19 3v18M5 12h14M8 9l-3 3 3 3M16 9l3 3-3 3', half: 'M3 12h18M4 12v8h16v-8',
+  cylinder: 'M5 6a7 3 0 1 0 14 0 7 3 0 1 0-14 0M5 6v12a7 3 0 0 0 14 0V6', cone: 'M12 3 4 18a8 3 0 0 0 16 0z', pyramid: 'M12 4 3 19h18z', hexagon: 'M7 4h10l5 8-5 8H7l-5-8z', dome: 'M3 18a9 11 0 0 1 18 0zM3 18h18', diamond: 'M12 3l9 9-9 9-9-9z',
   ball: 'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M7.5 11A5 5 0 0 1 11 7.5', gear: 'M4 7h9M17 7h3M4 17h3M11 17h9M13 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0M7 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
 };
 export type GlyphName = keyof typeof PATHS;

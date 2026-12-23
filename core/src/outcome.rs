@@ -27,7 +27,12 @@ pub struct FieldRequest { pub nx: usize, pub nz: usize, pub above: f64, pub belo
 #[serde(rename_all = "camelCase")]
 pub struct Order { pub m: i32, pub n: i32, pub r: f64, pub t: f64, pub angle_r: Option<f64>, pub angle_t: Option<f64> }
 #[derive(Serialize, Clone, Debug)]
-pub struct Scattering { pub scattering: f64, pub absorption: f64, pub extinction: f64, pub up: Vec<(f64, f64)>, pub down: Vec<(f64, f64)> }
+pub struct Scattering { pub scattering: f64, pub absorption: f64, pub extinction: f64, pub up: Vec<(f64, f64)>, pub down: Vec<(f64, f64)>,
+    /// Extinction that neither the far field nor the absorption explains (single 3D objects).
+    #[serde(skip_serializing_if = "Option::is_none")] pub missing: Option<f64>, #[serde(skip_serializing_if = "Option::is_none")] pub sphere: Option<Sphere> }
+/// Scattered power in nm² per steradian in all directions: rows run over the polar angle from straight down (0°) to straight up (180°).
+#[derive(Serialize, Clone, Debug, Default)]
+pub struct Sphere { pub polar: Vec<f64>, pub around: usize, pub values: Vec<f64> }
 #[derive(Serialize, Clone, Debug)]
 pub struct Field { pub nx: usize, pub nz: usize, pub x0: f64, pub x1: f64, pub z0: f64, pub z1: f64, #[serde(skip)] pub data: Vec<f32> }
 #[derive(Serialize, Clone, Debug, Default)]
@@ -106,7 +111,7 @@ pub fn scattering(sc: &Scene, bg: &Planar, margin: f64, f: &dyn Fn(f64, f64) -> 
         }).collect()
     };
     let (csca, cabs) = (fs / flux, -ft / flux);
-    Ok(Scattering { scattering: csca, absorption: cabs, extinction: csca + cabs, up: pattern(true), down: pattern(false) })
+    Ok(Scattering { scattering: csca, absorption: cabs, extinction: csca + cabs, up: pattern(true), down: pattern(false), missing: None, sphere: None })
 }
 
 /// Sample a field on the requested window; f returns the total field at (x, z).
