@@ -2,6 +2,7 @@
 export type DocGroup = { title: string; pages: { id: string; label: string }[] };
 export const docs: DocGroup[] = [
   { title: 'Start', pages: [{ id: 'index', label: 'Overview' }, { id: 'choose', label: 'Choose an experiment' }] },
+  { title: 'Workbench', pages: [{ id: 'workbench', label: 'Use the workbench' }, { id: 'workbench-methods', label: 'How each method works' }] },
   { title: 'Physics', pages: [{ id: 'conventions', label: 'Conventions' }, { id: 'models', label: 'Models and limits' }, { id: 'verification', label: 'How results are verified' }, { id: 'materials', label: 'Materials data' }] },
   { title: 'Use', pages: [{ id: 'documents', label: 'Save, share and import' }] },
   { title: 'Code', pages: [{ id: 'run-locally', label: 'Run it locally' }, { id: 'structure', label: 'Project structure' }] },

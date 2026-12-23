@@ -1,0 +1,28 @@
+[package]
+name = "optics-core"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Electromagnetic field solvers for the Optics workbench"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+faer = { version = "0.24.4", default-features = false, features = ["std", "linalg", "sparse-linalg"] }
+num-complex = "0.4"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+spade = "2.15"
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "=0.2.104"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+
+[profile.test]
+opt-level = 3

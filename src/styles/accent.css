@@ -10,3 +10,6 @@ html.light {
   --color-accent-green: #326E46; --color-accent-orange: #825017; --color-accent-red: #B72D38;
   --color-action: #0B6381; --color-on-action: #FFFFFF;
 }
+
+/* Four header links and the theme button have to fit on a phone. */
+@media (max-width: 420px) { .fm-header .fm-nav { gap: 0; } .fm-header .fm-nav a { padding-inline: 6px; } }

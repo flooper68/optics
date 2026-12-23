@@ -1,0 +1,70 @@
+/** Geometry of the viewport and the pictures of the field in it. */
+import type { FieldInfo, FieldRequest, Run, Structure } from './model';
+import { toScene } from './model';
+import { getMethod, settingsFor } from './methods';
+import { totalHeight } from './edit';
+import type { SolveInput } from './engine';
+
+/** Zoom 1 shows the whole calculated region. The offset is measured in nm from the middle of the structure. */
+export type View = { zoom: number; x: number; z: number };
+export const FIT: View = { zoom: 1, x: 0, z: 0 };
+/** Space shown above and below the structure. It does not depend on the light, so a wavelength sweep keeps its frame. */
+export const margin = (s: Structure) => Math.round(0.62 * Math.max(s.period, totalHeight(s)));
+export function frame(s: Structure, w: number, h: number, v: View) {
+  const t = totalHeight(s), scale = v.zoom * Math.min(h / (t + 2 * margin(s)), w / (1.15 * s.period)), cx = v.x, cz = t / 2 + v.z;
+  return { w, h, scale, cx, cz, X: (x: number) => w / 2 + (x - cx) * scale, Z: (z: number) => h / 2 + (z - cz) * scale, toX: (px: number) => cx + (px - w / 2) / scale, toZ: (py: number) => cz + (py - h / 2) / scale };
+}
+export type Frame = ReturnType<typeof frame>;
+export function limitView(s: Structure, v: View): View {
+  const zoom = Math.min(16, Math.max(1, v.zoom)), half = totalHeight(s) / 2 + margin(s), z = half * (1 - 1 / zoom), x = s.kind === 'finite' ? s.period * (1 - 1 / zoom) : 3 * s.period; const hold = (a: number, m: number) => Math.min(m, Math.max(-m, a));
+  return { zoom, x: hold(v.x, x), z: hold(v.z, z) };
+}
+/** Zooms while the point under the pointer stays put. */
+export function zoomAt(s: Structure, f: Frame, v: View, factor: number, px = f.w / 2, py = f.h / 2): View {
+  const zoom = Math.min(16, Math.max(1, v.zoom * factor)); if (zoom === 1) return FIT; const k = f.scale * zoom / v.zoom;
+  return limitView(s, { zoom, x: f.toX(px) - (px - f.w / 2) / k, z: f.toZ(py) - (py - f.h / 2) / k - totalHeight(s) / 2 });
+}
+/** Ruler marks at least `room` pixels apart. */
+export function rulerMarks(from: number, to: number, scale: number, room = 56): number[] {
+  const raw = room / scale, p = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 5, 10].map(k => k * p).find(v => v >= raw)!; const out: number[] = []; for (let i = Math.ceil(from / step); i * step <= to; i++) out.push(Number((i * step).toPrecision(8))); return out;
+}
+
+export type FieldOptions = { y: number; component: number };
+export function fieldRequest(s: Structure, o: FieldOptions): FieldRequest {
+  const m = margin(s), h = totalHeight(s) + 2 * m, crossed = s.kind === 'crossed', n = crossed ? 110 : 230, count = (v: number) => Math.round(Math.min(n, Math.max(48, v)));
+  return { nx: count(n * s.period / h), nz: count(n * h / s.period), above: m, below: m, y: crossed ? o.y : 0, component: crossed ? o.component : 0 };
+}
+export const runInput = (s: Structure, r: Run): SolveInput => ({ scene: toScene(s), method: r.method, settings: settingsFor(getMethod(r.method)!, s.kind, r.settings) });
+/** Mesh and grid methods only know the field inside their own box, so the box grows to fill the picture. */
+export function fieldInput(s: Structure, r: Run, o: FieldOptions): SolveInput {
+  const input = runInput(s, r), need = Math.ceil(10 * (margin(s) / s.wavelength + 0.1)) / 10; const boxed = getMethod(r.method)!.uses.includes('padding');
+  return { ...input, settings: boxed ? { ...input.settings, padding: Math.min(3, Math.max(input.settings.padding, need)) } : input.settings, field: fieldRequest(s, o) };
+}
+
+export type FieldPart = 'abs' | 're';
+export type Picture = { info: FieldInfo; data: Float32Array };
+export const RAMPS = { dark: { abs: ['#151518', '#1f4f86', '#338ced', '#d6eaff'], re: ['#7cb8f5', '#338ced', '#24242a', '#e76624', '#f8b48c'] }, light: { abs: ['#ffffff', '#a9cbf3', '#257de0', '#0c2f5c'], re: ['#0f4e96', '#257de0', '#f1eeec', '#f47230', '#9c3d0c'] } };
+const rgb = (h: string) => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const table = (stops: string[]) => Array.from({ length: 256 }, (_, k) => { const p = Math.min(0.99999, k / 255) * (stops.length - 1), i = Math.floor(p), a = rgb(stops[i]), b = rgb(stops[i + 1]); return a.map((v, j) => Math.round(v + (b[j] - v) * (p - i))); });
+const TABLES = { dark: { abs: table(RAMPS.dark.abs), re: table(RAMPS.dark.re) }, light: { abs: table(RAMPS.light.abs), re: table(RAMPS.light.re) } };
+
+/** Value shown at sample i, `turn` periods' worth of phase away from the calculated cell. */
+export function sample(p: Picture, minus: Picture | undefined, part: FieldPart, i: number, cos = 1, sin = 0) {
+  const re = p.data[2 * i] - (minus ? minus.data[2 * i] : 0), im = p.data[2 * i + 1] - (minus ? minus.data[2 * i + 1] : 0); return part === 're' ? re * cos - im * sin : Math.hypot(re, im);
+}
+/** A colour limit that a few hot points at sharp metal corners cannot blow up. */
+export function strength(p: Picture, minus?: Picture): number {
+  const n = p.data.length / 2, v = new Float32Array(n); let k = 0; for (let i = 0; i < n; i++) { const a = sample(p, minus, 'abs', i); if (Number.isFinite(a)) v[k++] = a; }
+  return k ? v.subarray(0, k).sort()[Math.floor((k - 1) * 0.998)] : 0;
+}
+/** Paints the periods from..to side by side; `phase` is the phase step from one period to the next. */
+export function paint(canvas: HTMLCanvasElement, p: Picture, minus: Picture | undefined, part: FieldPart, limit: number, light: boolean, from: number, to: number, phase: number) {
+  const { nx, nz } = p.info, count = to - from + 1, w = nx * count; canvas.width = w; canvas.height = nz; const g = canvas.getContext('2d'); if (!g) return; const img = g.createImageData(w, nz), out = img.data, lut = TABLES[light ? 'light' : 'dark'][part];
+  for (let c = 0; c < count; c++) { const cos = Math.cos(phase * (from + c)), sin = Math.sin(phase * (from + c)); for (let z = 0; z < nz; z++) for (let x = 0; x < nx; x++) { const v = sample(p, minus, part, z * nx + x, cos, sin) / limit; if (!Number.isFinite(v)) continue; const q = lut[Math.max(0, Math.min(255, Math.round((part === 're' ? (v + 1) / 2 : v) * 255)))], at = 4 * (z * w + c * nx + x); out[at] = q[0]; out[at + 1] = q[1]; out[at + 2] = q[2]; out[at + 3] = 255; } }
+  g.putImageData(img, 0, 0);
+}
+/** Reads the picture at a point in nm. */
+export function readAt(p: Picture, minus: Picture | undefined, part: FieldPart, x: number, z: number, period: number | null, phase: number): number | null {
+  const { info: f } = p, turn = period ? Math.floor((x - f.x0) / period) : 0, u = x - turn * (period ?? 0); const i = Math.floor((u - f.x0) / (f.x1 - f.x0) * f.nx), j = Math.floor((z - f.z0) / (f.z1 - f.z0) * f.nz);
+  if (i < 0 || j < 0 || i >= f.nx || j >= f.nz) return null; const v = sample(p, minus, part, j * f.nx + i, Math.cos(phase * turn), Math.sin(phase * turn)); return Number.isFinite(v) ? v : null;
+}

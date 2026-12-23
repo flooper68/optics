@@ -16,6 +16,8 @@ This site has thirteen optics experiments. Each one is a calculation you can edi
 
 If you know the question and not the page, use [Choose an experiment](/docs/choose/).
 
+The [workbench](/workbench/) goes further: you draw any structure and compare up to eight methods on it. Start with [Use the workbench](/docs/workbench/), or watch [how each method works](/docs/workbench-methods/).
+
 ## How a page is built
 
 1. A short text says what the model is and what it leaves out.
