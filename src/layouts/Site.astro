@@ -8,8 +8,8 @@ import ThemeScript from '../components/ThemeScript.astro';
 import Mark from '../components/Mark.astro';
 import { SITE } from '../config/site';
 import { AUTHOR, PROJECTS_HREF } from '../config/family';
-interface Props { title?: string; description?: string; noindex?: boolean }
-const { title, description = SITE.description, noindex = false } = Astro.props;
+interface Props { title?: string; description?: string; noindex?: boolean; /** The page brings its own top bar. */ bare?: boolean }
+const { title, description = SITE.description, noindex = false, bare = false } = Astro.props;
 const fullTitle = title ? `${title} · ${SITE.name}` : `${SITE.name}: ${SITE.tagline}`;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const image = new URL('/share.png', Astro.site).href;
@@ -41,7 +41,7 @@ const path = Astro.url.pathname;
   </head>
   <body class="fm">
     <a class="fm-skip" href="#content">Skip to content</a>
-    <header class="fm-header"><div class="fm-wrap">
+    {!bare && <header class="fm-header"><div class="fm-wrap">
       <a class="fm-brand" href="/"><Mark />{SITE.name}</a>
       <nav class="fm-nav" aria-label="Main">
         {SITE.nav.map(item => <a href={item.href} class={item.wide ? 'fm-wide' : undefined} aria-current={path.startsWith(item.match ?? item.href) ? 'page' : undefined}>{item.label}</a>)}
@@ -50,7 +50,7 @@ const path = Astro.url.pathname;
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8" /><path d="M12 4v16a8 8 0 0 0 0-16Z" fill="currentColor" /></svg>
         </button>
       </nav>
-    </div></header>
+    </div></header>}
     <main class="fm-main" id="content"><slot /></main>
     <footer class="fm-footer"><div class="fm-wrap">
       <nav aria-label="Footer">

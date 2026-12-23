@@ -30,4 +30,6 @@ description: Which experiment answers which optics question, and which model it 
 
 ## When none of them fits
 
-Finite objects, curved shapes, nonlinear materials, gain and pulses are outside all thirteen. [Modelling methods](/methods/) compares the usual methods for them, with their costs and limits.
+The [workbench](/workbench/) takes other shapes: slanted and curved walls, several layers and shapes, single objects, and materials from tables. It also runs several methods on the same structure, so you can see how far to trust each one.
+
+Nonlinear materials, gain and pulses are outside both. [Modelling methods](/methods/) compares the usual methods for them, with their costs and limits.

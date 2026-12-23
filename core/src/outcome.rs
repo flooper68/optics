@@ -1,0 +1,119 @@
+//! What every solver returns, and the quantities derived the same way for all of them.
+use crate::{math::*, planar::Planar, scene::*};
+use serde::{Deserialize, Serialize};
+use std::f64::consts::PI;
+
+#[derive(Deserialize, Clone, Copy, Debug)]
+#[serde(rename_all = "camelCase", default)]
+pub struct Settings {
+    /// Fourier harmonics on each side of the zeroth order.
+    pub harmonics: usize,
+    /// Horizontal slices per layer with sloped walls.
+    pub slices: usize,
+    /// Grid cells or mesh elements per wavelength.
+    pub resolution: f64,
+    /// Thickness of absorbing layers in wavelengths.
+    pub pml: f64,
+    /// Distance kept between the structure and a boundary, in wavelengths.
+    pub padding: f64,
+}
+impl Default for Settings { fn default() -> Self { Settings { harmonics: 15, slices: 24, resolution: 24.0, pml: 0.8, padding: 0.5 } } }
+
+#[derive(Deserialize, Clone, Copy, Debug)]
+#[serde(rename_all = "camelCase")]
+pub struct FieldRequest { pub nx: usize, pub nz: usize, pub above: f64, pub below: f64, #[serde(default)] pub y: f64, #[serde(default)] pub component: usize }
+
+#[derive(Serialize, Clone, Debug)]
+#[serde(rename_all = "camelCase")]
+pub struct Order { pub m: i32, pub n: i32, pub r: f64, pub t: f64, pub angle_r: Option<f64>, pub angle_t: Option<f64> }
+#[derive(Serialize, Clone, Debug)]
+pub struct Scattering { pub scattering: f64, pub absorption: f64, pub extinction: f64, pub up: Vec<(f64, f64)>, pub down: Vec<(f64, f64)> }
+#[derive(Serialize, Clone, Debug)]
+pub struct Field { pub nx: usize, pub nz: usize, pub x0: f64, pub x1: f64, pub z0: f64, pub z1: f64, #[serde(skip)] pub data: Vec<f32> }
+#[derive(Serialize, Clone, Debug, Default)]
+#[serde(rename_all = "camelCase")]
+pub struct Outcome {
+    pub orders: Vec<Order>,
+    pub reflected: Option<f64>, pub transmitted: Option<f64>,
+    /// 1 − R − T: whatever the calculation did not find in the orders.
+    pub balance: Option<f64>,
+    /// Absorption integrated over the material, independent of R and T.
+    pub absorbed: Option<f64>,
+    pub scattering: Option<Scattering>,
+    pub unknowns: usize,
+    pub notes: Vec<String>,
+    pub field: Option<Field>,
+}
+
+pub type Sample = (c64, c64, c64);
+
+/// Orders with |α_m| resolved from complex amplitudes at the two interfaces.
+pub fn grating_orders(sc: &Scene, r: &[c64], t: &[c64], first: i32) -> Outcome {
+    let a0 = sc.alpha(); let g = 2.0 * PI / sc.px;
+    let flux0 = (sc.p(sc.sup) * wave_sqrt(sc.sup - a0 * a0)).re;
+    let ang = |a: f64, e: c64| { let n = e.sqrt(); if n.im.abs() < 1e-9 && a.abs() < n.re { Some((a / n.re).asin() * 180.0 / PI) } else { None } };
+    let mut out = Outcome::default();
+    for (i, (r, t)) in r.iter().zip(t).enumerate() {
+        let m = first + i as i32; let a = a0 + g * m as f64;
+        let pr = (sc.p(sc.sup) * wave_sqrt(sc.sup - a * a)).re.max(0.0) / flux0 * r.norm_sqr();
+        let pt = (sc.p(sc.sub) * wave_sqrt(sc.sub - a * a)).re.max(0.0) / flux0 * t.norm_sqr();
+        let (ar, at) = (ang(a, sc.sup), ang(a, sc.sub));
+        if ar.is_some() || at.is_some() || pt > 1e-9 { out.orders.push(Order { m, n: 0, r: pr, t: pt, angle_r: ar, angle_t: at }); }
+    }
+    let (rr, tt) = (out.orders.iter().map(|o| o.r).sum::<f64>(), out.orders.iter().map(|o| o.t).sum::<f64>());
+    out.reflected = Some(rr); out.transmitted = Some(tt); out.balance = Some(1.0 - rr - tt);
+    if sc.sub.im > 1e-9 { out.notes.push("The substrate absorbs, so transmitted power is the power entering the substrate.".into()); }
+    out
+}
+
+/// Cross sections (nm) and angular pattern (nm/rad) from the scattered field on a box around the objects.
+pub fn scattering(sc: &Scene, bg: &Planar, margin: f64, f: &dyn Fn(f64, f64) -> Sample) -> Result<Scattering, String> {
+    let (x0, x1, z0, z1) = sc.bounds().ok_or("A finite calculation needs at least one shape.")?;
+    let (x0, x1, z0, z1) = (x0 - margin, x1 + margin, z0 - margin, z1 + margin);
+    let q = gauss(8);
+    // (x, z, weight, normal x, normal z)
+    let mut pts = vec![];
+    let mut side = |a: f64, b: f64, at: &dyn Fn(f64) -> (f64, f64), nx: f64, nz: f64| {
+        let m = ((b - a) / 1.2).ceil().max(1.0) as usize; let h = (b - a) / m as f64;
+        for i in 0..m { for (t, w) in &q { let (x, z) = at(a + h * (i as f64 + 0.5 + t / 2.0)); pts.push((x, z, w * h / 2.0, nx, nz)); } }
+    };
+    side(x0, x1, &|v| (v, z0), 0.0, -1.0);
+    side(x0, x1, &|v| (v, z1), 0.0, 1.0);
+    let mut cuts = vec![z0]; for l in &sc.layers { for z in [l.z0, l.z0 + l.h] { if z > z0 + 1e-9 && z < z1 - 1e-9 && cuts.last().is_none_or(|c| z > c + 1e-9) { cuts.push(z); } } } cuts.push(z1);
+    for w in cuts.windows(2) { side(w[0], w[1], &|v| (x0, v), -1.0, 0.0); side(w[0], w[1], &|v| (x1, v), 1.0, 0.0); }
+    let (mut fs, mut ft) = (0.0, 0.0);
+    let samples: Vec<(f64, f64, c64, c64, c64, f64, f64)> = pts.iter().map(|&(x, z, w, nx, nz)| {
+        let p = sc.p(sc.eps_background(z)); let (u, ux, uz) = f(x, z); let dn = ux * nx + uz * nz;
+        let (b, bx, bz) = bg.sample(x, z); let (tot, td) = (u + b, dn + bx * nx + bz * nz);
+        fs += w * (u.conj() * p * dn).im; ft += w * (tot.conj() * p * td).im;
+        (x, z, u, dn, p * w, nx, nz)
+    }).collect();
+    let n1 = sc.sup.sqrt().re; let flux = sc.p(sc.sup).re * n1 * sc.k0;
+    let pattern = |top: bool| -> Vec<(f64, f64)> {
+        let e = if top { sc.sup } else { sc.sub }; if e.im > 1e-9 { return vec![]; }
+        let k = e.sqrt().re; let p = sc.p(e).re;
+        (-89..=89).map(|d| {
+            let th = d as f64 * PI / 180.0; let kx = k * th.sin();
+            // Reciprocity: the wave that would arrive from this direction weights the scattered field.
+            let w = Planar::new(sc, -kx, top);
+            let mut s = ZERO;
+            for (x, z, u, dn, pw, nx, nz) in &samples { let (v, vx, vz) = w.sample(*x, *z); s += pw * (v * dn - u * (vx * *nx + vz * *nz)); }
+            (d as f64, p * k * s.norm_sqr() / (8.0 * PI * k * p * p) / flux)
+        }).collect()
+    };
+    let (csca, cabs) = (fs / flux, -ft / flux);
+    Ok(Scattering { scattering: csca, absorption: cabs, extinction: csca + cabs, up: pattern(true), down: pattern(false) })
+}
+
+/// Sample a field on the requested window; f returns the total field at (x, z).
+pub fn field_map(sc: &Scene, rq: &FieldRequest, width: f64, mut row: impl FnMut(f64, &[f64], &mut [c64])) -> Field {
+    let (z0, z1) = (-rq.above * sc.k0, sc.height + rq.below * sc.k0);
+    let xs: Vec<f64> = (0..rq.nx).map(|i| ((i as f64 + 0.5) / rq.nx as f64 - 0.5) * width).collect();
+    let mut data = Vec::with_capacity(rq.nx * rq.nz * 2); let mut buf = vec![ZERO; rq.nx];
+    for j in 0..rq.nz {
+        let z = z0 + (z1 - z0) * (j as f64 + 0.5) / rq.nz as f64;
+        row(z, &xs, &mut buf);
+        for v in &buf { data.push(v.re as f32); data.push(v.im as f32); }
+    }
+    Field { nx: rq.nx, nz: rq.nz, x0: -width / 2.0 / sc.k0, x1: width / 2.0 / sc.k0, z0: z0 / sc.k0, z1: z1 / sc.k0, data }
+}
