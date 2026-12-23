@@ -56,6 +56,23 @@ The field volume is 32 samples along each axis. A layer thinner than one sample 
 - The thick layer must be transparent. The thin layers may absorb.
 - Tables cover 193–1700 nm; the controls allow 400–1700 nm. One fitted table has slightly negative absorption from 1640 to 1700 nm. The solver refuses those points and does not correct them.
 
+## Workbench
+
+The [workbench](/workbench/) runs one structure through several solvers written in Rust. They are separate from the solvers above. [How each method works](/docs/workbench-methods/) has a short film for each one.
+
+| Kind of structure | Methods |
+| --- | --- |
+| Grating, periodic along x | Fourier modal (Laurent's rule, Li's rules, adaptive resolution), matrix exponential, differential, coordinate transformation, finite elements, FDFD, FDTD, grid modes, effective medium, beam propagation |
+| Pattern, periodic along x and y | Fourier modal (Laurent's rule, Li's rules, normal vector), FDTD, effective medium, plane-wave bands |
+| Single object | Multipole, boundary elements, volume integral, finite elements, FDFD, aperiodic Fourier modal |
+
+- At most 9 harmonics on each side per axis for 2D patterns, 60,000 unknowns for finite elements, 70,000 cells for FDFD, 120,000 for FDTD on gratings and 420,000 on 2D patterns.
+- Shapes in a 2D pattern must not overlap. Li's rules and FDTD need a rectangular lattice there.
+- Finite elements, boundary elements and the volume integral take cross-sections only. FDTD does not take single objects.
+- FDTD matches an absorbing material at one wavelength, so each point of a sweep is a separate run.
+- Bands need lossless materials and treat the pattern as infinitely tall.
+- Guided-mode expansion is not included.
+
 ## A calculation can be stable and still wrong
 
 Energy balance says that power was not lost in the arithmetic. It does not say that enough harmonics were used. For gratings, raise the harmonics until the orders you care about stop moving.

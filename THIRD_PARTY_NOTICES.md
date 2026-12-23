@@ -54,6 +54,9 @@ The reset in `src/styles/lab.css` follows the preflight styles of
 | three.js | MIT |
 | KaTeX and its fonts | MIT |
 | Radix UI, Floating UI | MIT |
+| Rust crates in `src/wasm/`: faer, gemm, nano-gemm, pulp, dyn-stack, equator, reborrow, qd, libm, zmij | MIT |
+| Rust crates in `src/wasm/`: spade, robust, num-complex, num-traits, serde, wasm-bindgen, hashbrown, smallvec and their helpers | MIT or Apache-2.0 |
+| Rust crates in `src/wasm/`: bytemuck, foldhash | Zlib |
 | Hanken Grotesk, JetBrains Mono (through Fontsource) | SIL Open Font License 1.1 |
 
-Exact versions are in `package.json` and `bun.lock`. The licence texts are in each package.
+Exact versions are in `package.json`, `bun.lock` and `core/Cargo.lock`. The licence texts are in each package.

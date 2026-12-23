@@ -22,6 +22,20 @@ bun run dev       # http://localhost:4321
 | `bun run build` | Checks the references, builds `dist/`, then checks every internal link. |
 | `bun run preview` | Serves `dist/`. |
 
+## Change the Rust solvers
+
+The site uses the build in `src/wasm/`, so you need Rust only when you change `core/`. Install [Rust](https://www.rust-lang.org/tools/install), then:
+
+```bash
+rustup target add wasm32-unknown-unknown
+cargo install wasm-bindgen-cli --version 0.2.104
+cd core
+cargo test --release
+./build.sh
+```
+
+`bun run test` fails when `src/wasm/` was built from other sources than those in `core/`.
+
 ## Regenerate a reference
 
 You need this only when you change what a fixture covers. Use a temporary Python environment:

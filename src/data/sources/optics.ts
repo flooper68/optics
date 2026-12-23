@@ -393,4 +393,60 @@ export const opticsSources: Source[] = [
     venue: 'Journal of Applied Physics 97(5), 053107', doi: '10.1063/1.1854728', url: 'https://doi.org/10.1063/1.1854728', access: 'abstract',
     reading: 'Crossref record and abstract (OpenAlex copy); characterized in Ciompa (2018), §1', checked: '2026-09-13',
   },
+
+  // Workbench solvers and the results they are checked against
+  {
+    id: 'schuster-2007-normal-vector', authors: ['Thomas Schuster', 'Johannes Ruoff', 'Norbert Kerwien', 'Stephan Rafler', 'Wolfgang Osten'],
+    title: 'Normal vector method for convergence improvement using the RCWA for crossed gratings', kind: 'article', year: 2007,
+    venue: 'Journal of the Optical Society of America A 24(9), 2880', doi: '10.1364/JOSAA.24.002880', url: 'https://doi.org/10.1364/JOSAA.24.002880', access: 'library record',
+    reading: 'Crossref bibliographic record only', checked: '2026-12-22',
+  },
+  {
+    id: 'granet-1999-adaptive-resolution', authors: ['Gérard Granet'],
+    title: 'Reformulation of the lamellar grating problem through the concept of adaptive spatial resolution', kind: 'article', year: 1999,
+    venue: 'Journal of the Optical Society of America A 16(10), 2510', doi: '10.1364/JOSAA.16.002510', url: 'https://doi.org/10.1364/JOSAA.16.002510', access: 'library record',
+    reading: 'Crossref bibliographic record only', checked: '2026-12-22',
+  },
+  {
+    id: 'popov-2001-differential', authors: ['Evgeny Popov', 'Michel Nevière'],
+    title: 'Maxwell equations in Fourier space: fast-converging formulation for diffraction by arbitrary shaped, periodic, anisotropic media', kind: 'article', year: 2001,
+    venue: 'Journal of the Optical Society of America A 18(11), 2886', doi: '10.1364/JOSAA.18.002886', url: 'https://doi.org/10.1364/JOSAA.18.002886', access: 'library record',
+    reading: 'Crossref bibliographic record only', checked: '2026-12-22',
+  },
+  {
+    id: 'chandezon-1980-coordinate', authors: ['J. Chandezon', 'G. Raoult', 'D. Maystre'],
+    title: 'A new theoretical method for diffraction gratings and its numerical application', kind: 'article', year: 1980,
+    venue: 'Journal of Optics 11(4), 235–241', doi: '10.1088/0150-536X/11/4/005', url: 'https://doi.org/10.1088/0150-536X/11/4/005', access: 'library record',
+    reading: 'Crossref bibliographic record only', checked: '2026-12-22',
+  },
+  {
+    id: 'silberstein-2001-aperiodic', authors: ['Eric Silberstein', 'Philippe Lalanne', 'Jean-Paul Hugonin', 'Qing Cao'],
+    title: 'Use of grating theories in integrated optics', kind: 'article', year: 2001,
+    venue: 'Journal of the Optical Society of America A 18(11), 2865', doi: '10.1364/JOSAA.18.002865', url: 'https://doi.org/10.1364/JOSAA.18.002865', access: 'library record',
+    reading: 'Crossref bibliographic record only', checked: '2026-12-22',
+  },
+  {
+    id: 'richmond-1965-dielectric-cylinder', authors: ['J. Richmond'],
+    title: 'Scattering by a dielectric cylinder of arbitrary cross section shape', kind: 'article', year: 1965,
+    venue: 'IEEE Transactions on Antennas and Propagation 13(3), 334–341', doi: '10.1109/TAP.1965.1138427', url: 'https://doi.org/10.1109/TAP.1965.1138427', access: 'library record',
+    reading: 'Crossref bibliographic record only', checked: '2026-12-22',
+  },
+  {
+    id: 'demesy-2013-fem-chapter', authors: ['Guillaume Demésy', 'Frédéric Zolla', 'André Nicolet', 'Benjamin Vial'],
+    title: 'Finite Element Method', kind: 'chapter', year: 2013,
+    venue: 'Chapter 5 in Gratings: Theory and Numeric Applications, ed. E. Popov; arXiv:1302.1032', url: 'https://arxiv.org/abs/1302.1032', access: 'open',
+    reading: 'arXiv version: numerical results and tables 5.1 and 5.4–5.7', checked: '2026-12-22',
+  },
+  {
+    id: 'maystre-2014-integral-method', authors: ['Daniel Maystre', 'Evgeny Popov'],
+    title: 'Integral Method for Gratings', kind: 'chapter', year: 2014,
+    venue: 'Chapter 4 in Gratings: Theory and Numeric Applications, second revisited edition, ed. E. Popov; arXiv:1406.0313', url: 'https://arxiv.org/abs/1406.0313', access: 'open',
+    reading: 'arXiv version: numerical examples and tables 4.4–4.6', checked: '2026-12-22',
+  },
+  {
+    id: 'mpb-scheme-tutorial', authors: ['MIT Photonic Bands contributors'], citeAs: 'MPB tutorial',
+    title: 'Scheme Tutorial', kind: 'documentation', undated: true,
+    venue: 'MPB documentation, Read the Docs', url: 'https://mpb.readthedocs.io/en/latest/Scheme_Tutorial/', access: 'open',
+    reading: 'Square and triangular lattices of rods: printed band gaps', checked: '2026-12-22',
+  },
 ];

@@ -14,7 +14,7 @@ const allowed = [
   /^https:\/\/github\.com\/flooper68\/(optics|SciApp)\b/,
   /^https:\/\/flooper\.me\//, /^https:\/\/(robots|optics|agent-kit|count-in)\.flooper\.me\//,
   /^https:\/\/dspace\.vsb\.cz\//, /^https:\/\/opg\.optica\.org\//,
-  /^https:\/\/bun\.sh\//, /^http:\/\/localhost\b/,
+  /^https:\/\/bun\.sh\//, /^https:\/\/www\.rust-lang\.org\//, /^http:\/\/localhost\b/,
   /^http:\/\/www\.w3\.org\//,
 ];
 
@@ -31,7 +31,7 @@ for (const id of known) { const times = listed.filter(other => other === id).len
 for (const [note, id] of Object.entries(sameWork)) if (!known.has(id) || !papers.some(paper => paper.id === note)) problems.push(`optics-atlas.ts: "${note}" does not map to a source`);
 for (const method of methods) for (const id of [...method.papers.map(paper => sourceIdOfPaper(paper.id)), ...(method.foundations ?? [])]) if (!known.has(id)) problems.push(`optics-methods.ts: ${method.id} cites unknown source "${id}"`);
 
-const pages = [...experiments.map(experiment => `src/pages/experiments/${experiment.id}.astro`), 'src/pages/methods.astro'];
+const pages = [...experiments.map(experiment => `src/pages/experiments/${experiment.id}.astro`), 'src/pages/methods.astro', 'src/pages/workbench.astro'];
 const used = new Set<string>();
 for (const page of pages) {
   if (!(page in files)) { problems.push(`${page} does not exist`); continue; }
