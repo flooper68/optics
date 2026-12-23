@@ -23,9 +23,11 @@ describe('examples', () => {
   for (const e of EXAMPLES) test(e.title, () => {
     expect(problems(e.structure)).toEqual([]); expect(matchExample(structuredClone(e.structure))?.id).toBe(e.id);
     for (const id of e.runs) expect(blocker(getMethod(id), e.structure)).toBeNull(); expect(e.runs).toContain(e.reference);
+    if (e.published) expect(sources.some(s => s.id === e.published.source)).toBe(true);
+    // Devices have their own tests, since one calculation does not give their figures.
+    if (e.published?.derive) return;
     const r = run(e.structure, e.reference); expect(r.error).toBeUndefined();
     for (const v of e.published?.values ?? []) { if (v.polarization && v.polarization !== e.structure.polarization) continue; expect(Math.abs(printedAs(r.ok, v) - v.value)).toBeLessThan(0.012); }
-    if (e.published) expect(sources.some(s => s.id === e.published.source)).toBe(true);
   }, 20000);
   test('an edited structure no longer claims published values', () => { const d = exampleDoc('rods'); d.structure.layers[0].shapes[0].width = 590; expect(matchExample(d.structure)).toBeNull(); });
 });

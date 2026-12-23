@@ -1,9 +1,10 @@
 /** The results panel: agreement, orders, convergence, bands and published cases. */
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { blocker, getMethod, settingsFor } from '../../lib/workbench/methods';
 import { absorbs, crossUnit, deviation, isAlone, isSolid, pick, problems, quantities, toScene, type Bands as BandData, type Doc, type Outcome, type Structure } from '../../lib/workbench/model';
-import { bands, isAbort } from '../../lib/workbench/engine';
-import { EXAMPLES, PUBLISHED_GAP, matchExample, printedAs, publishedFor } from '../../lib/workbench/published';
+import { ask, bands, isAbort, solve } from '../../lib/workbench/engine';
+import type { ModeReply, Tools } from '../../lib/workbench/devices';
+import { EXAMPLES, PUBLISHED_GAP, matchExample, printedAs, publishedFor, type Example } from '../../lib/workbench/published';
 import { gap, verdict } from '../../lib/workbench/sweep';
 import { LineChart, format, type Series } from './charts';
 import { Pick, Segments } from './controls';
@@ -78,14 +79,26 @@ export function BandStructure({ structure: s, height }: { structure: Structure; 
     <p>These are the bands of the pattern in the first patterned layer, extended without end along z. The rest of the editor uses the real thickness. Plane waves: {data.unknowns}.</p></div>;
 }
 
+/** Device figures need many calculations each, so the examples follow one another. */
+function useDevices() {
+  const [data, setData] = useState<Record<string, { values?: Record<string, number>; error?: string }>>({}), [left, setLeft] = useState(0), [total, setTotal] = useState(0), control = useRef<AbortController | null>(null); useEffect(() => () => control.current?.abort(), []);
+  const start = async (list: Example[]) => {
+    control.current?.abort(); const c = control.current = new AbortController(); setData({}); setLeft(list.length); setTotal(list.length);
+    for (const e of list) {
+      const m = getMethod(e.reference)!, tools: Tools = { solve: async s => (await solve({ scene: toScene(s), method: m.id, settings: settingsFor(m, s.kind, s.kind === 'crossed' ? { harmonics: 5 } : {}) }, c.signal, true)).outcome, modes: r => ask<ModeReply>('cavity', { ...r, scene: toScene(e.structure) }, c.signal, true) };
+      const r = await e.published!.derive!(tools, e.structure).then(values => ({ values }), (error: Error) => ({ error: error.message })); if (c.signal.aborted) return; setData(d => ({ ...d, [e.id]: r })); setLeft(n => n - 1);
+    }
+  };
+  return { data, left, total, start, stop: () => { control.current?.abort(); setLeft(0); } };
+}
 type Check = { example: string; quantity: string; pol: string };
 /** Recalculates every published case with its reference method. */
 export function Published({ onLoad }: { onLoad: (id: string) => void }) {
-  const cases = EXAMPLES.filter(e => e.published); const batch = useBatch<Check>(); const [asked, setAsked] = useState(false);
-  const jobs = cases.flatMap(e => [...new Set(e.published!.values.map(v => v.polarization ?? ''))].map(pol => { const m = getMethod(e.reference)!; const s = pol ? { ...e.structure, polarization: pol as 'TE' | 'TM' } : e.structure; return { key: { example: e.id, quantity: '', pol }, input: { scene: toScene(s), method: e.reference, settings: settingsFor(m, s.kind, s.kind === 'crossed' ? { harmonics: 6, slices: 12 } : s.kind === 'body' ? {} : m.uses[0] === 'harmonics' ? { harmonics: 30 } : { resolution: 36 }) } }; }));
+  const cases = EXAMPLES.filter(e => e.published); const device = useDevices(); const batch = useBatch<Check>(); const [asked, setAsked] = useState(false);
+  const jobs = cases.filter(e => !e.published!.derive).flatMap(e => [...new Set(e.published!.values.map(v => v.polarization ?? ''))].map(pol => { const m = getMethod(e.reference)!; const s = pol ? { ...e.structure, polarization: pol as 'TE' | 'TM' } : e.structure; return { key: { example: e.id, quantity: '', pol }, input: { scene: toScene(s), method: e.reference, settings: settingsFor(m, s.kind, s.kind === 'crossed' ? { harmonics: 6, slices: 12 } : s.kind === 'body' ? {} : m.uses[0] === 'harmonics' ? { harmonics: 30 } : { resolution: 36 }) } }; }));
   const get = (e: string, pol: string) => batch.data.find(d => d.key.example === e && d.key.pol === pol);
-  return <div className="wb-stack"><div className="wb-bar"><Main disabled={batch.left > 0} onClick={() => { setAsked(true); batch.start(jobs); }}>Recalculate all</Main><Progress left={batch.left} total={batch.total} onStop={batch.stop} /></div>
+  return <div className="wb-stack"><div className="wb-bar"><Main disabled={batch.left + device.left > 0} onClick={() => { setAsked(true); batch.start(jobs); device.start(cases.filter(e => e.published!.derive)); }}>Recalculate all</Main><Progress left={batch.left + device.left} total={batch.total + device.total} onStop={() => { batch.stop(); device.stop(); }} /></div>
     <p>Printed results from the literature, recalculated in your browser with the method named above each table.</p>
-    {cases.map(e => <section key={e.id} className="wb-case"><header><h3>{e.title}</h3><p><Source id={e.published!.source} />, {e.published!.locator}. Method: {getMethod(e.reference)!.name}.</p><button type="button" className="wb-action" onClick={() => onLoad(e.id)}>Open</button></header>
-      <div className="wb-scroll"><table className="wb-t"><thead><tr><th>Quantity</th><th>Published</th><th>Calculated</th><th>Difference</th></tr></thead><tbody>{e.published!.values.map((v, i) => { const r = get(e.id, v.polarization ?? ''), c = r?.solved ? printedAs(r.solved.outcome, v) : null; const cell: ReactNode = r?.error ?? (c !== null ? format(c) : asked && batch.left > 0 ? '…' : '–'); return <tr key={i}><th scope="row">{v.label}{v.polarization ? `, ${v.polarization}` : ''}{v.note && <small>{v.note}</small>}</th><td>{v.value}</td><td>{cell}</td><td>{c !== null ? gap(Math.abs(c - v.value)) : '–'}</td></tr>; })}</tbody></table></div>{e.published!.note && <p>{e.published!.note}</p>}</section>)}</div>;
+    {cases.map(e => <section key={e.id} className="wb-case"><header><h3>{e.title}</h3><p><Source id={e.published!.source} />, {e.published!.locator}. Method: {e.published!.derive && e.id === 'vcsel' ? '' : `${getMethod(e.reference)!.name}${e.published!.how ? ', ' : ''}`}{e.published!.how}.</p><button type="button" className="wb-action" onClick={() => onLoad(e.id)}>Open</button></header>
+      <div className="wb-scroll"><table className="wb-t"><thead><tr><th>Quantity</th><th>Published</th><th>Calculated</th><th>Difference</th></tr></thead><tbody>{e.published!.values.map((v, i) => { const d = device.data[e.id], r = e.published!.derive ? d : get(e.id, v.polarization ?? ''), c = d?.values ? d.values[v.quantity] ?? null : r && 'solved' in r && r.solved ? printedAs(r.solved.outcome, v) : null; const cell: ReactNode = r?.error ?? (c !== null ? format(c) : asked && batch.left + device.left > 0 ? '…' : '–'); return <tr key={i}><th scope="row">{v.label}{v.polarization ? `, ${v.polarization}` : ''}{v.note && <small>{v.note}</small>}</th><td>{String(v.value).replace('-', '−')}</td><td>{cell}</td><td>{c !== null ? gap(Math.abs(c - v.value)) : '–'}</td></tr>; })}</tbody></table></div>{e.published!.note && <p>{e.published!.note}</p>}</section>)}</div>;
 }

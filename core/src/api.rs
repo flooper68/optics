@@ -1,5 +1,5 @@
 //! One entry point for every solver: JSON in, JSON plus a flat field array out.
-use crate::{beam3, boundary3, chandezon3, volume3, elements, march3, mie, modal3, causality, chandezon, coherence, crossed, fdtd3, fem, fourier::{self, Variant}, grid, material::Material, math::c64, outcome::*, scatter, scene::*, stack, volume};
+use crate::{beam3, boundary3, chandezon3, volume3, elements, march3, mie, modal3, causality, cavity, chandezon, coherence, crossed, fdtd3, fem, fourier::{self, Variant}, grid, material::Material, math::c64, outcome::*, scatter, scene::*, stack, volume};
 use serde::{Deserialize, Serialize};
 
 #[derive(Deserialize)]
@@ -56,6 +56,7 @@ pub fn run_coherence(json: &str) -> String { reply(parse::<coherence::Request>(j
 pub fn run_stack(json: &str) -> String { reply(parse::<stack::Request>(json).and_then(|q| stack::solve(&q))) }
 pub fn run_repeat(json: &str) -> String { reply(parse::<stack::RepeatRequest>(json).and_then(|q| stack::repeat(&q))) }
 pub fn run_causality(json: &str) -> String { reply(parse::<causality::Request>(json).and_then(|q| causality::check(&q))) }
+pub fn run_cavity(json: &str) -> String { reply(parse::<cavity::Request>(json).and_then(|q| cavity::solve(&q))) }
 #[derive(Deserialize)] pub struct IndexRequest { pub material: Material, pub wavelengths: Vec<f64> }
 /// (n, k) at each wavelength, or null where the data do not reach.
 pub fn run_index(json: &str) -> String { reply(parse::<IndexRequest>(json).map(|q| q.wavelengths.iter().map(|w| q.material.eps(*w).ok().map(|e: c64| { let n = e.sqrt(); (n.re, n.im) })).collect::<Vec<_>>())) }
@@ -72,5 +73,6 @@ mod wasm {
     #[wasm_bindgen] pub fn stack(request: &str) -> String { super::run_stack(request) }
     #[wasm_bindgen] pub fn repeat(request: &str) -> String { super::run_repeat(request) }
     #[wasm_bindgen] pub fn causality(request: &str) -> String { super::run_causality(request) }
+    #[wasm_bindgen] pub fn cavity(request: &str) -> String { super::run_cavity(request) }
     #[wasm_bindgen] pub fn index(request: &str) -> String { super::run_index(request) }
 }
