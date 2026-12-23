@@ -1,9 +1,10 @@
-/** Start from an empty structure, a file or an example with a known answer. */
+/** Start from an empty structure, a file, a template or an example with a known answer. */
 import { useState } from 'react';
 import { Dialog as D } from 'radix-ui';
 import { placed, planAt, sections, totalHeight } from '../../lib/workbench/edit';
 import { ends, isAlone, type Kind, type Structure } from '../../lib/workbench/model';
-import { EXAMPLES } from '../../lib/workbench/published';
+import { EXAMPLES, type Example } from '../../lib/workbench/published';
+import { TEMPLATES } from '../../lib/workbench/templates';
 import { Glyph } from './icons';
 import { Source } from './results';
 
@@ -22,10 +23,12 @@ function Thumb({ structure: s }: { structure: Structure }) {
   const t = totalHeight(s), h = Math.max(t * 1.9, s.period * 0.8), w = 2 * h, z0 = (t - h) / 2, turns = isAlone(s.kind) ? [0] : [-3, -2, -1, 0, 1, 2, 3];
   return <svg viewBox={`${-w / 2} ${z0} ${w} ${h}`} aria-hidden="true"><rect x={-w / 2} y={z0} width={w} height={-z0} fill={color(s.superstrate)} /><rect x={-w / 2} y={t} width={w} height={h} fill={color(s.substrate)} />{placed(s).map(({ layer: l, top }) => <g key={l.id}><rect x={-w / 2} y={top} width={w} height={l.thickness} fill={color(l.material)} />{l.shapes.flatMap(q => sections(s, q, l.thickness).flatMap((o, i) => turns.map(c => <polygon key={`${q.id}${i}${c}`} className="wb-outline" fill={color(q.material)} points={o.map(p => `${(p[0] + c * s.period).toFixed(1)},${(top + p[1]).toFixed(1)}`).join(' ')} />)))}</g>)}</svg>;
 }
+/** Templates by kind of device, then the examples. */
+const GROUPS: { title: string; list: Example[] }[] = [...[...new Set(TEMPLATES.map(t => t.group))].map(g => ({ title: `Templates: ${g[0].toLowerCase()}${g.slice(1)}`, list: TEMPLATES.filter(t => t.group === g) })), { title: 'Examples with a known answer', list: EXAMPLES }], ALL: Example[] = GROUPS.flatMap(g => g.list);
 export function NewDialog({ open, onOpenChange, onEmpty, onExample, onFile }: { open: boolean; onOpenChange: (v: boolean) => void; onEmpty: (k: Kind) => void; onExample: (id: string) => void; onFile: () => void }) {
-  const [chosen, setChosen] = useState(EXAMPLES[0].id), example = EXAMPLES.find(e => e.id === chosen)!; const close = (act: () => void) => () => { onOpenChange(false); act(); };
+  const [chosen, setChosen] = useState(ALL[0].id), example = ALL.find(e => e.id === chosen)!; const close = (act: () => void) => () => { onOpenChange(false); act(); };
   return <D.Root open={open} onOpenChange={onOpenChange}><D.Portal><D.Overlay className="wb-shade" /><D.Content className="wb-theme wb-dialog" aria-describedby={undefined}><div className="wb-hd"><D.Title>New structure</D.Title><span className="wb-gap" /><D.Close className="wb-ib" aria-label="Close"><Glyph name="close" /></D.Close></div>
     <div className="wb-new"><div><div className="wb-gr">Empty</div>{KINDS.map(k => <button key={k.kind} type="button" className="wb-mt" onClick={close(() => onEmpty(k.kind))}>{k.label}</button>)}<div className="wb-gr">Open</div><button type="button" className="wb-mt" onClick={close(onFile)}>From a file</button></div>
-      <div><div className="wb-gr" id="wb-examples">Examples</div><div className="wb-thumbs" role="group" aria-labelledby="wb-examples">{EXAMPLES.map(e => <button key={e.id} type="button" className="wb-th" aria-pressed={e.id === chosen} onClick={() => setChosen(e.id)} onDoubleClick={close(() => onExample(e.id))}><Thumb structure={e.structure} /><span>{e.title}</span></button>)}</div></div></div>
-    <div className="wb-dialog-foot"><p>{example.detail}. {example.published ? <>Checked against <Source id={example.published.source} />.</> : ''}</p><D.Close className="wb-action">Cancel</D.Close><button type="button" className="wb-primary" onClick={close(() => onExample(chosen))}>Open example</button></div></D.Content></D.Portal></D.Root>;
+      <div>{GROUPS.map((g, i) => <div key={g.title} className="wb-shelf"><div className="wb-gr" id={`wb-shelf-${i}`}>{g.title}</div><div className="wb-thumbs" role="group" aria-labelledby={`wb-shelf-${i}`}>{g.list.map(e => <button key={e.id} type="button" className="wb-th" aria-pressed={e.id === chosen} onClick={() => setChosen(e.id)} onDoubleClick={close(() => onExample(e.id))}><Thumb structure={e.structure} /><span>{e.title}</span></button>)}</div></div>)}</div></div>
+    <div className="wb-dialog-foot"><p>{example.detail}. {example.published ? <>Checked against <Source id={example.published.source} />.</> : ''}</p><D.Close className="wb-action">Cancel</D.Close><button type="button" className="wb-primary" onClick={close(() => onExample(chosen))}>Open</button></div></D.Content></D.Portal></D.Root>;
 }
