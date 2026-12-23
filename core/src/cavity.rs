@@ -156,11 +156,25 @@ fn read(s: &SceneInput) -> Result<(Vec<Slab>, Vec<f64>), String> {
     }
     if raw.is_empty() { return Err("Add at least one layer.".into()); } radii.sort_by(f64::total_cmp); let at = |r: f64| radii.iter().position(|a| (a - r).abs() < 1e-6 * r.max(1.0)).unwrap(); Ok((raw.into_iter().map(|(d, out, i)| Slab { d, out, inner: i.map(|(m, r)| (m, at(r))) }).collect(), radii))
 }
+/// The round trip starts where the light of a mode is strongest: where a sheet of dipoles would radiate most, straight up and down on the axis.
+/// Of the layers with at least half of that light, the one with the longest optical path is taken. The search reaches past the given range, since a narrow device is resonant at a shorter wavelength than its flat layers.
+fn start(q: &Request, slabs: &[Slab]) -> Result<usize, String> {
+    let find = |id: &str, l: f64| q.scene.materials.get(id).ok_or("A material is missing.".to_string())?.eps(l).map(|e| e.sqrt()); let (n, count) = (slabs.len(), 480); let (from, to) = (q.from * 0.97, q.to * 1.05); let (mut light, mut path) = (vec![0f64; n], vec![0f64; n]);
+    for step in 0..=count {
+        let l = from + (to - from) * step as f64 / count as f64; let k = 2.0 * PI / l; let all = || Ok::<_, String>((slabs.iter().map(|s| find(s.inner.as_ref().map_or(&s.out, |m| &m.0), l)).collect::<Result<Vec<c64>, String>>()?, (find(&q.scene.superstrate, l)?, find(&q.scene.substrate, l)?)));
+        // Measured materials may end just outside the given range.
+        let (m, ends) = match all() { Ok(v) => v, Err(e) if l >= q.from && l <= q.to => return Err(e), Err(_) => continue };
+        // Reflection at the near face of every layer, seen from inside it.
+        let turn = |i: usize| (I * 2.0 * k * m[i] * slabs[i].d).exp(); let join = |a: c64, b: c64, r: c64| { let f = (a - b) / (a + b); (f + r) / (ONE + f * r) }; let (mut up, mut down) = (vec![ZERO; n], vec![ZERO; n]);
+        for i in 0..n { up[i] = if i == 0 { join(m[0], ends.0, ZERO) } else { join(m[i], m[i - 1], up[i - 1] * turn(i - 1)) }; } for i in (0..n).rev() { down[i] = if i == n - 1 { join(m[i], ends.1, ZERO) } else { join(m[i], m[i + 1], down[i + 1] * turn(i + 1)) }; }
+        for i in 0..n { path[i] = m[i].re * slabs[i].d; for j in 0..5 { let z = slabs[i].d * j as f64 / 4.0; let (a, b) = (up[i] * (I * 2.0 * k * m[i] * z).exp(), down[i] * (I * 2.0 * k * m[i] * (slabs[i].d - z)).exp()); light[i] = light[i].max(((ONE + a) * (ONE + b) / ((ONE - a * b) * m[i])).re); } }
+    }
+    let most = light.iter().fold(0f64, |a, b| a.max(*b)); let mut best = (0, 0.0); for i in 0..n { if light[i] >= 0.5 * most && path[i] > best.1 * 1.0001 { best = (i, path[i]); } } Ok(best.0)
+}
 pub fn solve(q: &Request) -> Result<Reply, String> {
-    let (slabs, radii) = read(&q.scene)?; let gain = q.gain.as_deref(); if !(q.from > 0.0 && q.to > q.from && q.to < 3.0 * q.from) { return Err("Give a range of wavelengths.".into()); } let mid = (q.from + q.to) / 2.0; let find = |id: &str| q.scene.materials.get(id).ok_or("A material is missing.".to_string())?.eps(mid);
-    // The round trip starts in the layer with the longest optical path, which is the cavity in most devices.
-    let mut at = (0, 0.0); for (i, s) in slabs.iter().enumerate() { let l = find(s.inner.as_ref().map_or(&s.out, |m| &m.0))?.sqrt().re * s.d; if l > at.1 * 1.0001 { at = (i, l); } }
-    let cell = Cell::new(q.order.min(12), q.degree.clamp(3, 14), &radii, q.cladding, q.absorber, q.element)?; let dev = Device { cell, slabs, top: q.scene.superstrate.clone(), bottom: q.scene.substrate.clone(), at: at.0, materials: &q.scene.materials, gain };
+    let (slabs, radii) = read(&q.scene)?; let gain = q.gain.as_deref(); if !(q.from > 0.0 && q.to > q.from && q.to < 3.0 * q.from) { return Err("Give a range of wavelengths.".into()); } let mid = (q.from + q.to) / 2.0;
+    let at = start(q, &slabs)?;
+    let cell = Cell::new(q.order.min(12), q.degree.clamp(3, 14), &radii, q.cladding, q.absorber, q.element)?; let dev = Device { cell, slabs, top: q.scene.superstrate.clone(), bottom: q.scene.substrate.clone(), at, materials: &q.scene.materials, gain };
     let depth: f64 = dev.slabs.iter().map(|s| s.d).sum(); let steps = (((q.to - q.from) / (mid * mid / (40.0 * depth))).ceil() as usize).clamp(2, 24); let mut found: Vec<(c64, Vec<c64>)> = vec![];
     for i in 0..=steps {
         let l = q.from + (q.to - q.from) * i as f64 / steps as f64; let (m, _) = dev.trip(c(l), 0.0)?; let (w, v) = eig(&m)?; let mut best: Vec<usize> = (0..w.len()).filter(|j| w[*j].norm() > 0.6).collect(); best.sort_by(|a, b| w[*b].norm().total_cmp(&w[*a].norm())); let reach = (q.to - q.from) / steps as f64;

@@ -9,7 +9,7 @@ The [workbench](/workbench/) is an editor for optical structures. You draw a cro
 
 ## Start
 
-1. Choose **File → New structure**. Start with an empty structure, or open an example. Most examples were checked against a published result.
+1. Choose **File → New structure**. Start with an empty structure, a template or an example. The 20 templates are common devices to change as you like, such as a Bragg mirror, a grating coupler, a metasurface or a micropillar. Most examples were checked against a published result; templates were not.
 2. Draw with the block, ellipse, sine and layer tools. Drag a part to move it, or type exact sizes under **Properties**.
 3. Set the wavelength, angle and polarization in the bar at the top.
 4. Add methods with **+** in the **Methods** panel. You can run eight at once.
