@@ -4,12 +4,13 @@ Thirteen optics experiments that compute in the browser: interfaces, thin films,
 
 - **Site**: <https://optics.flooper.me>
 - **Docs**: <https://optics.flooper.me/docs/>
+- **Workbench**: <https://optics.flooper.me/workbench/>, with a [guide](https://optics.flooper.me/docs/workbench/) and [a film per method](https://optics.flooper.me/docs/workbench-methods/)
 - **References**: <https://optics.flooper.me/references/>, every paper, book, thesis and dataset with the pages that use it
 - **Methods**: <https://optics.flooper.me/methods/>, a comparison of optical modelling methods
 
 ![The computed field volume of the 1D grating, with its reflected and transmitted orders](docs/screenshot.png)
 
-You edit a structure, and the reflection, transmission and fields are solved again. Flat layers use a stable scattering recursion. Gratings use rigorous coupled-wave analysis (RCWA). Each page states its model and its limits. The materials are ideal, or they come from a named dataset.
+You edit a structure, and the reflection, transmission and fields are solved again. Flat layers use a stable scattering recursion. Gratings use rigorous coupled-wave analysis (RCWA). The [workbench](https://optics.flooper.me/workbench/) runs one structure through Fourier, finite element, finite difference and scattering solvers written in Rust, and compares them. Each page states its model and its limits. The materials are ideal, or they come from a named dataset.
 
 ## Run it
 
@@ -28,6 +29,7 @@ bun run preview   # serves dist/
 
 - `src/pages/experiments/`: one page per experiment
 - `src/lib/`: solvers, workers and tests
+- `core/`: the workbench solvers in Rust; `src/wasm/` is their build
 - `src/data/sources/`: one record per cited work
 - `scripts/`: Python reference generators, reference and link checks
 - `docs/`: notes for people who change the code

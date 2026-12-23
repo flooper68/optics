@@ -75,6 +75,7 @@ a.fm-card:hover { border-color: var(--color-accent); }
 html.light .fm-prose .astro-code, html.light .fm-prose .astro-code span { color: var(--shiki-light); }
 .fm-prose table { display: block; overflow-x: auto; width: 100%; border-collapse: collapse; margin: 0 0 20px; font-size: .9375rem; }
 .fm-prose :where(th, td) { padding: 8px 16px 8px 0; border-bottom: 1px solid var(--color-border); text-align: left; vertical-align: top; }
+.fm-prose video { display: block; width: 100%; height: auto; margin: 0 0 20px; border: 1px solid var(--color-border); border-radius: var(--radius-panel); }
 .fm-prose img { max-width: 100%; height: auto; border: 1px solid var(--color-border); border-radius: var(--radius-panel); }
 .fm-pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--color-border); }
 .fm-pager a { min-height: 44px; display: inline-flex; align-items: center; color: var(--color-accent); text-decoration: none; }

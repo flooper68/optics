@@ -1,8 +1,9 @@
 type NavItem = { label: string; href: string; wide: boolean; /** Path prefix that marks the item as current, when it is not `href`. */ match?: string };
 const nav: NavItem[] = [
   { label: 'Experiments', href: '/#experiments', match: '/experiments/', wide: false },
+  { label: 'Workbench', href: '/workbench/', wide: false },
   { label: 'Methods', href: '/methods/', wide: true },
-  { label: 'References', href: '/references/', wide: false },
+  { label: 'References', href: '/references/', wide: true },
   { label: 'Docs', href: '/docs/', wide: false },
 ];
 export const SITE = {

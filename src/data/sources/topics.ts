@@ -27,6 +27,7 @@ export const topics: { id: string; title: string; sources: string[] }[] = [
   { id: 'gratings', title: 'Gratings and the Fourier modal method (RCWA)', sources: [
     'rayleigh-1907-gratings', 'burckhardt-1966-stratified-grating', 'knop-1978-rectangular-grooves', 'moharam-1981-rcwa', 'gaylord-1985-grating-diffraction', 'moharam-1995-binary-gratings', 'lalanne-1996-tm-convergence', 'granet-1996-tm-lamellar',
     'li-1996-fourier-factorization', 'li-1996-recursive-matrix', 'li-1997-crossed-gratings', 'whittaker-1999-scattering-matrix', 'li-2014-fourier-modal-method', 'rumpf-rcwa-lecture', 'edmunds-rcwa-docs',
+    'granet-1999-adaptive-resolution', 'popov-2001-differential', 'chandezon-1980-coordinate', 'silberstein-2001-aperiodic', 'schuster-2007-normal-vector', 'maystre-2014-integral-method',
     'varrcwa', 'polygon-fmm', 'rcwa4d', 'torchrdit', 'matrix-root-rcwa', 'tensor-rcwa',
   ] },
   { id: 'coherence', title: 'Coherent, partially coherent and incoherent light', sources: [
@@ -34,7 +35,7 @@ export const topics: { id: string; title: string; sources: string[] }[] = [
   ] },
   { id: 'field-solvers', title: 'Other field solvers', sources: [
     'goodman-2017-fourier-optics', 'kalkman-wavefield-propagation', 'feit-1978-graded-index-fibers', 'hadley-1992-wide-angle-bpm', 'yee-1966-fdtd', 'taflove-1980-fdtd-penetration', 'berenger-1994-pml', 'taflove-2005-computational-electrodynamics', 'oskooi-2010-meep',
-    'reddy-1994-fem-eigenvalue', 'jin-2014-fem-electromagnetics', 'waterman-1965-matrix-scattering', 'beutel-2024-treams', 'lalanne-2018-quasinormal-modes', 'quantum-qnm', 'galiffi-2022-time-varying-media', 'floquet-qnm', 'time-refraction',
+    'reddy-1994-fem-eigenvalue', 'jin-2014-fem-electromagnetics', 'demesy-2013-fem-chapter', 'richmond-1965-dielectric-cylinder', 'mpb-scheme-tutorial', 'waterman-1965-matrix-scattering', 'beutel-2024-treams', 'lalanne-2018-quasinormal-modes', 'quantum-qnm', 'galiffi-2022-time-varying-media', 'floquet-qnm', 'time-refraction',
   ] },
   { id: 'lasers', title: 'Lasers, gain and spin', sources: [
     'san-miguel-1995-vcsel-polarization', 'ziolkowski-1995-maxwell-bloch-fdtd', 'bloch-spin', 'tureci-2006-self-consistent-lasing', 'salt-foundation', 'wurtzite-spin', 'spin-exceptional', 'commercial-spin', 'mutual-spin', 'spin-lattice',

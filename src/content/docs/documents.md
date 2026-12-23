@@ -16,6 +16,8 @@ A file contains the layers, the materials with their sources, the illumination a
 
 The grating pages have no experiment file. They export their spectra as CSV.
 
+The [workbench](/docs/workbench/#save-your-work) has its own file format. The two do not mix.
+
 ## CSV
 
 Spectra, sampled materials and reconstructions export as CSV. The planar CSV also contains the complete experiment document and the solver name, so a table can be traced to its settings. Powers below 1e-12 are shown as zero on the page and keep their value in the file.

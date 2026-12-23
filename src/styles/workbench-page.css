@@ -1,0 +1,10 @@
+.wbp-reading .wbp-intro { margin: -.5rem 0 1.5rem; max-width: 78ch; color: var(--color-text-secondary); text-wrap: pretty; }
+.wbp-reading { margin: 3rem 0; }
+.wbp-reading h2 { font-size: 1.5rem; font-weight: 600; margin-bottom: 1.25rem; }
+.wbp-reading > details { border-top: 1px solid var(--color-border); padding: 1rem 0; }
+.wbp-reading summary { cursor: pointer; font-weight: 500; }
+.wbp-reading > details > div { margin-top: 1rem; color: var(--color-text-secondary); line-height: 1.7; font-size: .9375rem; }
+.wbp-reading :is(p, ul) { margin: .8rem 0; max-width: 78ch; }
+.wbp-reading ul { padding-left: 1.2rem; list-style: disc; }
+.wbp-reading p a { color: var(--color-accent); text-decoration: underline; text-underline-offset: 3px; }
+.wbp-reading .ui-table :is(th, td) { min-width: 11rem; vertical-align: top; }

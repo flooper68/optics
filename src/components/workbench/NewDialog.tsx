@@ -1,0 +1,24 @@
+/** Start from an empty structure, a file or an example with a known answer. */
+import { useState } from 'react';
+import { Dialog as D } from 'radix-ui';
+import { placed, sections, totalHeight } from '../../lib/workbench/edit';
+import type { Kind, Structure } from '../../lib/workbench/model';
+import { EXAMPLES } from '../../lib/workbench/published';
+import { Glyph } from './icons';
+import { Source } from './results';
+
+const KINDS: { kind: Kind; label: string }[] = [{ kind: 'grating', label: 'Grating' }, { kind: 'crossed', label: 'Pattern in x and y' }, { kind: 'finite', label: 'Single object' }];
+/** Patterns in x and y are shown from above, everything else in cross-section. */
+function Thumb({ structure: s }: { structure: Structure }) {
+  const color = (id: string) => s.materials.find(m => m.id === id)?.color ?? 'transparent';
+  if (s.kind === 'crossed') { const l = s.layers.find(v => v.shapes.length)!, w = s.periodY * 3.2, h = w / 2; return <svg viewBox={`${-w / 2} ${-h / 2} ${w} ${h}`} aria-hidden="true"><rect x={-w / 2} y={-h / 2} width={w} height={h} fill={color(l.material)} />{[-2, -1, 0, 1, 2].flatMap(i => [-1, 0, 1].flatMap(j => l.shapes.map(q => { const x = q.x + i * s.period, y = q.y + j * s.periodY, a = q.width / 2, b = q.depth / 2, line = { fill: color(q.material), className: 'wb-outline' }; return <g key={`${i}${j}${q.id}`}>{q.plan === 'ellipse' ? <ellipse cx={x} cy={y} rx={a} ry={b} {...line} /> : <path d={q.plan === 'diamond' ? `M${x - a} ${y}L${x} ${y - b}L${x + a} ${y}L${x} ${y + b}Z` : `M${x - a} ${y - b}h${q.width}v${q.depth}h${-q.width}Z`} {...line} />}{q.topWidth === 0 && <path className="wb-outline" d={`M${x - a} ${y - b}L${x + a} ${y + b}M${x + a} ${y - b}L${x - a} ${y + b}`} />}</g>; })))}</svg>; }
+  const t = totalHeight(s), h = Math.max(t * 1.9, s.period * 0.8), w = 2 * h, z0 = (t - h) / 2, turns = s.kind === 'finite' ? [0] : [-3, -2, -1, 0, 1, 2, 3];
+  return <svg viewBox={`${-w / 2} ${z0} ${w} ${h}`} aria-hidden="true"><rect x={-w / 2} y={z0} width={w} height={-z0} fill={color(s.superstrate)} /><rect x={-w / 2} y={t} width={w} height={h} fill={color(s.substrate)} />{placed(s).map(({ layer: l, top }) => <g key={l.id}><rect x={-w / 2} y={top} width={w} height={l.thickness} fill={color(l.material)} />{l.shapes.flatMap(q => sections(s, q, l.thickness).flatMap((o, i) => turns.map(c => <polygon key={`${q.id}${i}${c}`} className="wb-outline" fill={color(q.material)} points={o.map(p => `${(p[0] + c * s.period).toFixed(1)},${(top + p[1]).toFixed(1)}`).join(' ')} />)))}</g>)}</svg>;
+}
+export function NewDialog({ open, onOpenChange, onEmpty, onExample, onFile }: { open: boolean; onOpenChange: (v: boolean) => void; onEmpty: (k: Kind) => void; onExample: (id: string) => void; onFile: () => void }) {
+  const [chosen, setChosen] = useState(EXAMPLES[0].id), example = EXAMPLES.find(e => e.id === chosen)!; const close = (act: () => void) => () => { onOpenChange(false); act(); };
+  return <D.Root open={open} onOpenChange={onOpenChange}><D.Portal><D.Overlay className="wb-shade" /><D.Content className="wb-theme wb-dialog" aria-describedby={undefined}><div className="wb-hd"><D.Title>New structure</D.Title><span className="wb-gap" /><D.Close className="wb-ib" aria-label="Close"><Glyph name="close" /></D.Close></div>
+    <div className="wb-new"><div><div className="wb-gr">Empty</div>{KINDS.map(k => <button key={k.kind} type="button" className="wb-mt" onClick={close(() => onEmpty(k.kind))}>{k.label}</button>)}<div className="wb-gr">Open</div><button type="button" className="wb-mt" onClick={close(onFile)}>From a file</button></div>
+      <div><div className="wb-gr" id="wb-examples">Examples</div><div className="wb-thumbs" role="group" aria-labelledby="wb-examples">{EXAMPLES.map(e => <button key={e.id} type="button" className="wb-th" aria-pressed={e.id === chosen} onClick={() => setChosen(e.id)} onDoubleClick={close(() => onExample(e.id))}><Thumb structure={e.structure} /><span>{e.title}</span></button>)}</div></div></div>
+    <div className="wb-dialog-foot"><p>{example.detail}. {example.published ? <>Checked against <Source id={example.published.source} />.</> : ''}</p><D.Close className="wb-action">Cancel</D.Close><button type="button" className="wb-primary" onClick={close(() => onExample(chosen))}>Open example</button></div></D.Content></D.Portal></D.Root>;
+}
