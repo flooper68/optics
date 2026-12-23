@@ -1,12 +1,13 @@
 /* tslint:disable */
 /* eslint-disable */
+export function repeat(request: string): string;
 export function causality(request: string): string;
-export function index(request: string): string;
+export function bands(request: string): string;
 export function coherence(request: string): string;
 export function stack(request: string): string;
-export function repeat(request: string): string;
 export function solve(request: string): Solution;
-export function bands(request: string): string;
+export function volume(request: string): Solution;
+export function index(request: string): string;
 export class Solution {
   private constructor();
   free(): void;
@@ -29,6 +30,7 @@ export interface InitOutput {
   readonly solution_json: (a: number) => [number, number];
   readonly solve: (a: number, b: number) => number;
   readonly stack: (a: number, b: number) => [number, number];
+  readonly volume: (a: number, b: number) => number;
   readonly __wbindgen_export_0: WebAssembly.Table;
   readonly __wbindgen_malloc: (a: number, b: number) => number;
   readonly __wbindgen_realloc: (a: number, b: number, c: number, d: number) => number;

@@ -87,6 +87,25 @@ function passStringToWasm0(arg, malloc, realloc) {
  * @param {string} request
  * @returns {string}
  */
+export function repeat(request) {
+    let deferred2_0;
+    let deferred2_1;
+    try {
+        const ptr0 = passStringToWasm0(request, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.repeat(ptr0, len0);
+        deferred2_0 = ret[0];
+        deferred2_1 = ret[1];
+        return getStringFromWasm0(ret[0], ret[1]);
+    } finally {
+        wasm.__wbindgen_free(deferred2_0, deferred2_1, 1);
+    }
+}
+
+/**
+ * @param {string} request
+ * @returns {string}
+ */
 export function causality(request) {
     let deferred2_0;
     let deferred2_1;
@@ -106,13 +125,13 @@ export function causality(request) {
  * @param {string} request
  * @returns {string}
  */
-export function index(request) {
+export function bands(request) {
     let deferred2_0;
     let deferred2_1;
     try {
         const ptr0 = passStringToWasm0(request, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
         const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.index(ptr0, len0);
+        const ret = wasm.bands(ptr0, len0);
         deferred2_0 = ret[0];
         deferred2_1 = ret[1];
         return getStringFromWasm0(ret[0], ret[1]);
@@ -161,25 +180,6 @@ export function stack(request) {
 
 /**
  * @param {string} request
- * @returns {string}
- */
-export function repeat(request) {
-    let deferred2_0;
-    let deferred2_1;
-    try {
-        const ptr0 = passStringToWasm0(request, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.repeat(ptr0, len0);
-        deferred2_0 = ret[0];
-        deferred2_1 = ret[1];
-        return getStringFromWasm0(ret[0], ret[1]);
-    } finally {
-        wasm.__wbindgen_free(deferred2_0, deferred2_1, 1);
-    }
-}
-
-/**
- * @param {string} request
  * @returns {Solution}
  */
 export function solve(request) {
@@ -191,15 +191,26 @@ export function solve(request) {
 
 /**
  * @param {string} request
+ * @returns {Solution}
+ */
+export function volume(request) {
+    const ptr0 = passStringToWasm0(request, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+    const len0 = WASM_VECTOR_LEN;
+    const ret = wasm.volume(ptr0, len0);
+    return Solution.__wrap(ret);
+}
+
+/**
+ * @param {string} request
  * @returns {string}
  */
-export function bands(request) {
+export function index(request) {
     let deferred2_0;
     let deferred2_1;
     try {
         const ptr0 = passStringToWasm0(request, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
         const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.bands(ptr0, len0);
+        const ret = wasm.index(ptr0, len0);
         deferred2_0 = ret[0];
         deferred2_1 = ret[1];
         return getStringFromWasm0(ret[0], ret[1]);

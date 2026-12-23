@@ -15,7 +15,7 @@ pub struct Request { pub scene: SceneInput, #[serde(default)] pub settings: Sett
 #[derive(Serialize, Clone, Debug)]
 pub struct Channel { pub m: i32, pub r: [f64; 3], pub t: [f64; 3] }
 #[derive(Serialize, Clone, Debug)]
-pub struct Reply { pub reflected: [f64; 3], pub transmitted: [f64; 3], pub orders: Vec<Channel>, pub thicknesses: usize, pub notes: Vec<String> }
+pub struct Reply { pub reflected: [f64; 3], pub transmitted: [f64; 3], pub orders: Vec<Channel>, /** Reflected and transmitted power of each pass of the incoherent sum. */ pub passes: Vec<(f64, f64)>, pub thicknesses: usize, pub notes: Vec<String> }
 
 pub fn solve(q: &Request) -> Result<Reply, String> {
     let sc = q.scene.resolve()?; if sc.kind != Kind::Grating { return Err("Coherence is calculated for gratings and flat layers only.".into()); }
@@ -47,17 +47,20 @@ pub fn solve(q: &Request) -> Result<Reply, String> {
         (r.iter().map(|v| v / sum).collect(), t.iter().map(|v| v / sum).collect())
     };
     let lost = incoherent(&a, &b, &kx, &g, &travels, height, mid);
+    let passes = lost.2.iter().map(|(r, t)| ((0..n).map(|i| r[i] * ft[i] / f0).sum(), (0..n).map(|i| t[i] * fb[i] / f0).sum())).collect();
     let lost: (Vec<f64>, Vec<f64>) = ((0..n).map(|i| lost.0[i] * ft[i] / f0).collect(), (0..n).map(|i| lost.1[i] * fb[i] / f0).collect());
 
     let mut notes = vec![]; if q.scene.layers.iter().any(|l| !l.shapes.is_empty()) && [mid as f64 + 1.0, -(mid as f64) - 1.0].iter().any(|m| (sc.alpha() + 2.0 * PI / sc.px * m).abs() < sc.sup.re.max(e.re).max(sc.sub.re).sqrt()) { notes.push("Some orders that carry power are left out. Raise the harmonics.".into()); }
     if (0..n).any(|i| !travels[i] && (-2.0 * g[i].im * height).exp() > 1e-4) { notes.push("Light that does not travel still reaches across this layer. The incoherent result ignores it.".into()); }
     let sum = |v: [&Vec<f64>; 3]| v.map(|v| v.iter().sum::<f64>()); let (r, t) = ([&single.0, &mean.0, &lost.0], [&single.1, &mean.1, &lost.1]);
     if r.iter().chain(&t).any(|v| v.iter().any(|v| !v.is_finite())) { return Err("The calculation became numerically unstable. Reduce the harmonics.".into()); }
-    Ok(Reply { reflected: sum(r), transmitted: sum(t), thicknesses: samples, notes, orders: (0..n).filter(|i| ft[*i] > 0.0 || fb[*i] > 0.0).map(|i| Channel { m: i as i32 - mid as i32, r: r.map(|v| v[i]), t: t.map(|v| v[i]) }).collect() })
+    Ok(Reply { reflected: sum(r), transmitted: sum(t), passes, thicknesses: samples, notes, orders: (0..n).filter(|i| ft[*i] > 0.0 || fb[*i] > 0.0).map(|i| Channel { m: i as i32 - mid as i32, r: r.map(|v| v[i]), t: t.map(|v| v[i]) }).collect() })
 }
 
+/// Orders above and below, and the same for each of the first passes through the thick layer.
+type Lost = (Vec<f64>, Vec<f64>, Vec<(Vec<f64>, Vec<f64>)>);
 /// |amplitude|² of every outgoing order when only products of equal-kz orders survive a pass through the thick layer.
-fn incoherent(a: &Scattering, b: &Scattering, kx: &[f64], g: &[c64], travels: &[bool], height: f64, mid: usize) -> (Vec<f64>, Vec<f64>) {
+fn incoherent(a: &Scattering, b: &Scattering, kx: &[f64], g: &[c64], travels: &[bool], height: f64, mid: usize) -> Lost {
     let n = kx.len(); let pairs: Vec<(usize, usize)> = (0..n).flat_map(|i| (0..n).map(move |j| (i, j))).filter(|(i, j)| travels[*i] && travels[*j] && (kx[*i].powi(2) - kx[*j].powi(2)).abs() < 1e-12).collect();
     let own: Vec<(usize, usize)> = (0..n).map(|i| (i, i)).collect(); let pass: Vec<c64> = pairs.iter().map(|(i, _)| c((-2.0 * g[*i].im * height).exp())).collect();
     let lift = |s: &CMat, out: &[(usize, usize)]| Mat::from_fn(out.len(), pairs.len(), |r, k| { let ((i, j), (u, v)) = (out[r], pairs[k]); s[(i, u)] * s[(j, v)].conj() * pass[k] });
@@ -67,6 +70,7 @@ fn incoherent(a: &Scattering, b: &Scattering, kx: &[f64], g: &[c64], travels: &[
     for _ in 0..pairs.len() { for j in 0..pairs.len() { if fed[j] { for i in 0..pairs.len() { fed[i] |= round[(i, j)].norm() > 1e-24; } } } }
     let ids: Vec<usize> = (0..pairs.len()).filter(|i| fed[*i]).collect(); let mut down = vec![ZERO; pairs.len()];
     if !ids.is_empty() { let m = Mat::from_fn(ids.len(), ids.len(), |i, j| (if i == j { ONE } else { ZERO }) - round[(ids[i], ids[j])]); let x = to_vec(&crate::math::solve(&m, &col(&ids.iter().map(|i| first[*i]).collect::<Vec<_>>()))); for (i, v) in ids.iter().zip(x) { down[*i] = v; } }
-    let up = mul_vec(&lift(&a.tb, &own), &mul_vec(&below, &down)); let out = mul_vec(&lift(&b.t, &own), &down);
-    ((0..n).map(|i| a.r[(i, mid)].norm_sqr() + up[i].re).collect(), out.iter().map(|v| v.re).collect())
+    let (rise, fall) = (&lift(&a.tb, &own) * &below, lift(&b.t, &own)); let (up, out) = (mul_vec(&rise, &down), mul_vec(&fall, &down)); let real = |v: Vec<c64>| -> Vec<f64> { v.iter().map(|v| v.re).collect() }; let direct: Vec<f64> = (0..n).map(|i| a.r[(i, mid)].norm_sqr()).collect();
+    let mut wave = first; let mut passes = vec![(direct.clone(), vec![0.0; n])]; for _ in 0..7 { passes.push((real(mul_vec(&rise, &wave)), real(mul_vec(&fall, &wave)))); wave = mul_vec(&round, &wave); }
+    ((0..n).map(|i| direct[i] + up[i].re).collect(), real(out), passes)
 }

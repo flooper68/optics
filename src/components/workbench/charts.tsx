@@ -16,6 +16,8 @@ export function format(v: number | null | undefined, digits = 4): string {
   if (v === null || v === undefined || !Number.isFinite(v)) return '–'; const a = Math.abs(v); if (a < 1e-12) return '0';
   return a >= 1e5 || a < 1e-4 ? v.toExponential(2).replace('-', '−').replace('e−', 'e−').replace('e+', 'e') : (a < 1 ? v.toFixed(digits + 1) : v.toPrecision(digits + 1)).replace('-', '−');
 }
+export const download = (name: string, type: string, text: string) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
+const cell = (v: string | number | null | undefined) => v === null || v === undefined ? '' : typeof v === 'string' && /[",\n]/.test(v) ? `"${v.replaceAll('"', '""')}"` : String(v);
 /** Lengths and angles as typed, without padding zeros. */
 export const plain = (v: number) => String(Number(v.toPrecision(5))).replace('-', '−');
 export function niceTicks(a: number, b: number, count: number): number[] {
@@ -42,8 +44,9 @@ export function LineChart({ title, xLabel, yLabel, series, yDomain, xLog = false
   const grid = [...new Set(xs)].sort((a, b) => a - b); const near = hover === null ? null : grid.reduce((a, b) => Math.abs(X(b) - hover) < Math.abs(X(a) - hover) ? b : a);
   const xt = ticks ?? (xLog ? logTicks(x0, x1) : niceTicks(x0, x1, Math.max(3, Math.floor(w / 110)))).map(v => [v, tickLabel(v, xLog)] as [number, string]);
   const ends = direct ? names.map(s => { const p = [...s.points].reverse().find(ok); return p ? { s, y: Y(p.y) } : null; }).filter(v => v !== null).sort((a, b) => a.y - b.y) : []; ends.forEach((e, i) => { if (i && e.y < ends[i - 1].y + 15) e.y = ends[i - 1].y + 15; });
+  const save = () => { const maps = names.map(s => new Map(series.filter(v => v.name === s.name).flatMap(v => v.points).map(p => [p.x, p.y]))); download(`${title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}.csv`, 'text/csv', [[xLabel, ...names.map(s => s.name)], ...grid.map(x => [x, ...maps.map(v => v.get(x))])].map(r => r.map(cell).join(',')).join('\n') + '\n'); };
   const at = near === null ? [] : names.map(s => ({ s, y: s.points.find(p => p.x === near)?.y ?? null }));
-  return <figure className="wb-chart"><figcaption id={id}>{title}{yLabel && <small>{yLabel}</small>}</figcaption>
+  return <figure className="wb-chart"><figcaption><span id={id}>{title}</span>{yLabel && <small>{yLabel}</small>}<button type="button" className="wb-csv" title="Save the values of this chart" aria-label={`Save “${title}” as CSV`} onClick={save}>CSV</button></figcaption>
     {names.length > 1 && <ul className="wb-legend">{names.map(s => <li key={s.name}><i className={`wb-key wb-slot-${s.slot % 8}`} />{s.name}</li>)}</ul>}
     <div ref={ref} className="wb-chart-area" onPointerMove={e => setHover(e.clientX - e.currentTarget.getBoundingClientRect().left)} onPointerLeave={() => setHover(null)}>
       <svg width={w} height={height} role="img" aria-labelledby={id}>

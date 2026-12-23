@@ -8,7 +8,7 @@ type Pick<'a> = &'a dyn Fn(f64, f64, f64) -> c64;
 /// Fields on the two monitor planes (Ex, Ey interleaved by plane) and, on request, one vertical slice.
 struct Run { planes: [Vec<[c64; 2]>; 2], slice: Vec<[c64; 3]>, steps: usize, settled: bool }
 
-fn march(b: &Box3, k: (f64, f64), j0: [f64; 2], wp: f64, eps: Pick, mon: [usize; 2], iy: usize, budget: f64) -> Run {
+fn march(b: &Box3, k: (f64, f64), j0: [c64; 2], wp: f64, eps: Pick, mon: [usize; 2], iy: usize, budget: f64) -> Run {
     let [nx, ny, nz] = b.n; let [hx, hy, hz] = b.h; let n = nx * ny * nz; let dt = 0.95 / (1.0 / (hx * hx) + 1.0 / (hy * hy) + 1.0 / (hz * hz) + wp / 4.0).sqrt();
     let (phx, phy) = (cis(k.0 * hx * nx as f64), cis(k.1 * hy * ny as f64)); let id = |i: usize, j: usize, l: usize| (l * ny + j) * nx + i;
     let coef = |m: [f64; 4]| { let d = m[0] / dt + m[1] / 2.0; let q = 1.0 + m[3] * dt / 2.0; [(m[0] / dt - m[1] / 2.0) / d, 1.0 / d, (1.0 - m[3] * dt / 2.0) / q, m[2] * dt / q] };
@@ -67,7 +67,7 @@ pub fn solve(sc: &Scene, set: &Settings, rq: Option<&FieldRequest>) -> Result<Ou
     let thin = Box3 { n: [1, 1, nz], ..bx }; let empty = march(&thin, (kx, ky), j0, wp, &|_, _, _| sc.sup, [jr, jt], 1, 4e7);
     let at = |x: f64, y: f64, v: [c64; 2]| [v[0] * cis(kx * (x + bx.h[0] / 2.0) + ky * y), v[1] * cis(kx * x + ky * (y + bx.h[1] / 2.0))];
     let v = empty.planes[0][0]; let i0 = [v[0] * cis(-kx * (-bx.h[0] / 2.0 + bx.h[0] / 2.0) + ky * bx.h[1] / 2.0), v[1] * cis(kx * bx.h[0] / 2.0)];
-    let zr = bx.z0 + jr as f64 * hz; let g0 = wave_sqrt(sc.sup - kt * kt); let amp = (i0[0] * e0[0] + i0[1] * e0[1]) / (e0[0] * e0[0] + e0[1] * e0[1]) * (-I * g0 * zr).exp();
+    let zr = bx.z0 + jr as f64 * hz; let g0 = wave_sqrt(sc.sup - kt * kt); let amp = (i0[0] * e0[0].conj() + i0[1] * e0[1].conj()) / (e0[0].norm_sqr() + e0[1].norm_sqr()) * (-I * g0 * zr).exp();
     let run = march(&bx, (kx, ky), j0, wp, &pick, [jr, jt], iy, 5e8); if run.planes[1].iter().any(|v| !v[0].re.is_finite()) { return Err("The time-domain calculation became unstable.".into()); }
     let refl: Vec<[c64; 2]> = run.planes[0].iter().enumerate().map(|(c0, e)| { let q = at(((c0 % nx) as f64 - nx as f64 / 2.0) * bx.h[0], ((c0 / nx) as f64 - ny as f64 / 2.0) * bx.h[1], i0); [(e[0] - q[0]) / amp, (e[1] - q[1]) / amp] }).collect(); let zt = bx.z0 + jt as f64 * hz - sc.height; let nmax = sc.sup.sqrt().re.max(sc.sub.norm().sqrt().min(5.0)) + kt; let (mm, mn) = ((nmax * sc.px / (2.0 * PI)).ceil() as i32, (nmax * sc.py / (2.0 * PI)).ceil() as i32); let mut amps = vec![];
     for n in -mn..=mn { for m in -mm..=mm { let g = reciprocal(sc, m, n); let k2 = (kx + g.0).powi(2) + (ky + g.1).powi(2); let r = project(&refl, m, n); let mut t = project(&run.planes[1], m, n).map(|v| v / amp); if sc.sub.im > 1e-9 { let f = (-I * wave_sqrt(sc.sub - k2) * zt).exp(); t = t.map(|v| v * f); } amps.push((m, n, r, t)); } }

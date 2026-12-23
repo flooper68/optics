@@ -34,6 +34,8 @@ pub struct SceneInput {
     #[serde(default)] pub phi: f64,
     #[serde(default)] pub psi: f64,
     #[serde(default = "te")] pub polarization: Pol,
+    /// Circular light on a pattern in x and y: s follows p by a quarter period. ψ is then ignored.
+    #[serde(default)] pub circular: bool,
 }
 fn ninety() -> f64 { 90.0 }
 fn te() -> Pol { Pol::TE }
@@ -65,7 +67,7 @@ pub struct Layer { pub z0: f64, pub h: f64, pub eps: c64, pub shapes: Vec<Shape>
 pub struct Scene {
     pub kind: Kind, pub k0: f64, pub px: f64, pub py: f64, pub lattice: f64,
     pub sup: c64, pub sub: c64, pub layers: Vec<Layer>, pub height: f64,
-    pub theta: f64, pub phi: f64, pub psi: f64, pub pol: Pol,
+    pub theta: f64, pub phi: f64, pub psi: f64, pub pol: Pol, pub circular: bool,
 }
 
 /// An interval of one shape at relative depth s, with the slope of both walls.
@@ -157,7 +159,7 @@ impl SceneInput {
             z += l.thickness * k0;
         }
         Ok(Scene { kind: self.kind, k0, px: self.period * k0, py: if self.period_y > 0.0 { self.period_y } else { self.period } * k0, lattice: self.lattice_angle * rad,
-            sup: c(sup.re), sub: self.eps(&self.substrate)?, layers, height: z, theta: self.theta * rad, phi: self.phi * rad, psi: self.psi * rad, pol: self.polarization })
+            sup: c(sup.re), sub: self.eps(&self.substrate)?, layers, height: z, theta: self.theta * rad, phi: self.phi * rad, psi: self.psi * rad, pol: self.polarization, circular: self.circular })
     }
 }
 impl Scene {

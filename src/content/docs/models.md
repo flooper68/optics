@@ -3,7 +3,7 @@ title: Models and limits
 description: What each solver assumes, the range it accepts and what it does not do.
 ---
 
-All solvers assume linear, isotropic, nonmagnetic materials and a steady single frequency. Layers and gratings are infinite in the plane. None of them includes gain, nonlinearity, roughness or a beam of finite width.
+All solvers assume linear, isotropic, nonmagnetic materials and a steady single frequency. Layers and gratings are infinite in the plane. None of them includes gain, nonlinearity or roughness. Powers always belong to a plane wave. Pictures of gratings, flat layers and single objects can also be lit with a beam, which is a sum of plane waves.
 
 The experiment pages and the [workbench](/workbench/) use the same solvers, written in Rust and compiled to WebAssembly.
 
