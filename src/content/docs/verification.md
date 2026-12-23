@@ -11,19 +11,19 @@ Each script in `scripts/` runs a different implementation and writes a fixture. 
 
 | Solver | Compared with | Script |
 | --- | --- | --- |
-| Flat layers | [tmm 0.2.0](/references/#ref-byrnes-2024-tmm): powers, amplitudes and local E² for films, mirrors, cavities, absorbing and evanescent layers | `optics-planar-reference.py` |
+| Flat layers, coherent | [tmm 0.2.0](/references/#ref-byrnes-2024-tmm): powers, amplitudes and local E² for films, mirrors, cavities, absorbing and evanescent layers | `optics-planar-reference.py` |
 | Kramers–Kronig | SciPy 1.13.1 weighted Cauchy quadrature | `optics-kk-reference.py` |
-| 1D grating | 8 cases from NanoEM, the author's earlier Python solver | `rcwa-reference.py` |
-| 2D grating | 3 cases with a direct matrix exponential in SciPy | `rcwa-2d-reference.py` |
+| 1D grating | 8 cases from NanoEM, the author's earlier Python solver, order by order | `rcwa-reference.py` |
+| 2D grating | 2 cases with a direct matrix exponential in SciPy, order by order | `rcwa-2d-reference.py` |
 | Coherence | 8 cases from [SciApp](https://github.com/flooper68/SciApp) and 2 from the code written for the 2024 paper | `rcwa-incoherent-reference.py` |
 
-Flat-layer powers and amplitudes must agree within 1e-8.
+Flat-layer powers and amplitudes must agree within 1e-8, grating orders within 1e-6 and coherence results within 3e-7. The tests are in `src/lib/workbench/`.
 
 NanoEM and the 2024 code are private, so you cannot regenerate those fixtures. SciApp, tmm and SciPy are public. In the 2024 code, the equal-order treatment picks the wrong block for TM. Its TM output is therefore not used as a reference; TM is checked by energy balance and symmetry.
 
-## Workbench solvers
+## Published results
 
-The [workbench](/workbench/) solvers are checked against printed results, against each other and against exact series. The tests are in `core/tests/`. The Published tab of the results panel repeats the comparison in your browser.
+The solvers are also checked against printed results, against each other and against exact series. The tests are in `core/tests/`. The Published tab of the results panel repeats the comparison in your browser.
 
 | Case | Source | Result |
 | --- | --- | --- |
@@ -43,20 +43,19 @@ Circular cylinders are compared with an exact multipole series. Finite elements 
 - Films at zero thickness, quarter-wave coatings and very thick absorbing layers.
 - Bragg mirrors against the analytic two-layer dispersion relation.
 - Gratings that become a uniform film at zero height, or when the bar fills the whole period.
-- The 2D solver with a strip pattern against the 1D solver, order by order.
-- Field volumes: tangential continuity, circular waves, and flux that agrees with R and T.
 - Averaging with zero spread returns the coherent answer.
 
 ## Data and references
 
 - The six library datasets are checked against SHA-256 hashes, and the seven grating tables are compared with the bundled rows.
+- The numbers in the text of the experiment pages are recalculated from the examples that the pages open with.
 - `bun run check:references` fails when a page cites an unknown source, or a source lacks a title, authors, a year or a link.
 - `bun run check:links` fails when a built page links to a missing page or anchor.
 
 ## What is not checked
 
 - No experiment is compared with a measured sample.
-- Fourier convergence is not decided for you. The 1D page warns when propagating orders are cut off; that is a necessary condition, not a sufficient one.
+- Fourier convergence is not decided for you. Use the **Convergence** tab.
 - Speed on phones is not measured.
 
 Run everything with `bun run test`. See [Run it locally](/docs/run-locally/).

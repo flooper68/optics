@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { blocker, getMethod } from '../../lib/workbench/methods';
 import { problems, type Doc, type Run, type Structure } from '../../lib/workbench/model';
-import { WORKERS, isAbort, peek, refractiveIndex, solve, type SolveInput, type Solved } from '../../lib/workbench/engine';
+import { WORKERS, ask, isAbort, peek, refractiveIndex, solve, type SolveInput, type Solved } from '../../lib/workbench/engine';
 import { coarseFirst, parameters, sweepPoints, sweepProblem, type Param, type SweepRange } from '../../lib/workbench/sweep';
 import { fieldInput, runInput, type FieldOptions, type Picture } from '../../lib/workbench/view';
 
@@ -99,6 +99,23 @@ export function useIndices(materials: { id: string; model: Structure['materials'
     for (const [id, model, range] of list) { if (range && (wavelength < range[0] || wavelength > range[1])) { setValues(v => ({ ...v, [id]: null })); continue; } if (model.kind === 'constant') { setValues(v => ({ ...v, [id]: [model.n, model.k] })); continue; } refractiveIndex(model, [wavelength], c.signal).then(r => setValues(v => ({ ...v, [id]: r[0] })), e => { if (!isAbort(e)) setValues(v => ({ ...v, [id]: null })); }); }
     return () => c.abort(); }, [key, wavelength]);
   return values;
+}
+
+/** One question to the core, asked again a moment after it changes. The last answer stays until the next one. */
+export function useAnswer<T>(task: Parameters<typeof ask>[0], request: unknown, delay = 120) {
+  const [state, setState] = useState<{ data: T | null; error: string; busy: boolean }>({ data: null, error: '', busy: true }), key = request === null ? null : JSON.stringify(request);
+  useEffect(() => { if (key === null) return; const c = new AbortController(); setState(v => ({ ...v, busy: true })); const t = setTimeout(() => ask<T>(task, JSON.parse(key), c.signal).then(data => setState({ data, error: '', busy: false }), e => { if (!isAbort(e)) setState({ data: null, error: (e as Error).message, busy: false }); }), delay); return () => { clearTimeout(t); c.abort(); }; }, [task, key, delay]);
+  return state;
+}
+/** The same question at every point of a sweep, coarse points first. */
+export function useAnswers<T>(task: Parameters<typeof ask>[0], requests: unknown[] | null) {
+  const [state, setState] = useState<{ data: (T | null)[]; left: number; error: string }>({ data: [], left: 0, error: '' }), key = requests && JSON.stringify(requests);
+  useEffect(() => {
+    if (!key) return; const list = JSON.parse(key) as unknown[], c = new AbortController(), data: (T | null)[] = list.map(() => null); let left = list.length, error = '', timer: ReturnType<typeof setTimeout> | undefined; const show = () => { timer = undefined; setState({ data: [...data], left, error }); };
+    const wait = setTimeout(() => { for (const i of coarseFirst(list.length)) ask<T>(task, list[i], c.signal, true).then(v => { data[i] = v; }, e => { if (!isAbort(e)) error = (e as Error).message; }).then(() => { if (c.signal.aborted) return; left--; timer ??= setTimeout(show, 90); }); }, 350);
+    setState(v => ({ ...v, left })); return () => { clearTimeout(wait); clearTimeout(timer); c.abort(); };
+  }, [task, key]);
+  return state;
 }
 
 /** Runs a list of calculations and reports each result as it arrives. */

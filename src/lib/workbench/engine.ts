@@ -60,5 +60,7 @@ export async function solve(input: SolveInput, signal?: AbortSignal, background 
   const r = await call('solve', json, signal, background); const s = { outcome: unwrap<Outcome>(r.json), field: r.field?.length ? r.field : undefined, ms: r.ms };
   const store = input.field ? fields : numbers; store.set(json, s); if (store.size > (input.field ? 260 : 4000)) store.delete(store.keys().next().value!); return s;
 }
-export const bands = async (scene: Scene, harmonics: number, count: number, steps: number, signal?: AbortSignal) => unwrap<Bands>((await call('bands', JSON.stringify({ scene, settings: { harmonics }, count, steps }), signal)).json);
-export const refractiveIndex = async (material: MaterialModel, wavelengths: number[], signal?: AbortSignal) => unwrap<([number, number] | null)[]>((await call('index', JSON.stringify({ material, wavelengths }), signal)).json);
+/** Any other question to the core, by the name of its function. */
+export const ask = async <T>(task: Exclude<WorkerRequest['task'], 'solve'>, request: unknown, signal?: AbortSignal, background = false) => unwrap<T>((await call(task, JSON.stringify(request), signal, background)).json);
+export const bands = (scene: Scene, harmonics: number, count: number, steps: number, signal?: AbortSignal) => ask<Bands>('bands', { scene, settings: { harmonics }, count, steps }, signal);
+export const refractiveIndex = (material: MaterialModel, wavelengths: number[], signal?: AbortSignal) => ask<([number, number] | null)[]>('index', { material, wavelengths }, signal);

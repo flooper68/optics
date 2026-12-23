@@ -1,5 +1,8 @@
 # Incoherent periodic-layer experiment
 
+> These notes describe the earlier editors in `src/components/RCWA*`. The experiment pages now embed the
+> workbench (`src/components/WorkbenchEmbed.astro`), and no page uses the code below.
+
 Page: `/experiments/rcwa-incoherent/`.
 
 ## Sources inspected

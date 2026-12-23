@@ -3,62 +3,41 @@ title: Models and limits
 description: What each solver assumes, the range it accepts and what it does not do.
 ---
 
-All solvers assume linear, isotropic, nonmagnetic materials and a steady single frequency. Layers and gratings are infinite in the plane. None of them includes gain, nonlinearity, roughness or a finite sample.
+All solvers assume linear, isotropic, nonmagnetic materials and a steady single frequency. Layers and gratings are infinite in the plane. None of them includes gain, nonlinearity, roughness or a beam of finite width.
+
+The experiment pages and the [workbench](/workbench/) use the same solvers, written in Rust and compiled to WebAssembly.
 
 ## Flat layers
 
-Used by [thin film](/experiments/thin-film/), [matrix methods](/experiments/matrix-methods/), [layer stack](/experiments/layer-stack/), [Bragg mirrors](/experiments/bragg-mirrors/) and [cavities](/experiments/cavities/).
+Used by the [interface](/experiments/interface/), [thin film](/experiments/thin-film/), [matrix methods](/experiments/matrix-methods/), [layer stack](/experiments/layer-stack/), [Bragg mirrors](/experiments/bragg-mirrors/) and [cavities](/experiments/cavities/).
 
-- Reflection is composed layer by layer. No growing exponential is formed, so thick absorbing layers stay stable.
-- At most 100 finite layers and 1001 sweep samples.
-- The outer media must be transparent, with a positive index.
-- A layer in which the wave travels exactly along the surface (`q = 0`) is refused by the stack solver. The [interface](/experiments/interface/) page handles its critical angle separately, with the analytic limit.
-- Bragg mirrors take 1–50 pairs, cavities 0–24 pairs per mirror. The infinite-mirror bands are computed for normal incidence and lossless layers.
-- Cavities have no gain, and the page gives no linewidth or Q.
-
-The field volume is 32 samples along each axis. A layer thinner than one sample can be missed there. The depth plot and the powers do not depend on that grid.
+- The powers come from the methods you choose. On flat layers, the Fourier methods are exact.
+- The **Depth** and **Matrices** tabs use a separate flat-layer solution. It forms no growing exponential, so thick absorbing layers stay stable. The **Matrices** tab also shows the plain product, which can fail.
+- At most 100 layers. The medium above them must be transparent; the one below may absorb.
+- The **Bands** tab treats a repeated group as an infinite mirror, at the angle and polarization you set. With absorption there is no sharp gap, and the tab says so.
+- Cavities have no gain, and no linewidth or Q is calculated.
 
 ## Materials
 
-- Constant permittivity.
-- Sums of damped Lorentz oscillators; a resonance at zero gives a Drude metal. At most 32 terms.
+- Constant n and k.
+- Sums of up to 12 damped Lorentz oscillators; a resonance at zero gives a Drude metal.
 - Tables of n and k, linearly interpolated and never extrapolated.
-- A Sellmeier formula for silica. It has no absorption data, so a simulation asks you to accept `k = 0` first.
+- A Sellmeier formula for silica. It has no absorption data, so `k = 0` is assumed and the results say so.
 
-[Kramers–Kronig](/experiments/kramers-kronig/) integrates a known Lorentz response over a finite window. The error you see there comes mainly from the missing spectrum, which more quadrature points cannot restore.
-
-## 1D grating
-
-[1D grating diffraction](/experiments/rcwa/) uses rigorous coupled-wave analysis (RCWA) for one rectangular grating layer.
-
-- Constant, real, positive indices. No absorption and no dispersion.
-- Incidence below 89°, in the plane perpendicular to the grooves.
-- 0–20 harmonics on each side of the zero order.
-- TM uses the inverse factorization rule, which converges much faster than the direct one.
-- The Gaussian beam is a sum of up to 121 plane waves, with a radius of 1–4 wavelengths. The powers next to it belong to the central plane wave.
-
-## 2D grating
-
-[2D periodic grating diffraction](/experiments/rcwa-2d/) solves the full vector problem for a rectangular pillar in a rectangular cell.
-
-- Constant, real, positive indices.
-- Polar incidence below 85°, any azimuth.
-- 0–3 harmonics per axis, which is at most 49 orders. High-contrast structures may not be converged at that size.
-- It uses the plain Laurent rule. The faster rules for crossed gratings are [described by Li](/references/#ref-li-1997-crossed-gratings) and not implemented here.
+[Kramers–Kronig](/experiments/kramers-kronig/) rebuilds the real part of the permittivity from the absorption in a finite window. The error you see there comes mainly from the missing spectrum, which more intervals cannot restore. Only an oscillator model can supply what lies outside the window.
 
 ## Coherence
 
-[Coherence in periodic multilayers](/experiments/rcwa-incoherent/) puts a thin grating next to a thick layer and compares three treatments: fully coherent, averaged over a spread of thicknesses, and incoherent.
+The **Coherence** tab, used by [Coherence in periodic multilayers](/experiments/rcwa-incoherent/), compares three treatments of one thick layer: fully coherent, averaged over a spread of thicknesses, and incoherent.
 
-- Scalar TE and TM only. The 2024 paper also treats anisotropy and Mueller matrices; this page does not.
-- 0–15 harmonics on each side, incidence below 80°.
-- Averaging uses 3–201 samples. The spread is a thickness spread, not a measured coherence length.
-- The thick layer must be transparent. The thin layers may absorb.
-- Tables cover 193–1700 nm; the controls allow 400–1700 nm. One fitted table has slightly negative absorption from 1640 to 1700 nm. The solver refuses those points and does not correct them.
+- Gratings and flat layers only, in TE and TM. The 2024 paper also treats anisotropy and Mueller matrices; this solver does not.
+- The thick layer must be flat, transparent and thicker than three times the spread. The other layers may absorb.
+- Averaging uses 21 to 801 thicknesses. Their number follows from the spread. The spread is a thickness spread, not a measured coherence length.
+- The incoherent result ignores light that reaches across the layer without travelling. The tab warns when there is any.
 
-## Workbench
+## Methods
 
-The [workbench](/workbench/) runs one structure through several solvers written in Rust. They are separate from the solvers above. [How each method works](/docs/workbench-methods/) has a short film for each one.
+Every editor can run one structure through several methods. [How each method works](/docs/workbench-methods/) has a short film for each one.
 
 | Kind of structure | Methods |
 | --- | --- |

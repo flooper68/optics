@@ -3,7 +3,7 @@
 .oa-shell *, .oa-shell *::before, .oa-shell *::after { box-sizing: border-box; }
 /* Zero-specificity shell defaults: layout and component rules always win. */
 :where(.oa-shell) :where(h1,h2,h3,p,figure,dl,dd) { margin: 0; }
-.oa-shell :is(a,button,input,:is(select, .ui-select),summary):focus-visible { outline: 3px solid var(--color-accent-cyan); outline-offset: 5px; }
+.oa-shell :is(a,button,input,:is(select, .ui-select),summary):focus-visible:where(:not(.wb *)) { outline: 3px solid var(--color-accent-cyan); outline-offset: 5px; }
 .oa-shell a { text-underline-offset: 4px; }
 :where(.oa-shell) p { line-height: 1.75; color: var(--color-text-secondary); }
 .oa-shell :is(h1,h2,h3) { text-wrap: balance; }
@@ -33,8 +33,8 @@
 .oa-notice { border-left: 2px solid var(--color-accent-cyan); background: var(--oa-tint); padding: 18px 22px; font-size: .85rem; line-height: 1.75; color: var(--color-text-secondary); }
 .oa-notice strong { color: var(--color-text-primary); }
 .oa-notice a { color: var(--color-accent-cyan); text-decoration: underline; }
-:where(.oa-shell) label, .oa-select-label { display: block; font-size: .78rem; color: var(--color-text-secondary); }
-:where(.oa-shell) :is(input[type="search"],:is(select, .ui-select)) { border: 1px solid var(--oa-line); background: var(--color-bg-primary); color: var(--color-text-primary); padding: 11px 12px; border-radius: var(--radius-control); width: 100%; font: inherit; font-size: .83rem; margin-top: 8px; min-height: 44px; }
+:where(.oa-shell) label:where(:not(.wb *)), .oa-select-label { display: block; font-size: .78rem; color: var(--color-text-secondary); }
+:where(.oa-shell) :is(input[type="search"],:is(select, .ui-select)):where(:not(.wb *)) { border: 1px solid var(--oa-line); background: var(--color-bg-primary); color: var(--color-text-primary); padding: 11px 12px; border-radius: var(--radius-control); width: 100%; font: inherit; font-size: .83rem; margin-top: 8px; min-height: 44px; }
 .oa-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .oa-tags a { border: 1px solid var(--oa-line); padding: 6px 10px; border-radius: 3px; font: .67rem/1.5 var(--font-mono); color: var(--color-text-secondary); }
 .oa-tags a:hover { border-color: var(--color-accent-cyan); color: var(--color-accent-cyan); }

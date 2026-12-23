@@ -1,5 +1,8 @@
 # Coherent diffraction workspaces
 
+> These notes describe the earlier editors in `src/components/RCWA*`. The experiment pages now embed the
+> workbench (`src/components/WorkbenchEmbed.astro`), and no page uses the code below.
+
 The 1D (`/experiments/rcwa/`) and 2D (`/experiments/rcwa-2d/`) applications use the
 same editor conventions as the incoherent-layer page: a full-width geometry
 scene, a floating layer navigator and contextual inspector, illumination and

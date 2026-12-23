@@ -3,7 +3,7 @@ title: Use the workbench
 description: Draw a structure, choose its materials and compare up to eight methods on it.
 ---
 
-The [workbench](/workbench/) is an editor for optical structures. You draw a cross-section, and several methods calculate the same structure side by side. Everything runs in your browser.
+The [workbench](/workbench/) is an editor for optical structures. You draw a cross-section, and several methods calculate the same structure side by side. Everything runs in your browser. The [experiment pages](/docs/choose/) contain the same editor, with examples for their topic.
 
 ![The workbench: methods and materials on the left, the field in the middle, the outliner and properties on the right, the sweep and the results below](/docs/workbench.webp)
 
@@ -30,7 +30,7 @@ Results update as you edit. If that is too slow, turn off **Calculate as I edit*
 | Sweep | One curve per method over wavelength, angle, period, thickness or width. The playhead moves the whole editor. |
 | Results | The tabs described below. |
 
-The three tabs at the top change the layout. **Design** is for drawing, **Compare** shows the field of every method next to each other, and **Materials** plots n and k.
+The three tabs at the top change the layout. **Design** is for drawing, **Compare** shows the field of every method next to each other, and **Materials** plots n and k, the permittivity, or a Kramers–Kronig check.
 
 ## Compare two methods
 
@@ -45,12 +45,19 @@ Slow methods, such as FDTD, wait until you press **Run**. A method that cannot t
 | Agreement | Reflected and transmitted power for each method, and its distance from A. |
 | Orders | How much light goes into each diffraction order. For a single object this tab is **Directions**. |
 | Convergence | The error as every method is refined step by step. |
-| Bands | The photonic bands of a 2D pattern. |
+| Depth | For flat layers: the field through the stack, and the power absorbed in each layer. |
+| Matrices | For flat layers: the transfer or scattering matrix of every boundary and layer, and their product. |
+| Bands | The photonic bands of a 2D pattern, or the reflection bands of repeated flat layers. |
+| Coherence | The result with and without interference inside one thick layer, and averaged over its thickness. |
 | Published | Printed results from the literature, recalculated in your browser. |
 
 **Distance** is the largest difference over every quantity both methods report. For a single object it is the relative difference in scattering.
 
 Methods can agree and still be wrong if they share an approximation. Use the Convergence tab, and compare methods that work differently. [How each method works](/docs/workbench-methods/) shows how they differ.
+
+## Repeated layers
+
+Select a layer and open **Repeats** under **Properties**. **Repeat with the next layer** makes a pair out of two layers. Then set the number of repeats, up to 100 layers in all. **Edit all copies together** applies a change of one layer to all its copies.
 
 ## Keyboard
 
@@ -72,4 +79,4 @@ Hold Shift while you drag for steps of 1 nm, or 0.1° for the light.
 
 ## Save your work
 
-The workbench keeps your last structure in this browser and opens it next time. **File → Save file** writes a JSON file with the structure, its materials and the methods, and **File → Open file** reads it back. **File → Export sweep as CSV** writes the curves. Files from the experiment pages use another format and do not open here.
+The workbench keeps your last structure in this browser and opens it next time. **File → Save file** writes a JSON file with the structure, its materials and the methods, and **File → Open file** reads it back. **File → Export sweep as CSV** writes the curves. The editors on the experiment pages use the same files. See [Save, share and import](/docs/documents/).

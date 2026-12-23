@@ -32,3 +32,7 @@
 .optics-matrix-result>div{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--space-1) var(--space-3)}
 .optics-matrix-result dt{min-width:13rem;font-size:var(--type-caption);color:var(--color-text-secondary)}
 .optics-matrix-result dd{margin:0}
+.optics-jump a { color: var(--color-accent); text-decoration: underline; text-underline-offset: 4px; }
+.material-records { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: var(--space-6); }
+.material-records h3 { margin: 0 0 var(--space-2); }
+.material-records p { margin: 0 0 var(--space-2); font-size: var(--type-label); }

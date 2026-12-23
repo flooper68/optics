@@ -51,6 +51,26 @@ export function duplicateSelected(s: Structure, sel: Selection): Edited | null {
   return { structure: updateLayer(s, l.id, { shapes: [...l.shapes, c] }), selection: { type: 'shape', layer: l.id, shape: c.id } };
 }
 
+/** `count` copies of `size` layers, starting at layer `first`. */
+export type Group = { first: number; size: number; count: number };
+const print = (l: Layer) => JSON.stringify([l.thickness, l.material, l.shapes.map(q => ({ ...q, id: 0 }))]);
+/** Groups of two or more layers that repeat at least once, the smallest cell first. */
+function groups(s: Structure): Group[] {
+  const p = s.layers.map(print), out: Group[] = [];
+  for (let size = 2; size <= p.length / 2; size++) for (let first = 0; first + 2 * size <= p.length;) { let end = first; while (end + size < p.length && p[end] === p[end + size]) end++; const count = Math.floor((end - first + size) / size); if (count > 1 && new Set(p.slice(first, first + size)).size > 1) { out.push({ first, size, count }); first += size * count; } else first = Math.max(first + 1, end - size + 1); }
+  return out;
+}
+export const repeatAt = (s: Structure, layer: number): Group | null => groups(s).find(g => layer >= g.first && layer < g.first + g.size * g.count) ?? null;
+export const mainRepeat = (s: Structure): Group | null => groups(s).reduce<Group | null>((a, b) => !a || b.size * b.count > a.size * a.count ? b : a, null);
+const copyLayer = (l: Layer): Layer => ({ ...l, id: uid('layer'), shapes: l.shapes.map(q => ({ ...q, id: uid('shape') })) });
+/** Sets how often a group repeats. Copies are added and removed at its lower end. */
+export function setRepeat(s: Structure, g: Group, count: number): Structure {
+  const end = g.first + g.size * g.count, cell = s.layers.slice(g.first, g.first + g.size), kept = s.layers.slice(g.first, g.first + g.size * Math.min(count, g.count));
+  return { ...s, layers: [...s.layers.slice(0, g.first), ...kept, ...Array.from({ length: Math.max(0, count - g.count) }, () => cell.map(copyLayer)).flat(), ...s.layers.slice(end)] };
+}
+/** Changes a layer and its copies in the group. */
+export const updateCopies = (s: Structure, g: Group, layer: number, patch: Partial<Layer>): Structure => ({ ...s, layers: s.layers.map((l, i) => i >= g.first && i < g.first + g.size * g.count && (i - layer) % g.size === 0 ? { ...l, ...patch } : l) });
+
 /** Leftmost and rightmost point of a shape. */
 export function extent(q: Shape, crossed = false): [number, number] {
   if (!crossed && q.profile !== 'trapezoid') return [q.x - q.width / 2, q.x + q.width / 2];

@@ -1,5 +1,8 @@
 # Shared optics documents and editor
 
+> These notes describe the earlier editors in `src/components/optics/`. The experiment pages now embed the
+> workbench (`src/components/WorkbenchEmbed.astro`), and no page uses the code below.
+
 The ten interface, material and layered-structure experiments store their input as an
 `ExperimentDocument` and edit it in the shared `ExperimentWorkspace`. The grating
 experiments keep their own settings objects.
