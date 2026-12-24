@@ -6,7 +6,7 @@ import { mainRepeat, repeatAt, setRepeat, updateCopies } from './edit';
 import { blocker, getMethod } from './methods';
 import { constant, isFlat, parseDoc, problems, toScene } from './model';
 import { fins, holes } from './published';
-import { sweepPoints } from './sweep';
+import { parameters, sweepPoints, sweepProblem } from './sweep';
 import { TEMPLATES } from './templates';
 import { runInput } from './view';
 
@@ -18,7 +18,7 @@ const all = Object.entries(EXPERIMENTS).flatMap(([page, make]) => make().example
 test('every page opens with examples that are valid, distinct and survive saving', () => {
   expect(Object.keys(EXPERIMENTS)).toHaveLength(28);
   for (const [page, make] of Object.entries(EXPERIMENTS)) { const ids = make().examples.map(e => e.id); expect(ids.length, page).toBeGreaterThan(1); expect(new Set(ids).size).toBe(ids.length); }
-  for (const { page, e } of all) { const at = `${page}/${e.id}`; expect(problems(e.doc.structure), at).toEqual([]); expect(parseDoc(JSON.stringify(e.doc)), at).toEqual(e.doc); if (e.sweep) expect(sweepPoints(e.sweep).length, at).toBeGreaterThan(15); }
+  for (const { page, e } of all) { const at = `${page}/${e.id}`; expect(problems(e.doc.structure), at).toEqual([]); expect(parseDoc(JSON.stringify(e.doc)), at).toEqual(e.doc); if (e.sweep) { expect(sweepPoints(e.sweep).length, at).toBeGreaterThan(15); expect(sweepProblem(e.sweep, parameters(e.doc.structure).find(p => p.id === e.sweep.param)), at).toBeNull(); } }
 });
 /** Templates have a test of their own. A round laser is opened for its modes, and no method solves it with light from outside. */
 const devices = ['vcsel', 'dipoles', 'grating-mirror', 'crystal-slab', 'solar-cell', 'templates'], papers = ['omnidirectional-mirror', 'broadband-grating', 'trapped-light', 'magnetic-sphere', 'flat-lens', 'tiny-holes', 'cooling-mirror', 'woodpile', 'guided-resonance'], agree = list => {

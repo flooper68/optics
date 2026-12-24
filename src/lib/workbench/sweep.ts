@@ -1,6 +1,6 @@
 /** What a sweep can vary, and the range it starts with. */
 import { crossUnit, deviation, isAlone, isSolid, pick, quantities, type Outcome, type Structure } from './model';
-import { isRound, setDiameter, setEnds } from './edit';
+import { grows, isRound, isSphere, setDiameter, setEnds } from './edit';
 
 export type Param = { id: string; label: string; unit: string; get: number; set: (s: Structure, v: number) => Structure; /** Values the structure allows. */ limits: [number, number] };
 export type SweepRange = { param: string; from: number; to: number; step: number };
@@ -18,8 +18,10 @@ export function parameters(s: Structure): Param[] {
     list.push({ id: `t:${l.id}`, label: `Layer ${i + 1} thickness`, unit: 'nm', get: l.thickness, limits: [0, 1e6], set: (t, thickness) => ({ ...t, layers: t.layers.map(q => q.id === l.id ? { ...q, thickness } : q) }) });
     // The top follows in proportion. Rounding the ratio gives the same one back at every step of the sweep.
     if (isSolid(s.kind)) l.shapes.forEach((q, j) => { const name = `Layer ${i + 1}, shape ${j + 1}`;
-      if (isRound(q)) list.push({ id: `d:${q.id}`, label: `${name} diameter`, unit: 'nm', get: q.width, limits: [1, s.kind === 'body' ? 1e5 : Math.min(s.period, s.periodY)], set: (t, v) => setDiameter(t, q.id, v) });
-      if (q.height !== undefined) list.push({ id: `h:${q.id}`, label: `${name} height`, unit: 'nm', get: q.height, limits: [1, 1e5], set: (t, height) => setEnds(t, q.id, { height }) });
+      // A shape that cannot push its layer up stays a little lower than the layer, so that its height remains a value of its own.
+      const free = grows(s, l), top = l.thickness - 0.05, held = isSphere(q, l.thickness) && !free && !(l.shapes.length === 1 && q.height === undefined);
+      if (isRound(q)) list.push({ id: `d:${q.id}`, label: `${name} diameter`, unit: 'nm', get: q.width, limits: [1, Math.min(s.kind === 'body' ? 1e5 : Math.min(s.period, s.periodY), held ? Math.max(q.width, top) : 1e5)], set: (t, v) => setDiameter(t, q.id, v) });
+      if (q.height !== undefined || (free && l.shapes.length > 1)) list.push({ id: `h:${q.id}`, label: `${name} height`, unit: 'nm', get: q.height ?? l.thickness, limits: [1, free ? 1e5 : Math.max(1, top)], set: (t, height) => setEnds(t, q.id, { height }) });
       if (q.plan !== 'ellipse') list.push({ id: `a:${q.id}`, label: `${name} rotation`, unit: '°', get: q.turn ?? 0, limits: [-180, 180], set: (t, turn) => ({ ...t, layers: t.layers.map(a => ({ ...a, shapes: a.shapes.map(b => b.id === q.id ? { ...b, turn: turn || undefined } : b) })) }) }); });
     l.shapes.forEach((q, j) => { const ratio = q.width > 0 ? Number((q.topWidth / q.width).toFixed(5)) : 0; if (q.width > 0) list.push({ id: `w:${q.id}`, label: `Layer ${i + 1}, shape ${j + 1} width`, unit: 'nm', get: q.width, limits: [0, s.period / Math.max(1, ratio)], set: (t, width) => ({ ...t, layers: t.layers.map(a => ({ ...a, shapes: a.shapes.map(b => b.id === q.id ? { ...b, width, topWidth: Number((width * ratio).toFixed(4)) } : b) })) }) }); });
   });

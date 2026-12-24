@@ -27,14 +27,14 @@ const logTicks = (a: number, b: number) => { const lo = Math.ceil(Math.log10(a) 
 const tickLabel = (v: number, log: boolean) => log && (v < 0.01 || v >= 1e5) ? `1e${Math.round(Math.log10(v))}`.replace('-', '−') : String(Number(v.toPrecision(log ? 2 : 6))).replace('-', '−');
 
 export type Series = { name: string; slot: number; points: { x: number; y: number | null }[] };
-export function LineChart({ title, xLabel, yLabel, series, yDomain, xLog = false, yLog = false, line, bands, ticks, height = 280, markers = false, table = true, mark, region, rules }: {
+export function LineChart({ title, xLabel, yLabel, series, yDomain, xLog = false, yLog = false, line, bands, ticks, height = 280, markers = false, table = true, legend = true, mark, region, rules }: {
   title: string; xLabel: string; yLabel: string; series: Series[]; yDomain?: [number, number]; xLog?: boolean; yLog?: boolean; /** Horizontal reference value. */ line?: { y: number; label: string };
-  /** Shaded y intervals. */ bands?: { from: number; to: number; label: string }[]; /** Named x positions instead of numeric ticks. */ ticks?: [number, string][]; height?: number; markers?: boolean; table?: boolean; /** The present value on the x axis. */ mark?: number; /** Shaded x interval. */ region?: { from: number; to: number; label: string; /** Writes the label into the interval. */ inside?: boolean }; /** Vertical lines at borders. */ rules?: number[];
+  /** Shaded y intervals. */ bands?: { from: number; to: number; label: string }[]; /** Named x positions instead of numeric ticks. */ ticks?: [number, string][]; height?: number; markers?: boolean; table?: boolean; /** Without names for lines of one kind. */ legend?: boolean; /** The present value on the x axis. */ mark?: number; /** Shaded x interval. */ region?: { from: number; to: number; label: string; /** Writes the label into the interval. */ inside?: boolean }; /** Vertical lines at borders. */ rules?: number[];
 }) {
   const id = useId(), [ref, width] = useWidth<HTMLDivElement>(), [hover, setHover] = useState<number | null>(null);
   const ok = (p: { x: number; y: number | null }): p is { x: number; y: number } => p.y !== null && Number.isFinite(p.y) && Number.isFinite(p.x) && (!yLog || p.y > 0) && (!xLog || p.x > 0);
   const all = series.flatMap(s => s.points.filter(ok));
-  const names = [...new Map(series.map(s => [s.name, s])).values()]; const direct = names.length > 1 && names.length <= 4 && width > 520;
+  const names = [...new Map(series.map(s => [s.name, s])).values()]; const direct = legend && names.length > 1 && names.length <= 4 && width > 520;
   const m = { l: 56, r: direct ? 118 : 16, t: 12, b: 40 }; const w = Math.max(200, width);
   if (!all.length) return <figure className="wb-chart" ref={ref as never}><figcaption>{title}</figcaption><p className="wb-empty">Nothing to plot yet.</p></figure>;
   const span = (v: number[], log: boolean, fixed?: [number, number]): [number, number] => { let a = Math.min(...v), b = Math.max(...v); if (fixed) return [Math.min(fixed[0], a < fixed[0] - 1e-6 ? a : fixed[0]), Math.max(fixed[1], b > fixed[1] + 1e-6 ? b : fixed[1])]; if (log) return [10 ** Math.floor(Math.log10(a)), 10 ** Math.ceil(Math.log10(b) + (a === b ? 1e-6 : 0))]; const pad = (b - a || Math.abs(b) || 1) * 0.06; return [a - pad, b + pad]; };
@@ -47,7 +47,7 @@ export function LineChart({ title, xLabel, yLabel, series, yDomain, xLog = false
   const save = () => { const maps = names.map(s => new Map(series.filter(v => v.name === s.name).flatMap(v => v.points).map(p => [p.x, p.y]))); download(`${title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}.csv`, 'text/csv', [[xLabel, ...names.map(s => s.name)], ...grid.map(x => [x, ...maps.map(v => v.get(x))])].map(r => r.map(cell).join(',')).join('\n') + '\n'); };
   const at = near === null ? [] : names.map(s => ({ s, y: s.points.find(p => p.x === near)?.y ?? null }));
   return <figure className="wb-chart"><figcaption><span id={id}>{title}</span>{yLabel && <small>{yLabel}</small>}<button type="button" className="wb-csv" title="Save the values of this chart" aria-label={`Save “${title}” as CSV`} onClick={save}>CSV</button></figcaption>
-    {names.length > 1 && <ul className="wb-legend">{names.map(s => <li key={s.name}><i className={`wb-key wb-slot-${s.slot % 8}`} />{s.name}</li>)}</ul>}
+    {legend && names.length > 1 && <ul className="wb-legend">{names.map(s => <li key={s.name}><i className={`wb-key wb-slot-${s.slot % 8}`} />{s.name}</li>)}</ul>}
     <div ref={ref} className="wb-chart-area" onPointerMove={e => setHover(e.clientX - e.currentTarget.getBoundingClientRect().left)} onPointerLeave={() => setHover(null)}>
       <svg width={w} height={height} role="img" aria-labelledby={id}>
         {region && region.to > x0 && region.from < x1 && (() => { const a = X(Math.max(x0, region.from)), b = X(Math.min(x1, region.to)); return <g><rect className="wb-region" x={a} width={b - a} y={m.t} height={height - m.t - m.b} />{region.inside && b - a > 8 * region.label.length ? <text className="wb-region-name" x={a + 8} y={m.t + 18}>{region.label}</text> : a - m.l > 90 ? <text className="wb-region-name" x={a - 8} y={m.t + 16} textAnchor="end">{region.label}</text> : width - m.r - b > 90 && <text className="wb-region-name" x={b + 8} y={m.t + 16}>{region.label}</text>}</g>; })()}

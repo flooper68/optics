@@ -24,8 +24,9 @@ fn build(sc: &Scene, w: &Window, res: f64, periodic: bool, extra: &[f64]) -> Res
     for z in &zs { let h = if *z >= w.z1 - 1e-7 && absorbing(sc.sub) { size(ONE).min((w.z1 - sc.height) * 0.7) } else { local(z - 1e-6).min(local(z + 1e-6)) }; let mut xs = vec![w.x0, w.x1]; if !periodic { xs.extend([-extra[0], extra[0]]); } xs.sort_by(f64::total_cmp); for p in xs.windows(2) { segs.push(((p[0], *z), (p[1], *z), h)); } }
     for p in zs.windows(2) { let h = local((p[0] + p[1]) / 2.0); let mut xs = vec![w.x0, w.x1]; if !periodic { xs.extend([-extra[0], extra[0]]); } for x in xs { segs.push(((x, p[0]), (x, p[1]), h)); } }
     let mut bend: HashMap<(i64, i64), (f64, f64)> = HashMap::new(); let quant = |p: (f64, f64)| ((p.0 * 1e6).round() as i64, (p.1 * 1e6).round() as i64);
-    let shifts: &[f64] = if periodic { &[-1.0, 0.0, 1.0] } else { &[0.0] };
-    for l in &sc.layers { for s in &l.shapes { let h = size(c(s.eps.norm().max(l.eps.norm()))); let o = outline(s, l, h); let curved = s.profile != Profile::Trapezoid; for k in shifts { for i in 0..o.len() { let (a, b) = (o[i], o[(i + 1) % o.len()]);
+    let far = if periodic { sc.layers.iter().flat_map(|l| l.shapes.iter().flat_map(|q| [0.0, 1.0].map(|t| q.span(t, l.h).map_or(0.0, |v| v.l.abs().max(v.r.abs()))))).fold(0.0, f64::max) / sc.px + 0.5 } else { 0.0 };
+    let shifts: Vec<f64> = if periodic { let n = far.ceil().max(1.0) as i32; (-n..=n).map(|k| k as f64).collect() } else { vec![0.0] };
+    for l in &sc.layers { for s in &l.shapes { let h = size(c(s.eps.norm().max(l.eps.norm()))); let o = outline(s, l, h); let curved = s.profile != Profile::Trapezoid; for k in &shifts { for i in 0..o.len() { let (a, b) = (o[i], o[(i + 1) % o.len()]);
         let f = |p: (f64, f64)| (p.0 + k * sc.px, split_z(p.1)); segs.push((f(a), f(b), h));
         // The true curve between two outline points passes through this point (mid-angle on the wall).
         if curved && (a.1 - b.1).abs() > 1e-9 { let t = l.middle(((a.1 - l.z0) / l.h).clamp(0.0, 1.0), ((b.1 - l.z0) / l.h).clamp(0.0, 1.0)); if let Some(v) = s.span(t, l.h) { let m = ((a.0 + b.0) / 2.0, (a.1 + b.1) / 2.0); let x = if (v.l - m.0).abs() < (v.r - m.0).abs() { v.l } else { v.r }; bend.insert(quant(f(m)), f((x, l.z0 + t * l.h))); } } } } } }
@@ -161,10 +162,16 @@ pub fn solve(sc: &Scene, set: &Settings, rq: Option<&FieldRequest>) -> Result<Ou
         let k = m0.max((t.len() / 2) as i32); let grow = |v: Vec<c64>| { let m = (v.len() / 2) as i32; (-k..=k).map(|i| if i.abs() <= m { v[(i + m) as usize] } else { ZERO }).collect::<Vec<_>>() };
         let below = grating_orders(sc, &grow(r.clone()), &grow(t.clone()), -k).transmitted.unwrap();
         // Refer transmitted amplitudes back to the bottom interface.
-        let mt = (t.len() / 2) as i32; let t: Vec<c64> = t.iter().enumerate().map(|(i, v)| v * (-I * wave_sqrt(sc.sub - (a0 + g * (i as i32 - mt) as f64).powi(2)) * (w.z1 - sc.height)).exp()).collect();
-        let mut o = grating_orders(sc, &grow(r), &grow(t), -k); let lost = o.transmitted.unwrap() - below; let mut ab = 0.0; for (q, e) in mesh.tris.iter().zip(&mesh.eps) { if e.im <= 0.0 { continue; } let p = q.map(|i| mesh.nodes[i]); for (l, wt) in &TRI { let (n, d, _, area) = curved(&p, *l); let f = (0..6).fold((ZERO, ZERO, ZERO), |s, i| (s.0 + u[q[i]] * n[i], s.1 + u[q[i]] * d[i].0, s.2 + u[q[i]] * d[i].1)); ab += wt * area * e.im * if te { f.0.norm_sqr() } else { (f.1.norm_sqr() + f.2.norm_sqr()) / e.norm_sqr() }; } }
+        // Under an absorbing substrate the light may have died out at the end of the mesh, so the field is read at the interface itself.
+        let mt = (t.len() / 2) as i32; let t: Vec<c64> = if sc.sub.im > 1e-9 {
+            let gl = gauss(8); let parts = (sc.px * res / 2.0).ceil().max(4.0 * (mt + 1) as f64) as usize; let h = sc.px / parts as f64; let mut t = vec![ZERO; t.len()];
+            for i in 0..parts { for (s, wt) in &gl { let x = w.x0 + h * (i as f64 + 0.5 + s / 2.0); let v = loc.eval(&mesh, &u, x, sc.height + 1e-6).map_or(ZERO, |v| v.0) * (wt / 2.0 / parts as f64); for (k, t) in t.iter_mut().enumerate() { *t += v * cis(-(a0 + g * (k as i32 - mt) as f64) * x); } } } t
+        } else { t.iter().enumerate().map(|(i, v)| v * (-I * wave_sqrt(sc.sub - (a0 + g * (i as i32 - mt) as f64).powi(2)) * (w.z1 - sc.height)).exp()).collect() };
+        let mut o = grating_orders(sc, &grow(r), &grow(t), -k); let lost = o.transmitted.unwrap() - below; let (mut ab, mut under) = (0.0, 0.0); for (q, e) in mesh.tris.iter().zip(&mesh.eps) { if e.im <= 0.0 { continue; } let p = q.map(|i| mesh.nodes[i]); let low = (p[0].1 + p[1].1 + p[2].1) / 3.0 > sc.height; for (l, wt) in &TRI { let (n, d, _, area) = curved(&p, *l); let f = (0..6).fold((ZERO, ZERO, ZERO), |s, i| (s.0 + u[q[i]] * n[i], s.1 + u[q[i]] * d[i].0, s.2 + u[q[i]] * d[i].1)); let v = wt * area * e.im * if te { f.0.norm_sqr() } else { (f.1.norm_sqr() + f.2.norm_sqr()) / e.norm_sqr() }; ab += v; if low { under += v; } } }
         // Absorption between the bottom interface and the mesh boundary is already counted as transmission.
-        o.absorbed = Some(ab / (sc.px * (sc.p(sc.sup) * b0).re) - lost); o
+        let unit = sc.px * (sc.p(sc.sup) * b0).re; o.absorbed = Some(ab / unit - lost);
+        // Fields that vary quickly along an absorbing substrate carry power into it as well, more than the listed orders hold.
+        if sc.sub.im > 1e-9 { o.enter(below + under / unit); o.absorbed = Some((ab - under) / unit); } o
     } else {
         let b = sc.bounds().unwrap(); let clear = (b.0 + ext[0]).min(ext[0] - b.1).min(ext[1]); let mut o = Outcome::default();
         o.scattering = Some(scattering(sc, &bg, (clear * 0.5).min(1.0), &|x, z| loc.eval(&mesh, &u, x, z).unwrap_or((ZERO, ZERO, ZERO)))?); o

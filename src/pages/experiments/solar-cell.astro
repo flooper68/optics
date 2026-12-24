@@ -26,7 +26,7 @@ import { Tex } from '../../components/ui/Tex';
 <details class="ui-disclosure optics-derivation"><summary>Derivation</summary><div>
 <p>A photon of wavelength <Tex tex={String.raw`\lambda`}/> has the energy <Tex tex={String.raw`hc/\lambda`}/>. If the sun sends the power <Tex tex={String.raw`S(\lambda)`}/> per area and wavelength, the number of photons is</p>
 <MathEquation label="Photons in sunlight" tex={String.raw`\Phi(\lambda)=\frac{\lambda\,S(\lambda)}{hc}`}/>
-<p>The absorbed share follows from what is left over, <Tex tex={String.raw`A=1-R-T`}/>, where <Tex tex={String.raw`T`}/> is the light that enters the glass below. The integral is a sum over 63 wavelengths from 300 to 922 nm. The program solves the field at each of them for one wire and its endless copies.</p>
+<p>The absorbed share follows from what is left over, <Tex tex={String.raw`A=1-R-T`}/>, where <Tex tex={String.raw`T`}/> is the light that enters the glass below. The integral is a sum over 63 wavelengths from 305 to 922 nm. The program solves the field at each of them for one wire and its endless copies.</p>
 </div></details>
 <h3>Three things to try</h3>
 <p><strong>Read the current.</strong> The <strong>Sunlight</strong> panel adds up the photons after a sweep over the wavelength. Run the sweep for the wires and for the film.</p>

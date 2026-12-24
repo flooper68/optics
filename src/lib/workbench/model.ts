@@ -154,12 +154,25 @@ export function quantities(kind: Kind, outcomes: Outcome[]): Quantity[] {
 export const absorbs = (o: Outcome) => o.notes.some(n => n.startsWith('The substrate absorbs'));
 /** Largest difference over every quantity both results report: absolute for power fractions, relative for cross sections. */
 export function deviation(a: Outcome, b: Outcome, kind: Kind): number | null {
-  if (isAlone(kind)) { const p = pick(a, 'sca'), q = pick(b, 'sca'); return p === null || q === null || !q ? null : Math.abs(p / q - 1); }
+  if (isAlone(kind)) { const [u, v] = [a, b].map(o => o.scattering), all = v && Math.abs(v.extinction); if (!u || !v || !all) return null;
+    // A share below 1 % of the whole is noise for most methods, so it is measured against that 1 %.
+    return Math.max(...(['scattering', 'absorption', 'extinction'] as const).map(k => Math.abs(u[k] - v[k]) / Math.max(Math.abs(v[k]), 0.01 * all))); }
   // Below an absorbing substrate's surface the transmitted power depends on the depth where it is taken, so only reflection is comparable.
   const lossy = absorbs(a) || absorbs(b);
   let worst: number | null = null; for (const q of quantities(kind, [a, b])) { if (lossy && !/^(R$|r:)/.test(q.id)) continue; const u = pick(a, q.id), v = pick(b, q.id); if (u !== null && v !== null) worst = Math.max(worst ?? 0, Math.abs(u - v)); } return worst;
 }
 
+/** Whether a material from a file has every number its kind needs. */
+function whole(m: MaterialModel | undefined): boolean {
+  const num = (...v: unknown[]) => v.every(x => typeof x === 'number' && Number.isFinite(x));
+  switch (m?.kind) {
+    case 'constant': return num(m.n, m.k);
+    case 'oscillator': return num(m.epsilonInfinity) && Array.isArray(m.terms) && m.terms.every(t => num(t?.strength, t?.omega0, t?.gamma));
+    case 'sellmeier': return Array.isArray(m.coefficients) && num(...m.coefficients);
+    case 'tabulated-nk': return Array.isArray(m.samples) && m.samples.length > 0 && m.samples.every(v => Array.isArray(v) && v.length === 3 && num(...v));
+    default: return false;
+  }
+}
 /** Accepts a file written by `JSON.stringify(doc)` and rejects anything else with a reason. */
 export function parseDoc(text: string): Doc {
   let d: Doc; try { d = JSON.parse(text); } catch { throw new Error('This is not a JSON file.'); }
@@ -168,9 +181,10 @@ export function parseDoc(text: string): Doc {
   if (!['grating', 'finite', 'crossed', 'body'].includes(s.kind) || ![s.period, s.periodY, s.latticeAngle, s.wavelength, s.theta, s.phi, s.psi].every(num)) throw new Error('The file is missing geometry or light-source values.');
   if (s.beam && !(num(s.beam.radius) && s.beam.radius >= 0.5 && s.beam.radius <= 20 && num(s.beam.samples) && s.beam.samples >= 11 && s.beam.samples <= 401)) throw new Error('The beam in the file is not usable.');
   if (s.layers.length > 300) throw new Error('At most 300 layers are supported.');
-  for (const l of s.layers) if (!num(l.thickness) || typeof l.id !== 'string' || !Array.isArray(l.shapes) || l.shapes.some(q => ![q.x, q.y, q.width, q.topWidth, q.skew, q.depth, q.topDepth].every(num) || typeof q.id !== 'string' || [q.turn, q.height, q.bottom].some(v => v !== undefined && !num(v)) || !['trapezoid', 'ellipse', 'sine'].includes(q.profile) || !['rectangle', 'ellipse', 'diamond', 'hexagon', 'triangle'].includes(q.plan))) throw new Error('A layer in the file is incomplete.');
-  for (const m of s.materials) if (typeof m.id !== 'string' || typeof m.name !== 'string' || !['constant', 'oscillator', 'sellmeier', 'tabulated-nk'].includes(m.model?.kind) || (m.range && !(Array.isArray(m.range) && m.range.length === 2 && m.range.every(num)))) throw new Error('A material in the file is incomplete.');
-  return { version: 1, structure: s, runs: d.runs.filter(r => typeof r?.method === 'string' && num(r.slot)).map(r => ({ method: r.method, slot: r.slot, settings: r.settings ?? {} })), reference: String(d.reference ?? '') };
+  if (typeof s.superstrate !== 'string' || typeof s.substrate !== 'string' || (s.polarization !== undefined && s.polarization !== 'TE' && s.polarization !== 'TM')) throw new Error('The file is missing the outer materials, or its polarization is unknown.');
+  for (const l of s.layers) if (!num(l?.thickness) || typeof l.id !== 'string' || typeof l.material !== 'string' || !Array.isArray(l.shapes) || l.shapes.some(q => !q || typeof q.material !== 'string' || ![q.x, q.y, q.width, q.topWidth, q.skew, q.depth, q.topDepth].every(num) || typeof q.id !== 'string' || [q.turn, q.height, q.bottom].some(v => v !== undefined && !num(v)) || !['trapezoid', 'ellipse', 'sine'].includes(q.profile) || !['rectangle', 'ellipse', 'diamond', 'hexagon', 'triangle'].includes(q.plan))) throw new Error('A layer in the file is incomplete.');
+  for (const m of s.materials) if (typeof m?.id !== 'string' || typeof m.name !== 'string' || !whole(m.model) || (m.range && !(Array.isArray(m.range) && m.range.length === 2 && m.range.every(num)))) throw new Error('A material in the file is incomplete.');
+  return { version: 1, structure: { ...s, name: typeof s.name === 'string' ? s.name : 'Structure from a file', polarization: s.polarization ?? 'TE' }, runs: d.runs.filter(r => typeof r?.method === 'string' && num(r.slot)).map(r => ({ method: r.method, slot: r.slot, settings: r.settings ?? {} })), reference: String(d.reference ?? '') };
 }
 /** Table text (λ, n, k per line; k optional) to samples. */
 export function parseTable(text: string, unit: 'nm' | 'um' = 'nm'): [number, number, number][] {

@@ -74,6 +74,11 @@ impl Grid {
             let gap = gap.map(|g| g.min(0.7 * size)); let rise = (0.5 * size).min(pad * 0.7); let w = if order > 1 && !cross && !clash && gap[0].min(gap[1]) > 0.03 * size { Warp::new(o, gap, rise) } else { None };
             match w { Some(w) => { for d in 0..2 { let m = [w.x, w.y][d]; fixed[d].extend([m - w.u[d], m - w.s[d], m + w.s[d], m + w.u[d]]); } fixed[2].extend(w.z); if w.shape.profile == Profile::Ellipse { let t = (1.0 - LEAST * LEAST).sqrt(); let (m, r) = ((w.z[1] + w.z[2]) / 2.0, (w.z[2] - w.z[1]) / 2.0); fixed[2].extend([m - r * t, m + r * t]); } warps.push(w); }
                 None => { let flat = o.shape.plan == Plan::Rectangle && (o.shape.turn.0.abs() < 1e-9 || o.shape.turn.1.abs() < 1e-9); fixed[0].extend(b[0].map(|v| wrap(0, v))); fixed[1].extend(b[1].map(|v| wrap(1, v))); if order > 1 && !(flat && o.shape.skew.abs() < 1e-9 && o.shape.profile == Profile::Trapezoid && (o.shape.wt - o.shape.wb).abs() < 1e-9 && (o.shape.dt - o.shape.db).abs() < 1e-9) { notes.push("Outlines that do not follow the element grid are averaged inside the elements, which converges more slowly.".to_string()); } } } }
+        // Light reaches only a skin depth into a metal film, so the walls of its holes get an element of that length on both sides.
+        if order > 1 { for o in &sc.objects { let host = sc.eps_background(o.z0 + o.h / 2.0); let depth = if host.re < 0.0 { 1.0 / wave_sqrt(host).im } else { continue }; if depth > 1.0 { continue; }
+            let mut b = [[f64::MAX, f64::MIN]; 2]; for t in [0.0, 1.0] { let (x, w, d) = o.shape.plan_at(t); let r = o.shape.reach(w, d); b[0] = [b[0][0].min(x - r.0), b[0][1].max(x + r.0)]; b[1] = [b[1][0].min(o.shape.y - r.1), b[1][1].max(o.shape.y + r.1)]; }
+            if warps.iter().any(|w| (w.x - o.shape.x - o.shape.skew / 2.0).abs() < 1e-9 && (w.y - o.shape.y).abs() < 1e-9) { continue; }
+            for d in 0..2 { let (m, r) = ((b[d][0] + b[d][1]) / 2.0, (b[d][1] - b[d][0]) / 2.0); for q in [r - depth, r + depth] { if q > 0.3 * r && m + q < [hx, hy][d] - 0.5 * depth && m - q > 0.5 * depth - [hx, hy][d] { fixed[d].extend([m - q, m + q]); } } } } }
         notes.dedup(); let lines = fixed.clone(); let index = |e: c64| e.norm().sqrt().clamp(1.0, 5.0); let step = |n: f64| 2.0 * PI / (n * cells) * order as f64;
         // Local refinement: the highest index met by a shape or layer at this coordinate.
         let local = |d: usize, v: f64| -> f64 { let mut n = if d == 2 { index(sc.eps_background(v)) } else { sc.layers.iter().map(|l| if l.eps.im > 1.0 || l.eps.re < 0.0 { 1.0 } else { index(l.eps) }).fold(index(sc.sup).max(if sc.sub.re < 0.0 { 1.0 } else { index(sc.sub) }), f64::max) };
@@ -124,6 +129,19 @@ impl Grid {
                     for d in 0..3 { let n = dims(d, false); let mut c0 = 0; for k in 0..n[2] { for j in 0..n[1] { let t = at(d, [b.at[0] * p, b.at[1] * p + j, b.at[2] * p + k]); for i in 0..n[0] { o[d][t + i] += r[d][c0]; c0 += 1; } } } }
                 } o }
         }
+    }
+    /// Heat inside the shapes, and the work that the incident light does there, from the field itself. Currents of the grid also hold the stretched surroundings, which count only when those absorb.
+    fn work(&self, e: &Vec3, inc: &Wave) -> Option<(f64, f64)> {
+        let Contrast::Elements { q, v, w, list } = &self.contrast else { return None }; let (p, q) = (self.space.p, *q); let g = gauss(q); let s: [[usize; 3]; 3] = std::array::from_fn(|d| self.size(d)); let (mut buf, mut tmp) = (vec![], vec![]); let (mut heat, mut done) = (0.0, 0.0);
+        for b in list {
+            let mut f: [Vec<c64>; 3] = Default::default(); for d in 0..3 { let n: [usize; 3] = std::array::from_fn(|a| if a == d { p } else { p + 1 }); let mut loc = vec![]; for k in 0..n[2] { for j in 0..n[1] { let r = ((b.at[2] * p + k) * s[d][1] + b.at[1] * p + j) * s[d][0] + b.at[0] * p; loc.extend(&e[d][r..r + n[0]]); } }
+                let t: [(&Vec<Vec<f64>>, f64); 3] = std::array::from_fn(|a| if a == d { (w, 2.0 / b.h[a]) } else { (v, 1.0) }); expand(&loc, n, q, &t, false, &mut buf, &mut tmp); f[d] = buf.clone(); }
+            let lo: [f64; 3] = std::array::from_fn(|a| self.space.ax[a].cuts[self.range[a].0 + b.at[a]]); let host = self.space.eps[self.range[2].0 + b.at[2]];
+            for i in 0..q * q * q { let id = [i % q, (i / q) % q, i / (q * q)]; let u: [f64; 3] = std::array::from_fn(|a| lo[a] + b.h[a] * (g[id[a]].0 + 1.0) / 2.0); let wt = (0..3).map(|a| g[id[a]].1 * b.h[a] / 2.0).product::<f64>(); let mut m = b.eps[i];
+                let j = if let Some(nu) = &b.nu { let n = nu[i].map(|x| x / wt); let n = [n[0] + 1.0, n[1] + 1.0, n[2] + 1.0, n[3], n[4], n[5]]; let t = [n[1] * n[2] - n[5] * n[5], n[0] * n[2] - n[4] * n[4], n[0] * n[1] - n[3] * n[3], n[4] * n[5] - n[3] * n[2], n[3] * n[5] - n[4] * n[1], n[3] * n[4] - n[0] * n[5]]; let det = n[0] * t[0] + n[3] * t[3] + n[4] * t[4]; for d in 0..6 { m[d] -= host * (wt * (t[d] / det - if d < 3 { 1.0 } else { 0.0 })); } self.maps.slope(u[0], u[1], u[2]) } else { [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0]] };
+                let f = [f[0][i], f[1][i], f[2][i]]; let c0 = [m[0] * f[0] + m[3] * f[1] + m[4] * f[2], m[3] * f[0] + m[1] * f[1] + m[5] * f[2], m[4] * f[0] + m[5] * f[1] + m[2] * f[2]]; let (x, y) = if b.nu.is_some() { self.maps.point(u[0], u[1], u[2]) } else { (u[0], u[1]) }; let l = inc.level(u[2], host); let ph = inc.phase(x, y);
+                let e0: [c64; 3] = std::array::from_fn(|d| (l[0] * j[0][d] + l[1] * j[1][d] + if d == 2 { l[2] } else { ZERO }) * ph); for d in 0..3 { heat += (f[d].conj() * c0[d]).im; done += (e0[d].conj() * c0[d]).im; } }
+        } Some((heat, done))
     }
     /// Currents as moments at points, with the background index there.
     fn moments(&self, sc: &Scene, y: &Vec3) -> Currents {
@@ -188,8 +206,8 @@ pub fn solve(sc: &Scene, order: usize, cells: f64, set: &Settings, rq: Option<&F
     let reach = tap.as_ref().map_or((0.0, 0.0), |t| t.z.iter().fold((0.0, 0.0), |a: (f64, f64), z| (a.0.max(-z), a.1.max(z - sc.height)))); let reach = rq.map_or(reach, |r| (reach.0.max(r.above * sc.k0), reach.1.max(r.below * sc.k0))); let (g, notes) = Grid::new(sc, order, cells, set, reach)?; let inc = Wave::incident(sc, &flat(sc)); let e0 = g.sample(sc, &inc); let b = join(&g.currents(&e0)); let n = b.len();
     let (y, steps, left) = gmres(&b, 1e-5, 500, 24_000_000, |v| { let e = g.space.respond(&split(v, &e0), &g.range, &g.range); let mut o = join(&g.currents(&e)); for v in &mut o { *v = -*v; } o });
     if !left.is_finite() { return Err("The iterative solver failed.".into()); } let y = split(&y, &e0); let mut e = g.space.respond(&y, &g.range, &g.range); for d in 0..3 { for (e, b) in e[d].iter_mut().zip(&e0[d]) { *e += b; } }
-    let mut cur = g.moments(sc, &y); let own = |a: &Vec3| -> f64 { a.iter().flatten().zip(y.iter().flatten()).map(|(a, y)| (a.conj() * y).im).sum() }; cur.absorption = own(&e); cur.extinction = own(&e0);
-    let mut o = finish(sc, &cur, n); o.notes.extend(notes); o.notes.push(format!("{steps} solver steps.")); if order == 1 && sc.curved_metal() { o.notes.push("Curved metal surfaces converge slowly on this grid. Finite elements follow them better.".into()); } if left > 1e-4 { o.notes.push(format!("The solver stopped with a remaining error of {:.1e}.", left)); }
+    let mut cur = g.moments(sc, &y); let own = |a: &Vec3| -> f64 { a.iter().flatten().zip(y.iter().flatten()).map(|(a, y)| (a.conj() * y).im).sum() }; cur.absorption = own(&e); cur.extinction = own(&e0); if !g.maps.0.is_empty() && g.space.eps.iter().any(|e| e.im > 1e-9) { if let Some((heat, done)) = g.work(&e, &inc) { cur.absorption = heat; if sc.kind == Kind::Body { cur.extinction = done; } } }
+    let mut o = finish(sc, &cur, n); o.notes.extend(notes); o.notes.push(format!("{steps} solver steps.")); if order == 1 && sc.curved_metal() { o.notes.push("Curved metal surfaces converge slowly on this grid. Finite elements follow them better.".into()); } if left > 1.1e-5 { o.notes.push(format!("The solver stopped with a remaining error of {:.1e}.", left)); }
     if let Some(rq) = rq { o.field = Some(picture(sc, rq, sc.px, sc.py, |t| g.tap(sc, &y, &inc, t))); } if let Some(t) = tap { g.tap(sc, &y, &inc, t); } Ok(o)
 }
 #[cfg(test)]

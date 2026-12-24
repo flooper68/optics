@@ -21,7 +21,7 @@ export function readFile(text: string): { doc: Doc; sweep?: SweepRange; material
   return { doc: parseDoc(text) };
 }
 const own = (store: () => Store): Material[] => { const text = store().getItem(MATERIALS); if (!text) return []; const list = JSON.parse(text) as unknown; return Array.isArray(list) ? list.filter((m): m is Material => { try { checkMaterial(m); return true; } catch { return false; } }) : []; };
-export function checkMaterial(m: unknown): asserts m is Material { parseDoc(JSON.stringify({ version: 1, runs: [], structure: { kind: 'grating', period: 1, periodY: 1, latticeAngle: 90, wavelength: 1, theta: 0, phi: 0, psi: 0, layers: [], materials: [m] } })); }
+export function checkMaterial(m: unknown): asserts m is Material { parseDoc(JSON.stringify({ version: 1, runs: [], structure: { kind: 'grating', period: 1, periodY: 1, latticeAngle: 90, wavelength: 1, theta: 0, phi: 0, psi: 0, superstrate: '', substrate: '', layers: [], materials: [m] } })); }
 /** Saved materials by name, with those of the first Material Builder. */
 export function savedMaterials(store = local): Material[] {
   let list: Material[] = []; try { list = own(store); } catch { /* Nothing readable. */ }

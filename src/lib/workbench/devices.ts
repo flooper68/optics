@@ -1,6 +1,6 @@
 /** Figures of whole devices: laser modes, the current of a solar cell, and the frequency of a narrow resonance. */
 import sunlight from '../../data/sunlight.json';
-import type { Outcome, Repeated, Scene, Structure } from './model';
+import { absorbs, type Outcome, type Repeated, type Scene, type Structure } from './model';
 
 /** What the mode finder of the core is asked. Lengths in nm. */
 export type ModeRequest = { scene: Scene; /** Material whose gain is raised until the light no longer decays. */ gain?: string; /** The field turns by order · 2π around the axis. */ order?: number; degree?: number; element?: number; from: number; to: number; count?: number; /** Points along the radius and the depth. */ field?: [number, number] };
@@ -22,7 +22,7 @@ export function current(share: [number, number][], spectrum: Spectrum, from = sh
   const step = 1, n = Math.max(1, Math.round((to - from) / step)); let sum = 0; for (let i = 0; i <= n; i++) { const w = from + (to - from) * i / n; sum += (i === 0 || i === n ? 0.5 : 1) * photons(w, spectrum) * between(share, w); } return sum * (to - from) / n;
 }
 /** Light that is neither reflected nor transmitted. An absorbing substrate keeps all that enters it. */
-export const absorbed = (o: Outcome) => 1 - (o.reflected ?? 0) - (o.transmitted ?? 0);
+export const absorbed = (o: Outcome) => 1 - (o.reflected ?? 0) - (absorbs(o) ? 0 : o.transmitted ?? 0);
 
 /** Solves a small system of linear equations. */
 function linear(a: number[][], b: number[]): number[] {

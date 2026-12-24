@@ -40,7 +40,7 @@ description: Which experiment answers which optics question, and which model it 
 
 - **Flat, uniform layers:** use the layered experiments. The solution is exact for the model, so there is no truncation to check.
 - **Grooves that are uniform in one direction:** use the 1D grating. Walls can be straight, sloped or curved.
-- **A pattern in both directions:** use the 2D grating. It allows up to 9 harmonics per axis, so check in the **Convergence** tab that the powers stop changing.
+- **A pattern in both directions:** use the 2D grating. It allows up to 9 harmonics on each side per axis, or 10 with some methods, so check in the **Convergence** tab that the powers stop changing.
 - **A single object:** open the [workbench](/workbench/) and choose **File → New structure**.
 - **A whole device:** start from one of the [twenty templates](/experiments/templates/).
 

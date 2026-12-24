@@ -10,12 +10,13 @@ export function Num({ label, value, onChange, unit, min = -Infinity, max = Infin
   const drag = useRef<{ x: number; value: number; key: string } | null>(null); const clamp = (v: number) => Number(Math.min(max, Math.max(min, v)).toFixed(6));
   // Stored values may differ from a bound by rounding.
   const slack = (v: number) => Number.isFinite(v) ? Math.abs(v) * 1e-6 : 0, parsed = parseNumericDraft(draft.replace(',', '.').replace('−', '-')); const bad = parsed === null ? 'Enter a number.' : parsed < min - slack(min) ? `At least ${formatNumericValue(min, 2)}.` : parsed > max + slack(max) ? `At most ${formatNumericValue(max, 2)}.` : null;
-  const commit = () => { if (!bad && parsed !== null && parsed !== Number(shown)) onChange(parsed); else setDraft(shown); };
+  // Escape puts the old value back, and the blur that follows must not apply the draft.
+  const dropped = useRef(false), commit = () => { if (dropped.current) { dropped.current = false; return; } if (!bad && parsed !== null && parsed !== Number(shown)) onChange(parsed); else setDraft(shown); };
   return <div className={width ? 'wb-of' : 'wb-pr'}><label htmlFor={id} title={hint} onPointerDown={e => { if (disabled || e.button || e.pointerType === 'touch') return; e.currentTarget.setPointerCapture(e.pointerId); drag.current = { x: e.clientX, value, key: `scrub-${id}-${e.timeStamp}` }; }}
     onPointerMove={e => { const d = drag.current; if (!d || Math.abs(e.clientX - d.x) < 3) return; const v = clamp(d.value + Math.round((e.clientX - d.x) / 4) * step); if (v !== value) onChange(v, d.key); }} onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }}>{label}</label>
     <span className="wb-fd" data-bad={bad ? '' : undefined}><input id={id} type="text" inputMode="decimal" autoComplete="off" value={draft} disabled={disabled} style={width ? { width } : undefined} aria-invalid={bad ? true : undefined} aria-describedby={bad ? `${id}-e` : undefined}
       onChange={e => setDraft(e.target.value)} onFocus={e => e.target.select()} onBlur={commit} onKeyDown={e => {
-        if (e.key === 'Enter') commit(); if (e.key === 'Escape') { setDraft(shown); e.currentTarget.blur(); }
+        if (e.key === 'Enter') commit(); if (e.key === 'Escape') { dropped.current = true; setDraft(shown); e.currentTarget.blur(); }
         if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); const next = clamp((parsed ?? value) + (e.key === 'ArrowUp' ? 1 : -1) * step * (e.shiftKey ? 10 : 1)); setDraft(formatNumericValue(next, 4)); onChange(next, `keys-${id}`); }
       }} />{unit && <em>{unit}</em>}{bad && <span id={`${id}-e`} role="alert" className="wb-bad">{bad}</span>}</span></div>;
 }
@@ -30,8 +31,8 @@ export function Pick({ label, value, onChange, children, bare }: { label: string
   const id = useId(), select = <select id={id} value={value} onChange={e => onChange(e.target.value)}>{children}</select>; return bare ? <><label htmlFor={id} className="sr-only">{label}</label>{select}</> : <div className="wb-pr"><label htmlFor={id}>{label}</label>{select}</div>;
 }
 export function Text({ label, value, onChange, className, bare }: { label: string; value: string; onChange: (v: string) => void; className?: string; bare?: boolean }) {
-  const id = useId(), [draft, setDraft] = useState(value); useEffect(() => setDraft(value), [value]); const commit = () => { const v = draft.trim(); if (v && v !== value) onChange(v); else setDraft(value); };
-  const input = <input id={id} className={className} type="text" autoComplete="off" value={draft} maxLength={80} onChange={e => setDraft(e.target.value)} onBlur={commit} onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur(); if (e.key === 'Escape') setDraft(value); }} />;
+  const id = useId(), [draft, setDraft] = useState(value); useEffect(() => setDraft(value), [value]); const dropped = useRef(false), commit = () => { if (dropped.current) { dropped.current = false; return; } const v = draft.trim(); if (v && v !== value) onChange(v); else setDraft(value); };
+  const input = <input id={id} className={className} type="text" autoComplete="off" value={draft} maxLength={80} onChange={e => setDraft(e.target.value)} onBlur={commit} onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur(); if (e.key === 'Escape') { dropped.current = true; setDraft(value); e.currentTarget.blur(); } }} />;
   return bare ? <><label htmlFor={id} className="sr-only">{label}</label>{input}</> : <div className="wb-pr"><label htmlFor={id}>{label}</label><span className="wb-fd">{input}</span></div>;
 }
 /** A folding section of the property panel. */

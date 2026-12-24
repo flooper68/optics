@@ -46,7 +46,7 @@ These figures need many calculations each. The tests are in `src/lib/workbench/d
 | Surface-emitting laser, 6 µm aperture: wavelength | [Rozova et al.](/references/#ref-rozova-2012-vcsel-fem) | 980.587 nm | 980.581 nm |
 | Same: Im ω / Re ω | Same | −2.388 · 10⁻⁵ | −2.387 · 10⁻⁵ |
 | Same: imaginary index at threshold | Same | about 0.011 | 0.0112 |
-| Grating mirror, TM: light lost with no air gap, and at 0.75 µm | [Chung](/references/#ref-chung-2015-grating-mirrors), read from figure 7 | −21 and −42 dB | −20.9 and −42.0 dB |
+| Grating mirror, TM: light lost with no air gap, and at 0.75 µm | [Chung](/references/#ref-chung-2015-grating-mirrors), read from figure 7 | −21 and −42 dB | −20.9 and −42.1 dB |
 | Grating mirror, TE: light lost with no air gap, and at 1.3 µm | Same | −10 and −41 dB | −9.6 and −41.7 dB |
 | Photonic crystal slab: frequency of a resonance | [Zhang and Lu](/references/#ref-zhang-2024-biperiodic-modes), tables 1 and 2 | 0.69237 | 0.6924 to 0.6926 |
 | Same: half width | Same | 3.539 · 10⁻⁴ | 3.54 to 3.56 · 10⁻⁴ |
@@ -116,6 +116,7 @@ Circular cylinders are compared with an exact multipole series. Finite elements 
 - No experiment is compared with a measured sample.
 - Effective medium and beam propagation are approximations, so they have no accuracy limit in the tests.
 - In 3D, the aperiodic method was up to 14 % off finite elements for glass cones and domes, and much further off for metals. No test sets a limit there.
+- For round holes and discs of metal, the 3D methods converge slowly and can differ by a lot. There is no reference value for such a structure, and the results carry a warning.
 - Fourier convergence is not decided for you. Use the **Convergence** tab.
 - Speed on phones is not measured.
 

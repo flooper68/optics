@@ -66,7 +66,8 @@ pub fn orders(sc: &Scene, cur: &Currents) -> Outcome {
         if m == 0 && n == 0 { let (r, t) = (inc.level(0.0, sc.eps_background(-1e-9)), inc.level(sc.height, sc.sub)); for d in 0..2 { out[0][d] += r[d] - e0[d]; out[1][d] += t[d]; } }
         amps.push((m, n, out[0], out[1]));
     } }
-    let mut o = crossed_orders(sc, &amps); let f0 = e0.iter().map(|v| v.norm_sqr()).sum::<f64>() * sc.sup.sqrt().re * sc.theta.cos() * area; o.absorbed = Some(cur.absorption / f0); o
+    let mut o = crossed_orders(sc, &amps); let f0 = e0.iter().map(|v| v.norm_sqr()).sum::<f64>() * sc.sup.sqrt().re * sc.theta.cos() * area; // The currents know the heat in the shapes only. In flat layers without absorption that is all of it, which gives a check that does not use the orders.
+    if sc.layers.iter().all(|l| l.eps.im < 1e-9) { let heat = cur.absorption / f0; o.absorbed = Some(heat); let gap = o.balance.unwrap_or(heat) - heat; if gap.abs() > 0.02 { o.notes.push(format!("Energy: reflected, transmitted and absorbed light add up to {:.1}%. Refine the calculation.", 100.0 * (1.0 - gap))); } } o
 }
 
 /// Cross sections in nm² and the far field of single objects, for incident light with |E| = 1.
@@ -93,7 +94,8 @@ pub fn patterns(sc: &Scene, ext: f64, abs: f64, far: &dyn Fn(f64, f64, bool) -> 
 pub fn finish(sc: &Scene, cur: &Currents, unknowns: usize) -> Outcome {
     let mut o = if sc.kind == Kind::Crossed { orders(sc, cur) } else {
         let s = cross_sections(sc, cur); let mut o = Outcome::default(); let gap = s.missing.unwrap(); let absorbing = sc.sub.im > 1e-9 || sc.layers.iter().any(|l| l.eps.im > 1e-9); let hi = sc.sup.re.max(sc.sub.re); let guides = sc.layers.iter().any(|l| l.eps.re > hi + 1e-9) || sc.sub.re < 0.0 || sc.layers.iter().any(|l| l.eps.re < 0.0);
-        if gap.abs() > 0.03 * s.extinction.abs() { o.notes.push(if gap > 0.0 && (absorbing || guides) { format!("{:.0} nm² of the scattered light stays in the flat layers: they guide it or absorb it.", gap) } else { format!("Extinction differs from scattering plus absorption by {:.1}%. Refine the calculation.", 100.0 * gap.abs() / s.extinction.abs()) }); }
+        let size = sc.hull().map_or(0.0, |b| (b[0].1 - b[0].0) * (b[1].1 - b[1].0)) / (sc.k0 * sc.k0);
+        if gap.abs() > (0.03 * s.extinction.abs()).max(1e-6 * size) { o.notes.push(if gap > 0.0 && (absorbing || guides) { format!("{:.0} nm² of the scattered light stays in the flat layers: they guide it or absorb it.", gap) } else { format!("Extinction differs from scattering plus absorption by {:.1}%. Refine the calculation.", 100.0 * gap.abs() / s.extinction.abs()) }); }
         o.scattering = Some(s); o };
     o.unknowns = unknowns; o
 }
