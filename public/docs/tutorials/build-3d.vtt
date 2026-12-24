@@ -1,0 +1,85 @@
+WEBVTT
+
+00:03.550 --> 00:05.100
+Not everything repeats.
+
+00:05.120 --> 00:07.630
+Let us build one tiny disc of silicon,
+
+00:07.650 --> 00:11.460
+alone on a glass plate, and see where it throws the light.
+
+00:11.810 --> 00:15.940
+In the File menu, choose New structure, and then 3D object.
+
+00:15.960 --> 00:19.960
+You get one glass block, seen from the side and from above.
+
+00:19.980 --> 00:22.900
+The dashed box is the space that is calculated.
+
+00:23.250 --> 00:25.160
+Now press 3D.
+
+00:25.180 --> 00:28.470
+The app draws the whole space in one picture.
+
+00:28.490 --> 00:31.960
+Drag beside the block, and the picture turns.
+
+00:31.980 --> 00:34.450
+The blue cloud is the light around it.
+
+00:35.700 --> 00:38.106
+The block should become a disc.
+
+00:38.126 --> 00:40.719
+On the right, set Form to Cylinder.
+
+00:40.739 --> 00:42.530
+Then type the size.
+
+00:42.550 --> 00:47.080
+A diameter of 150 nanometres, and a height of 100.
+
+00:48.730 --> 00:50.880
+It is still glass.
+
+00:50.900 --> 00:54.520
+Click silicon in the library, and press Use for Cylinder 1.
+
+00:54.870 --> 00:56.170
+Go back to the Design tab.
+
+00:56.190 --> 00:58.770
+Then press plus a few times, to come closer.
+
+00:58.790 --> 01:01.670
+The light is now strongest at the disc itself.
+
+01:02.920 --> 01:04.830
+Switch on Scattered light.
+
+01:04.850 --> 01:06.890
+A surface appears around the disc.
+
+01:06.910 --> 01:09.510
+Where it bulges out, more light goes.
+
+01:09.860 --> 01:14.510
+Turn it, and you see: most of the light goes down, into the glass.
+
+01:14.860 --> 01:17.460
+The table says how strong the effect is.
+
+01:17.480 --> 01:22.660
+The disc scatters about as much light as falls on an area seven times its own size.
+
+01:23.010 --> 01:26.320
+The methods still differ by up to seven percent here.
+
+01:26.340 --> 01:28.020
+You know how to test that.
+
+01:28.040 --> 01:30.450
+Next, we look at the light itself.

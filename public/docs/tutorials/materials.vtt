@@ -1,0 +1,91 @@
+WEBVTT
+
+00:03.600 --> 00:06.080
+For light, a material is just two numbers.
+
+00:06.100 --> 00:06.840
+The first is n.
+
+00:06.860 --> 00:09.660
+In glass, n is about one and a half,
+
+00:09.680 --> 00:12.360
+so light runs one and a half times slower than in air.
+
+00:12.710 --> 00:13.932
+The second is k.
+
+00:13.952 --> 00:17.136
+It says how fast the light fades inside the material.
+
+00:17.156 --> 00:19.260
+In clear glass, it is zero.
+
+00:19.280 --> 00:24.020
+In gold, it is about three, and the light is gone within a few dozen nanometres.
+
+00:25.270 --> 00:28.950
+Open the Materials tab at the top, and click gold.
+
+00:28.970 --> 00:32.890
+These curves were measured, and published in 1972.
+
+00:32.910 --> 00:35.050
+The link leads to the source.
+
+00:35.400 --> 00:38.062
+Both numbers change with the colour.
+
+00:38.082 --> 00:40.709
+Look at n, the blue line.
+
+00:40.729 --> 00:44.865
+Between 600 and 450 nanometres it climbs,
+
+00:44.885 --> 00:48.325
+and gold reflects less than half of the blue light.
+
+00:48.345 --> 00:50.680
+That is why gold looks yellow.
+
+00:51.030 --> 00:52.700
+Compare it with silver.
+
+00:52.720 --> 00:56.290
+Its n stays low down to 350 nanometres.
+
+00:56.310 --> 00:59.540
+Silver reflects every colour, so it looks white.
+
+01:00.790 --> 01:03.560
+Press Use for Ellipse 1.
+
+01:03.580 --> 01:07.640
+That is the rod in this example, and now it is made of gold.
+
+01:07.660 --> 01:11.970
+Go back to Design, and every method has calculated the new answer.
+
+01:13.720 --> 01:15.720
+Is your material missing?
+
+01:15.740 --> 01:17.984
+Press plus, next to Materials.
+
+01:18.004 --> 01:21.908
+You can give two fixed numbers, a formula, or a table.
+
+01:21.928 --> 01:27.028
+In the table, write one row for each wavelength, with n and k.
+
+01:27.048 --> 01:29.050
+Then press Apply table.
+
+01:29.800 --> 01:32.240
+A good answer needs good numbers.
+
+01:32.260 --> 01:37.340
+So always check that your wavelength lies inside the measured range.
+
+01:37.360 --> 01:40.800
+Next: four methods, and which one is right?

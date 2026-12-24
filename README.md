@@ -4,7 +4,7 @@ Nineteen optics experiments that compute in the browser: interfaces, thin films,
 
 - **Site**: <https://optics.flooper.me>
 - **Docs**: <https://optics.flooper.me/docs/>
-- **Workbench**: <https://optics.flooper.me/workbench/>, with a [guide](https://optics.flooper.me/docs/workbench/) and [a film per method](https://optics.flooper.me/docs/workbench-methods/)
+- **Workbench**: <https://optics.flooper.me/workbench/>, with [video tutorials](https://optics.flooper.me/docs/tutorials/), a [guide](https://optics.flooper.me/docs/workbench/) and [a film per method](https://optics.flooper.me/docs/workbench-methods/)
 - **References**: <https://optics.flooper.me/references/>, every paper, book, thesis and dataset with the pages that use it
 - **Methods**: <https://optics.flooper.me/methods/>, a comparison of optical modelling methods
 

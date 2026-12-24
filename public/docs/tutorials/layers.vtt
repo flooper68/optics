@@ -1,0 +1,70 @@
+WEBVTT
+
+00:03.550 --> 00:06.080
+One glass surface reflects four percent.
+
+00:06.100 --> 00:11.520
+This stack has ten pairs of clear layers, and it reflects 99.99 percent.
+
+00:11.540 --> 00:13.250
+No metal at all.
+
+00:13.600 --> 00:15.760
+The Depth tab shows how.
+
+00:15.780 --> 00:18.280
+In front of the mirror, the light is strong.
+
+00:18.300 --> 00:20.970
+Inside, every pair sends some of it back,
+
+00:20.990 --> 00:24.200
+and after a few pairs almost nothing is left.
+
+00:25.450 --> 00:27.900
+The secret is the thickness.
+
+00:27.920 --> 00:31.120
+For this colour, each layer is a quarter of a wave thick,
+
+00:31.140 --> 00:34.010
+so all the small reflections add up.
+
+00:34.030 --> 00:36.780
+The button Quarter wave calculates it for you.
+
+00:37.530 --> 00:40.330
+Now set Repeats from ten to three.
+
+00:40.350 --> 00:41.950
+The mirror gets weaker.
+
+00:41.970 --> 00:45.050
+Three pairs reflect only 95 percent.
+
+00:46.000 --> 00:49.750
+Press Command Z, and the ten pairs are back.
+
+00:51.000 --> 00:52.600
+Open Bands.
+
+00:52.620 --> 00:55.560
+Here the app repeats the pair without end.
+
+00:55.580 --> 00:59.180
+The flat part on top is the range of colours that cannot pass.
+
+00:59.200 --> 01:02.740
+More pairs make a stronger mirror, but not a wider one.
+
+01:03.090 --> 01:06.450
+And Matrices shows the calculation itself:
+
+01:06.470 --> 01:10.920
+one small table of numbers for each surface and each layer.
+
+01:10.940 --> 01:14.280
+Multiplied together, they describe the whole mirror.
+
+01:14.300 --> 01:18.060
+Next, we leave flat layers and build in 3D.
