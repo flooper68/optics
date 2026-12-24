@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { initSync, solve } from '../../wasm/optics_core.js';
 import { constant, layer, shape, toScene } from '../workbench/model';
-import { brightness, contrast, finest, fringes, overPixels, waves } from './camera';
+import { brightness, contrast, finest, finestStep, fringes, overPixels, waves } from './camera';
 
 initSync({ module: readFileSync(new URL('../../wasm/optics_core_bg.wasm', import.meta.url)) });
 const run = (s, method, settings, field) => { const q = solve(JSON.stringify({ scene: toScene(s), method, settings, field })), o = JSON.parse(q.json), data = q.field; q.free(); if (o.error) throw new Error(o.error); return { ...o.ok, data }; };
@@ -32,4 +32,7 @@ test('two orders make plain fringes, and pixels wash them out', () => {
   const one = fringes(waves(two.slice(0, 1), setup)); expect(finest(one)).toBeNull(); expect(contrast(row(one))).toBe(0);
   // Without p or s in common the two orders pass each other.
   expect(finest(fringes(waves([two[0], { ...two[1], et: [1, 0, 0, 0] }], setup)))).toBeNull();
+});
+test('fringes along a diagonal are finer than their step along a row of pixels', () => {
+  const f = fringes(waves([{ m: 0, n: 0, k: [0, 0], et: [0, 0, 1, 0] }, { m: 1, n: 1, k: [0.5, 0.5], et: [0, 0, 1, 0] }], { ...setup, crossed: false })); expect(finestStep(f)).toBeCloseTo(1200, 9); expect(finest(f)).toBeCloseTo(1200 / Math.SQRT2, 9);
 });

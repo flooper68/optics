@@ -25,7 +25,10 @@ const sinc = (x: number) => Math.abs(x) < 1e-9 ? 1 : Math.sin(x) / x;
 export const overPixels = (list: Fringe[], width: number): Fringe[] => list.map(f => ({ k: f.k, size: scale(f.size, sinc(f.k[0] * width / 2) * sinc(f.k[1] * width / 2)) }));
 /** Brightness at one point. Its mean over the pattern is the share of the light that the lens catches. */
 export const brightness = (list: Fringe[], x: number, y = 0) => list.reduce((t, f) => { const a = f.k[0] * x + f.k[1] * y; return t + f.size[0] * Math.cos(a) - f.size[1] * Math.sin(a); }, 0);
+const smallest = (list: Fringe[], size: (k: [number, number]) => number) => { const mean = list.find(f => !f.k[0] && !f.k[1])?.size[0] ?? 0, k = Math.max(0, ...list.filter(f => 2 * Math.hypot(...f.size) > 0.01 * mean).map(f => size(f.k))); return k > 1e-12 ? 2 * Math.PI / k : null; };
 /** Finest fringe that carries at least a hundredth of the light, in nm. Null for an even picture. */
-export function finest(list: Fringe[]): number | null { const mean = list.find(f => !f.k[0] && !f.k[1])?.size[0] ?? 0, k = Math.max(0, ...list.filter(f => 2 * Math.hypot(...f.size) > 0.01 * mean).map(f => Math.max(Math.abs(f.k[0]), Math.abs(f.k[1])))); return k > 1e-12 ? 2 * Math.PI / k : null; }
+export const finest = (list: Fringe[]) => smallest(list, k => Math.hypot(...k));
+/** Its shortest repeat along a row or a column of pixels, which decides how close the pixels must be. */
+export const finestStep = (list: Fringe[]) => smallest(list, k => Math.max(Math.abs(k[0]), Math.abs(k[1])));
 /** (brightest − darkest) / (brightest + darkest) */
 export function contrast(v: number[]): number { const a = v.reduce((m, x) => Math.min(m, x), Infinity), b = v.reduce((m, x) => Math.max(m, x), -Infinity); return a + b > 0 ? (b - a) / (a + b) : 0; }

@@ -24,5 +24,5 @@ import { Tex } from '../../components/ui/Tex';
 <p>The workbench has the same instrument. Under <strong>Measurement</strong>, <strong>Polarization</strong>, turn on <strong>Polarimeter</strong>. It takes the light that the solver calculated, makes up the readings, and works back to the matrix.</p>
 <p>The bars in the example turn p light into s light. With <strong>Plates off by 1°</strong>, the found matrix belongs to no possible sample, and the workbench says so. In <strong>Without a plate</strong>, the last row and the last column stay unknown.</p></Fragment>
 <Fragment slot="editor"><WorkbenchEmbed experiment="polarimetry" /></Fragment>
-<Fragment slot="limits"><p>The noise is equal in all readings. For strong light, the noise grows with the light itself and the best angles can change. The delay of a real wave plate also depends on the colour, so that a measurement over a spectrum needs a calibration at every wavelength.</p></Fragment>
+<Fragment slot="limits"><p>In the figure at the top, the noise is equal in all readings. In the workbench it grows with the light, as when single electrons are counted, and then the best angles can change. The delay of a real wave plate also depends on the colour, so that a measurement over a spectrum needs a calibration at every wavelength.</p></Fragment>
 </MeasurementPage>

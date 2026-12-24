@@ -108,7 +108,7 @@ Slow methods, such as FDTD, wait until you press **Run**. A method that cannot t
 
 ### The Measurement tab
 
-It uses the results of the reference method and has four views.
+It has four views. They use the results of the reference method. Only **Average over** in the Polarization view always calculates with Fourier waves.
 
 - **Collected light** shows the share that a lens catches. Set the side, the numerical aperture (**NA**) and the axis of the cone, or click one order to read it alone. In a sweep over the wavelength you can add the bandwidth of a spectrometer. **Noise** draws readings with random numbers, which are marked as made up.
 - **Polarization** calculates the structure for p light and for s light. From these two it shows how any light leaves in the chosen order, with the amplitudes and the Mueller matrix. **Average over** a thick layer mixes light that no longer interferes, over a spread of thicknesses or completely. **Polarimeter** measures the result with plates and polarizers, whose faults and noise you choose, and works back to the matrix.

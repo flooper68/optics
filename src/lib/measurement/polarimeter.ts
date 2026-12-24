@@ -40,5 +40,6 @@ export function known(set: Setting[], q: Instrument): boolean[] { const w = set.
 export type Faults = { tilt: number; delay: number; leak: number };
 /** A sample measured with all pairs of settings, and the matrix that an instrument without faults would conclude from them. */
 export function measure(m: Mueller, plan: Plan, f: Faults, disturb: (reading: number) => number = v => v) {
-  const { set, delay } = PLANS[plan], believed = ideal(delay), values = table(m, set, set, { delay: delay + f.delay, tilt: f.tilt, leak: f.leak }).map(r => r.map(disturb)); return { values, known: known(set, believed), ...recoverMatrix(values, set, set, believed) };
+  // Without a plate there is nothing whose angle or delay could be wrong.
+  const { set, delay } = PLANS[plan], plate = plan !== 'blind', believed = ideal(delay), values = table(m, set, set, { delay: delay + (plate ? f.delay : 0), tilt: plate ? f.tilt : 0, leak: f.leak }).map(r => r.map(disturb)); return { values, known: known(set, believed), ...recoverMatrix(values, set, set, believed) };
 }
