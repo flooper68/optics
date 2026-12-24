@@ -1,0 +1,49 @@
+---
+import Lab from '../../layouts/Lab.astro';
+import Paper from '../../components/Paper.astro';
+import WorkbenchEmbed from '../../components/WorkbenchEmbed.astro';
+import Lecture from '../../components/Lecture.astro';
+import '../../styles/optics-foundations.css';
+import MathEquation from '../../components/MathEquation.astro';
+import { Tex } from '../../components/ui/Tex';
+---
+<Lab title="A Crystal That Blocks Light" currentPage="A Crystal That Blocks Light" description="Crossed silicon rods in air. Each rod lets infrared light through, and eight layers of them let only 1% pass."><header class="optics-page-heading"><h1>A Crystal That Blocks Light</h1></header>
+<Paper id="lin-1998-woodpile">The stack of crossed silicon rods, how its shadow between 10 and 14.5 µm grows with every layer, and what happens in tilted light.</Paper>
+<p class="optics-intro">Stack silicon rods crosswise, like logs in a pile. The rods are 1.2 µm wide, and 72% of the pile is air. Silicon is clear for infrared light. Yet eight layers of rods let only about 1% of the light at 11 µm through. It does not matter much from where the light comes.</p>
+<WorkbenchEmbed experiment="woodpile" />
+<Lecture id="woodpile" />
+<section class="optics-method ui-flow optics-lecture" aria-labelledby="woodpile-lecture"><h2 id="woodpile-lecture">Order turns the light back</h2>
+<p>The rods are 1.2 µm wide and 1.6 µm high, one every 4.3 µm. Each layer is turned by 90° against the one below it. The rods of the third layer run like those of the first, but lie half a step to the side. The same is true for the fourth and the second. After four layers the pile starts again.</p>
+<h3>Weak echoes, in step</h3>
+<p>Every layer sends a little of the light back. If the echoes of all layers arrive in step, they add up, and less and less light is left to go on. This happens when two layers together are about half a wave thick. Inside the pile a wave of 11 µm is squeezed to about 6.4 µm, so two layers of 1.6 µm are just right.</p>
+<h3>Every layer counts</h3>
+<table><thead><tr><th>Layers</th><th>Light through at 11 µm, measured</th><th>Here</th></tr></thead><tbody><tr><td>2</td><td>about 70%</td><td>84%</td></tr><tr><td>3</td><td>about 50%</td><td>42%</td></tr><tr><td>4</td><td>about 17%</td><td>27%</td></tr><tr><td>5</td><td>about 8%</td><td>9%</td></tr><tr><td>8</td><td>1% expected</td><td>1.3%</td></tr></tbody></table>
+<p>All numbers compare the pile with a bare silicon wafer, as in the measurement. The editor shows the light that enters the wafer. A bare wafer lets 68% in, so divide the value of the editor by 0.68. The light of the measurement had no polarization. That is the mean of 0° and 90° in the editor.</p>
+<p>The dark range is wide. Five layers let less than 30% through from 10.0 to 14.9 µm.</p>
+<h3>Why the rods are crossed and shifted</h3>
+<p>A stack of flat layers repeats in one direction only. Light that runs along the layers meets no echoes. The pile repeats in all three directions, so there are echoes for every direction. Without the shift the pile would repeat after two layers and be a simpler crystal. At 11 µm, eight such layers let 5.7% through, more than four times as much.</p>
+<h3>Light from the side</h3>
+<p>Tilted light changes the shadow only a little. At 60° its short edge moves by about half a micrometre to longer waves, and five layers let even less through, 2% at 11.4 µm. Eight layers let less than 2% through at 11.5 µm. This holds for light tilted by up to 75°, along the rods and diagonally to them.</p>
+<details class="ui-disclosure optics-derivation"><summary>Derivation</summary><div>
+<p>Echoes from planes at a distance <Tex tex={String.raw`a`}/> are in step for light that comes straight down when</p>
+<MathEquation label="Echoes in step" tex={String.raw`\lambda=2\,n\,a`}/>
+<p>The strongest echo repeats after two layers, so <Tex tex={String.raw`a=3.2`}/> µm. For a rough mean index <Tex tex={String.raw`n`}/>, a share <Tex tex={String.raw`f=0.28`}/> of silicon acts differently for the two directions of the field:</p>
+<MathEquation label="Mean of rods and air" tex={String.raw`\varepsilon_\parallel=f\,\varepsilon_\mathrm{Si}+(1-f),\qquad \frac{1}{\varepsilon_\perp}=\frac{f}{\varepsilon_\mathrm{Si}}+(1-f)`}/>
+<p>With <Tex tex={String.raw`\varepsilon_\mathrm{Si}=3.6^2`}/> these are 4.35 and 1.35. The field lies along the rods in one layer and across them in the next, so the mean of both counts: <Tex tex={String.raw`n=\sqrt{2.85}=1.69`}/>. This gives <Tex tex={String.raw`\lambda=10.8`}/> µm, close to the darkest place.</p>
+<p>If every layer weakens the light by the same factor, the transmission falls as <Tex tex={String.raw`T=10^{-\alpha N/10}`}/>. A straight line through the calculated values for two to five layers at 11 µm gives 12.3 dB for every four layers.</p>
+</div></details>
+<h3>Three things to try</h3>
+<p><strong>Take the shift away.</strong> In the fifth example every rod lies exactly above the rod two layers below. More light gets through.</p>
+<p><strong>Use rods with a low index.</strong> With an index of 2 instead of 3.6, eight layers let about half of the light through at 8 µm, and more at all longer waves up to 20 µm. The echoes are too weak.</p>
+<p><strong>Make everything smaller.</strong> All lengths scale together. With rods 6.6 times smaller the shadow lies near 1.7 µm. The same group built such a pile too. The template <a href="/experiments/templates/">Woodpile crystal</a> has this size.</p>
+</section>
+
+<section class="optics-method ui-flow"><h2 id="woodpile-model">Calculation and evidence</h2>
+<p>Only the abstract of the paper could be read. The sizes and the measured curves come from <a href="/references/#ref-fleming-1999-woodpile-patent">the patent</a> of the same group. The measured values in the table above were read from its figure 4.</p>
+<table><thead><tr><th>Quantity</th><th>Patent</th><th>Here</th></tr></thead><tbody><tr><td>Light through five layers at 11 µm, measured</td><td>7.7%</td><td>9.2%</td></tr><tr><td>Weakening by four layers, from the measured curves</td><td>12 dB</td><td>12.3 dB</td></tr><tr><td>Light through eight layers, expected</td><td>about 1%</td><td>1.3%</td></tr></tbody></table>
+<p><strong>Where they differ.</strong> With two and four layers the measured pile lets less light through than the calculated one, with three layers a little more. The calculated rods are perfect and have sharp corners. The light of the measurement was spread over 10°, and here it is a single direction.</p>
+<p><strong>What is assumed.</strong> The rods and the wafer have the index 3.6 at all wavelengths and do not absorb. The patent gives this value for the rods.</p>
+<p><strong>How sure the numbers are.</strong> For five layers at 11 µm, Fourier modes with 3 to 6 harmonics give 8.9% to 9.2%. Grid modes, a second method, give 9.2% to 9.4%. So the last digit is not certain, and the difference from the measured 7.7% is larger than that.</p>
+<p><strong>What this cannot show.</strong> Light that comes from outside cannot reach every direction inside the pile. Whether the shadow covers all of them is a question about a pile without end, and this page does not calculate it.</p>
+</section>
+</Lab>

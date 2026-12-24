@@ -141,4 +141,23 @@ export const PAPERS: Lecture[] = [
     ['So the mirror gets colder. But a colder mirror sends out less, and the air around it brings heat back. In our calculation, the two are equal at 3.7 degrees below the air. There it stops.', 'Two solved lines that cross.'],
     ['The real mirror did even better: 4.9 degrees, and 40 watts. Its layers sent out more heat than ours. We do not have the exact data of its glass, so we used tables of other films. When we put in the heat that was measured, our sum gives 4.3 degrees, and almost 39 watts.', 'Measured and calculated values; the two emissivity curves.'],
     ['So this is the whole trick. Send the sunlight back, and let the heat out through the window, into the cold of space.', 'Mirror under the sky.', { hold: 0.7 }] ] } ] },
+{ id: 'woodpile', title: 'A crystal that blocks light', question: 'Clear rods, and no way through', chapters: [
+  { title: 'A pile of rods', beats: [
+    ['These are rods of silicon, stacked crosswise, like logs in a pile. Each rod is just over one micrometre wide, far thinner than a hair. And almost three quarters of the pile is only air.', 'The pile grows layer by layer.'],
+    ['Our eyes cannot see through silicon. But infrared light, the kind that warm things send out, goes right through it. So this pile should be clear for infrared. And yet, with eight layers, only about 1 percent gets through. What stops the light?', 'Infrared light passes one rod, and not the pile.'] ] },
+  { title: 'Echoes in step', beats: [
+    ['Every layer of rods sends a little of the light back. One echo alone is weak. If the echoes come back out of step, they cancel each other, and the light goes on almost as if nothing had happened.', 'Sketch: echoes of the layers, out of step.'],
+    ['But one wavelength fits. Down to the next echo and back again is then exactly one wave longer. So all the echoes are in step, and they add up. The light goes back, step by step, and very little is left to go on.', 'Sketch: the wave gets longer until the echoes are in step.'],
+    ['This is the calculated field, for a wavelength of 11 and a half micrometres. The light comes from above. With every layer it gets weaker, and below the pile it is almost dark.', 'Solved field in eight layers.'] ] },
+  { title: 'Every layer counts', beats: [
+    ['Now we count the layers, at 11 micrometres. Two layers let 84 percent through. Three, 42. Four, 27. Five, only 9. And with eight layers, about 1 percent is left.', 'Bars of the calculated transmission.'],
+    ['And this happens not only at one wavelength. From 10 to almost 15 micrometres, there is a wide, dark gap. Longer waves pass. They are too long to notice the single rods.', 'Solved spectra for two to eight layers.'] ] },
+  { title: 'From every side', beats: [
+    ['A stack of flat layers can do this too. But it has a weak point: light that runs along the layers meets no echo at all. That is why these rods are crossed. The pattern repeats in all three directions, so there are echoes on every side.', 'Sketch: flat layers and crossed rods.'],
+    ['There is one more trick. The third layer runs like the first one, but it is shifted by half a step. So its rods lie above the gaps of the first. Without this shift, eight layers let more than four times as much light through.', 'The rods slide; solved values with and without the shift.'],
+    ['And when we tilt the light by 60 degrees, the edge of the gap moves a little. But the gap stays.', 'Solved spectra for 0, 30 and 60 degrees.'] ] },
+  { title: 'Is it right?', beats: [
+    ['Shawn-Yu Lin and colleagues built this crystal in 1998, with the machines that make computer chips. Through five layers, they measured about 8 percent. We calculate 9. And for eight layers, they expected about 1 percent. So do we.', 'Measured and calculated values.'],
+    ['It does not fit everywhere. With two layers, they measured about 70 percent, and we get 84. Our rods are perfect, and our light comes from exactly one direction. Theirs were real.', 'Measured and calculated values for two to five layers.'],
+    ['So no part of this crystal is a mirror. Every rod is clear. It is only their order that turns the light back.', 'The pile with light that turns back.', { hold: 0.7 }] ] } ] },
 ];

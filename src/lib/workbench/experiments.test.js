@@ -16,12 +16,12 @@ const run = (s, r) => { const o = solve(JSON.stringify(runInput(s, r))), v = JSO
 const all = Object.entries(EXPERIMENTS).flatMap(([page, make]) => make().examples.map(e => ({ page, e }))), find = (page, id) => all.find(v => v.page === page && v.e.id === id).e;
 
 test('every page opens with examples that are valid, distinct and survive saving', () => {
-  expect(Object.keys(EXPERIMENTS)).toHaveLength(26);
+  expect(Object.keys(EXPERIMENTS)).toHaveLength(27);
   for (const [page, make] of Object.entries(EXPERIMENTS)) { const ids = make().examples.map(e => e.id); expect(ids.length, page).toBeGreaterThan(1); expect(new Set(ids).size).toBe(ids.length); }
   for (const { page, e } of all) { const at = `${page}/${e.id}`; expect(problems(e.doc.structure), at).toEqual([]); expect(parseDoc(JSON.stringify(e.doc)), at).toEqual(e.doc); if (e.sweep) expect(sweepPoints(e.sweep).length, at).toBeGreaterThan(15); }
 });
 /** Templates have a test of their own. A round laser is opened for its modes, and no method solves it with light from outside. */
-const devices = ['vcsel', 'dipoles', 'grating-mirror', 'crystal-slab', 'solar-cell', 'templates'], papers = ['omnidirectional-mirror', 'broadband-grating', 'trapped-light', 'magnetic-sphere', 'flat-lens', 'tiny-holes', 'cooling-mirror'], agree = list => {
+const devices = ['vcsel', 'dipoles', 'grating-mirror', 'crystal-slab', 'solar-cell', 'templates'], papers = ['omnidirectional-mirror', 'broadband-grating', 'trapped-light', 'magnetic-sphere', 'flat-lens', 'tiny-holes', 'cooling-mirror', 'woodpile'], agree = list => {
   for (const { page, e } of list) {
     const s = e.doc.structure, exact = [];
     for (const r of e.doc.runs) { const m = getMethod(r.method), at = `${page}/${e.id}/${r.method}`; expect(m, at).toBeTruthy(); expect(blocker(m, s), at).toBeFalsy(); const v = run(s, r); expect(Number.isFinite(v.reflected ?? v.scattering?.scattering), at).toBe(true); if (isFlat(s) && r.method !== 'fem') exact.push(v.reflected); }

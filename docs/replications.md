@@ -10,6 +10,7 @@ An experiment page opens with the paper and its authors (`src/components/Paper.a
 | --- | --- |
 | Fink et al. 1998, mirror for every angle | `omnidirectional-mirror` |
 | Raman et al. 2014, a mirror that cools itself; sky and measured emissivity from figure 2(b) | `cooling-mirror` |
+| Lin et al. 1998, silicon woodpile; sizes and curves from patent US 5,998,298 | `woodpile` |
 | Martín-Moreno et al. 2001, light through tiny holes | `tiny-holes` |
 | Mateus et al. 2004, thin grating as a mirror; numbers from patent US 7,304,781 | `broadband-grating` |
 | Hsu et al. 2013, trapped light | `trapped-light` |
@@ -19,12 +20,6 @@ An experiment page opens with the paper and its authors (`src/components/Paper.a
 | Chung 2015, grating mirrors | `grating-mirror` |
 | Zhang and Lu 2024, resonances of a crystal slab | `crystal-slab` |
 | Sturmberg et al. 2014, nanowire solar cell | `solar-cell` |
-
-## The first run looks right, but an input or a check is missing
-
-| Paper | First run | Missing |
-| --- | --- | --- |
-| Lin et al., Nature 394, 251 (1998): silicon woodpile | With bars of 1.2 × 1.6 µm every 4.8 µm, eight layers block light at 10–14 µm by 11 to 25 dB. Printed: 10–14.5 µm, about 12 dB per cell of four layers | The dimensions from the paper; these are from memory |
 
 ## Not reproduced
 
@@ -37,8 +32,6 @@ Kats et al. 2013 (germanium on gold; also needs germanium data), Weisbuch et al.
 ## Order of the experiments
 
 Papers first, basics after them (`src/data/experiments.ts`): Mirrors, Trapped light, Devices, Methods, Basics. The addresses of the pages did not change.
-
-Still to come: Lin under Trapped light or in a group of its own.
 
 The patent of the flat lens prints no table for the index of its titania and no wavelength for its 95 %. Values from figure 1F of the paper would make the comparison sharper.
 
