@@ -1,0 +1,91 @@
+/**
+ * The general solver: finds a result for any structure without being told a method.
+ *
+ * It climbs two ladders at a time. On each rung of a ladder one method calculates the structure with every setting finer than before.
+ * A ladder has settled when its last three rungs agree. The result counts as confirmed when two ladders of different kinds settle on the same values.
+ */
+import { blocker, getMethod, methodsFor, most, settingsFor, type Method } from './methods';
+import { deviation, isAlone, isFlat, isSolid, pick, quantities, type MaterialModel, type Outcome, type Settings, type Structure } from './model';
+
+/** Methods of one group share their main error, so they cannot confirm each other. */
+const GROUP: Record<string, string> = { li: 'Fourier', normal: 'Fourier', adaptive: 'Fourier', differential: 'Fourier', exponential: 'Fourier', chandezon: 'coordinates', aperiodic: 'Fourier', eme: 'layer modes', fem: 'elements', fdfd: 'differences', fdtd: 'differences', multipole: 'series', boundary: 'surfaces', volume: 'dipoles' };
+export const groupOf = (id: string) => GROUP[id] ?? id;
+
+/** Rough index at the wavelength, only to tell metals from the rest. */
+function metal(m: MaterialModel, nm: number): boolean {
+  if (m.kind === 'constant') return m.k > m.n; if (m.kind === 'sellmeier') return false;
+  if (m.kind === 'tabulated-nk') { const near = m.samples.reduce((a, b) => Math.abs(b[0] - nm) < Math.abs(a[0] - nm) ? b : a); return near[2] > near[1]; }
+  return m.terms.some(t => !t.off && t.omega0 === 0 && t.strength > 0);
+}
+export type Traits = { flat: boolean; metal: boolean; round: boolean; sloped: boolean; solid: boolean; alone: boolean };
+export function traits(s: Structure): Traits {
+  const shapes = s.layers.flatMap(l => l.shapes), inside = new Set(s.layers.flatMap(l => l.shapes.length ? [l.material, ...l.shapes.map(q => q.material)] : [])), solid = isSolid(s.kind);
+  return { flat: isFlat(s), solid, alone: isAlone(s.kind), metal: s.materials.some(m => inside.has(m.id) && metal(m.model, s.wavelength)), round: solid && shapes.some(q => q.plan !== 'rectangle' || !!q.turn), sloped: shapes.some(q => q.profile !== 'trapezoid' || q.width !== q.topWidth || q.skew !== 0 || solid && q.depth !== q.topDepth) };
+}
+/** The methods worth trying, best first. */
+export function candidates(s: Structure): string[] {
+  const t = traits(s), order = t.flat ? ['li', 'fem', 'eme']
+    : t.alone ? ['multipole', ...(t.solid ? ['boundary', 'aperiodic', 'fem', 'volume', 'fdfd'] : ['boundary', 'fem', 'aperiodic', 'fdfd', 'volume'])]
+    : t.solid ? (t.sloped ? ['chandezon', 'differential', 'fem', 'normal', 'fdfd'] : t.round ? ['normal', 'fem', 'eme', 'differential', 'fdfd'] : t.metal ? ['adaptive', 'fem', 'eme', 'li', 'fdfd'] : ['li', 'eme', 'fem', 'normal', 'fdfd'])
+    : t.sloped ? ['chandezon', 'fem', 'differential', 'li', 'fdfd'] : t.metal && s.polarization === 'TM' ? ['adaptive', 'fem', 'li', 'eme', 'fdfd'] : ['li', 'fem', 'eme', 'adaptive', 'fdfd'];
+  const open = new Set(methodsFor(s.kind).filter(m => !blocker(m, s)).map(m => m.id)); return order.filter(id => open.has(id));
+}
+/** Settings of every rung. All of them get finer together, so that none can hide behind another. */
+export function ladder(m: Method, s: Structure): Settings[] {
+  const base = settingsFor(m, s.kind), t = traits(s), uses = (k: keyof Settings) => m.uses.includes(k), solid = isSolid(s.kind); if (!m.uses.length || t.flat && m.id !== 'fem') return [base];
+  const main = m.uses[0], top = most(m, s.kind, main), steps = m.steps.length ? m.steps.filter(v => v <= top) : [base[main]], extra = !solid && main === 'harmonics' ? [50, 70, 100].filter(v => v <= top && v > steps.at(-1)!) : !solid && m.id === 'fem' ? [54] : [];
+  return [...steps, ...extra].map((v, i) => { const q = { ...base, [main]: v }; if (uses('slices') && t.sloped) q.slices = Math.min(solid ? 48 : 240, Math.round((solid ? 6 : 12) * 1.55 ** i)); if (uses('padding')) q.padding = Number((base.padding * (1 + 0.15 * i)).toFixed(3)); if (uses('pml')) q.pml = Number((base.pml * (1 + 0.12 * i)).toFixed(3)); return q; });
+}
+
+export type Rung = { settings: Settings; outcome: Outcome; ms: number; /** Largest difference among the last three rungs; null before the third. */ spread: number | null };
+export type Ladder = { method: string; rungs: Rung[]; state: 'climbing' | 'settled' | 'top' | 'time' | 'failed'; reason?: string };
+export type Line = { id: string; label: string; value: number; /** Null while too little is known. */ error: number | null };
+export type Answer = { ladders: Ladder[]; best: string; second: string | null; /** Largest difference between the two ladders. */ apart: number | null; state: 'exact' | 'confirmed' | 'alone' | 'open'; outcome: Outcome; lines: Line[]; ms: number };
+/** Warnings of the core that make a result worthless as a rung. */
+const BROKEN = /^(Energy|R \+ T exceeds|The solver stopped|The amplitudes had not settled)/;
+const broken = (o: Outcome) => o.notes.some(n => BROKEN.test(n));
+/** Largest difference among the last three rungs. Two can agree by chance while a method still swings. */
+export function spread(list: Outcome[], s: Structure): number | null {
+  if (list.length < 3) return null; const l = list.slice(-3); if (l.some(broken)) return Infinity; const d = [[0, 1], [1, 2], [0, 2]].map(([a, b]) => deviation(l[a], l[b], s.kind)); return d.some(v => v === null) ? null : Math.max(...d as number[]);
+}
+/** A series and flat layers have no error of discretization. */
+const exact = (m: Method, s: Structure) => !m.uses.length || isFlat(s) && m.id !== 'fem';
+const last = (l: Ladder) => l.rungs.at(-1)!;
+const loose = (l: Ladder) => l.state === 'settled' && last(l).spread === null ? 0 : last(l)?.spread ?? Infinity;
+
+/** What the ladders say together. Null before the first result. */
+export function conclude(ladders: Ladder[], s: Structure, goal: number, ms: number): Answer | null {
+  const have = ladders.filter(l => l.rungs.length && l.state !== 'failed' && !broken(last(l).outcome)).sort((a, b) => +(b.state === 'settled') - +(a.state === 'settled') || loose(a) - loose(b)); if (!have.length) return null;
+  let pair: [Ladder, Ladder] | null = null, apart: number | null = null;
+  // The two that agree best among those that settled. One that is still moving can only add doubt.
+  const settled = have.filter(l => l.state === 'settled'), pool = settled.length > 1 ? settled : have;
+  for (const a of pool) for (const b of pool) { if (a === b || groupOf(a.method) === groupOf(b.method) || loose(a) > loose(b)) continue; const d = deviation(last(a).outcome, last(b).outcome, s.kind); if (d !== null && (apart === null || d < apart)) { pair = [a, b]; apart = d; } }
+  const best = pair?.[0] ?? have[0], second = pair?.[1] ?? null, o = last(best).outcome, near = best.rungs.slice(-3).map(r => r.outcome), given = best.state === 'settled' && exact(getMethod(best.method, s.kind)!, s) && (!second || (apart ?? 0) <= Math.max(goal, loose(second)));
+  const lines = quantities(s.kind, [o]).flatMap(q => { const value = pick(o, q.id); if (value === null) return []; const other = second ? pick(last(second).outcome, q.id) : null, moves = near.map(v => pick(v, q.id)).filter((v): v is number => v !== null); const error = given ? 0 : best.state !== 'settled' && best.rungs.length < 3 ? null : Math.max(other === null ? 0 : Math.abs(value - other), ...moves.map(v => Math.abs(v - value))); return [{ id: q.id, label: q.label, value, error }]; });
+  const sure = best.state === 'settled' && second?.state === 'settled' && apart !== null && apart <= goal;
+  return { ladders, best: best.method, second: second?.method ?? null, apart, outcome: o, lines, ms, state: given ? 'exact' : sure ? 'confirmed' : best.state === 'settled' && (!second || second.state !== 'settled') ? 'alone' : 'open' };
+}
+
+export type Solve = (method: string, settings: Settings, signal: AbortSignal) => Promise<{ outcome: Outcome; ms: number }>;
+/** Climbs until two ladders agree within `goal`, or until the time in ms is used up. `report` is told after every rung. */
+export async function solveGenerally(s: Structure, goal: number, time: number, solve: Solve, report: (a: Answer | null, ladders: Ladder[]) => void, signal?: AbortSignal, now: () => number = () => performance.now()): Promise<Answer | null> {
+  const start = now(), waiting = candidates(s), ladders: Ladder[] = [], stop = new AbortController(), end = () => stop.abort(); signal?.addEventListener('abort', end, { once: true }); if (signal?.aborted) end();
+  const spent = () => now() - start, tell = () => { const a = conclude(ladders, s, goal, spent()); report(a, ladders.map(l => ({ ...l, rungs: [...l.rungs] }))); return a; }, done = () => { const a = conclude(ladders, s, goal, spent()); return a?.state === 'confirmed' || a?.state === 'exact' && !!a.second; };
+  const timer = setTimeout(end, time);
+  const climb = async (id: string) => {
+    const m = getMethod(id, s.kind)!, steps = ladder(m, s), l: Ladder = { method: id, rungs: [], state: 'climbing' }; ladders.push(l);
+    for (const [i, settings] of steps.entries()) {
+      // The next rung takes longer than the last one by at least as much as the last one did.
+      const [a, b] = l.rungs.slice(-2).map(r => r.ms), guess = b === undefined ? a ?? 0 : b * Math.max(1.5, Math.min(8, b / Math.max(a, 1))); if (i && spent() + guess > time) { l.state = 'time'; break; }
+      try { const r = await solve(id, settings, stop.signal); l.rungs.push({ settings, outcome: r.outcome, ms: r.ms, spread: null }); last(l).spread = spread(l.rungs.map(v => v.outcome), s); }
+      catch (e) { if (stop.signal.aborted) { l.state = 'time'; break; } l.state = l.rungs.length ? 'top' : 'failed'; l.reason = (e as Error).message; break; }
+      if (exact(m, s) ? !broken(last(l).outcome) : (last(l).spread ?? Infinity) <= goal) { l.state = 'settled'; break; }
+      tell(); if (stop.signal.aborted) { l.state = 'time'; break; }
+    }
+    if (l.state === 'climbing') l.state = 'top'; tell();
+  };
+  /** The best method left, of a group that is not on a ladder that works. */
+  const next = () => { const busy = new Set(ladders.filter(l => l.state === 'climbing' || l.state === 'settled').map(l => groupOf(l.method))), i = waiting.findIndex(id => !busy.has(groupOf(id))); return i < 0 ? undefined : waiting.splice(i, 1)[0]; };
+  const worker = async () => { for (let id = next(); id && !done() && !stop.signal.aborted; id = next()) await climb(id); };
+  await Promise.all([worker(), worker()]); clearTimeout(timer); signal?.removeEventListener('abort', end); if (signal?.aborted) return null; return tell();
+}

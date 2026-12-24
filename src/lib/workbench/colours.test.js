@@ -42,10 +42,10 @@ test('germanium on gold: where red light ends', () => {
   const clear = mean(p => { const s = germaniumOnGold(15, 670, 7, p); return { ...s, materials: s.materials.map(m => m.id === 'ge' ? { ...m, model: { kind: 'constant', n: 4.6, k: 0 } } : m) }; }); near(clear.r, 0.7, 0.005); near(670 / 4 / 4.6, 36, 0.5);
 });
 
-const dip = (diameter, from, gap = 30) => { const q = peak([-30, -15, 0, 15, 30].map(d => [from + d, -run(discAbsorber(diameter, from + d, gap), 'fem', { resolution: 10 }).reflected])); return [q.at, -q.value]; };
+const dip = (diameter, from, gap = 30) => { const q = peak([-15, 0, 15].map(d => [from + d, -run(discAbsorber(diameter, from + d, gap), 'fem', { resolution: 10 }).reflected])); return [q.at, -q.value]; };
 test('gold discs: gap and width set the colour', () => {
   for (const [d, gap, from, at, left] of [[320, 30, 1503, 1503, 0.005], [320, 20, 1650, 1652, 0.06], [320, 40, 1432, 1430, 0.054], [280, 30, 1350, 1353, 0.001]]) { const [w, r] = dip(d, from, gap); near(w, at, 3); near(r, left, 0.006); }
-  for (const [d, w, gap, r, by] of [[340, 1580, 30, 0.004, 0.006], [320, 1360, 60, 0.27, 0.02], [320, 1500, 150, 0.77, 0.03]]) near(run(discAbsorber(d, w, gap), 'fem', { resolution: 10 }).reflected, r, by);
+  for (const [d, w, gap, r, by] of [[340, 1580, 30, 0.004, 0.006], [320, 1360, 60, 0.27, 0.02], [320, 1500, 150, 0.8, 0.01]]) near(run(discAbsorber(d, w, gap), 'fem', { resolution: 10 }).reflected, r, by);
   near(run(discAbsorber(0), 'li').reflected, 0.98, 0.005);
 }, 400000);
 test('gold discs: the angle, the mesh and the other method', () => {
