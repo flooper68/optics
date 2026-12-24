@@ -1,26 +1,25 @@
 ---
 import Site from '../layouts/Site.astro';
 import BuiltBy from '../components/BuiltBy.astro';
-import Clip from '../components/Clip.astro';
 import { experimentGroups, experimentHref, experiments } from '../data/experiments';
 import { sources } from '../data/sources';
 import { methods } from '../data/optics-methods';
 import { cardArt } from '../lib/landing-art';
 import { HERO } from '../lib/landing-field';
 
-/** Experiments whose picture is a recording: of a computed 3D field, or of a scene from the film on the page. */
 /** The surface takes 0.9 s per period of light at this wavelength (src/scripts/hero.ts); a real period is wavelength / c. */
 const slower = Math.round(.9 * 299792458 / (HERO.wavelength * 1e-9) / 1e13) * 10;
-const clips: Record<string, string> = {
-  rcwa: 'The field of light crossing a 1D grating, in 3D',
-  'rcwa-2d': 'The field around a lattice of pillars, in 3D',
-  'rcwa-incoherent': 'The field inside a periodic multilayer, in 3D',
+/** Experiments whose picture is a file: a scene from a film on this site, or a curve from scripts/landing/coherence-card.ts. */
+const pictures: Record<string, string> = {
+  rcwa: 'The magnetic field of light in the deep grooves of a metal grating',
+  'rcwa-2d': 'Silver discs on glass, lit from above',
+  'rcwa-incoherent': 'Reflection of a foil with a grating: fringes for one exact thickness, and the smooth curve without interference',
   vcsel: 'The light that a surface-emitting laser holds between its mirrors',
   dipoles: 'Waves around a dipole that swings to and fro',
   'grating-mirror': 'Light standing in front of one row of silicon bars',
   'crystal-slab': 'Light that runs along a film with holes and leaks out late',
   'solar-cell': 'Light between nanowires, one colour',
-  templates: 'Twenty devices, turning slowly',
+  templates: 'Twenty devices, drawn side by side',
 };
 ---
 <Site>
@@ -67,8 +66,8 @@ const clips: Record<string, string> = {
 
   <div class="fm-wrap" id="experiments">
     <section class="intro">
-      <div class="with-button"><h2>{experiments.length} experiments</h2><button class="fm-button" type="button" data-clips hidden>Pause the videos</button></div>
-      <p>The curves on the cards were computed by the experiments' own solvers when this page was built. The videos are recorded from the experiments and from their films.</p>
+      <h2>{experiments.length} experiments</h2>
+      <p>The curves on the cards were computed by the experiments' own solvers when this page was built. The other pictures are scenes from the films on this site.</p>
     </section>
     {experimentGroups.map(group => (
       <section class="group" aria-labelledby={group.id}>
@@ -76,7 +75,7 @@ const clips: Record<string, string> = {
         <ul class={`cards of-${group.experiments.length}`}>{group.experiments.map(experiment => {
           const art = cardArt(experiment.id);
           return <li><a class="fm-card tile" href={experimentHref(experiment.id)}>
-            {clips[experiment.id] ? <Clip name={experiment.id} alt={clips[experiment.id]} /> : <svg viewBox={art.viewBox} role="img" aria-label={art.title} preserveAspectRatio="none" set:html={art.body} />}
+            {pictures[experiment.id] ? <img src={`/landing/cards/${experiment.id}.${experiment.id === 'rcwa-incoherent' ? 'svg' : 'webp'}`} alt={pictures[experiment.id]} width="960" height="540" loading="lazy" /> : <svg viewBox={art.viewBox} role="img" aria-label={art.title} preserveAspectRatio="none" set:html={art.body} />}
             <div><h4>{experiment.title}</h4><p>{experiment.detail}</p>{art.title && <small>Picture: {art.title[0].toLowerCase() + art.title.slice(1)}.</small>}</div>
           </a></li>;
         })}</ul>
@@ -95,7 +94,6 @@ const clips: Record<string, string> = {
 </Site>
 <noscript><style>.bench, .bubble label, .bubble [data-play] { display: none !important; }</style></noscript>
 <script>
-  import '../scripts/clips';
   // the 3D parts come after the page itself, and the page works without them
   const start = () => { void import('../scripts/hero').catch(e => { console.warn('No 3D view:', e); document.querySelector<HTMLElement>('.bench')!.hidden = true; }); };
   if (document.readyState === 'complete') start(); else addEventListener('load', start, { once: true });
@@ -154,17 +152,13 @@ const clips: Record<string, string> = {
   .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: 8px; }
 
   .intro { padding-top: 72px; }
-  .with-button { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; }
-  .with-button .fm-button { color: inherit; font-family: inherit; cursor: pointer; }
-  .with-button [hidden] { display: none; }
   .intro p { margin: 12px 0 0; max-width: 68ch; color: var(--color-text-secondary); }
   .group { padding-top: 40px; }
   .group > h3 { margin: 0 0 16px; font-size: 1.25rem; }
   .cards { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .cards.of-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .tile { padding: 0; gap: 0; overflow: hidden; }
-  .tile > svg { display: block; width: 100%; aspect-ratio: 16 / 9; background: #07161F; }
-  .tile > :global(video) { aspect-ratio: 16 / 9; }
+  .tile > :is(svg, img) { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; background: #07161F; }
   .tile > div { display: flex; flex: 1; flex-direction: column; gap: 6px; padding: 16px 20px 20px; }
   .tile h4 { margin: 0; font-size: 1.0625rem; line-height: 1.35; }
   .tile small { margin-top: auto; padding-top: 8px; font: 400 .8125rem/1.45 var(--font-sans); }
