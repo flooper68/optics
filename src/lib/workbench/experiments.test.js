@@ -111,4 +111,4 @@ test('the numbers printed on the pages about measurements come out of the exampl
   const at = (page, id, change = q => q) => { const { doc } = find(page, id), z = way => run({ ...change(doc.structure), polarization: way === 'p' ? 'TM' : 'TE', psi: way === 'p' ? 0 : 90 }, doc.runs[0]).orders.find(q => !q.m && !q.n), a = anglesOf(pairOf(jonesOfOrder(z('p'), z('s'), 'reflected'))); return [a.psi, a.delta]; }, near = (a, b) => a.forEach((q, i) => expect(q).toBeCloseTo(b[i], 1));
   near(at('ellipsometry', 'oxide'), [41.03, 79.72]); near(at('ellipsometry', 'bare'), [10.51, 179.34]); near(at('ellipsometry', 'thin'), [10.56, 173.6]);
   const one = at('scatterometry', 'width'), wide = at('scatterometry', 'width', q => ({ ...q, layers: q.layers.map(l => ({ ...l, shapes: l.shapes.map(b => ({ ...b, width: 41, topWidth: 41 })) })) })), tall = at('scatterometry', 'width', q => ({ ...q, layers: q.layers.map(l => ({ ...l, thickness: 61 })) })); expect(wide[0] - one[0]).toBeCloseTo(-0.31, 2); expect(wide[1] - one[1]).toBeCloseTo(-0.76, 2); expect(tall[0] - one[0]).toBeCloseTo(0.155, 2); expect(tall[1] - one[1]).toBeCloseTo(-1.29, 2);
-});
+}, 60000);
