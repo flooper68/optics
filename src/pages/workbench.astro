@@ -19,7 +19,7 @@ const kinds = { grating: 'Gratings', crossed: '3D patterns', finite: 'Long objec
   <Workbench client:load citations={citations} />
   <noscript><p>Enable JavaScript to run the solvers.</p></noscript>
   <div class="lab lab-wide"><section class="wbp-reading" aria-labelledby="wbp-reading"><h2 id="wbp-reading">Methods, conventions and checks</h2>
-    <p class="wbp-intro">Draw a structure, choose its materials, and calculate it with several methods at once. One method is the reference; the editor shows how far the others are from it. The <a href="/docs/workbench/">editor guide</a> explains the panels, and <a href="/docs/workbench-methods/">a short film per method</a> shows how each one works.</p>
+    <p class="wbp-intro">Draw a structure, choose its materials, and calculate it with several methods at once. One method is the reference; the editor shows how far the others are from it. The <a href="/docs/tutorials/">video tutorials</a> show how to use it, the <a href="/docs/workbench/">editor guide</a> explains the panels, and <a href="/docs/workbench-methods/">a short film per method</a> shows how each one works.</p>
     <details id="wbp-methods"><summary>What each method does</summary><div>
       <div class="ui-table-region" tabindex="0" role="region" aria-label="Methods"><table class="ui-table"><thead><tr><th>Method</th><th>Works on</th><th>How</th><th>Watch for</th></tr></thead><tbody>{METHODS.map(m => <tr><th scope="row">{m.name}</th><td>{m.kinds.map(k => kinds[k]).join(', ')}</td><td>{m.summary}</td><td>{m.watch}</td></tr>)}</tbody></table></div>
     </div></details>

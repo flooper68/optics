@@ -1,0 +1,94 @@
+WEBVTT
+
+00:03.590 --> 00:05.970
+This thin grating lets light through.
+
+00:05.990 --> 00:08.710
+But at one colour, it turns into a mirror.
+
+00:08.730 --> 00:10.440
+How do you find that colour?
+
+00:10.790 --> 00:12.871
+With a sweep.
+
+00:12.891 --> 00:18.629
+The app repeats the calculation for every nanometre from 600 to 670,
+
+00:18.649 --> 00:21.404
+and draws the reflection as a curve.
+
+00:21.424 --> 00:22.980
+There is the peak.
+
+00:23.330 --> 00:27.360
+Drag the blue marker to 620, beside the peak.
+
+00:27.380 --> 00:29.150
+The light passes.
+
+00:29.170 --> 00:31.510
+Now drag it back to the peak.
+
+00:31.530 --> 00:35.350
+The light is caught in the thin layer, and gets much stronger.
+
+00:37.300 --> 00:40.360
+The peak is only about five nanometres wide.
+
+00:40.380 --> 00:43.050
+A coarse sweep can step right over it.
+
+00:43.070 --> 00:45.570
+So press the plus beside the curve.
+
+00:45.920 --> 00:50.080
+The range is now five times narrower, with two hundred points.
+
+00:50.100 --> 00:55.270
+The top is smooth, and you can read the answer: 637 nanometres.
+
+00:55.620 --> 00:57.560
+Look at the dotted line, too.
+
+00:57.580 --> 01:02.210
+FDFD puts the peak one and a half nanometres further to the right.
+
+01:02.230 --> 01:05.670
+You know the reason: its squares are too big.
+
+01:06.020 --> 01:08.300
+Now press TM, at the top.
+
+01:08.320 --> 01:11.330
+The electric field of the light swings across the ridges,
+
+01:11.350 --> 01:13.680
+not along them, and the mirror is gone.
+
+01:13.700 --> 01:16.080
+So always check this switch.
+
+01:16.100 --> 01:18.190
+Press TE to go back.
+
+01:19.440 --> 01:22.060
+A sweep can change more than the colour.
+
+01:22.080 --> 01:24.180
+Choose the period from the list.
+
+01:24.200 --> 01:26.960
+That is the distance from ridge to ridge.
+
+01:26.980 --> 01:30.850
+For this colour, 380 nanometres works best.
+
+01:31.200 --> 01:33.160
+Do you need the numbers?
+
+01:33.180 --> 01:39.570
+Export sweep as CSV, in the File menu, gives you a table for any spreadsheet.
+
+01:39.590 --> 01:42.420
+Next: mirrors made of flat layers.
