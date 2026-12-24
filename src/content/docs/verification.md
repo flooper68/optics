@@ -116,6 +116,7 @@ Circular cylinders are compared with an exact multipole series. Finite elements 
 - No experiment is compared with a measured sample.
 - Effective medium and beam propagation are approximations, so they have no accuracy limit in the tests.
 - In 3D, the aperiodic method was up to 14 % off finite elements for glass cones and domes, and much further off for metals. No test sets a limit there.
+- For round holes and discs of metal, the 3D methods converge slowly and can differ by a lot. There is no reference value for such a structure, and the results carry a warning.
 - Fourier convergence is not decided for you. Use the **Convergence** tab.
 - Speed on phones is not measured.
 
