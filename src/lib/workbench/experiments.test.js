@@ -5,7 +5,7 @@ import { EXPERIMENTS } from './experiments';
 import { mainRepeat, repeatAt, setRepeat, updateCopies } from './edit';
 import { blocker, getMethod } from './methods';
 import { constant, isFlat, parseDoc, problems, toScene } from './model';
-import { fins } from './published';
+import { fins, holes } from './published';
 import { sweepPoints } from './sweep';
 import { TEMPLATES } from './templates';
 import { runInput } from './view';
@@ -16,12 +16,12 @@ const run = (s, r) => { const o = solve(JSON.stringify(runInput(s, r))), v = JSO
 const all = Object.entries(EXPERIMENTS).flatMap(([page, make]) => make().examples.map(e => ({ page, e }))), find = (page, id) => all.find(v => v.page === page && v.e.id === id).e;
 
 test('every page opens with examples that are valid, distinct and survive saving', () => {
-  expect(Object.keys(EXPERIMENTS)).toHaveLength(24);
+  expect(Object.keys(EXPERIMENTS)).toHaveLength(25);
   for (const [page, make] of Object.entries(EXPERIMENTS)) { const ids = make().examples.map(e => e.id); expect(ids.length, page).toBeGreaterThan(1); expect(new Set(ids).size).toBe(ids.length); }
   for (const { page, e } of all) { const at = `${page}/${e.id}`; expect(problems(e.doc.structure), at).toEqual([]); expect(parseDoc(JSON.stringify(e.doc)), at).toEqual(e.doc); if (e.sweep) expect(sweepPoints(e.sweep).length, at).toBeGreaterThan(15); }
 });
 /** Templates have a test of their own. A round laser is opened for its modes, and no method solves it with light from outside. */
-const devices = ['vcsel', 'dipoles', 'grating-mirror', 'crystal-slab', 'solar-cell', 'templates'], papers = ['omnidirectional-mirror', 'broadband-grating', 'trapped-light', 'magnetic-sphere', 'flat-lens'], agree = list => {
+const devices = ['vcsel', 'dipoles', 'grating-mirror', 'crystal-slab', 'solar-cell', 'templates'], papers = ['omnidirectional-mirror', 'broadband-grating', 'trapped-light', 'magnetic-sphere', 'flat-lens', 'tiny-holes'], agree = list => {
   for (const { page, e } of list) {
     const s = e.doc.structure, exact = [];
     for (const r of e.doc.runs) { const m = getMethod(r.method), at = `${page}/${e.id}/${r.method}`; expect(m, at).toBeTruthy(); expect(blocker(m, s), at).toBeFalsy(); const v = run(s, r); expect(Number.isFinite(v.reflected ?? v.scattering?.scattering), at).toBe(true); if (isFlat(s) && r.method !== 'fem') exact.push(v.reflected); }
@@ -57,6 +57,16 @@ test('the numbers on the page about the flat lens', () => {
   const line = psi => fem({ ...s('fins'), circular: undefined, psi }); near(line(0).transmitted, 0.925, 0.001); near(line(90).transmitted, 0.969, 0.001); expect(line(0).flipped ?? null).toBeNull();
   for (const [turns, v, angle] of [[4, 0.84, 24.2], [3, 0.76, 33.1], [6, 0.88, 15.8]]) { const row = [1, -1].map(k => run(fins('green', Array.from({ length: turns }, (_, i) => k * 180 * i / turns)), { method: 'normal', slot: 0, settings: { harmonics: turns > 4 ? 8 : 6 } }).orders), at = (list, m) => list.find(q => q.m === m && !q.n); near(at(row[0], -1).t, v, 0.006); near(at(row[0], -1).angleT, angle, 0.05); expect(at(row[0], 1).t).toBeLessThan(0.01); near(at(row[1], 1).t, v, 0.006); }
 }, 60000);
+test('the numbers on the page about tiny holes', () => {
+  const near = (v, want, by) => expect(Math.abs(v - want), `${v} is not ${want}`).toBeLessThanOrEqual(by), at = (s, wavelength, method = 'eme', extra = { harmonics: 5 }) => run({ ...s, wavelength }, { method, slot: 0, settings: extra }), zero = o => o.orders.find(q => !q.m && !q.n).t;
+  // The two main peaks are also higher than their neighbours on both sides.
+  for (const [s, w, v] of [[holes(), 790, 0.83], [holes(), 816, 0.87], [holes(240), 782, 0.69], [holes(240), 792, 0.77], [holes(280, 200), 779, 0.74], [holes(280, 200), 830, 0.89], [holes(280, 400), 796, 0.85], [holes(280, 400), 809, 0.86], [holes(280, 500), 803, 0.82], [holes(280, 600), 804, 0.53], [holes(280, 320, 0, 700), 747, 0.88], [holes(280, 320, 0, 700), 782, 0.91], [holes(280, 320, 0, 800), 834, 0.77], [holes(280, 320, 0, 800), 852, 0.84]]) { const v0 = zero(at(s, w)); near(v0, v, 0.012); if (s.name === holes().name && s.layers[0].thickness === 320 && s.period === 750) for (const d of [-2, 2]) expect(zero(at(s, w + d)), `${w} ${d}`).toBeLessThan(v0); }
+  for (const [w, v] of [[789, 0.83], [816, 0.87]]) near(zero(at(holes(), w, 'adaptive', { harmonics: 7 })), v, 0.012);
+  // Silver that does not absorb, and air on one side replaced by glass.
+  const clear = w => { const s = holes(), [, n, k] = s.materials[1].model.samples.reduce((a, b) => Math.abs(b[0] - w) < Math.abs(a[0] - w) ? b : a); return { ...s, materials: [s.materials[0], constant('ag', 'No loss', 0, Math.sqrt(k * k - n * n))] }; };
+  expect(zero(at(clear(816), 816))).toBeGreaterThan(0.99); const glass = { ...holes(), substrate: 'g', materials: [...holes().materials, constant('g', 'Silica', 1.46)] }; near(zero(at(glass, 840)), 0.063, 0.003);
+  for (const [w, v, by] of [[535, 0.055, 0.006], [555, 0, 0.002], [620, 0.075, 0.006], [900, 0.011, 0.002]]) near(zero(at(holes(), w)), v, by);
+}, 200000);
 test('rows of red fins lose more, and the green fin has two narrow dips', () => {
   const fem = (s, resolution) => run(s, { method: 'fem', slot: 0, settings: { resolution } }), near = (v, want, by) => expect(Math.abs(v - want), `${v} is not ${want}`).toBeLessThanOrEqual(by);
   // The coarse grid of six fins stays about 1 % below the settled value.

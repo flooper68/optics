@@ -1,0 +1,50 @@
+---
+import Lab from '../../layouts/Lab.astro';
+import Paper from '../../components/Paper.astro';
+import WorkbenchEmbed from '../../components/WorkbenchEmbed.astro';
+import Lecture from '../../components/Lecture.astro';
+import '../../styles/optics-foundations.css';
+import MathEquation from '../../components/MathEquation.astro';
+import { Tex } from '../../components/ui/Tex';
+---
+<Lab title="Light Through Tiny Holes" currentPage="Light Through Tiny Holes" description="A silver film with holes smaller than the wavelength lets through six times the light that falls on the holes."><header class="optics-page-heading"><h1>Light Through Tiny Holes</h1></header>
+<Paper id="martin-moreno-2001-hole-arrays">The silver film with a square pattern of holes, the two peaks of the light that passes, and how they move together when the film gets thicker.</Paper>
+<p class="optics-intro">A silver film 320 nm thick is opaque. Make square holes of 280 nm in it, one every 750 nm. They take up 14% of the film and are too narrow for the light, so almost nothing should pass. At the right wavelength, 87% of the light passes. This page shows how.</p>
+<WorkbenchEmbed experiment="tiny-holes" />
+<Lecture id="tiny-holes" />
+<section class="optics-method ui-flow optics-lecture" aria-labelledby="tiny-holes-lecture"><h2 id="tiny-holes-lecture">The pattern collects the light</h2>
+<p>Silver fills the space between the holes, and air is above, below and inside them. The light falls straight on the film.</p>
+<h3>A hole that is too narrow</h3>
+<p>Light with a wavelength of 816 nm cannot travel through a hole of 280 nm. Its field only reaches into the hole and gets weaker with depth. If no light could enter the silver, 320 nm of such a hole would leave 7% of the field and 0.5% of the power. In real silver the field is a little wider than the hole and falls more slowly. There, far from the peaks, at 900 nm, about 2% would be left.</p>
+<h3>Waves along the surface</h3>
+<p>Silver can carry light along its surface, as a wave that is bound to the metal. A smooth film cannot catch light that falls straight on it, because the surface wave is slightly shorter than the wave in air. The holes help. When their distance is close to one wavelength of the surface wave, the small waves from all holes add up along the film.</p>
+<p>The light then collects on the upper side. In the calculation the field at the edges of the holes is more than ten times as strong as in the light that arrives. So even the weak rest that gets through a hole is a lot. On the lower side the same thing happens in reverse: the surface wave builds up there and sends light out.</p>
+<h3>Two sides, two peaks</h3>
+<p>The surface waves above and below are connected through the holes. Two connected swings do not have one common rhythm but two, one in which they swing together and one in which they swing against each other. So the light passes at two wavelengths:</p>
+<table><thead><tr><th>Thickness of the film</th><th>First peak</th><th>Second peak</th></tr></thead><tbody><tr><td>200 nm</td><td>779 nm, 74%</td><td>830 nm, 89%</td></tr><tr><td>320 nm</td><td>790 nm, 83%</td><td>816 nm, 87%</td></tr><tr><td>400 nm</td><td>796 nm, 85%</td><td>809 nm, 86%</td></tr><tr><td>500 nm</td><td colspan="2">one peak, 803 nm, 82%</td></tr><tr><td>600 nm</td><td colspan="2">one peak, 804 nm, 53%</td></tr></tbody></table>
+<p>In a thicker film the two sides know less of each other, and the peaks move together. At 500 nm they have merged. From there on, less and less light passes.</p>
+<details class="ui-disclosure optics-derivation"><summary>Derivation</summary><div>
+<p>In the hole the field falls as <Tex tex={String.raw`e^{-qz}`}/>. For the slowest wave in a square hole of side <Tex tex={String.raw`d`}/> with perfect walls</p>
+<MathEquation label="Decay in a narrow hole" tex={String.raw`q=\sqrt{\left(\frac{\pi}{d}\right)^2-\left(\frac{2\pi}{\lambda}\right)^2}`}/>
+<p>With <Tex tex={String.raw`d=280`}/> nm and <Tex tex={String.raw`\lambda=816`}/> nm this is <Tex tex={String.raw`q=0.0082`}/> per nm, so <Tex tex={String.raw`e^{-qh}=0.07`}/> for <Tex tex={String.raw`h=320`}/> nm.</p>
+<p>The wave is reflected at both ends of the hole, each time with the factor <Tex tex={String.raw`\rho`}/>. Adding all the ways back and forth gives equation 2 of the paper:</p>
+<MathEquation label="Light through the film" tex={String.raw`t=\frac{\tau_1\,\tau_2\,e^{-qh}}{1-\rho^2e^{-2qh}}`}/>
+<p>For a wave that travels, <Tex tex={String.raw`|\rho|`}/> cannot be more than 1. For a wave that only decays there is no such limit. Near the wavelength of the surface wave <Tex tex={String.raw`|\rho|`}/> becomes large, up to about 20 here. When <Tex tex={String.raw`|\rho|\,e^{-qh}`}/> reaches 1, the denominator almost vanishes, and the long way through the hole no longer matters. The large <Tex tex={String.raw`|\rho|`}/> has the shape of a peak, so it reaches this value twice, once on each side. These are the two wavelengths. If the film is too thick, the peak is not high enough and never reaches it.</p>
+<p>Without absorption, all of the light passes at both peaks. The program confirms this: with silver that does not absorb, it finds more than 99% at both.</p>
+</div></details>
+<h3>Three things to try</h3>
+<p><strong>Change the distance of the holes.</strong> The wavelength follows. With 700 nm the peaks are at 747 and 782 nm, with 800 nm at 834 and 852 nm.</p>
+<p><strong>Make the film thicker.</strong> The fourth example is a film of 500 nm with one peak. Thinner films show how the peaks move apart.</p>
+<p><strong>Put glass under the film.</strong> The two sides then no longer have the same surface wave. Between 780 and 870 nm at most 6% passes straight through.</p>
+</section>
+
+<section class="optics-method ui-flow"><h2 id="tiny-holes-model">Calculation and evidence</h2>
+<p>The paper compares its own calculation with a measurement. All its values here are read from figures.</p>
+<table><thead><tr><th>Holes</th><th>First peak</th><th>Second peak</th></tr></thead><tbody><tr><td>Square, 280 nm, paper</td><td>781.5 nm, 36%</td><td>788 nm, 52%</td></tr><tr><td>Square, 280 nm, here</td><td>790 nm, 83%</td><td>816 nm, 87%</td></tr><tr><td>Square, 240 nm, here</td><td>782 nm, 69%</td><td>792 nm, 77%</td></tr><tr><td>Round, 280 nm, measured</td><td colspan="2">one broad peak, 800 nm, 13.5%</td></tr></tbody></table>
+<p><strong>Why the peaks lie elsewhere.</strong> The paper does not calculate the field inside the silver. It uses a simplified rule for the surface. Here the field in the silver is part of the calculation. It reaches about 23 nm deep, so for the light each hole is wider than it is. This is probably the main reason: holes of 240 nm, 20 nm narrower on each side, give almost the positions that the paper finds for 280 nm.</p>
+<p><strong>Why the peaks are higher.</strong> The paper takes its silver from an older table, by Palik. The table used here, by Johnson and Christy, absorbs less. With an absorption about four times as strong the peaks fall to 48 and 56%. That test used rounded values and not the original table.</p>
+<p><strong>Why the measured peak is low and broad.</strong> The calculated pattern is perfect and never ends. The paper points to holes that differ in size. As the table shows, a slightly different hole has its peaks at another wavelength, so their mixture is broad. The measured film also had a core of nickel, 220 nm thick, under 50 nm of silver on each side.</p>
+<p><strong>Farther from the peaks</strong> the calculation repeats the shape of the printed curve: a spike of 5% at 535 nm, nothing at 550 to 560 nm, and a low hill of 7% at 620 nm. The paper has 4 to 5% at 529 nm and 6 to 7% at 590 nm.</p>
+<p><strong>How sure the numbers are.</strong> Grid modes and adaptive Fourier modes put the peaks at the same wavelengths within 2 nm, and at the two peaks of the main film they agree within 1 percentage point. The other methods should not be trusted here. The plain Fourier methods still jump by tens of percent when harmonics are added. Finite elements need such a fine mesh in the silver that their solver stops before it is finished.</p>
+</section>
+</Lab>

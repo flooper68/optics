@@ -16,7 +16,7 @@ open(f'{OUT}/data.js', 'w').write('window.DATA=' + json.dumps(d) + ';\nwindow.DA
 # The lectures about papers
 ball = L('p-ball'); ball = {'curve': ball['curve'], **{k: [ball[k][0], None, ball[k][2]] for k in ('ring', 'wire', 'two')}, 'h': L('p-ball-h')}
 film = {'lines': rows('data-p-film-normal-*.json'), 'air': rows('data-p-track-air-*.json'), 'wide': rows('data-p-track-wide-*.json'), 'trap': max((x for x in L('p-film-trap') if x), key=lambda x: x['max']), 'wide10': L('p-film-wide10')}
-write('pdata.js', 'Object.assign(window.DATA,', {'omni': L('p-omni'), 'barsox': L('p-bars'), 'film': film, 'ball': ball, 'fins': L('p-fins')}, ');')
+write('pdata.js', 'Object.assign(window.DATA,', {'omni': L('p-omni'), 'barsox': L('p-bars'), 'film': film, 'ball': ball, 'fins': L('p-fins'), 'holes': L('p-holes')}, ');')
 
 # The lectures about the methods
 m = {k: L('m-' + k) for k in ['metal', 'rods', 'rods2', 'sweep', 'sweep2', 'fdtd', 'fdtd2', 'sine', 'round', 'even', 'beam', 'row']}

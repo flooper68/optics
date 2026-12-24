@@ -23,7 +23,6 @@ An experiment page opens with the paper and its authors (`src/components/Paper.a
 | Paper | First run | Missing |
 | --- | --- | --- |
 | Lin et al., Nature 394, 251 (1998): silicon woodpile | With bars of 1.2 × 1.6 µm every 4.8 µm, eight layers block light at 10–14 µm by 11 to 25 dB. Printed: 10–14.5 µm, about 12 dB per cell of four layers | The dimensions from the paper; these are from memory |
-| Martín-Moreno et al., PRL 86, 1114 (2001): light through tiny holes. Silver, 320 nm, period 750, holes 280 | 60 % passes at 815 nm although only 14 % is open | A convergence study, and numbers read from the figures |
 | Raman et al., Nature 515, 540 (2014): cooling under the sun. SiO₂/HfO₂ from the top: 230, 485, 688, 13, 73, 34, 54 nm on silver | 98 % of sunlight at 300–1200 nm reflected, with n = 1.9 to 2.0 assumed for HfO₂. Printed: 97 % of all sunlight | Measured HfO₂ data, sunlight beyond 1200 nm, and infrared data for the cooling side |
 
 ## Not reproduced
@@ -38,6 +37,15 @@ Kats et al. 2013 (germanium on gold; also needs germanium data), Weisbuch et al.
 
 Papers first, basics after them (`src/data/experiments.ts`): Mirrors, Trapped light, Devices, Methods, Basics. The addresses of the pages did not change.
 
-Still to come: Raman under Mirrors, Martín-Moreno under Trapped light, and Lin under Trapped light or in a group of its own.
+Still to come: Raman under Mirrors, and Lin under Trapped light or in a group of its own.
 
 The patent of the flat lens prints no table for the index of its titania and no wavelength for its 95 %. Values from figure 1F of the paper would make the comparison sharper.
+
+## Checking a calculation
+
+The holes in silver first had wrong numbers, although two resolutions of the finite elements agreed. Both had used the same mesh. So:
+
+- Check with a second method, not only with a finer setting of the first one.
+- Check that a finer setting changes the mesh or the number of waves at all.
+- Read the notes of the result. "The solver stopped with a remaining error" means that the number cannot be used.
+- Scan sharp peaks in steps of 1 nm. Steps of 4 nm miss their tops.
