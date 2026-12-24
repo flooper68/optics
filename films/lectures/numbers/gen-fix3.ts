@@ -1,0 +1,3 @@
+import { readFileSync } from 'node:fs'; import { go, T, save, pack, r5 } from './lib.ts';
+const D = JSON.parse(readFileSync('data-fix.json', 'utf8')), s = structuredClone(T.TEMPLATES.find((x: any) => x.id === 't-blazed')!.structure), sh = s.layers[0].shapes[0]; sh.width = sh.topWidth = 1500; sh.skew = 0;
+const o = go(s, 'li', {}, { nx: 120, nz: 220, above: 1200, below: 3200, component: 1 }); D.rect = { info: o.field ?? o.info, ...pack(o.values!), orders: o.orders.map((q: any) => ({ m: q.m, t: r5(q.t) })) }; console.log(Object.keys(o), JSON.stringify(D.rect.info).slice(0, 300), D.rect.orders); save('fix', D);

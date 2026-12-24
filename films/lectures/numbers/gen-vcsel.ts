@@ -1,0 +1,16 @@
+import { pub, dip, modes, save, span, pack, r5, flatten } from './lib.ts';
+const s = flatten(pub.vcsel(6000, 2)), h = dip.hostOf(s, 'well')!, K = (w: number) => 2 * Math.PI / w;
+type C = [number, number]; const mul = (a: C, b: C): C => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]], sub = (a: C, b: C): C => [a[0] - b[0], a[1] - b[1]], add = (a: C, b: C): C => [a[0] + b[0], a[1] + b[1]], div = (a: C, b: C): C => { const d = b[0] ** 2 + b[1] ** 2; return [(a[0] * b[0] + a[1] * b[1]) / d, (a[1] * b[0] - a[0] * b[1]) / d]; };
+const Y = (side: any, w: number): C => { let y: C = [side.outside, 0]; for (const [n, d] of [...side.layers].reverse()) { const c = Math.cos(n * K(w) * d), q = Math.sin(n * K(w) * d); const x: C = add([c * 1, 0], mul(y, [0, -q / n])), z = add(mul(y, [c, 0]), [0, -n * q]); y = div(z, x); } return y; };
+const refl = (y: C, n: number) => div(sub([n, 0], y), add([n, 0], y));
+// Field from the well outwards: E continuous, the slope from the admittance of that side.
+const walk = (side: any, w: number) => { let e: C = [1, 0], b = Y(side, w); const out: [number, number, number][] = [[0, 1, 0]]; let z = 0; for (const [n, d] of side.layers) { const m = Math.max(2, Math.round(d / 4)); for (let i = 1; i <= m; i++) { const q = n * K(w) * d * i / m, c = Math.cos(q), t = Math.sin(q); const x = add(mul(e, [c, 0]), mul(b, [0, t / n])); out.push([r5(z + d * i / m), r5(x[0]), r5(x[1])]); } const q = n * K(w) * d, c = Math.cos(q), t = Math.sin(q), x = add(mul(e, [c, 0]), mul(b, [0, t / n])), y = add(mul(b, [c, 0]), mul(e, [0, n * t])); e = x; b = y; z += d; } return out; };
+const flat = modes(s, { from: 978, to: 983, count: 1, gain: 'well' }).modes[0], w0 = flat.wavelength;
+const round = span(900, 1060, 641).map(w => { const a = refl(Y(h.above, w), h.index), b = refl(Y(h.below, w), h.index); return [w, ...a, ...b].map(r5); });
+const pair = [[3.53, 69.49], [3.08, 79.63]], mirror = Array.from({ length: 41 }, (_, N) => { const list = [...Array.from({ length: N }, () => [pair[1], pair[0]]).flat()]; const top = refl(Y({ layers: list, outside: 1 }, 981), 3.53), low = refl(Y({ layers: list, outside: 3.53 }, 981), 3.53); return [N, r5(top[0] ** 2 + top[1] ** 2), r5(low[0] ** 2 + low[1] ** 2)]; });
+const near = span(w0 - 0.15, w0 + 0.15, 121).map(w => { const a = refl(Y(h.above, w), h.index), b = refl(Y(h.below, w), h.index); return [w, ...mul(a, b)].map(Number); });
+const big = modes(pub.vcsel(6000, 2), { from: 979, to: 982, count: 1, gain: 'well', degree: 10, field: [110, 900] }), f = big.field;
+const sizes = [2000, 2500, 3000, 4000, 5000, 6000, 8000].map(d => { const m = modes(pub.vcsel(d, 2), { from: d < 4000 ? 970 : 978, to: 983, count: 1, gain: 'well', degree: 7 }).modes[0]; return [d / 1000, m.wavelength, m.q, m.threshold.index, m.threshold.gain]; });
+const top = Math.abs(Y(h.above, w0)[0]);
+console.log(flat, big.modes[0], big.unknowns, sizes, mirror[24], mirror[30], near[60]);
+save('vcsel', { flat, big: big.modes[0], layers: s.layers.map((l: any) => [l.material, l.thickness]), up: walk(h.above, w0), down: walk(h.below, w0), round, near, mirror, sizes, field: { nr: f.nr, nz: f.nz, radius: f.radius, height: f.height, ...pack(f.values) } });

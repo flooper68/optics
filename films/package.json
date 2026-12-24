@@ -1,0 +1,9 @@
+{
+  "name": "optics-films",
+  "private": true,
+  "type": "module",
+  "description": "Sources of the films on the site",
+  "dependencies": {
+    "playwright-core": "^1.66.1"
+  }
+}

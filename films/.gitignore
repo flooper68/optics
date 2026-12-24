@@ -1,0 +1,13 @@
+# Everything that the scripts make again
+out/
+tmp/
+film.wav
+raw.f32
+tutorials/takes/*/*.jpg
+tutorials/takes/*/failed-*.png
+lectures/numbers/data-*.json
+lectures/numbers/cone.json
+lectures/pictures/thumb.js
+lectures/pictures/thumbs/
+# Private: links and ids of the voice service
+recordings.json

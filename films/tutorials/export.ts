@@ -1,0 +1,14 @@
+// bun export.ts [ids…] → captions, poster and web film of each lecture in the site; lectures.json for the experiment pages
+import { execFileSync } from 'node:child_process'; import { existsSync, mkdirSync, writeFileSync, statSync } from 'node:fs'; import { plan } from './plan.ts'; import sharp from 'sharp'; import { SITE } from '../tools.mjs'; process.chdir(import.meta.dir); mkdirSync('tmp', { recursive: true });
+const POSTER: Record<string, number> = JSON.parse(existsSync('posters.json') ? await Bun.file('posters.json').text() : '{}');
+const vt = (t: number) => `${String(Math.floor(t / 60)).padStart(2, '0')}:${(t % 60).toFixed(3).padStart(6, '0')}`, r2 = (v: number) => Math.round(v * 100) / 100;
+/** Captions of one or two lines. A sentence longer than that is cut after a comma, or between two words near the middle. */
+const captions = (p: any) => { const out: string[] = []; for (const b of p.chapters.flatMap((c: any) => c.beats)) { const S: any[][] = [[]]; for (const w of b.words) { S.at(-1)!.push(w); if (/[.?!]$/.test(w.text)) S.push([]); }
+    const cut = (l: any[]): any[][] => { const n = l.map(w => w.text).join(' ').length; if (n <= 84) return [l]; let best = 1, score = 1e9, at = 0; l.forEach((w, i) => { at += w.text.length + 1; if (i < l.length - 1) { const s = Math.abs(at - n / 2) - (/[,:]$/.test(w.text) ? 22 : 0); if (s < score) { score = s; best = i + 1; } } }); return [...cut(l.slice(0, best)), ...cut(l.slice(best))]; };
+    const parts = S.filter(l => l.length).flatMap(cut); parts.forEach((l, i) => { const from = b.start + l[0].start, to = i < parts.length - 1 ? b.start + parts[i + 1][0].start - 0.02 : b.start + b.length + 0.25; out.push(`${vt(from)} --> ${vt(to)}\n${l.map(w => w.text).join(' ')}`); }); } return `WEBVTT\n\n${out.join('\n\n')}\n`; };
+import { ORDER } from './scripts.ts'; const only = process.argv.slice(2), ids = only.length ? only : ORDER, OUT = `${SITE}/public/docs`;
+await Promise.all(Array.from({ length: 2 }, async (_, k) => { for (const [i, id] of ids.entries()) { if (i % 2 !== k) continue; const p = plan(id), base = `${OUT}/${id === 'demo' ? 'demo' : `tutorials/${id}`}`; writeFileSync(`${base}.vtt`, captions(p)); if (process.env.TEXT) continue;
+  const run = async (...a: string[]) => { const q = Bun.spawn(['ffmpeg', '-loglevel', 'error', '-y', ...a], { stderr: 'inherit' }); if (await q.exited) throw new Error(id); };
+  await run('-ss', String(POSTER[id] ?? p.chapters[1].beats[0].start + 3), '-i', `out/${id}.mp4`, '-frames:v', '1', '-vf', 'scale=1280:-2', `tmp/x-${id}.png`);
+  await sharp(`tmp/x-${id}.png`).webp({ quality: 82 }).toFile(`${base}.webp`);
+  await run('-i', `out/${id}.mp4`, '-vf', 'scale=1600:900', '-c:v', 'libx264', '-preset', 'slow', '-crf', '24', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '96k', '-movflags', '+faststart', `${base}.mp4`); console.log(id, (statSync(`${base}.mp4`).size / 1e6).toFixed(1), 'MB'); } }));

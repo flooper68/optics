@@ -1,0 +1,84 @@
+import type { Lecture } from './scripts.ts';
+/** Four lectures on papers. */
+export const PAPERS: Lecture[] = [
+{ id: 'omnidirectional-mirror', title: 'A mirror for every angle', question: 'Nine thin layers, no metal', chapters: [
+  { title: 'The problem', beats: [
+    ['The mirror in your bathroom works at every angle. There is metal behind the glass, and metal always swallows a little of the light.', 'Mirror with rays from several angles; a little light is lost in the metal.'],
+    ['Layers of clear material can reflect light without any metal. But tilt such a mirror, and light usually slips through.', 'Solved: 40 layers of weak contrast, reflection against angle collapses.'],
+    ['In 1998, Yoel Fink and six colleagues built one that works at every angle, for infrared light. It has only nine layers. How?', 'The nine layers build up; rays from all sides come back.'] ] },
+  { title: 'Echoes in step', beats: [
+    ['Start with a single boundary, between tellurium and plastic. It sends back 23 percent of the light.', 'One boundary with an incoming and a reflected ray.'],
+    ['Now add more boundaries. If the layers have the right thickness, all the echoes come back in step, and they add up. One layer reflects 74 percent. Three reflect 96. And nine reflect 99.99.', 'Layers are added; echoes line up; counter.'],
+    ['This works for a whole range of wavelengths. Light in this range fades inside the stack and cannot pass. The range is called the gap.', 'Solved spectrum with the gap shaded; field fading with depth.'] ] },
+  { title: 'Two dangers', beats: [
+    ['Now tilt the light. The gap moves to shorter wavelengths. If it moves too far, there is no wavelength left that is reflected at every angle.', 'Solved gap against angle for weak contrast: no common band.'],
+    ['The second danger is worse. Light swings sideways as it travels, and it can do that in two directions. For one of them, there is an angle at which a boundary reflects nothing at all. It is called the Brewster angle. There, even a thousand layers would not help.', 'Reflection of one boundary against the angle in the plastic falls to zero at 71°.'] ] },
+  { title: 'The way out', beats: [
+    ['But look what happens when light enters from air. It bends. Even light that only skims the surface ends up at no more than 39 degrees in the plastic.', 'Fan of rays in air is squeezed into a cone of 39°.'],
+    ['The Brewster angle is at 71 degrees. Light from outside can never get there.', 'The Brewster direction lies outside the cone.'],
+    ['The gap still moves. But tellurium and plastic are so different that the gap is very wide. One part of it is shared by all angles, from about 10 to 15 micrometres.', 'Solved gap against angle for both polarizations; the common band stays free.'] ] },
+  { title: 'Is it right?', beats: [
+    ['Here is the solved reflection, straight on, at 45, and at 80 degrees. Between about 10 and 13 micrometres, every curve stays above 99 percent. Nine layers are not endless, so near 15 micrometres a little light gets through.', 'Five solved curves; common band is marked.'],
+    ['The paper gives the width of the shared band as 5.6 micrometres, from a simplified formula. The same formula gives us 5.7. The exact width is 5.2.', 'Three bars on one scale.'],
+    ['The real mirror also absorbed a little light in the plastic. Our calculation leaves that out, and so did theirs.', 'Two notches near 13 and 14 µm drawn as a sketch.'],
+    ['So two things make this mirror work. The gap is so wide that a part of it stays at every angle. And the weak spot lies where light from outside can never get.', 'Cone and Brewster direction, final picture.'] ] } ] },
+{ id: 'broadband-grating', title: 'A mirror thinner than its light', question: 'One row of silicon bars on oxide', chapters: [
+  { title: 'The question', beats: [
+    ['This mirror is a single row of silicon bars, less than half a micrometre high. The light that hits it has a wavelength more than three times as long. And yet almost nothing gets through.', 'Solved field in motion above and below the bars.'],
+    ['Between the bars there is nothing but air. So why does the light not simply pass?', 'Zoom towards the slits; question mark.'] ] },
+  { title: 'Straight on', beats: [
+    ['Inside the bars, the light splits into two waves. One runs mostly in the silicon, and it is slow. The other runs mostly in the air, and it is fast.', 'Shapes of the two waves; they run down side by side.'],
+    ['When they arrive at the bottom, the slow wave is more than half a wave behind. Together with the light that bounces up and down inside the bars, they cancel straight below. This way out is closed.', 'Two waves arrive out of step; sum below is flat.'] ] },
+  { title: 'Sideways', beats: [
+    ['But there is a second way out. A row of bars can also send light sideways. For that, the waves from neighbouring bars must line up. They only do that if the wavelength is shorter than the spacing.', 'Wavelets from bars; line up only for the short wave.'],
+    ['In air and in oxide, this light is too long. But silicon squeezes the wavelength to less than a third. There it fits.', 'Three rulers: 1550, 1054, 445 nm against 700 nm spacing.'],
+    ['So if the bars stand directly on silicon, 74 percent of the light escapes sideways into the chip. Only 14 percent comes back.', 'Solved field without oxide, with power bars.'] ] },
+  { title: 'The layer below', beats: [
+    ['Now we slide a layer of oxide in between. There, the sideways waves cannot travel. They fade. After every 150 nanometres, only about a third is left.', 'Oxide grows; sideways waves fade.'],
+    ['If the oxide is thin, most of the light still jumps across. With 100 nanometres, 32 percent is reflected. With 300, it is 95. With 500, more than 99.', 'Solved reflection against oxide thickness.'] ] },
+  { title: 'Is it right?', beats: [
+    ['The mirror works for a wide band of wavelengths. With 500 nanometres of oxide, it reflects more than 99 percent from 1.38 to 1.71 micrometres. With thicker oxide, the band is even wider.', 'Two solved spectra with their bands.'],
+    ['The inventors printed their numbers in a patent. For the first mirror, 1.4 to 1.7. For the second, 1.33 to 1.80. Ours agree. But the thickness of the thicker oxide is not printed. We chose the value that fits best. A little more or less changes almost nothing.', 'Bands on one scale; the chosen value is marked.'],
+    ['One limit remains. All this is for light that arrives straight on, and swings across the bars. If it swings along the bars, only 29 percent comes back.', 'Two views from above, with the direction of the swing.'],
+    ['So there are two ways out, and both are closed. The bars stop the light that goes straight on. The oxide stops the light that goes sideways.', 'Both ways are closed one after the other.'] ] } ] },
+{ id: 'trapped-light', title: 'Light that cannot leave', question: 'A trap without walls', chapters: [
+  { title: 'A line that vanishes', beats: [
+    ['Here is a very thin film inside glass, full of tiny holes. Light can run along inside it. But the holes let it leak out, a little at every step.', 'Film with holes; wave runs along and leaks.'],
+    ['The leak leaves a mark. At one exact colour, the reflection of the film has a sharp line. Now we tilt the light. The line moves, it gets thinner and thinner, and then it is gone.', 'Solved line at growing angles, window follows the line.'] ] },
+  { title: 'What the line tells us', beats: [
+    ['A thin line means a small leak. At 10 degrees, the light in the film swings about 770 times before most of it is lost.', 'Line at 10° next to a fading swing.'],
+    ['At 35 degrees, it swings more than 150 thousand times.', 'Solved Q against angle, logarithmic; point climbs.'],
+    ['And near 37 degrees, we find no limit. The light is still in the film, but it cannot get out. And no light from outside can get in.', 'Curve shoots up at 37°; both arrows are blocked.'] ] },
+  { title: 'Why nothing leaves', beats: [
+    ['There is no mirror around the film. So what holds the light? Every part of the film sends out a small wave. Outside, all of them add up to one.', 'Small waves from the film add up to one wave.'],
+    ['In general, such a sum has a size and a delay. But this film looks the same upside down, and also after half a turn. That fixes the delay. What is left is an ordinary number, positive or negative.', 'Film is flipped; number line with a moving point.'],
+    ['Say it is positive at 10 degrees. When we tilt the light, the small waves shift against each other. At 50 degrees, the sum is negative. So somewhere in between, it must be zero. There, the small waves cancel each other, and nothing leaves.', 'Solved amplitude of the leak crosses zero at 37°.'] ] },
+  { title: 'A robust trap', beats: [
+    ['That is why this trap is hard to destroy. Make the holes a little larger, and the trap does not disappear. It only moves, from 37 to 36 degrees.', 'Line shifts, still crosses zero.'],
+    ['But take away the glass on one side. Now top and bottom are different, and there are two sums. They do not reach zero at the same angle, so a little light always leaks.', 'Solved Q of the film with air above: a hill of finite height.'] ] },
+  { title: 'Is it right?', beats: [
+    ['Chia Wei Hsu and colleagues built this film, and published it in 2013. In their measurement, the line vanishes near 35 degrees. We find 37. Holes that are ten nanometres wider would explain about half of that.', 'Both angles on one scale.'],
+    ['In a real film, absorption takes some light away, and rough walls scatter a little of it out. But the main way out is closed.', 'Film with small losses inside, none outside.'],
+    ['So light can be trapped without any walls. It is enough if everything that tries to leave cancels out.', 'Final picture: solved field in the film, dark outside.'] ] } ] },
+{ id: 'magnetic-sphere', title: 'A magnet without iron', question: 'Light and a tiny ball of silicon', chapters: [
+  { title: 'The question', beats: [
+    ['Light is an electric field and a magnetic field that swing together. But almost every material only feels the electric one.', 'Light wave with both fields.'],
+    ['This ball of silicon is less than half a micrometre across, and nothing in it is magnetic. But at one wavelength, it answers like a tiny magnet. How can that be?', 'Ball with scale; light arrives; magnet symbol.'] ] },
+  { title: 'A ring of current', beats: [
+    ['Silicon shortens the wave. This is infrared light, with a wavelength of 1663 nanometres. Inside, it shrinks to 480. That is just about the size of the ball.', 'Wave enters the ball and shrinks to 480 nm.'],
+    ['So each half of the ball holds half a wave. When the electric field points up in the left half, it points down in the right half. Follow it around, and it runs in a circle.', 'Solved electric field as arrows, in motion.'],
+    ['The charges in the silicon follow this field. That is a current in a ring. And a ring of current is a magnet.', 'Ring with moving charges; magnetic field through the middle.'],
+    ['Here is the magnetic field from the calculation. In the middle of the ball, it is more than 17 times as strong as in the light that comes in.', 'Solved magnetic field, with the value in the middle.'] ] },
+  { title: 'Three peaks', beats: [
+    ['How strong is the answer? We count the light that the ball throws to all sides. At its best, that is almost ten times as much as falls on the ball itself.', 'Ball, its shadow, and the larger area of light it deflects.'],
+    ['Here is the result for every wavelength. There are three peaks. The one on the right is our ring.', 'Solved curve is drawn; magnetic peak lights up.'],
+    ['At the one in the middle, the charges just swing up and down, like in an antenna. And at the narrow one, there are two rings that turn in opposite directions.', 'Pictograms for the electric peak and the narrow peak.'] ] },
+  { title: 'As strong as possible', beats: [
+    ['A single tiny magnet or antenna cannot scatter as much light as it likes. There is a limit. It depends only on the wavelength, not on the size.', 'Limit curve over the solved magnetic part.'],
+    ['The magnetic peak of our ball reaches this limit almost exactly.', 'The part touches the limit; numbers 24.95 and 24.96.'],
+    ['Now make the same ball from glass. Glass shortens the wave much less, so no ring fits in. It scatters 75 times less light.', 'Glass ball; solved curves on one scale.'] ] },
+  { title: 'Is it right?', beats: [
+    ['Nine researchers calculated this curve in 2011. We read three peaks from their figure, at 1663, 1274, and 1153 nanometres. Ours are at 1663, 1274, and 1152.', 'Peaks as pairs on one scale.'],
+    ['The real silicon ball would sit on something, and its index would change a little with the wavelength. We left both out.', 'Ball on a surface, sketch.'],
+    ['But the idea stays the same. It takes no iron to make a magnet for light. It only takes a wave that is short enough to run in a circle.', 'Final picture: ring in the ball.'] ] } ] },
+];

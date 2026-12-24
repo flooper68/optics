@@ -1,0 +1,12 @@
+import { go, T, save, span, pack, r5, modes, M } from './lib.ts';
+const t = (id: string) => T.TEMPLATES.find((x: any) => x.id === id)!; const s = (id: string) => structuredClone(t(id).structure);
+const sweep = (st: any, m: string, a: number, b: number, n: number, f: (o: any) => any, c = {}) => span(a, b, n).map(w => [r5(w), ...[f(go({ ...st, wavelength: w }, m, c))].flat().map(r5)]);
+const time = (k: string, f: () => any) => { const q = performance.now(), v = f(); console.log(k, Math.round(performance.now() - q), 'ms'); return v; };
+const out: any = {}; for (const x of T.TEMPLATES) console.log(x.id, x.structure.kind, x.structure.period, x.structure.wavelength, x.structure.theta, x.structure.polarization, 'h', M.toScene(x.structure).layers.reduce((a: number, l: any) => a + l.thickness, 0), JSON.stringify(x.opening).slice(0, 160));
+out.bragg = time('bragg', () => sweep(s('t-bragg'), 'li', 420, 800, 153, o => o.reflected, { harmonics: 0 })); out.filter = time('filter', () => sweep(s('t-filter'), 'li', 560, 640, 321, o => o.transmitted, { harmonics: 0 })); out.coating = time('coating', () => sweep(s('t-coating'), 'li', 400, 750, 71, o => o.reflected, { harmonics: 0 }));
+out.blazed = time('blazed', () => sweep(s('t-blazed'), 'li', 450, 900, 46, o => [-2, -1, 0, 1, 2].map(m => o.orders.filter((q: any) => q.m === m).reduce((a: number, q: any) => a + q.t, 0))));
+out.polarizer = time('polarizer', () => ['TE', 'TM'].map(p => sweep({ ...s('t-polarizer'), polarization: p }, 'li', 400, 800, 41, o => o.transmitted)));
+out.guided = time('guided', () => sweep(s('t-guided'), 'li', 600, 670, 281, o => o.reflected));
+out.moth = time('moth', () => sweep(s('t-moth'), 'normal', 400, 800, 21, o => o.reflected, { harmonics: 3 }));
+const pic = (id: string, m: string, component: number, above: number, below: number, nx = 90, nz = 160, c = {}, ch = {}) => { const st = { ...s(id), ...ch }, o = go(st, m, c, { nx, nz, above, below, component }); return { info: o.field, period: st.period, theta: st.theta, wavelength: st.wavelength, orders: o.orders, R: o.reflected, T: o.transmitted, ...pack(o.values!) }; };
+out.pics = time('pics', () => ({ blazed: pic('t-blazed', 'li', 1, 1200, 3200, 120, 220), blazedTall: 0 })); save('tpl', out);

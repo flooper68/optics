@@ -19,6 +19,7 @@ description: Where the pages, solvers, sources and tests are, and how to add a s
 | `scripts/landing/` | Records the landing page's videos and still pictures into `public/landing/`. |
 | `src/content/docs/` | These pages. `src/config/docs.ts` sets their order. |
 | `public/docs/` | Pictures and method films for these pages. |
+| `films/` | The sources of all films: drawing code, scripts, voice and recorded pictures. Its README shows how to draw a film again. |
 | `scripts/` | Reference generators and the reference and link checks. |
 | `docs/` | Notes for people who change the code. |
 

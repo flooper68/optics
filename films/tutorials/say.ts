@@ -1,0 +1,5 @@
+/** Texts for the recordings: parts of up to 9 beats, with a pause between beats, and numbers written the way they are spoken. */
+import { LECTURES } from './scripts.ts'; import { writeFileSync } from 'node:fs';
+const spoken: [RegExp, string][] = [[/99\.99 percent/g, 'ninety-nine point nine nine percent'], [/980\.6/g, 'nine hundred eighty point six'], [/\bLi\b/g, 'Lee'], [/\bFDFD\b/g, 'F D F D'], [/\bTM\b/g, 'T M'], [/\bTE\b/g, 'T E'], [/\bCSV\b/g, 'C S V'], [/\b3D\b/g, 'three D'], [/\b1972\b/g, 'nineteen seventy-two']];
+const out: any = {}; for (const l of LECTURES) { const b = l.chapters.flatMap(c => c.beats).map(v => spoken.reduce((s, [a, z]) => s.replace(a, z), v[0])), n = Math.ceil(b.length / 7), size = Math.ceil(b.length / n); for (let i = 0; i < n; i++) out[`${l.id}-${i}`] = { from: i * size, text: b.slice(i * size, (i + 1) * size).join(' <break time="1.6s" /> ') }; }
+writeFileSync('say.json', JSON.stringify(out, null, 1)); let total = 0; for (const [k, v] of Object.entries(out) as any) { total += v.text.length; console.log(`== ${k} (${v.text.length})\n${v.text}`); } console.log(total);

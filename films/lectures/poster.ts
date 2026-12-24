@@ -1,0 +1,4 @@
+// bun poster.ts ids… : only the poster pictures, at the times in posters.json
+import { execFileSync } from 'node:child_process'; import sharp from 'sharp'; import { mkdirSync, readFileSync } from 'node:fs'; import { SITE } from '../tools.mjs'; process.chdir(import.meta.dir); mkdirSync('tmp', { recursive: true });
+const src = readFileSync('export.ts', 'utf8'), DOCS = eval(`(${src.match(/DOCS[^=]*= (\{[^}]*\})/)![1]})`), T = JSON.parse(readFileSync('posters.json', 'utf8')), S = `${SITE}/public`;
+for (const id of process.argv.slice(2)) { execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-ss', String(T[id]), '-i', `out/${id}.mp4`, '-frames:v', '1', '-vf', 'scale=1280:-2', `tmp/x-${id}.png`]); await sharp(`tmp/x-${id}.png`).webp({ quality: 82 }).toFile(DOCS[id] ? `${S}/docs/methods/${DOCS[id]}.webp` : `${S}/lectures/${id}.webp`); }

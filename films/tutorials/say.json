@@ -1,0 +1,86 @@
+{
+ "first-result-0": {
+  "from": 0,
+  "text": "A glass surface reflects about four percent of the light. Can a thin coating stop that? Let us ask the workbench. <break time=\"1.6s\" /> Open the File menu, and choose New structure. Here are twenty templates. Take the anti-reflection coating, and press Open. <break time=\"1.6s\" /> You see the structure from the side. The arrow is the light. It comes from above, passes three thin layers, and goes into the glass. <break time=\"1.6s\" /> Blue and orange are not the colour of the light. They are the valleys and hills of its wave, at one moment. The app calculated this when the structure opened. <break time=\"1.6s\" /> The numbers are below, in the table. Each row is another method; read the first one. Reflected: almost zero. Transmitted: one, so all of the light. The coating works."
+ },
+ "first-result-1": {
+  "from": 5,
+  "text": "But that was one colour, green light of 550 nanometres. The curve on the left shows the reflection for all colours from violet to red. <break time=\"1.6s\" /> Drag the blue marker along the curve, to 420 nanometres. That is violet light, and the whole window is calculated for it. Now about one percent comes back. <break time=\"1.6s\" /> You can also type. Set the wavelength back to 550, and the angle to forty-five degrees. Now the table says that more than one percent comes back. <break time=\"1.6s\" /> That is how you work here. Open a structure, change one thing, read the answer. Next, you draw a structure of your own."
+ },
+ "draw-0": {
+  "from": 0,
+  "text": "A template is quick. But what if your structure is not in the list? Then you draw it. Our goal is a row of ridges on glass. <break time=\"1.6s\" /> In the File menu, choose New structure. Under Empty, take Grating. <break time=\"1.6s\" /> You get one glass block on a glass plate. The dashed lines mark one period. The block repeats to the left and to the right without end. <break time=\"1.6s\" /> Drag the small square on the side, and the block gets narrower. The light is calculated again while you drag. <break time=\"1.6s\" /> For an exact size, type it on the right. Width at the bottom: three hundred nanometres. Width at the top: two hundred. Now the walls lean."
+ },
+ "draw-1": {
+  "from": 5,
+  "text": "The block is still glass. Choose titanium dioxide from the library on the left, and press Use for Block 1. <break time=\"1.6s\" /> Back in Design, the wave inside the ridge is shorter now. Titanium dioxide slows light down much more than glass. <break time=\"1.6s\" /> You can also draw by hand. Take the ellipse tool, and pull out a second shape. <break time=\"1.6s\" /> Not what you wanted? Press Command Z, or Control Z on Windows. The shape is gone. <break time=\"1.6s\" /> Are you happy with it? Save file, in the File menu, writes the structure, its materials and the methods into one small file. Next: where do the materials come from?"
+ },
+ "materials-0": {
+  "from": 0,
+  "text": "For light, a material is just two numbers. The first is n. In glass, n is about one and a half, so light runs one and a half times slower than in air. <break time=\"1.6s\" /> The second is k. It says how fast the light fades inside the material. In clear glass, it is zero. In gold, it is about three, and the light is gone within a few dozen nanometres. <break time=\"1.6s\" /> Open the Materials tab at the top, and click gold. These curves were measured, and published in nineteen seventy-two. The link leads to the source. <break time=\"1.6s\" /> Both numbers change with the colour. Look at n, the blue line. Between 600 and 450 nanometres it climbs, and gold reflects less than half of the blue light. That is why gold looks yellow."
+ },
+ "materials-1": {
+  "from": 4,
+  "text": "Compare it with silver. Its n stays low down to 350 nanometres. Silver reflects every colour, so it looks white. <break time=\"1.6s\" /> Press Use for Ellipse 1. That is the rod in this example, and now it is made of gold. Go back to Design, and every method has calculated the new answer. <break time=\"1.6s\" /> Is your material missing? Press plus, next to Materials. You can give two fixed numbers, a formula, or a table. In the table, write one row for each wavelength, with n and k. Then press Apply table. <break time=\"1.6s\" /> A good answer needs good numbers. So always check that your wavelength lies inside the measured range. Next: four methods, and which one is right?"
+ },
+ "compare-0": {
+  "from": 0,
+  "text": "Four methods calculate this row of glass rods, each in its own way. That is a check: if one of them is wrong, the others show it. With plus, you can add more. <break time=\"1.6s\" /> Look at the Agreement table. One method is the reference. For the others, Distance is the largest difference from it, in any number. <break time=\"1.6s\" /> Three of them agree to about two thousandths. But the last one, F D F D, is seventy-one thousandths away. That is thirty times more. <break time=\"1.6s\" /> Press B next to F D F D. Now the right side of the view shows F D F D, and the left side shows the reference. Drag the line. By eye, you see almost no step."
+ },
+ "compare-1": {
+  "from": 4,
+  "text": "Choose Difference, and only the disagreement is left. It fills the rods and the gaps between them, so this is not a small slip at one edge. <break time=\"1.6s\" /> Why? F D F D cuts space into small squares. Click its name, and you see how small: 24 squares for each wavelength. <break time=\"1.6s\" /> Type 60 instead. The calculation takes longer, but the distance is now five times smaller. <break time=\"1.6s\" /> So the method was not wrong. Its squares were too big. The Compare tab shows all four side by side. When methods that work differently agree, trust begins. Next, we test that trust."
+ },
+ "trust-0": {
+  "from": 0,
+  "text": "A computer always gives you a number, even when it is wrong. So before you use one, give it two tests. <break time=\"1.6s\" /> Test one: calculate more finely, and see if the answer still moves. Open Convergence, and press Refine every method. <break time=\"1.6s\" /> Each line is one method. To the right, the calculation gets finer. Further down, the error gets smaller. <break time=\"1.6s\" /> A line that falls is a good sign. But look at Lee, the blue line. It goes flat. Lee cuts the curved rod into 24 flat slices, and this test does not make them thinner. So a small error stays. <break time=\"1.6s\" /> But finer is not always right. The model itself can be wrong. So test two uses results from other people."
+ },
+ "trust-1": {
+  "from": 5,
+  "text": "Open Published, and press Recalculate all. The app now solves problems that were printed in books and papers. <break time=\"1.6s\" /> On the left is the printed number, then ours, then the difference. For these glass rods, our numbers agree with every printed digit. <break time=\"1.6s\" /> And where something does not fit, the note says so. For the silver triangles, one number in the book seems to be a misprint, and one of our values does not match. <break time=\"1.6s\" /> With the last film, you now have three tests. Refine it. Compare methods that work differently. Check a known case. Then use the number. Next, we search for a mirror that works for one colour only."
+ },
+ "sweeps-0": {
+  "from": 0,
+  "text": "This thin grating lets light through. But at one colour, it turns into a mirror. How do you find that colour? <break time=\"1.6s\" /> With a sweep. The app repeats the calculation for every nanometre from 600 to 670, and draws the reflection as a curve. There is the peak. <break time=\"1.6s\" /> Drag the blue marker to 620, beside the peak. The light passes. Now drag it back to the peak. The light is caught in the thin layer, and gets much stronger. <break time=\"1.6s\" /> The peak is only about five nanometres wide. A coarse sweep can step right over it. So press the plus beside the curve. <break time=\"1.6s\" /> The range is now five times narrower, with two hundred points. The top is smooth, and you can read the answer: 637 nanometres."
+ },
+ "sweeps-1": {
+  "from": 5,
+  "text": "Look at the dotted line, too. F D F D puts the peak one and a half nanometres further to the right. You know the reason: its squares are too big. <break time=\"1.6s\" /> Now press T M, at the top. The electric field of the light swings across the ridges, not along them, and the mirror is gone. So always check this switch. Press T E to go back. <break time=\"1.6s\" /> A sweep can change more than the colour. Choose the period from the list. That is the distance from ridge to ridge. For this colour, 380 nanometres works best. <break time=\"1.6s\" /> Do you need the numbers? Export sweep as C S V, in the File menu, gives you a table for any spreadsheet. Next: mirrors made of flat layers."
+ },
+ "layers-0": {
+  "from": 0,
+  "text": "One glass surface reflects four percent. This stack has ten pairs of clear layers, and it reflects ninety-nine point nine nine percent. No metal at all. <break time=\"1.6s\" /> The Depth tab shows how. In front of the mirror, the light is strong. Inside, every pair sends some of it back, and after a few pairs almost nothing is left. <break time=\"1.6s\" /> The secret is the thickness. For this colour, each layer is a quarter of a wave thick, so all the small reflections add up. The button Quarter wave calculates it for you. <break time=\"1.6s\" /> Now set Repeats from ten to three. The mirror gets weaker. Three pairs reflect only 95 percent. <break time=\"1.6s\" /> Press Command Z, and the ten pairs are back. <break time=\"1.6s\" /> Open Bands. Here the app repeats the pair without end. The flat part on top is the range of colours that cannot pass. More pairs make a stronger mirror, but not a wider one. <break time=\"1.6s\" /> And Matrices shows the calculation itself: one small table of numbers for each surface and each layer. Multiplied together, they describe the whole mirror. Next, we leave flat layers and build in three D."
+ },
+ "build-3d-0": {
+  "from": 0,
+  "text": "Not everything repeats. Let us build one tiny disc of silicon, alone on a glass plate, and see where it throws the light. <break time=\"1.6s\" /> In the File menu, choose New structure, and then three D object. You get one glass block, seen from the side and from above. The dashed box is the space that is calculated. <break time=\"1.6s\" /> Now press three D. The app draws the whole space in one picture. Drag beside the block, and the picture turns. The blue cloud is the light around it. <break time=\"1.6s\" /> The block should become a disc. On the right, set Form to Cylinder. Then type the size. A diameter of 150 nanometres, and a height of 100. <break time=\"1.6s\" /> It is still glass. Click silicon in the library, and press Use for Cylinder 1."
+ },
+ "build-3d-1": {
+  "from": 5,
+  "text": "Go back to the Design tab. Then press plus a few times, to come closer. The light is now strongest at the disc itself. <break time=\"1.6s\" /> Switch on Scattered light. A surface appears around the disc. Where it bulges out, more light goes. <break time=\"1.6s\" /> Turn it, and you see: most of the light goes down, into the glass. <break time=\"1.6s\" /> The table says how strong the effect is. The disc scatters about as much light as falls on an area seven times its own size. <break time=\"1.6s\" /> The methods still differ by up to seven percent here. You know how to test that. Next, we look at the light itself."
+ },
+ "fields-0": {
+  "from": 0,
+  "text": "The table says that half of the light comes back. But why? For that, look at the light itself. <break time=\"1.6s\" /> Instant is the wave at one moment. Orange is a hill, blue is a valley. Press Moving wave, and the hills begin to run, as they do in real light. Only much slower. <break time=\"1.6s\" /> Magnitude shows only how strong the light is. There are bright spots inside the rods, and the brightest are between them. The light is caught there, and part of it leaves upwards again. <break time=\"1.6s\" /> Do you want a value? Take the probe, and point. Between the rods, it reads almost five. So the wave there is five times as high as in the light that comes in."
+ },
+ "fields-1": {
+  "from": 4,
+  "text": "So far, the wave was endlessly wide. Real light is a beam. Select the light on the right, and switch on Beam. Now you see the beam hit the rods and split. The table does not change. <break time=\"1.6s\" /> Press three D. The field becomes a cloud around the rods. The blue arrows are the directions in which light leaves. The Orders tab says how much goes into each. <break time=\"1.6s\" /> Choose Slices. They cut through the cloud, so you can look inside. Move this slider, and the slice moves through the light. <break time=\"1.6s\" /> And for a clean picture, press F. Everything else disappears. Press F again to come back. Last stop: a laser and a solar cell."
+ },
+ "devices-0": {
+  "from": 0,
+  "text": "Until now, we sent light onto a structure. A laser makes its own light. So the question changes: which light can live inside it? <break time=\"1.6s\" /> This one is thinner than a hair. Two mirrors, made of many layers, and between them one thin layer that makes the light. <break time=\"1.6s\" /> The Modes tab searches for light that stays. After about ten seconds, it finds three. The best one is at nine hundred eighty point six nanometres. That is infrared, so we cannot see it. <break time=\"1.6s\" /> Quality tells you how long the light stays. Threshold gain tells you how strongly the thin layer must amplify it before the laser starts. <break time=\"1.6s\" /> Pull the panel up, and you see that light. It is strongest in the middle, and fades away in both mirrors."
+ },
+ "devices-1": {
+  "from": 5,
+  "text": "Now a solar cell. In the File menu, choose New structure. Go down, almost to the end of the list. Take the nanowire solar cell, and press Open. <break time=\"1.6s\" /> Thin wires stand on glass like a brush. In the Sunlight tab, press Calculate. The app works through more than sixty colours, and weighs each one with the standard spectrum of the sun. <break time=\"1.6s\" /> The answer is a current: at best, almost 33 milliamperes for each square centimetre. The wires cover only about a fifth of the surface, but they catch more than nine tenths of the light in this range. <break time=\"1.6s\" /> Now you know the tools. Templates and drawing, materials, methods, sweeps, and whole devices. Open the workbench, change one thing, and see what the light does."
+ },
+ "demo-0": {
+  "from": 0,
+  "text": "Light does strange things in structures smaller than its own wave. A thin grating turns into a mirror for one colour. A tiny disc throws the light down into the glass. <break time=\"1.6s\" /> The optics workbench shows you this in your browser. There is nothing to install, and you need no account. It is for students, for teachers, and for anyone who is curious about light. <break time=\"1.6s\" /> Start with a simple block of glass. Give it another material, such as titanium dioxide. Then pull on it, and the light changes with it. <break time=\"1.6s\" /> Orange and blue are not the colour of the light. They are the hills and valleys of its wave. Let it run, and you see it move. <break time=\"1.6s\" /> Or open one of twenty templates, from simple mirrors to whole crystals. This one is a colour filter: small ridges on a thin film. At 620 nanometres, most of the light goes straight through. <break time=\"1.6s\" /> And at other colours? The curve shows how much comes back. Drag the marker onto the peak. Now the film catches the light, and the grating is a mirror."
+ },
+ "demo-1": {
+  "from": 6,
+  "text": "Do you want another colour? Move the ridges further apart, step by step. The app calculates everything again each time, and the peak moves to longer waves. <break time=\"1.6s\" /> Can you trust the result? The workbench has seventeen methods, and each does the mathematics in its own way. Add one, and compare. Where different methods agree, you have a good reason to trust the answer. And where one is off, the table shows it. <break time=\"1.6s\" /> The same works in three dimensions. These are four silicon discs on glass. The blue shape below them shows where the light goes: down, into the glass. <break time=\"1.6s\" /> You can also model whole devices. This laser is built like one in a published paper: two mirrors, and a thin layer between them that makes the light. The app finds the light that can live inside, and its colour. <break time=\"1.6s\" /> And for this solar cell, the app adds up the colours of the sun. The thin wires catch 94 percent of the light that they can use. <break time=\"1.6s\" /> The pages on the site explain the physics, and short films show every step. Open the workbench, change one thing, and see what the light does."
+ }
+}
