@@ -13,13 +13,13 @@ import { Tex } from '../../components/ui/Tex';
 <WorkbenchEmbed experiment="vcsel" />
 <Lecture id="vcsel" />
 <section class="optics-method ui-flow optics-lecture" aria-labelledby="vcsel-lecture"><h2 id="vcsel-lecture">One round trip decides everything</h2>
-<p>The laser has 115 layers and is 8.48 µm high. A sheet 5 nm thick in the middle gives the light. Above it are 24 pairs of layers and below it 30. Each boundary reflects only 0.46% of the light, but the layers are a quarter of a wavelength thick, so all the small echoes come back in step. Seen from the middle, the upper mirror reflects 99.84% and the lower one 99.89%. The <a href="/experiments/bragg-mirrors/">Bragg mirror page</a> explains why.</p>
+<p>The laser has 115 layers and is 8.48 µm high. A sheet 5 nm thick in the middle gives the light. Above it are 24 pairs of layers and below it 30. Each boundary reflects only 0.46% of the light, but the layers are a quarter of a wavelength thick, so all the small echoes come back in step. Seen from the middle, the upper mirror reflects 99.88% and the lower one 99.89%. The <a href="/experiments/bragg-mirrors/">Bragg mirror page</a> explains why.</p>
 <h3>Colour</h3>
 <p>Follow one wave from the sheet up to the upper mirror, down to the lower one and back. If it returns in step with itself, it supports itself. Write the two reflections, seen from the sheet, as <Tex tex={String.raw`r_1`}/> and <Tex tex={String.raw`r_2`}/>. The whole trip multiplies the wave by</p>
 <MathEquation label="Round trip between two mirrors" tex={String.raw`\rho\,e^{i\Phi}=r_1(\lambda)\,r_2(\lambda)`}/>
 <p>The angle <Tex tex={String.raw`\Phi`}/> depends on the wavelength. It must be a multiple of <Tex tex={String.raw`2\pi`}/>. Within the range that these mirrors reflect well, that happens only once, at 980.98 nm. That is the colour of the laser.</p>
 <h3>Threshold</h3>
-<p>The length <Tex tex={String.raw`\rho`}/> is 0.99883, slightly too short. On every trip about 0.12% of the wave is lost through the mirrors. After about 425 trips, or 12.3 ps, the stored light has fallen to <Tex tex={String.raw`1/e`}/> of its value. The number of radians the light swings in that time is its quality:</p>
+<p>The length <Tex tex={String.raw`\rho`}/> is 0.99883, slightly too short. On every trip about 0.12% of the wave is lost through the mirrors. After about 427 trips, or 12.3 ps, the stored light has fallen to <Tex tex={String.raw`1/e`}/> of its value. The number of radians the light swings in that time is its quality:</p>
 <MathEquation label="Quality of a mode and lifetime of its light" tex={String.raw`Q=\omega\tau=\frac{2\pi c\,\tau}{\lambda}=23\,639`}/>
 <p>To keep the light alive, the sheet has to give back what is lost. In the calculation, gain is a negative imaginary index <Tex tex={String.raw`-i\kappa`}/> of the sheet. The laser starts at the <Tex tex={String.raw`\kappa`}/> that brings <Tex tex={String.raw`\rho`}/> back to 1. Here it is 0.0091, which is a gain of <Tex tex={String.raw`g=4\pi\kappa/\lambda=1167`}/> per centimetre. It sounds like a lot, but the sheet is only 5 nm thick.</p>
 <h3>A real laser is round</h3>

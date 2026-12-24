@@ -30,7 +30,7 @@ export const experimentGroups: { id: string; title: string; detail: string; expe
     { id: 'interface', title: 'Light at an Interface', detail: 'Fresnel reflection and transmission, Brewster angle and total internal reflection.', spec: 'Fresnel · TE / TM', symbol: '↘ | ↗' },
     { id: 'thin-film', title: 'Thin-Film Interference', detail: 'Coherent optical films, antireflection coatings and depth fields.', spec: 'Coherent films · TE / TM', symbol: '▱' },
     { id: 'matrix-methods', title: 'Transfer and Scattering Matrices', detail: 'Inspect interface and propagation matrices and their numerical conditioning.', spec: 'Wave matrices · stable scattering', symbol: '[ M ]' },
-    { id: 'layer-stack', title: 'Layer-Stack Builder', detail: 'Compose uniform layers from shared materials and calculate spectra and fields.', spec: 'Coherent stacks · 100 layers', symbol: '▱ ▱' },
+    { id: 'layer-stack', title: 'Layer-Stack Builder', detail: 'Compose uniform layers from shared materials and calculate spectra and fields.', spec: 'Coherent stacks · 300 layers', symbol: '▱ ▱' },
     { id: 'bragg-mirrors', title: 'Bragg Mirrors', detail: 'Repeated dielectric layers, quarter-wave mirrors and finite reflection bands.', spec: 'Finite AB stacks', symbol: 'AB AB' },
     { id: 'cavities', title: 'Defect Modes and Optical Cavities', detail: 'Bragg-mirror spacers, localized resonances and the field inside.', spec: 'Passive coherent cavities', symbol: '| · |' },
     { id: 'material-models', title: 'Lorentz and Drude Models', detail: 'Bound oscillators, free carriers, damping and complex optical response.', spec: 'Passive analytic materials', symbol: 'ε(ω)' },

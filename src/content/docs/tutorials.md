@@ -147,9 +147,9 @@ Which light lives in a laser, and how much current a solar cell can give.
 
 <video controls playsinline preload="none" width="1600" height="900" poster="/docs/tutorials/devices.webp" src="/docs/tutorials/devices.mp4" aria-label="Tutorial: A laser and a solar cell"><track kind="captions" src="/docs/tutorials/devices.vtt" srclang="en" label="English" /></video>
 
-1. Open the template **Surface-emitting laser**, then the tab **Modes**. The search takes about ten seconds.
+1. Open the example **Surface-emitting laser**, then the tab **Modes**. The search takes about ten seconds.
 2. Read *Quality Q*, how long the light stays, and *Threshold gain*, how strongly the thin layer must amplify it. *Not found* means that the app's search did not end at such a value for this light.
-3. Open the template **Nanowire solar cell**, then the tab **Sunlight**, and press **Calculate**.
+3. Open the example **Nanowire solar cell**, then the tab **Sunlight**, and press **Calculate**.
 
 The current counts one electron for each absorbed photon, so it is the best possible value. The pages on [the laser](/experiments/vcsel/) and [the solar cell](/experiments/solar-cell/) explain the physics.
 

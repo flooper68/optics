@@ -125,6 +125,8 @@ export function roomy(s: Structure): Structure {
   const period = wide(s.period, need(0)), periodY = wide(s.periodY, need(1)); return period === s.period && periodY === s.periodY ? s : { ...s, period, periodY };
 }
 /** Puts shapes back into a layer although their ends may lie outside it. An outermost layer of the same material as the medium beside it follows them; any other layer keeps its thickness, and the shapes stay inside. */
+/** Whether a layer gets thicker when a shape in it does: it is the outermost one and made of the same medium. */
+export const grows = (s: Structure, l: Layer) => (l === s.layers[0] && l.material === s.superstrate) || (l === s.layers.at(-1) && l.material === s.substrate);
 function settle(s: Structure, l: Layer, shapes: Shape[]): Structure {
   const i = s.layers.findIndex(v => v.id === l.id), up = i === 0 && l.material === s.superstrate, down = i === s.layers.length - 1 && l.material === s.substrate; let list = shapes.map(q => ({ ...q, height: q.height ?? l.thickness, bottom: q.height === undefined ? 0 : q.bottom ?? 0 }));
   const low = down ? Math.min(0, ...list.map(q => q.bottom)) : 0; list = list.map(q => ({ ...q, bottom: q.bottom - low })); const thickness = tidy(up && list.length ? Math.max(...list.map(q => Math.max(0, q.bottom) + q.height)) : l.thickness - low);
@@ -154,7 +156,7 @@ export const isRound = (q: Shape) => q.plan === 'ellipse' && Math.abs(q.width - 
 export const isSphere = (q: Shape, thickness: number) => isRound(q) && q.profile === 'ellipse' && Math.abs(q.width - (q.height ?? thickness)) < 0.02;
 /** Sets the diameter of a round solid; a sphere keeps its shape and its lower end. */
 export function setDiameter(s: Structure, id: string, v: number): Structure {
-  const l = s.layers.find(o => o.shapes.some(q => q.id === id)), q = l?.shapes.find(o => o.id === id); if (!l || !q) return s; const k = q.width > 0 ? v / q.width : 0, ball = isSphere(q, l.thickness), next = roomy(updateShape(s, id, { width: v, depth: v, topWidth: tidy(q.topWidth * k), topDepth: tidy(q.topDepth * k), skew: tidy(q.skew * k) }));
+  const l = s.layers.find(o => o.shapes.some(q => q.id === id)), q = l?.shapes.find(o => o.id === id); if (!l || !q) return s; const k = q.width > 0 ? v / q.width : 0, ball = isSphere(q, l.thickness), next = roomy(updateShape(s, id, { width: v, depth: v, topWidth: q.topWidth === q.width ? v : tidy(q.topWidth * k), topDepth: q.topDepth === q.depth ? v : tidy(q.topDepth * k), skew: tidy(q.skew * k) }));
   return ball ? l.shapes.length === 1 && q.height === undefined ? updateLayer(next, l.id, { thickness: v }) : setEnds(next, id, { height: v }) : next;
 }
 /** Adds a solid at a place, or in the first gap that has room. `bottom` is its height above the bottom of the layer. */

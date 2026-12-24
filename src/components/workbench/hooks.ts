@@ -11,10 +11,10 @@ export type Results = Record<string, RunState>;
 
 /** Numbers for every chosen method. Slow methods, and all of them while `auto` is off, wait for `calculate`. */
 export function useResults(doc: Doc, auto: boolean) {
-  const [results, setResults] = useState<Results>({}); const jobs = useRef(new Map<string, { input: string; waiting: boolean; control?: AbortController }>());
+  const [results, setResults] = useState<Results>({}); const jobs = useRef(new Map<string, { input: string; waiting: boolean; failed?: boolean; control?: AbortController }>());
   const start = useCallback((method: string, delay: number) => {
-    const job = jobs.current.get(method); if (!job) return; job.control?.abort(); const control = job.control = new AbortController(); job.waiting = false; const mine = () => jobs.current.get(method)?.control === control;
-    const run = () => { if (control.signal.aborted) return; solve(JSON.parse(job.input) as SolveInput, control.signal).then(solved => { if (mine()) setResults(r => ({ ...r, [method]: { status: 'done', solved } })); }, e => { if (mine() && !isAbort(e)) setResults(r => ({ ...r, [method]: { status: 'error', error: (e as Error).message } })); }); };
+    const job = jobs.current.get(method); if (!job) return; job.control?.abort(); const control = job.control = new AbortController(); job.waiting = false; job.failed = false; const mine = () => jobs.current.get(method)?.control === control;
+    const run = () => { if (control.signal.aborted) return; solve(JSON.parse(job.input) as SolveInput, control.signal).then(solved => { if (mine()) setResults(r => ({ ...r, [method]: { status: 'done', solved } })); }, e => { if (mine() && !isAbort(e)) job.failed = true; if (mine() && !isAbort(e)) setResults(r => ({ ...r, [method]: { status: 'error', error: (e as Error).message } })); }); };
     if (delay) setTimeout(run, delay); else run();
   }, []);
   const { structure, runs } = doc;
@@ -32,8 +32,8 @@ export function useResults(doc: Doc, auto: boolean) {
     setResults(old => { const next: Results = {}; for (const m of wanted) { const p = patch[m]; if (p) next[m] = p.stale && old[m]?.solved ? { ...p, solved: old[m].solved } : p; else if (old[m]) next[m] = old[m]; } return next; });
   }, [structure, runs, auto, start]);
   useEffect(() => { const all = jobs.current; return () => { for (const j of all.values()) j.control?.abort(); all.clear(); }; }, []);
-  /** Starts one waiting method, or all of them. */
-  const calculate = useCallback((method?: string) => { for (const [m, job] of jobs.current) if (job.waiting && (!method || m === method)) { setResults(r => ({ ...r, [m]: { ...r[m], status: 'running', stale: true } })); start(m, 0); } }, [start]);
+  /** Starts one method that waits or has failed, or all of them. */
+  const calculate = useCallback((method?: string) => { for (const [m, job] of jobs.current) if ((job.waiting || job.failed) && (!method || m === method)) { setResults(r => ({ ...r, [m]: { ...r[m], status: 'running', stale: true } })); start(m, 0); } }, [start]);
   return [results, calculate] as const;
 }
 
@@ -72,10 +72,10 @@ export function useSweep(doc: Doc, range: SweepRange, hidden: Record<string, boo
     };
     if (delay) setTimeout(go, delay); else go();
   }, [flush]);
-  // The key leaves out the swept value itself, so moving the playhead keeps the curves.
-  const base = useMemo(() => problem ? null : param.set(s, range.from), [problem, param, s, range.from]); const keys: Record<string, string> = {}, held: Record<string, number | null> = {};
-  if (base) for (const r of doc.runs) {
-    const m = getMethod(r.method)!; keys[r.method] = JSON.stringify([runInput(base, r), range]); if (hidden[r.method] || results[r.method]?.status === 'blocked') continue; const t = tracks[r.method]; if (t?.key === keys[r.method] && !t.stale) continue;
+  // The key leaves out the swept value itself, so moving the playhead keeps the curves. Both ends are part of it: at a width of zero, for example, the slope of the walls does not show.
+  const base = useMemo(() => problem ? null : param.set(s, range.from), [problem, param, s, range.from]), last = useMemo(() => problem ? null : param.set(s, range.to), [problem, param, s, range.to]); const keys: Record<string, string> = {}, held: Record<string, number | null> = {};
+  if (base && last) for (const r of doc.runs) {
+    const m = getMethod(r.method)!; keys[r.method] = JSON.stringify([runInput(base, r), runInput(last, r), range]); if (hidden[r.method] || results[r.method]?.status === 'blocked') continue; const t = tracks[r.method]; if (t?.key === keys[r.method] && !t.stale) continue;
     const ms = cost.current[r.method], seconds = ms === undefined ? null : ms * xs.length / 1000 / Math.max(1, WORKERS - 1); if (!auto || m.slow || seconds === null || seconds > PATIENCE) held[r.method] = seconds;
   }
   const signature = JSON.stringify([keys, held, hidden]);
