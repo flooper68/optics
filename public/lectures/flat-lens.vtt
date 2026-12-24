@@ -1,0 +1,175 @@
+WEBVTT
+
+00:03.590 --> 00:06.650
+A glass lens is thick in the middle and thin at the edge.
+
+00:06.670 --> 00:09.230
+The glass holds the light up longer in the middle.
+
+00:09.250 --> 00:12.870
+That bends the wave, and all of it meets in one point.
+
+00:13.220 --> 00:15.160
+This lens is flat.
+
+00:15.180 --> 00:17.710
+It is a forest of tiny fins.
+
+00:17.730 --> 00:20.620
+All of them have the same width, the same length,
+
+00:20.640 --> 00:24.270
+and the same height, only 600 nanometres.
+
+00:24.290 --> 00:28.980
+Just one thing is different from fin to fin: the way it points.
+
+00:29.000 --> 00:31.150
+How can that bend light?
+
+00:32.400 --> 00:34.870
+The trick needs light of a special kind.
+
+00:34.890 --> 00:39.630
+In the simplest light, the electric field swings back and forth along one line.
+
+00:39.650 --> 00:43.550
+Here, it goes round, like the hand of a clock.
+
+00:43.570 --> 00:45.070
+This is called circular light.
+
+00:45.420 --> 00:47.870
+We can split this hand into two parts.
+
+00:47.890 --> 00:49.940
+One part swings along the fin.
+
+00:49.960 --> 00:51.770
+The other swings across it.
+
+00:52.120 --> 00:55.050
+Now both parts run down through the fin.
+
+00:55.070 --> 00:59.330
+More of the one along the fin is inside the solid material, so it is slower.
+
+00:59.350 --> 01:03.360
+When they come out, it is almost exactly half a wave behind.
+
+01:03.710 --> 01:06.260
+Half a wave behind means upside down.
+
+01:06.280 --> 01:09.520
+So this part is flipped, and we see the hand as in a mirror.
+
+01:09.540 --> 01:12.330
+And in a mirror, a clock runs backwards.
+
+01:13.580 --> 01:18.020
+Let us stop the clock for a moment, and turn the fin by 45 degrees.
+
+01:18.040 --> 01:19.750
+The mirror turns with it.
+
+01:19.770 --> 01:23.930
+And when you turn a mirror, the picture in it turns twice as far.
+
+01:23.950 --> 01:26.620
+The hand has moved by 90 degrees.
+
+01:26.970 --> 01:30.740
+For a wave, a quarter of a turn is a quarter of a period.
+
+01:30.760 --> 01:33.980
+So by turning the fin, we can shift the wave.
+
+01:34.000 --> 01:37.520
+Half a turn of the fin shifts it by one whole period.
+
+01:38.770 --> 01:43.910
+Put four fins in a row, and turn each one 45 degrees further than the last.
+
+01:43.930 --> 01:47.390
+Behind each fin, the wave is shifted by another quarter.
+
+01:47.740 --> 01:50.400
+This is the calculated field.
+
+01:50.420 --> 01:55.160
+The shifted waves join up to a slope, and the light leaves at 24 degrees.
+
+01:55.180 --> 01:58.270
+84 percent of all the light goes this way.
+
+01:58.610 --> 02:02.113
+Near the middle of the lens, the light must bend only a little,
+
+02:02.133 --> 02:05.060
+so the direction changes slowly from fin to fin.
+
+02:05.080 --> 02:07.830
+Near the edge, it changes fast.
+
+02:07.850 --> 02:13.210
+About 430 thousand fins do this together, and the light meets in one point.
+
+02:14.460 --> 02:19.730
+Mohammadreza Khorasaninejad and colleagues built three such lenses in 2016,
+
+02:19.750 --> 02:23.300
+one each for violet, green and red light.
+
+02:23.320 --> 02:25.780
+Their patent gives the size of the fins.
+
+02:25.800 --> 02:30.500
+It says that up to 95 percent of the light comes out turning the other way.
+
+02:30.520 --> 02:34.180
+We find 94, 94 and 87.
+
+02:34.530 --> 02:37.040
+One number is not exact in the patent.
+
+02:37.060 --> 02:40.650
+It gives the refractive index of the fins as about 2.4.
+
+02:40.670 --> 02:44.460
+With that number, the violet fin would reach only 72 percent.
+
+02:44.480 --> 02:48.230
+But they measured 86 percent for the whole violet lens.
+
+02:48.250 --> 02:50.930
+So we used a measured table instead.
+
+02:51.280 --> 02:54.060
+A whole lens does worse than a single fin.
+
+02:54.080 --> 02:57.070
+For red light, they measured 66 percent.
+
+02:57.090 --> 03:01.130
+One reason is that the neighbours of a fin point in other directions.
+
+03:01.150 --> 03:04.600
+And towards the edge, fewer fins are left for each period.
+
+03:04.620 --> 03:06.850
+The slope becomes a rough staircase.
+
+03:06.870 --> 03:09.047
+In our calculation, the light that goes the
+
+03:09.067 --> 03:12.670
+right way falls from more than 70 to 63 percent.
+
+03:13.720 --> 03:16.210
+So a lens does not need a curve.
+
+03:16.230 --> 03:19.130
+Every fin turns the light into its mirror image.
+
+03:19.150 --> 03:22.900
+And the direction of the fin decides how far the wave is shifted.

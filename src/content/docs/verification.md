@@ -70,7 +70,7 @@ Eight things were not printed, or not clearly, and had to be worked out:
 - **The oxide below the thin grating.** Example 1 does not print its thickness. 0.83 µm fits all four edges, and from 0.75 to 0.9 µm no edge moves by more than 0.02 µm.
 - **The angles of the film with holes.** The paper does not say in which medium they are measured. Only angles in air give its wavelengths.
 - **The index of the silicon sphere.** The caption prints 3.5 and the text √12 ≈ 3.5. The drawn curve fits √12.
-- **The index of the titania in the flat lens.** The patent says about 2.4. A measured table is used instead. With 2.4 the fin for violet light changes the handedness of 73% instead of 94%; the other two move by 2% at most.
+- **The index of the titania in the flat lens.** The patent says about 2.4. A measured table is used instead. With 2.4 the fin for violet light changes the handedness of 72% instead of 94%; the other two move by 2% at most.
 
 The table gives the closest method. The Published tab shows the others too. On the checkerboard, the pyramids and the holes, 5 to 7 of the 3D methods are tested against the printed values, and the largest difference is 0.007.
 
