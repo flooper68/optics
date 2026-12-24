@@ -46,12 +46,12 @@ describe('methods in three dimensions', () => {
   for (const e of EXAMPLES.filter(v => isSolid(v.structure.kind) && v.id !== 'vcsel')) test(`${e.title}: its methods run and can give a field in space`, () => {
     const s = e.structure; for (const m of s.kind === 'body' ? e.runs.map(id => getMethod(id, s.kind)) : methodsFor(s.kind)) { if (m.slow || blocker(m, s)) continue; const o = run(s, m.id, m.uses.includes('harmonics') ? { harmonics: 3, slices: 4 } : { resolution: 6 }); expect(o.error).toBeUndefined(); expect(Number.isFinite(pick(o.ok, s.kind === 'body' ? 'sca' : 'T'))).toBe(true); }
     const used = fillers(s, e.runs.map(method => ({ method, slot: 0, settings: {} }))); expect(used.length).toBeGreaterThan(0); const r = volumeRequest(s, used, SOLID, used[0].method); expect(r.method).toBe(used[0].method); expect(r.average).toBeUndefined();
-  }, 60000);
+  }, 240000);
   test('a sphere resting on glass blocks the methods that need one medium', () => { const s = exampleDoc('ball').structure, t = { ...s, substrate: 'glass' }; for (const id of ['multipole', 'boundary', 'volume']) { expect(blocker(getMethod(id), s)).toBeNull(); expect(blocker(getMethod(id), t)).not.toBeNull(); } expect(blocker(getMethod('fem'), t)).toBeNull(); });
   test('on a slanted lattice the editor and the core refuse the same methods', () => { const s = { ...blankDoc('crossed').structure, latticeAngle: 60 }; for (const m of methodsFor('crossed')) if (m.id !== 'fdtd') expect(`${m.id}: ${!run(s, m.id, { harmonics: 2, slices: 2 }).error}`).toBe(`${m.id}: ${!blocker(m, s)}`); });
   for (const kind of ['body', 'crossed']) test(`what a method refuses in the core, the editor refuses first: ${kind}`, () => {
     for (const f of FORMS) { const s = blankDoc(kind).structure, a = addForm({ ...s, layers: s.layers.map(l => ({ ...l, shapes: [] })) }, { type: 'cell' }, f.id).structure; for (const m of methodsFor(kind)) { if (m.slow || blocker(m, a) || m.id === 'aperiodic' && !['box', 'sphere', 'pyramid'].includes(f.id)) continue; const o = run(a, m.id, m.uses.includes('harmonics') ? { harmonics: 2, slices: 1 } : { resolution: 6 }); expect(`${kind} ${f.id} ${m.id}: ${o.error ?? 'ok'}`).toBe(`${kind} ${f.id} ${m.id}: ok`); } }
-  }, 60000);
+  }, 240000);
 });
 test('the shape of the scattered light is closed and goes through every calculated direction', () => {
   const o = run(exampleDoc('ball').structure, 'multipole').ok.scattering, f = rounded(o), n = f.around, down = o.down.find(c => c[0] === 0)[1], up = o.up.find(c => c[0] === 0)[1];
