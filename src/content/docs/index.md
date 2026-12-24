@@ -5,6 +5,10 @@ description: What the optics experiments compute, how the site is organised and 
 
 This site has nineteen optics experiments. Each one is a calculation you can edit: change a layer, a material, an angle or a grating, and the reflection, transmission and fields are solved again. All of them use the same editor. Everything runs in your browser. There is no server and no account.
 
+<video controls playsinline preload="none" width="1600" height="900" poster="/docs/demo.webp" src="/docs/demo.mp4" aria-label="Demo of the workbench"><track kind="captions" src="/docs/demo.vtt" srclang="en" label="English" /></video>
+
+The film shows the whole editor in two and a half minutes, with voice and captions. Only the waiting is cut out: a large calculation takes seconds or minutes on your computer.
+
 ## The experiments
 
 | Group | What it covers |
@@ -21,10 +25,11 @@ The [workbench](/workbench/) is that editor on a page of its own: you draw any s
 
 ## How a page is built
 
-1. A short text says what the model is and what it leaves out.
-2. The editor holds the structure, the light and the methods. **Example** at its top left lists setups for the topic.
-3. The results are in the same editor: the field in the middle, the sweep and the result tabs below it.
-4. The physics, the derivation and the references are in the text around the editor.
+1. A page that follows a paper starts with it: the title, all authors and a link.
+2. A short text says what the model is and what it leaves out.
+3. The editor holds the structure, the light and the methods. **Example** at its top left lists setups for the topic. The results are in the same editor: the field in the middle, the sweep and the result tabs below it.
+4. On many pages, a film explains the physics.
+5. The physics, the derivation and the references are in the text below.
 
 ## Where it comes from
 
