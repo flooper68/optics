@@ -357,6 +357,12 @@ export const opticsSources: Source[] = [
     reading: 'Crossref record and abstract (OpenAlex copy)', checked: '2026-09-13',
   },
   {
+    id: 'fan-2002-guided-resonances', authors: ['Shanhui Fan', 'J. D. Joannopoulos'],
+    title: 'Analysis of guided resonances in photonic crystal slabs', kind: 'article', year: 2002,
+    venue: 'Physical Review B 65, 235112', doi: '10.1103/PhysRevB.65.235112', url: 'https://doi.org/10.1103/PhysRevB.65.235112', access: 'paywalled',
+    reading: 'Whole text: structure, equations 2 to 10, figure captions and the printed qualities; the figures were not measured', checked: '2026-12-24',
+  },
+  {
     id: 'fan-2003-temporal-coupled-mode', authors: ['Shanhui Fan', 'Wonjoo Suh', 'J. D. Joannopoulos'],
     title: 'Temporal coupled-mode theory for the Fano resonance in optical resonators', kind: 'article', year: 2003,
     venue: 'Journal of the Optical Society of America A 20(3), 569', doi: '10.1364/JOSAA.20.000569', url: 'https://doi.org/10.1364/JOSAA.20.000569', access: 'abstract',

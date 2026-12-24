@@ -1,6 +1,6 @@
 /** What the editor opens with on each experiment page. */
 import { constant, air, layer, shape, type Doc, type Layer, type Material, type Selection, type Structure } from './model';
-import { COOLING_LAYERS, EXAMPLES, barsOnOxide, coolingMirror, fins, holeFilm, holes, reflector, runsOf, siliconSphere, vcsel, wires, woodpile } from './published';
+import { COOLING_LAYERS, EXAMPLES, barsOnOxide, coolingMirror, fins, holeFilm, holes, reflector, roundHoles, runsOf, siliconSphere, vcsel, wires, woodpile } from './published';
 import { TEMPLATES } from './templates';
 import type { SweepRange } from './sweep';
 import type { Solid } from './solid';
@@ -154,6 +154,10 @@ export const EXPERIMENTS: Record<string, () => Setup> = {
   ] }; },
   'magnetic-sphere': () => { const at = (id: string, title: string, wavelength: number, name: string) => ({ ...ready('sphere', title, () => ({ ...siliconSphere(wavelength), name })), id }); return { examples: [
     ready('sphere', 'Magnetic, 1663 nm'), at('electric', 'Electric, 1274 nm', 1274, 'Silicon sphere, electric peak'), at('four', 'Four poles, 1152 nm', 1152, 'Silicon sphere, narrow peak'), { ...ready('sphere', 'Glass instead of silicon', () => ({ ...siliconSphere(1663, 1.5), name: 'Glass sphere of the same size', materials: [air, n('si', 'Glass', 1.5)] })), id: 'glass' },
+  ] }; },
+  'guided-resonance': () => { const at = (id: string, title: string, structure: Structure, name: string, extra: Opening = {}) => ({ ...ready('guided', title, () => ({ ...structure, name }), extra), id }); return { examples: [
+    ready('guided', 'Light straight on'), at('small', 'Holes half as wide', roundHoles(0.1, 0.3545), 'Silicon film with small holes', { sweep: waves(1686, 1698, 0.1) }), at('tilted', 'Tilted: first line', roundHoles(0.2, 0.3101, 0.2), 'Film in light at 40°', { sweep: waves(1920, 1950, 0.5) }),
+    at('second', 'Tilted: second line', roundHoles(0.2, 0.3631, 0.2), 'Film in light at 33°', { sweep: waves(1646, 1658, 0.1) }), at('hidden', 'Almost straight: the hidden line', roundHoles(0.2, 0.34938, 0.02), 'Film in light at 3°', { sweep: waves(1715.5, 1719, 0.02) }), at('plain', 'No holes', roundHoles(0), 'Film without holes'),
   ] }; },
   'tiny-holes': () => { const at = (id: string, title: string, structure: Structure, name: string, extra: Opening = {}) => ({ ...ready('silver-holes', title, () => ({ ...structure, name }), extra), id }); return { examples: [
     ready('silver-holes', 'Second peak, 816 nm'), at('first', 'First peak, 790 nm', holes(280, 320, 790), 'Holes at the first peak'), at('narrow', 'Holes of 240 nm', holes(240, 320, 792), 'Holes of 240 nm in silver'),

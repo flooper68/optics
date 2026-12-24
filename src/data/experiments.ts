@@ -8,9 +8,10 @@ export const experimentGroups: { id: string; title: string; detail: string; expe
     { id: 'broadband-grating', title: 'A Thin Grating as a Mirror', detail: 'Half a micrometre of silicon bars that reflects 99% over 300 nm of wavelength.', spec: 'Mateus et al., 2004', symbol: '▮ ▮' },
     { id: 'grating-mirror', title: 'Grating Mirrors', detail: 'One row of silicon bars that reflects as well as a stack of sixty layers.', spec: 'High-contrast grating · TE / TM', symbol: '▮ ▮ ▮' },
   ] },
-  { id: 'trapped', title: 'Trapped light', detail: 'Four papers on light that stays in a film or a ball for a while.', experiments: [
+  { id: 'trapped', title: 'Trapped light', detail: 'Five papers on light that stays in a film or a ball for a while.', experiments: [
     { id: 'tiny-holes', title: 'Light Through Tiny Holes', detail: 'A silver film whose holes take up 14% of it, and which lets 87% of the light through.', spec: 'Martín-Moreno et al., PRL 2001', symbol: '▫ → ▫' },
     { id: 'trapped-light', title: 'Light That Cannot Leave', detail: 'A film with holes from which light should leak, and at one angle does not.', spec: 'Hsu et al., Nature 2013', symbol: '◦ ⇄ ◦' },
+    { id: 'guided-resonance', title: 'How Long a Film Holds Light', detail: 'Small holes keep light in a silicon film for longer, and one simple formula gives the whole curve.', spec: 'Fan & Joannopoulos, PRB 2002', symbol: '◦ ⟳ ◦' },
     { id: 'crystal-slab', title: 'Photonic Crystal Slab', detail: 'Light trapped in a film with holes, and the narrow resonance that it leaves in the reflection.', spec: 'Guided resonance · Fano line', symbol: '◦ ◦ ◦' },
     { id: 'magnetic-sphere', title: 'A Magnetic Sphere of Silicon', detail: 'A tiny ball without iron that answers to the magnetic field of light.', spec: 'García-Etxarri et al., 2011', symbol: '◯ H' },
   ] },

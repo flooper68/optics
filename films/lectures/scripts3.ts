@@ -160,4 +160,25 @@ export const PAPERS: Lecture[] = [
     ['Shawn-Yu Lin and colleagues built this crystal in 1998, with the machines that make computer chips. Through five layers, they measured about 8 percent. We calculate 9. And for eight layers, they expected about 1 percent. So do we.', 'Measured and calculated values.'],
     ['It does not fit everywhere. With two layers, they measured about 70 percent, and we get 84. Our rods are perfect, and our light comes from exactly one direction. Theirs were real.', 'Measured and calculated values for two to five layers.'],
     ['So no part of this crystal is a mirror. Every rod is clear. It is only their order that turns the light back.', 'The pile with light that turns back.', { hold: 0.7 }] ] } ] },
+{ id: 'guided-resonance', title: 'How long a film holds light', question: 'Silicon, some holes, and a trap for light', chapters: [
+  { title: 'Light that waits', beats: [
+    ['This is a thin film of silicon, with round holes in a square pattern. Most light needs only an instant to cross it. It goes in, bounces a little, and leaves.', 'Film with holes in 3D view; light crosses it.'],
+    ['But a few exact colours stay. They swing inside the film, and leak out bit by bit. How long do they stay? That is something we can choose, with the size of the holes.', 'Solved field away from the line, then on it.'] ] },
+  { title: 'Two sharp lines', beats: [
+    ['Here is the light that gets through, colour by colour, when it comes in at a slant. The slow wave is easy. The film has two surfaces, and their echoes help or weaken each other. A plain film does that too.', 'Solved spectrum grows; the plain film is laid under it.'],
+    ['But then there are two sharp lines. At these two colours, part of the light has waited in the film, and comes out late.', 'Zoom on the lines.'],
+    ['In 2002, Shanhui Fan and John Joannopoulos said: this is all there is. Some light goes straight through. Some light waits. Add the two, and you get the whole curve.', 'Two paths that add up.'],
+    ['Their formula needs a plain film, the place of the line, and its width. The shape is not free. It has to follow, because no light may get lost. And here is our full calculation, point by point. It lies right on the curve.', 'The curve of the formula, then the solved points.'] ] },
+  { title: 'The size of the door', beats: [
+    ['Now to the holes. They are the door of the trap. Without them, the light inside could never get out. With them, it leaks.', 'Film from the side; the holes open.'],
+    ['With holes of 240 nanometres, the light swings about 32 times, until a third of it is left. Now we make them half as wide. And it swings 260 times.', 'Two decaying swings, calculated.'],
+    ['The longer the light stays, the sharper its colour. So the line of the small holes is eight times narrower. A lamp needs a short stay. A laser needs a long one.', 'The two solved lines on one scale.'] ] },
+  { title: 'The hidden line', beats: [
+    ['One line hides. When light comes straight from above, there is nothing to see at this colour. But tilt the light by only 3 degrees, and there it is, very sharp.', 'Two solved spectra around the hidden line.'],
+    ['Look at the light inside. Left and right of each hole, it swings in opposite directions. So what leaks out on the left cancels what leaks out on the right. Straight up, nothing gets out. And nothing gets in.', 'Solved field; the two leaks cancel.'],
+    ['With a little tilt, the two do not cancel completely any more. The smaller the tilt, the smaller the leak. Half the tilt, and the light stays four times as long.', 'Solved qualities against the tilt.'] ] },
+  { title: 'Is it right?', beats: [
+    ['Fan and Joannopoulos followed the light in time, and watched it fade. We calculate each colour by itself. Still, each of our lines is less than 1 percent away from theirs. And the light stays almost equally long.', 'Printed and calculated values.'],
+    ['Only the smallest holes do not fit. With 60 nanometres, they found about 800 swings, and we find 2700. Such a tiny hole, and such a long stay, are hard to calculate. We do not know where the difference comes from.', 'The two values.'],
+    ['So a film can be a window, or a trap. It is the same silicon. The holes decide.', 'Film with light inside.', { hold: 0.7 }] ] } ] },
 ];
