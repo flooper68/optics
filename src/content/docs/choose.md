@@ -28,6 +28,7 @@ description: Which experiment answers which optics question, and which model it 
 | Where the sharp, uneven lines of a film with holes come from | [Photonic Crystal Slab](/experiments/crystal-slab/) |
 | How light can stay in a film although it could leave | [Light That Cannot Leave](/experiments/trapped-light/) |
 | Why a tiny silicon ball answers to the magnetic field of light | [A Magnetic Sphere of Silicon](/experiments/magnetic-sphere/) |
+| How a flat lens bends light with fins that are only turned | [A Flat Lens of Tiny Fins](/experiments/flat-lens/) |
 | How much sunlight a solar cell with wires or pyramids can use | [Nanowire Solar Cell](/experiments/solar-cell/) |
 | Which device to start from: polarizer, metasurface, coupler, absorber and others | [Twenty Device Templates](/experiments/templates/) |
 

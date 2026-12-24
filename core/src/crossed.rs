@@ -26,16 +26,24 @@ pub fn admittance(e: c64, kx: f64, ky: f64) -> [c64; 4] {
 }
 fn flux(y: &[c64; 4], ex: c64, ey: c64) -> f64 { let (hx, hy) = (y[0] * ex + y[1] * ey, y[2] * ex + y[3] * ey); (ex * hy.conj() - ey * hx.conj()).re }
 
+/// Share of the power of a wave travelling down whose handedness is opposite to `incident` for circular light, from its tangential field.
+fn opposite(eps: f64, kx: f64, ky: f64, ex: c64, ey: c64) -> f64 {
+    let k = kx.hypot(ky); let (sf, cf) = if k < 1e-12 { (0.0, 1.0) } else { (ky / k, kx / k) }; let ct = (1.0 - k * k / eps).max(0.0).sqrt();
+    if ct < 1e-9 { return 0.0; } let (p, s) = ((ex * cf + ey * sf) / ct, ey * cf - ex * sf); let all = p.norm_sqr() + s.norm_sqr();
+    if all > 0.0 { (c64::new(0.0, 1.0) * p + s).norm_sqr() / (2.0 * all) } else { 0.0 }
+}
+
 /// Diffraction efficiencies from tangential amplitudes at the two interfaces.
 pub fn crossed_orders(sc: &Scene, amps: &[(i32, i32, [c64; 2], [c64; 2])]) -> Outcome {
-    let (e0, k0x, k0y) = incident(sc); let f0 = flux(&admittance(sc.sup, k0x, k0y), e0[0], e0[1]); let mut o = Outcome::default();
+    let (e0, k0x, k0y) = incident(sc); let f0 = flux(&admittance(sc.sup, k0x, k0y), e0[0], e0[1]); let mut o = Outcome::default(); let mut flipped = 0.0;
     for (m, n, r, t) in amps {
         let g = reciprocal(sc, *m, *n); let (kx, ky) = (k0x + g.0, k0y + g.1); let k2 = kx * kx + ky * ky;
         let ang = |e: c64| (e.im.abs() < 1e-9 && k2 < e.re).then(|| (k2 / e.re).sqrt().asin() * 180.0 / PI); let (ar, at) = (ang(sc.sup), ang(sc.sub));
         let pr = if ar.is_some() { flux(&admittance(sc.sup, kx, ky), r[0], r[1]) / f0 } else { 0.0 }; let pt = if at.is_some() || sc.sub.im > 1e-9 { flux(&admittance(sc.sub, kx, ky), t[0], t[1]) / f0 } else { 0.0 };
+        if at.is_some() { flipped += pt * opposite(sc.sub.re, kx, ky, t[0], t[1]); }
         if ar.is_some() || at.is_some() || pt > 1e-9 { o.orders.push(Order { m: *m, n: *n, r: pr, t: pt, angle_r: ar, angle_t: at }); }
     }
-    let (r, t) = (o.orders.iter().map(|o| o.r).sum::<f64>(), o.orders.iter().map(|o| o.t).sum::<f64>()); o.reflected = Some(r); o.transmitted = Some(t); o.balance = Some(1.0 - r - t);
+    let (r, t) = (o.orders.iter().map(|o| o.r).sum::<f64>(), o.orders.iter().map(|o| o.t).sum::<f64>()); o.reflected = Some(r); o.transmitted = Some(t); o.balance = Some(1.0 - r - t); if sc.circular && sc.sub.im.abs() < 1e-9 { o.flipped = Some(flipped); }
     if sc.sub.im > 1e-9 { o.notes.push("The substrate absorbs, so transmitted power is the power entering the substrate.".into()); } o
 }
 

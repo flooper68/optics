@@ -81,4 +81,25 @@ export const PAPERS: Lecture[] = [
     ['Nine researchers calculated this curve in 2011. We read three peaks from their figure, at 1663, 1274, and 1153 nanometres. Ours are at 1663, 1274, and 1152.', 'Peaks as pairs on one scale.'],
     ['The real silicon ball would sit on something, and its index would change a little with the wavelength. We left both out.', 'Ball on a surface, sketch.'],
     ['But the idea stays the same. It takes no iron to make a magnet for light. It only takes a wave that is short enough to run in a circle.', 'Final picture: ring in the ball.'] ] } ] },
+{ id: 'flat-lens', title: 'A lens without a curve', question: 'Equal fins, only turned', chapters: [
+  { title: 'Two lenses', beats: [
+    ['A glass lens is thick in the middle and thin at the edge. The glass holds the light up longer in the middle. That bends the wave, and all of it meets in one point.', 'Sketch: flat waves become curved ones and meet in the focus.'],
+    ['This lens is flat. It is a forest of tiny fins. All of them have the same width, the same length, and the same height, only 600 nanometres. Just one thing is different from fin to fin: the way it points. How can that bend light?', 'Fins in perspective; height is marked; fins turn; question mark.'] ] },
+  { title: 'A hand that goes round', beats: [
+    ['The trick needs light of a special kind. In the simplest light, the electric field swings back and forth along one line. Here, it goes round, like the hand of a clock. This is called circular light.', 'Swinging arrow next to a clock hand.'],
+    ['We can split this hand into two parts. One part swings along the fin. The other swings across it.', 'Clock over a fin from above; the two parts of the hand and their curves in time.'],
+    ['Now both parts run down through the fin. More of the one along the fin is inside the solid material, so it is slower. When they come out, it is almost exactly half a wave behind.', 'Two solved fields side by side; below the fins they are opposite.'],
+    ['Half a wave behind means upside down. So this part is flipped, and we see the hand as in a mirror. And in a mirror, a clock runs backwards.', 'The part along the fin is flipped; the hand becomes its mirror image and turns the other way.'] ] },
+  { title: 'Turn the fin', beats: [
+    ['Let us stop the clock for a moment, and turn the fin by 45 degrees. The mirror turns with it. And when you turn a mirror, the picture in it turns twice as far. The hand has moved by 90 degrees.', 'Frozen hand; fin and mirror line turn by 45°, the reflected hand by 90°.'],
+    ['For a wave, a quarter of a turn is a quarter of a period. So by turning the fin, we can shift the wave. Half a turn of the fin shifts it by one whole period.', 'Angle of the fin runs from 0 to 180°, the wave shifts by one period.'] ] },
+  { title: 'Bend the light', beats: [
+    ['Put four fins in a row, and turn each one 45 degrees further than the last. Behind each fin, the wave is shifted by another quarter.', 'Four fins from above with their clocks.'],
+    ['This is the calculated field. The shifted waves join up to a slope, and the light leaves at 24 degrees. 84 percent of all the light goes this way.', 'Solved field in motion with an arrow; bars for the shares.'],
+    ['Near the middle of the lens, the light must bend only a little, so the direction changes slowly from fin to fin. Near the edge, it changes fast. About 430 thousand fins do this together, and the light meets in one point.', 'Lens from above with turning fins; waves meet in the focus (sketch).'] ] },
+  { title: 'Is it right?', beats: [
+    ['Mohammadreza Khorasaninejad and colleagues built three such lenses in 2016, one each for violet, green and red light. Their patent gives the size of the fins. It says that up to 95 percent of the light comes out turning the other way. We find 94, 94 and 87.', 'Three solved curves with their design wavelengths and the printed 95 %.'],
+    ['One number is not exact in the patent. It gives the refractive index of the fins as about 2.4. With that number, the violet fin would reach only 72 percent. But they measured 86 percent for the whole violet lens. So we used a measured table instead.', 'Bars for the three fins with the table and with 2.4.'],
+    ['A whole lens does worse than a single fin. For red light, they measured 66 percent. One reason is that the neighbours of a fin point in other directions. And towards the edge, fewer fins are left for each period. The slope becomes a rough staircase. In our calculation, the light that goes the right way falls from more than 70 to 63 percent.', 'Fin 87 %, lens 66 %; staircase with six, four and three steps and the calculated share of each.', { hold: 0.7 }],
+    ['So a lens does not need a curve. Every fin turns the light into its mirror image. And the direction of the fin decides how far the wave is shifted.', 'Fins with their clocks and the light that meets in one point.'] ] } ] },
 ];

@@ -68,3 +68,17 @@ fn power(o: &Outcome, m: i32, n: i32, up: bool) -> f64 { let q = o.orders.iter()
         let (a, b) = (run(&at(0.0, 0.0, 0.0, 700.0), m, set.clone()), run(&at(100.0, 0.0, 0.0, 900.0), m, set.clone())); near(&format!("{m}, line: reflected"), b.reflected.unwrap(), a.reflected.unwrap(), tol);
     }
 }
+
+/// Circular light behind a flat surface: the part with the other handedness is |tp − ts|² / 4 of Fresnel's amplitudes. A square post changes nothing, a long one does.
+#[test] fn handedness() {
+    let at = |theta: f64, shapes: Value, sub: f64| crossed(json!({"kind":"crossed","period":325,"periodY":325,"superstrate":"g","substrate":"b","wavelength":532,"theta":theta,"phi":if theta > 0.0 { 25 } else { 0 },"circular":true,"materials":{"a":{"kind":"constant","n":1},"g":{"kind":"constant","n":1.46},"b":{"kind":"constant","n":sub},"m":{"kind":"constant","n":2.45}},"layers":[{"thickness":600,"material":if shapes[0]["material"] == "b" { "b" } else { "a" },"shapes":shapes}]}));
+    let post = |x: f64, y: f64, turn: f64| json!([{"material":"m","profile":"trapezoid","plan":"rectangle","width":x,"topWidth":x,"depth":y,"topDepth":y,"turn":turn}]);
+    let flat = || { let mut v = post(200.0, 200.0, 0.0); v[0]["material"] = json!("b"); v }; let (n, ci) = (2.2, 40f64.to_radians().cos()); let ct = (1.0 - (1.46 * 40f64.to_radians().sin() / n).powi(2)).sqrt(); let (tp, ts) = (2.0 * 1.46 * ci / (n * ci + 1.46 * ct), 2.0 * 1.46 * ci / (1.46 * ci + n * ct));
+    for (m, set) in [("li", json!({"harmonics":2})), ("fem", json!({"resolution":10}))] {
+        near(&format!("{m}, flat, straight"), run(&at(0.0, flat(), n), m, set.clone()).flipped.unwrap(), 0.0, 1e-6); near(&format!("{m}, flat, 40°"), run(&at(40.0, flat(), n), m, set.clone()).flipped.unwrap(), n * ct / (1.46 * ci) * (tp - ts).powi(2) / 4.0, 1e-5);
+        near(&format!("{m}, square post"), run(&at(0.0, post(154.0, 154.0, 0.0), 1.0), m, set).flipped.unwrap(), 0.0, 1e-3);
+    }
+    let fin = |turn: f64, m: &str, set: Value| run(&at(0.0, post(250.0, 95.0, turn), 1.0), m, set).flipped.unwrap(); let want = fin(0.0, "fem", json!({"resolution":12})); assert!(want > 0.93 && want < 0.96, "{want}");
+    for (m, set) in [("normal", json!({"harmonics":5})), ("li", json!({"harmonics":6})), ("eme", json!({"harmonics":6}))] { near(&format!("{m}, fin"), fin(0.0, m, set), want, 3e-3); } near("fem, turned a quarter", fin(90.0, "fem", json!({"resolution":12})), want, 2e-3);
+    assert!(run(&crossed(json!({"kind":"crossed","period":325,"periodY":325,"superstrate":"a","substrate":"a","wavelength":532,"materials":{"a":{"kind":"constant","n":1}},"layers":[{"thickness":10,"material":"a"}]})), "li", json!({"harmonics":2})).flipped.is_none());
+}

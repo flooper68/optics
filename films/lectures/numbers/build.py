@@ -13,10 +13,10 @@ while g[hi][1] > .5: hi += 1
 d['tpl']['halfWidth'] = [g[lo][0], g[hi][0]]; d['tpl']['saw'] = [[-1500, 0], [-1500, 1266], [1500, 0], [1500, 1266]]
 open(f'{OUT}/data.js', 'w').write('window.DATA=' + json.dumps(d) + ';\nwindow.DATA.cone=' + open('cone.json').read().strip() + ';\n')
 
-# The four lectures about papers
+# The lectures about papers
 ball = L('p-ball'); ball = {'curve': ball['curve'], **{k: [ball[k][0], None, ball[k][2]] for k in ('ring', 'wire', 'two')}, 'h': L('p-ball-h')}
 film = {'lines': rows('data-p-film-normal-*.json'), 'air': rows('data-p-track-air-*.json'), 'wide': rows('data-p-track-wide-*.json'), 'trap': max((x for x in L('p-film-trap') if x), key=lambda x: x['max']), 'wide10': L('p-film-wide10')}
-write('pdata.js', 'Object.assign(window.DATA,', {'omni': L('p-omni'), 'barsox': L('p-bars'), 'film': film, 'ball': ball}, ');')
+write('pdata.js', 'Object.assign(window.DATA,', {'omni': L('p-omni'), 'barsox': L('p-bars'), 'film': film, 'ball': ball, 'fins': L('p-fins')}, ');')
 
 # The lectures about the methods
 m = {k: L('m-' + k) for k in ['metal', 'rods', 'rods2', 'sweep', 'sweep2', 'fdtd', 'fdtd2', 'sine', 'round', 'even', 'beam', 'row']}

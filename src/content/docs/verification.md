@@ -59,8 +59,9 @@ These figures need many calculations each. The tests are in `src/lib/workbench/d
 | Film with holes: line at 10° and 50° | [Hsu et al.](/references/#ref-hsu-2013-trapped-light), read from figure 3 | 615 and 789.5 nm | 615.2 and 791.1 nm |
 | Same: wave number of the trapped light | Same, read from figure 1(d) | 0.27 · 2π/a | 0.273 · 2π/a |
 | Silicon sphere: three peaks | [García-Etxarri et al.](/references/#ref-garcia-etxarri-2011-silicon-spheres), read from figure 3 | 1663, 1274 and 1153 nm | 1663, 1274 and 1152 nm |
+| Fins of a flat lens: most light that changes its handedness | [Capasso et al.](/references/#ref-capasso-2021-metalens-patent), for all three designs | up to 95% | 94, 94 and 87% at the three design wavelengths |
 
-Seven things were not printed, or not clearly, and had to be worked out:
+Eight things were not printed, or not clearly, and had to be worked out:
 
 - **The oxide layer of the laser.** Its place is given only in words. Position 2 of the [layer list](/references/#ref-camfr-vcsel-tutorial) fits. The cavity thickness, 136.49 nm, comes from a position printed elsewhere, because the listed value gives a wavelength 0.3 nm shorter.
 - **The spectrum of the solar cell.** The paper says AM1.5. Its program reads the spectrum of direct sunlight, and only that one fits. With whole-sky light the first current is 32.8 mA/cm².
@@ -69,6 +70,7 @@ Seven things were not printed, or not clearly, and had to be worked out:
 - **The oxide below the thin grating.** Example 1 does not print its thickness. 0.83 µm fits all four edges, and from 0.75 to 0.9 µm no edge moves by more than 0.02 µm.
 - **The angles of the film with holes.** The paper does not say in which medium they are measured. Only angles in air give its wavelengths.
 - **The index of the silicon sphere.** The caption prints 3.5 and the text √12 ≈ 3.5. The drawn curve fits √12.
+- **The index of the titania in the flat lens.** The patent says about 2.4. A measured table is used instead. With 2.4 the fin for violet light changes the handedness of 72% instead of 94%; the other two move by 2% at most.
 
 The table gives the closest method. The Published tab shows the others too. On the checkerboard, the pyramids and the holes, 5 to 7 of the 3D methods are tested against the printed values, and the largest difference is 0.007.
 

@@ -33,6 +33,7 @@ export type Order = { m: number; n: number; r: number; t: number; angleR: number
 export type FieldInfo = { nx: number; nz: number; x0: number; x1: number; z0: number; z1: number };
 export type Outcome = {
   orders: Order[]; reflected: number | null; transmitted: number | null; balance: number | null; absorbed: number | null;
+  /** Transmitted power with the opposite handedness, for circular light on a pattern in x and y. */ flipped?: number | null;
   scattering: Scattering | null; unknowns: number; notes: string[]; field: FieldInfo | null;
 };
 export type Scattering = { scattering: number; absorption: number; extinction: number; up: [number, number][]; down: [number, number][]; /** Scattered power in nm² per steradian in all directions. */ sphere?: Sphere };
@@ -139,7 +140,7 @@ export const orderId = (m: number, n: number) => `${m},${n}`;
 export const signed = (v: number) => (v < 0 ? `−${-v}` : v > 0 ? `+${v}` : '0');
 const orderName = (o: { m: number; n: number }, crossed: boolean) => (crossed ? `(${signed(o.m)}, ${signed(o.n)})` : signed(o.m));
 export function pick(o: Outcome, id: string): number | null {
-  if (id === 'R') return o.reflected; if (id === 'T') return o.transmitted; if (id === 'A') return o.balance;
+  if (id === 'R') return o.reflected; if (id === 'T') return o.transmitted; if (id === 'A') return o.balance; if (id === 'H') return o.flipped ?? null;
   if (id === 'sca' || id === 'abs' || id === 'ext') return o.scattering ? o.scattering[id === 'sca' ? 'scattering' : id === 'abs' ? 'absorption' : 'extinction'] : null;
   const [side, key] = id.split(':'); const order = o.orders.find(q => orderId(q.m, q.n) === key); return order ? (side === 'r' ? (order.angleR === null ? null : order.r) : order.t) : null;
 }
@@ -147,7 +148,7 @@ export function quantities(kind: Kind, outcomes: Outcome[]): Quantity[] {
   if (isAlone(kind)) return [{ id: 'sca', label: 'Scattering cross section' }, { id: 'abs', label: 'Absorption cross section' }, { id: 'ext', label: 'Extinction cross section' }];
   const orders = new Map<string, Order>(); for (const o of outcomes) for (const q of o.orders) { const k = orderId(q.m, q.n), old = orders.get(k); orders.set(k, old ? { ...old, angleR: old.angleR ?? q.angleR, angleT: old.angleT ?? q.angleT } : q); }
   const list = [...orders.values()].sort((a, b) => a.n - b.n || a.m - b.m); const x = kind === 'crossed';
-  return [{ id: 'R', label: 'Total reflection' }, { id: 'T', label: 'Total transmission' }, { id: 'A', label: '1 − R − T' }, ...list.filter(o => o.angleR !== null).map(o => ({ id: `r:${orderId(o.m, o.n)}`, label: `Reflected order ${orderName(o, x)}` })), ...list.filter(o => o.angleT !== null || o.t > 1e-9).map(o => ({ id: `t:${orderId(o.m, o.n)}`, label: `Transmitted order ${orderName(o, x)}` }))];
+  return [{ id: 'R', label: 'Total reflection' }, { id: 'T', label: 'Total transmission' }, { id: 'A', label: '1 − R − T' }, ...(outcomes.some(o => typeof o.flipped === 'number') ? [{ id: 'H', label: 'Transmitted, handedness changed' }] : []), ...list.filter(o => o.angleR !== null).map(o => ({ id: `r:${orderId(o.m, o.n)}`, label: `Reflected order ${orderName(o, x)}` })), ...list.filter(o => o.angleT !== null || o.t > 1e-9).map(o => ({ id: `t:${orderId(o.m, o.n)}`, label: `Transmitted order ${orderName(o, x)}` }))];
 }
 /** The core marks results whose substrate absorbs. */
 export const absorbs = (o: Outcome) => o.notes.some(n => n.startsWith('The substrate absorbs'));

@@ -1,0 +1,57 @@
+---
+import Lab from '../../layouts/Lab.astro';
+import Paper from '../../components/Paper.astro';
+import WorkbenchEmbed from '../../components/WorkbenchEmbed.astro';
+import Lecture from '../../components/Lecture.astro';
+import '../../styles/optics-foundations.css';
+import MathEquation from '../../components/MathEquation.astro';
+import { Tex } from '../../components/ui/Tex';
+---
+<Lab title="A Flat Lens of Tiny Fins" currentPage="A Flat Lens of Tiny Fins" description="Fins of titanium dioxide, 600 nm high, that bend light by the way they are turned."><header class="optics-page-heading"><h1>A Flat Lens of Tiny Fins</h1></header>
+<Paper id="khorasaninejad-2016-metalens" relation="The lens comes from">A flat lens for visible light that focuses as sharply as its width allows. All its fins are equal. Only their direction differs.</Paper>
+<Paper id="capasso-2021-metalens-patent" relation="The numbers come from the patent" read="Read the patent">The article is not free to read, so the sizes and efficiencies on this page are those of the patent by the same group.</Paper>
+<p class="optics-intro">A glass lens is thick in the middle and thin at the edge, so that light is delayed more in the middle. This lens is a layer of fins 600 nm high, the same height everywhere. It delays light by the direction in which each fin points. This page shows how that works and how much of the light takes part.</p>
+<WorkbenchEmbed experiment="flat-lens" />
+<Lecture id="flat-lens" />
+<section class="optics-method ui-flow optics-lecture" aria-labelledby="flat-lens-lecture"><h2 id="flat-lens-lecture">Turn the fin, delay the light</h2>
+<p>The fins for green light are 95 nm wide, 250 nm long and 600 nm high. They stand on glass, 325 nm apart, and are made of titanium dioxide. The light is circular: its electric field turns like the hand of a clock, once per period.</p>
+<h3>One fin reverses the rotation</h3>
+<p>Light with the field along the fin sits more in the titania than light with the field across it, so it travels more slowly. After 600 nm it is 174° behind. That is almost half a period, 180°.</p>
+<p>Circular light is made of both parts. When one of them falls half a period behind, the field turns the other way round. At 532 nm, 94.3% of the light passes the fins with its handedness changed. Only 0.4% passes unchanged, and 5.2% is reflected.</p>
+<p>A square post delays both parts equally. It changes nothing: the share is 0%.</p>
+<h3>Turning the fin moves the wave</h3>
+<p>Now turn the fin by an angle <Tex tex={String.raw`\theta`}/>. The light that changed its handedness is shifted by twice that angle:</p>
+<MathEquation label="Phase of the light behind a turned fin" tex={String.raw`\varphi = 2\theta`}/>
+<p>Half a turn of the fin gives a full period of delay. A fin turned by half a turn looks the same as before, so the pattern has no seams. Nothing else has to change, neither the size of the fin nor its height.</p>
+<h3>Four fins bend a beam</h3>
+<p>The second example is a row of four fins, each turned by 45° more than the one before. Along the row the delay grows by a full period in 1300 nm. A wave with such a slope leaves at an angle:</p>
+<MathEquation label="Direction behind four fins" tex={String.raw`\sin\alpha=\frac{532\ \mathrm{nm}}{4\cdot325\ \mathrm{nm}}\quad\Rightarrow\quad\alpha=24.2^\circ`}/>
+<p>About 84% of all the light goes there, and less than 1% to the other side. If the fins turn the other way round, the beam goes to the other side.</p>
+<h3>A lens is many such rows</h3>
+<p>The lens is 240 µm wide and focuses at 90 µm. Far from its middle the light must bend more, so the fins must turn faster:</p>
+<table><thead><tr><th>Fins per full period</th><th>Angle</th><th>Distance from the middle</th><th>Light sent there</th><th>With red fins, 660 nm</th></tr></thead><tbody><tr><td>6</td><td>15.8°</td><td>25 µm</td><td>88%</td><td>74%</td></tr><tr><td>4</td><td>24.2°</td><td>40 µm</td><td>84%</td><td>64%</td></tr><tr><td>3</td><td>33.1°</td><td>59 µm</td><td>76%</td><td>63%</td></tr></tbody></table>
+<p>At the edge the angle is 53° and only two fins are left for each period. There the steps are coarse, and more light is lost. Rows of red fins lose more than rows of green ones, although a single red fin reaches 87%: in rows of four or three, about a quarter of the light is reflected, because the neighbours point in other directions. (The angles and distances are those of the green fins.) The whole lens needs about 430,000 fins.</p>
+<details class="ui-disclosure optics-derivation"><summary>Derivation</summary><div>
+<p>Write the light along the fin as <Tex tex={String.raw`t_\parallel`}/> and across it as <Tex tex={String.raw`t_\perp`}/>. Circular light that arrives with the vector <Tex tex={String.raw`(1,\,i)/\sqrt2`}/> leaves as</p>
+<MathEquation label="Light behind a fin turned by theta" tex={String.raw`\frac{t_\parallel+t_\perp}{2}\,\frac{1}{\sqrt2}\begin{pmatrix}1\\i\end{pmatrix}+\frac{t_\parallel-t_\perp}{2}\,e^{2i\theta}\,\frac{1}{\sqrt2}\begin{pmatrix}1\\-i\end{pmatrix}`}/>
+<p>The second part has the other handedness. The angle of the fin appears only there, and twice: once when the light is split into the directions of the fin, and once when it is put together again. For light that arrives as <Tex tex={String.raw`(1,\,-i)`}/> the sign of the angle is reversed, so the same row bends that light to the other side. The share of the power that changes its handedness is</p>
+<MathEquation label="Share of light that changes its handedness" tex={String.raw`\frac{|t_\parallel-t_\perp|^2}{4}`}/>
+<p>It is largest when both amplitudes are equal and half a period apart. Here 92.5% of the light along the fin passes and 96.9% of the light across it.</p>
+<p>A lens has to delay the light at the distance <Tex tex={String.raw`r`}/> from its middle so that all paths to the focus take equally long. This gives the turn of each fin, equation 3 of the patent:</p>
+<MathEquation label="Turn of the fin at a distance r" tex={String.raw`\theta(r)=\frac{\pi}{\lambda}\left(f-\sqrt{r^2+f^2}\right)`}/>
+<p>With <Tex tex={String.raw`f=90`}/> µm and <Tex tex={String.raw`\lambda=532`}/> nm the fins have made their first half turn 9.8 µm from the middle.</p>
+</div></details>
+<h3>Three things to try</h3>
+<p><strong>Change the height of the fins.</strong> At 400 nm only 52% of the light changes its handedness, at 800 nm 81%, and at 1000 nm 22%. The light along the fin is then too little or too far behind.</p>
+<p><strong>Change the colour.</strong> The curve over the wavelength shows a wide band for green, and almost nothing at 400 nm. Two dips near 518 and 568 nm are only a few nanometres wide, so a coarse curve misses them. The regular grid of equal fins catches the light there, and three methods agree on it. The fins for violet and red light are the third and fourth examples.</p>
+<p><strong>Turn one fin.</strong> Select the fin and change its angle. The share stays between 94 and 96%, because a turned fin works like a straight one. Only the delay of the light changes, and the row of four fins makes it visible.</p>
+</section>
+
+<section class="optics-method ui-flow"><h2 id="flat-lens-model">Calculation and evidence</h2>
+<p>The patent counts the light that passes with its handedness changed. It gives one number for all three designs: “as high as 95%”. It does not say for which fin or at which wavelength.</p>
+<table><thead><tr><th>Fin: width × length, distance</th><th>Wavelength</th><th>Here</th><th>Here, index 2.4</th><th>Whole lens, measured</th></tr></thead><tbody><tr><td>40 × 150 nm, 200 nm</td><td>405 nm</td><td>94%</td><td>72%</td><td>86%</td></tr><tr><td>95 × 250 nm, 325 nm</td><td>532 nm</td><td>94%</td><td>93%</td><td>73%</td></tr><tr><td>85 × 410 nm, 430 nm</td><td>660 nm</td><td>87%</td><td>89%</td><td>66%</td></tr></tbody></table>
+<p><strong>What was assumed.</strong> The patent gives the index of the titania only as about 2.4. A measured table is used here, in which it falls from 2.68 at 405 nm to 2.38 at 660 nm. The violet fin depends strongly on it, the other two do not. With 2.4 the violet fin would reach only 72%, but the whole violet lens was measured at 86%, so 2.4 is too low there. The index of the glass is taken as 1.46.</p>
+<p><strong>How sure the numbers are.</strong> The Fourier modal method, finite elements and grid modes agree on the green fin within 0.1%. The row of four fins is harder. Finite elements settle at 84%, while the Fourier modal method moves between 80 and 84% as harmonics are added. For the rows of red fins the two methods differ by up to 2%.</p>
+<p><strong>What is left out.</strong> Every example repeats without end. A real lens changes from fin to fin, and it is too large to calculate here as a whole. The measured values are those of whole lenses, with their steep edges and the errors of making them. They are shown for comparison and are not repeated.</p>
+</section>
+</Lab>
