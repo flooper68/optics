@@ -58,6 +58,10 @@ impl Tap { pub fn new(x: Vec<f64>, y: Vec<f64>, z: Vec<f64>) -> Self { Tap { x, 
 
 pub type Sample = (c64, c64, c64);
 
+impl Outcome {
+    /// Sets the power that enters an absorbing substrate.
+    pub fn enter(&mut self, t: f64) { self.transmitted = Some(t); self.balance = Some(1.0 - self.reflected.unwrap_or(0.0) - t); }
+}
 /// Orders with |α_m| resolved from complex amplitudes at the two interfaces.
 pub fn grating_orders(sc: &Scene, r: &[c64], t: &[c64], first: i32) -> Outcome {
     let a0 = sc.alpha(); let g = 2.0 * PI / sc.px;
@@ -92,11 +96,11 @@ pub fn scattering(sc: &Scene, bg: &Planar, margin: f64, f: &dyn Fn(f64, f64) -> 
     side(x0, x1, &|v| (v, z1), 0.0, 1.0);
     let mut cuts = vec![z0]; for l in &sc.layers { for z in [l.z0, l.z0 + l.h] { if z > z0 + 1e-9 && z < z1 - 1e-9 && cuts.last().is_none_or(|c| z > c + 1e-9) { cuts.push(z); } } } cuts.push(z1);
     for w in cuts.windows(2) { side(w[0], w[1], &|v| (x0, v), -1.0, 0.0); side(w[0], w[1], &|v| (x1, v), 1.0, 0.0); }
-    let (mut fs, mut ft) = (0.0, 0.0);
+    let (mut fs, mut ft, mut fb) = (0.0, 0.0, 0.0);
     let samples: Vec<(f64, f64, c64, c64, c64, f64, f64)> = pts.iter().map(|&(x, z, w, nx, nz)| {
         let p = sc.p(sc.eps_background(z)); let (u, ux, uz) = f(x, z); let dn = ux * nx + uz * nz;
         let (b, bx, bz) = bg.sample(x, z); let (tot, td) = (u + b, dn + bx * nx + bz * nz);
-        fs += w * (u.conj() * p * dn).im; ft += w * (tot.conj() * p * td).im;
+        fs += w * (u.conj() * p * dn).im; ft += w * (tot.conj() * p * td).im; fb += w * (b.conj() * p * (bx * nx + bz * nz)).im;
         (x, z, u, dn, p * w, nx, nz)
     }).collect();
     let n1 = sc.sup.sqrt().re; let flux = sc.p(sc.sup).re * n1 * sc.k0;
@@ -112,7 +116,8 @@ pub fn scattering(sc: &Scene, bg: &Planar, margin: f64, f: &dyn Fn(f64, f64) -> 
             (d as f64, p * k * s.norm_sqr() / (8.0 * PI * k * p * p) / flux)
         }).collect()
     };
-    let (csca, cabs) = (fs / flux, -ft / flux);
+    // Flat films and a substrate absorb without the objects too. Only the change belongs to the objects.
+    let (csca, cabs) = (fs / flux, (fb - ft) / flux);
     Ok(Scattering { scattering: csca, absorption: cabs, extinction: csca + cabs, up: pattern(true), down: pattern(false), missing: None, sphere: None })
 }
 

@@ -45,6 +45,12 @@ pub fn eig(m: &CMat) -> Result<(Vec<c64>, CMat), String> {
     let vals = (0..m.nrows()).map(|i| s.column_vector()[i]).collect();
     Ok((vals, e.U().to_owned()))
 }
+/// Squared wave numbers without the imaginary parts that are only rounding of the eigenvalue solver.
+/// Otherwise a wave that travels freely can get a negative imaginary part, and `wave_sqrt` turns it around.
+pub fn settled(l: Vec<c64>) -> Vec<c64> {
+    let small = 1e-13 * l.iter().map(|v| v.norm()).fold(1.0, f64::max);
+    l.into_iter().map(|v| if v.im.abs() < small { c(v.re) } else { v }).collect()
+}
 /// Ascending eigenvalues of a Hermitian matrix.
 pub fn eigvals_hermitian(m: &CMat) -> Result<Vec<f64>, String> {
     m.self_adjoint_eigenvalues(faer::Side::Lower).map_err(|e| format!("The eigenvalue solver did not converge ({e:?})."))
@@ -132,7 +138,9 @@ pub fn hankel(nmax: usize, z: c64) -> Vec<c64> {
         let mut s = ZERO;
         for k in 1..=m / 2 { let sg = if k % 2 == 0 { 1.0 } else { -1.0 }; s += j[2 * k] * (sg / k as f64); }
         let y0 = ((z * 0.5).ln() + EULER) * j[0] * (2.0 / PI) - s * (4.0 / PI);
-        let y1 = (j[1] * y0 - c(2.0 / PI) / z) / j[0];
+        // Neumann's series for Y₁. The shorter way through J₁Y₀ − J₀Y₁ fails where J₀ is zero.
+        let mut s = ZERO; for k in 1..(m / 2) { let sg = if k % 2 == 0 { 1.0 } else { -1.0 }; s += j[2 * k + 1] * (sg * (2 * k + 1) as f64 / (k * (k + 1)) as f64); }
+        let y1 = ((z * 0.5).ln() + EULER - 1.0) * j[1] * (2.0 / PI) - j[0] * (2.0 / PI) / z - s * (2.0 / PI);
         (j[0] + I * y0, j[1] + I * y1)
     };
     let mut h = vec![h0, h1];
@@ -151,6 +159,7 @@ mod tests {
         assert!((j[0].re - 0.7651976865579666).abs() < 1e-14 && (j[2].re - 0.1149034849319005).abs() < 1e-14);
         let h = hankel(1, c(5.0));
         assert!((h[0].im + 0.3085176252490338).abs() < 1e-13 && (h[1].im - 0.1478631433912268).abs() < 1e-13);
+        let z = 2.404825557695773; let at = |d: f64| hankel(1, c(z + d))[1].im; assert!((at(0.0) - (at(1e-3) + at(-1e-3)) / 2.0).abs() < 1e-6);
         // The series and the asymptotic expansion agree where they meet.
         let (a, b) = (hankel(1, c64::new(13.9999999, 2.0)), hankel(1, c64::new(14.0000001, 2.0)));
         assert!((a[0] - b[0]).norm() / a[0].norm() < 1e-6 && (a[1] - b[1]).norm() / a[1].norm() < 1e-6);

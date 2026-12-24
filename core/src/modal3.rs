@@ -20,7 +20,7 @@ impl Axis {
     fn dual(&self, m: &CMat) -> CMat { if self.star { m.adjoint().to_owned() } else { m.transpose().to_owned() } }
     fn finish(mut self, modes: bool) -> Result<Axis, String> {
         let gram = |s: &Axis, f: &CMat, w: &[c64]| &s.dual(f) * &row_scale(w, f); self.gv = gram(&self, &self.v, &self.mv); self.gw = gram(&self, &self.w, &self.mw); if !modes { return Ok(self); }
-        let (nv, nw) = (self.v.ncols(), self.w.ncols()); let k = &(&self.dual(&self.d) * &self.gw) * &self.d; let (l, u) = eig(&(&inv(&self.gv) * &k))?; let mut uv: CMat = Mat::zeros(nv, nw); let mut uw: CMat = Mat::zeros(nw, nw); let du = &self.d * &u; let mut ks = vec![ZERO; nw];
+        let (nv, nw) = (self.v.ncols(), self.w.ncols()); let k = &(&self.dual(&self.d) * &self.gw) * &self.d; let (l, u) = eig(&(&inv(&self.gv) * &k))?; let l = settled(l); let mut uv: CMat = Mat::zeros(nv, nw); let mut uw: CMat = Mat::zeros(nw, nw); let du = &self.d * &u; let mut ks = vec![ZERO; nw];
         for j in 0..nv { let q = wave_sqrt(l[j]); for i in 0..nv { uv[(i, j)] = u[(i, j)]; } if q.norm() < 1e-5 { let one = to_vec(&crate::math::solve(&self.gw, &(&self.dual(&self.w) * &Mat::from_fn(self.x.len(), 1, |i, _| self.mw[i] * self.stretch_at(i))))); for i in 0..nw { uw[(i, j)] = one[i]; } } else { ks[j] = q; for i in 0..nw { uw[(i, j)] = du[(i, j)] / q; } } } self.uv = uv; self.uw = uw; self.k = ks; Ok(self)
     }
     fn stretch_at(&self, i: usize) -> c64 { (self.mv[i] / self.mw[i]).sqrt() }
@@ -89,7 +89,7 @@ impl Modal {
         let ez = self.gather(0, &mut sx.iter().map(|s| { let r = s.rows[0]; let w: Vec<c64> = (0..x.x.len()).map(|q| eps(q, r) * x.mv[q]).collect(); (&x.dual(&x.v) * &row_scale(&w, &x.v), s.rows.clone()) })); let z = inv(&ez); let (zx, zy) = (&z * &x.dual(&self.dx), &z * &x.dual(&self.dy));
         let p = stack([&(&self.dx * &zy), &(&self.ix - &(&self.dx * &zx)), &(&(&self.dy * &zy) - &self.iy), &scale(&(&self.dy * &zx), -ONE)]); let [a, b, c0, d] = &self.curl; (p, stack([a, &(b - &ey), &(&ex + c0), d]), z)
     }
-    fn patterned(&self, p: &CMat, q: &CMat, z: CMat) -> Result<Slab, String> { let (l, w) = eig(&(p * q))?; let g: Vec<c64> = l.iter().map(|v| root(*v)).collect(); let v = col_scale(&(q * &w), &g.iter().map(|g| g.inv()).collect::<Vec<_>>()); let winv = inv(&w); if !all_finite(&winv) { return Err("The layer modes are degenerate and could not be separated.".into()); } Ok(Slab { w, winv, v, g, z: Rc::new(z) }) }
+    fn patterned(&self, p: &CMat, q: &CMat, z: CMat) -> Result<Slab, String> { let (l, w) = eig(&(p * q))?; let g: Vec<c64> = settled(l).iter().map(|v| root(*v)).collect(); let v = col_scale(&(q * &w), &g.iter().map(|g| g.inv()).collect::<Vec<_>>()); let winv = inv(&w); if !all_finite(&winv) { return Err("The layer modes are degenerate and could not be separated.".into()); } Ok(Slab { w, winv, v, g, z: Rc::new(z) }) }
     /// Modes of a uniform layer, known in closed form from the modes along each axis.
     fn uniform(&self, e: c64) -> Slab {
         let [x, y] = &self.ax; let (n1, n2) = self.sizes(); let n = n1 + n2; let (mx, my) = (x.k.len(), y.k.len()); let (ex, ey) = (kron(&x.uw, &y.uv), kron(&x.uv, &y.uw)); let mut w: CMat = Mat::zeros(n, n); let mut h: CMat = Mat::zeros(n, n); let mut g = vec![]; let mut at = 0; let full = |m: &CMat, j: usize| (0..m.nrows()).any(|i| m[(i, j)] != ZERO);

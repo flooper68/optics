@@ -142,7 +142,8 @@ impl Layer {
     pub fn cut(&self, s: f64, width: f64, periodic: bool) -> Cut {
         let half = width / 2.0;
         let shifts: &[f64] = if periodic { &[-1.0, 0.0, 1.0] } else { &[0.0] };
-        let spans: Vec<(Span, c64)> = self.shapes.iter().filter_map(|q| q.span(s, self.h).map(|v| (v, q.eps)))
+        // Every shape is first moved into the cell, because a skew or a large x can push it several periods away.
+        let spans: Vec<(Span, c64)> = self.shapes.iter().filter_map(|q| q.span(s, self.h).map(|v| (if periodic { v.home(width) } else { v }, q.eps)))
             .flat_map(|(v, e)| shifts.iter().map(move |k| (Span { l: v.l + k * width, r: v.r + k * width, ..v }, e))).collect();
         let mut b: Vec<(f64, f64)> = spans.iter().flat_map(|(v, _)| [(v.l, v.dl), (v.r, v.dr)]).filter(|v| v.0 > -half && v.0 < half).collect();
         b.sort_by(|a, b| a.0.total_cmp(&b.0));
@@ -159,6 +160,14 @@ impl Layer {
         slope.pop();
         Cut { x, eps, slope }
     }
+}
+impl Span {
+    /// The copy whose middle lies in the cell around zero.
+    fn home(self, width: f64) -> Span { let k = ((self.l + self.r) / (2.0 * width)).round() * width; Span { l: self.l - k, r: self.r - k, ..self } }
+}
+/// The copy of a point on a lattice that lies in the cell around zero.
+pub fn nearest(p: (f64, f64), px: f64, py: f64, angle: f64) -> (f64, f64) {
+    let (sn, cs) = angle.sin_cos(); let j = (p.1 / (py * sn)).round(); let (x, y) = (p.0 - j * py * cs, p.1 - j * py * sn); (x - (x / px).round() * px, y)
 }
 impl Cut {
     pub fn at(&self, x: f64) -> c64 { self.eps[(self.x.partition_point(|b| *b <= x).max(1) - 1).min(self.eps.len() - 1)] }
@@ -192,6 +201,14 @@ impl SceneInput {
             for w in cuts.windows(2) { let mid = (w[0] + w[1]) / 2.0; let shapes = whole.iter().filter(|(_, a, b)| mid > *a && mid < *b).map(|(q, a, b)| Shape { part: (((w[0] - a) / (b - a)).max(0.0), ((w[1] - a) / (b - a)).min(1.0)), ..q.clone() }).collect(); layers.push(Layer { z0: z + w[0] * k0, h: (w[1] - w[0]) * k0, eps, shapes }); }
             z += l.thickness * k0;
         }
+        // Shapes that lie outside the cell are replaced by their copies inside it.
+        let (px, py, angle) = (self.period * k0, if self.period_y > 0.0 { self.period_y } else { self.period } * k0, self.lattice_angle * rad);
+        if matches!(self.kind, Kind::Grating | Kind::Crossed) {
+            let solid = self.kind == Kind::Crossed; let angle = if solid { angle } else { PI / 2.0 }; let mut far = false;
+            let mut home = |q: &mut Shape| { let lean = if q.profile == Profile::Trapezoid { q.skew / 2.0 } else { 0.0 }; let (x, y) = if solid { (q.x + lean, q.y) } else { (q.x + lean, 0.0) }; let (u, v) = nearest((x, y), px, py, angle); q.x += u - x; if solid { q.y += v - y; far |= lean.abs() > 0.75 * px; } };
+            for l in &mut layers { l.shapes.iter_mut().for_each(&mut home); } for o in &mut objects { home(&mut o.shape); }
+            if far { return Err("A shape leans over more than one and a half periods. Reduce its skew.".into()); }
+        }
         Ok(Scene { kind: self.kind, k0, px: self.period * k0, py: if self.period_y > 0.0 { self.period_y } else { self.period } * k0, lattice: self.lattice_angle * rad,
             sup: c(sup.re), sub: self.eps(&self.substrate)?, layers, height: z, objects, theta: self.theta * rad, phi: self.phi * rad, psi: self.psi * rad, pol: self.polarization, circular: self.circular })
     }
@@ -208,13 +225,13 @@ impl Scene {
     pub fn eps_at(&self, x: f64, z: f64) -> c64 {
         let Some(l) = self.layer_at(z) else { return self.eps_background(z) };
         let shifts: &[f64] = if self.periodic() { &[-1.0, 0.0, 1.0] } else { &[0.0] };
-        l.shapes.iter().rev().find(|q| q.span((z - l.z0) / l.h, l.h).is_some_and(|v| shifts.iter().any(|k| x + k * self.px > v.l && x + k * self.px < v.r))).map_or(l.eps, |q| q.eps)
+        l.shapes.iter().rev().find(|q| q.span((z - l.z0) / l.h, l.h).map(|v| if self.periodic() { v.home(self.px) } else { v }).is_some_and(|v| shifts.iter().any(|k| x + k * self.px > v.l && x + k * self.px < v.r))).map_or(l.eps, |q| q.eps)
     }
     /// Permittivity at a point of a structure with outlines in x and y.
     pub fn eps_in(&self, x: f64, y: f64, z: f64) -> c64 {
         let Some(l) = self.layer_at(z) else { return self.eps_background(z) }; if l.shapes.is_empty() { return l.eps; } let s = (z - l.z0) / l.h;
         if self.kind == Kind::Body { return l.shapes.iter().rev().find(|q| q.gauge(x, y, s) < 1.0).map_or(l.eps, |q| q.eps); }
-        let (sn, cs) = self.lattice.sin_cos(); l.shapes.iter().rev().find(|q| (0..9).any(|k| { let (i, j) = ((k % 3) as f64 - 1.0, (k / 3) as f64 - 1.0); q.gauge(x + i * self.px + j * self.py * cs, y + j * self.py * sn, s) < 1.0 })).map_or(l.eps, |q| q.eps)
+        let (sn, cs) = self.lattice.sin_cos(); l.shapes.iter().rev().find(|q| { let (x, y) = { let (cx, ..) = q.plan_at(s); let (u, v) = nearest((x - cx, y - q.y), self.px, self.py, self.lattice); (u + cx, v + q.y) }; (0..9).any(|k| { let (i, j) = ((k % 3) as f64 - 1.0, (k / 3) as f64 - 1.0); q.gauge(x + i * self.px + j * self.py * cs, y + j * self.py * sn, s) < 1.0 }) }).map_or(l.eps, |q| q.eps)
     }
     /// Box around all objects: x, y and z ranges.
     pub fn hull(&self) -> Option<[(f64, f64); 3]> {

@@ -81,10 +81,10 @@ impl PlanCut {
     pub fn new(sc: &Scene, l: &Layer, s: f64) -> Self {
         let mut shapes: Vec<Outline> = vec![]; let mut clash = false;
         for q in &l.shapes {
-            let (x, w, d) = q.plan_at(s); if w <= 1e-9 || d <= 1e-9 { continue; } let mut o = Outline { x, y: q.y, a: w / 2.0, b: d / 2.0, plan: q.plan, eps: q.eps, under: l.eps, turn: q.turn };
+            let (x, w, d) = q.plan_at(s); if w <= 1e-9 || d <= 1e-9 { continue; } let (x, y) = nearest((x, q.y), sc.px, sc.py, sc.lattice); let mut o = Outline { x, y, a: w / 2.0, b: d / 2.0, plan: q.plan, eps: q.eps, under: l.eps, turn: q.turn };
             let rim: Vec<(f64, f64)> = if q.plan == Plan::Ellipse { (0..32).map(|i| { let (sn, cs) = (PI * i as f64 / 16.0).sin_cos(); (o.a * cs * o.turn.0 - o.b * sn * o.turn.1, o.a * cs * o.turn.1 + o.b * sn * o.turn.0) }).collect() } else { o.corners() };
             // The innermost earlier shape that holds the whole outline is what this one replaces.
-            for p in shapes.iter().rev() { let g: Vec<f64> = rim.iter().map(|r| p.gauge(o.x + r.0 - p.x, o.y + r.1 - p.y)).collect(); if g.iter().all(|g| *g < 1.0 + 1e-9) { o.under = p.eps; break; } if g.iter().any(|g| *g < 1.0 - 1e-6) || o.gauge(p.x - o.x, p.y - o.y) < 1.0 { clash = true; } }
+            for p in shapes.iter().rev() { let (u, v) = nearest((o.x - p.x, o.y - p.y), sc.px, sc.py, sc.lattice); let g: Vec<f64> = rim.iter().map(|r| p.gauge(u + r.0, v + r.1)).collect(); if g.iter().all(|g| *g < 1.0 + 1e-9) { o.under = p.eps; break; } if g.iter().any(|g| *g < 1.0 - 1e-6) || o.gauge(-u, -v) < 1.0 { clash = true; } }
             shapes.push(o);
         }
         PlanCut { base: l.eps, shapes, px: sc.px, py: sc.py, lat: sc.lattice, clash }
@@ -160,7 +160,7 @@ pub fn matrices(b: &Basis, cut: &PlanCut, sc: &Scene, rule: Rule) -> Result<(CMa
     Ok((wave_p(b, &ei), q, ei))
 }
 fn patterned(b: &Basis, cut: &PlanCut, sc: &Scene, rule: Rule) -> Result<Slab, String> {
-    let (p, q, ei) = matrices(b, cut, sc, rule)?; let (l, w) = eig(&(&p * &q))?; let g: Vec<c64> = l.iter().map(|v| { let g = wave_sqrt(*v); if g.norm() < 1e-7 { c64::new(1e-7, 1e-7) } else { g } }).collect();
+    let (p, q, ei) = matrices(b, cut, sc, rule)?; let (l, w) = eig(&(&p * &q))?; let g: Vec<c64> = settled(l).iter().map(|v| { let g = wave_sqrt(*v); if g.norm() < 1e-7 { c64::new(1e-7, 1e-7) } else { g } }).collect();
     let v = col_scale(&(&q * &w), &g.iter().map(|g| g.inv()).collect::<Vec<_>>()); let winv = inv(&w); if !all_finite(&winv) { return Err("The layer modes are degenerate and could not be separated.".into()); } Ok(Slab { w, winv, v, g, ez: ei })
 }
 /// Li's crossed rules: the inverse rule along the field component, Laurent's rule along the other axis.

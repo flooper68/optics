@@ -19,7 +19,9 @@ pub fn solve(sc: &Scene, set: &Settings, rq: Option<&FieldRequest>) -> Result<Ou
     let (s0, ns) = (sc.layers[0].shapes[0].x + sc.layers[0].shapes[0].skew, sc.layers[0].shapes[0].x + sc.px / 2.0); let q = gauss(8); let mut pts = vec![];
     for (u, v) in [(s0, ns), (ns - sc.px, s0)] { let m = 2 * n; let h = (v - u) / m as f64; for i in 0..m { for (t, w) in &q { let x = u + h * (i as f64 + 0.5 + t / 2.0); let (z, d) = a(x); pts.push((x, w * h / 2.0 / sc.px, z, d)); } } }
     let conv = |f: &dyn Fn(f64) -> f64| { let co: Vec<c64> = (-2 * mid..=2 * mid).map(|m| pts.iter().map(|p| cis(-g * m as f64 * p.0) * (f(p.3) * p.1)).sum()).collect(); Mat::from_fn(n, n, |i, j| co[(i as i32 - j as i32 + 2 * mid) as usize]) };
-    let (d1, gg) = (conv(&|d| d), conv(&|d| 1.0 + d * d)); let gi = inv(&gg);
+    let d1 = conv(&|d| d);
+    // At a crease only the Cartesian field is smooth, so 1 + a'² is the square of the slope matrix, not the matrix of the square.
+    let gg = &eye(n) + &(&d1 * &d1); let gi = inv(&gg);
     let ald: Vec<c64> = (0..n).map(|j| c(al(j))).collect(); let cross = &col_scale(&d1, &ald) + &row_scale(&ald, &d1);
     // Outgoing basis on one side: Rayleigh waves for propagating orders, computed modes for the rest.
     let side = |e: c64, dir: f64| -> Result<(CMat, CMat, Vec<c64>, Vec<Option<usize>>), String> {
@@ -29,7 +31,9 @@ pub fn solve(sc: &Scene, set: &Settings, rq: Option<&FieldRequest>) -> Result<Ou
         let (l, v) = eig(&m)?;
         let real: Vec<usize> = (0..n).filter(|j| beta[*j].im.abs() < 1e-9 * beta[*j].norm().max(1e-9)).collect();
         // Evanescent (or absorbed) modes that decay away from the surface, slowest first.
-        let mut ev: Vec<usize> = (0..2 * n).filter(|i| l[*i].im * dir > 1e-7).collect(); ev.sort_by(|a, b| l[*a].im.abs().total_cmp(&l[*b].im.abs()));
+        // The computed copies of the plane waves are set aside first.
+        let mut free: Vec<usize> = (0..2 * n).collect(); for &j in &real { for s in [1.0, -1.0] { let k = (0..free.len()).min_by(|a, b| (l[free[*a]] - beta[j] * s).norm().total_cmp(&(l[free[*b]] - beta[j] * s).norm())).unwrap(); free.swap_remove(k); } }
+        let mut ev: Vec<usize> = free.into_iter().filter(|i| l[*i].im * dir > 1e-7).collect(); ev.sort_by(|a, b| l[*a].im.abs().total_cmp(&l[*b].im.abs()));
         if ev.len() + real.len() < n { return Err("The mode selection is ambiguous here. Change the harmonics or the angle slightly.".into()); }
         ev.truncate(n - real.len());
         let (mut w, mut rho, mut id) = (Mat::zeros(n, n), vec![], vec![]);

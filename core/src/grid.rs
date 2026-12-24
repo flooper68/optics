@@ -56,11 +56,21 @@ fn column(sc: &Scene, g: &Grid, eps: &dyn Fn(f64) -> c64, src: usize) -> Vec<c64
 /// Project a row of samples on the diffraction orders.
 fn project(sc: &Scene, g: &Grid, row: &[c64], m: i32) -> c64 { let a = sc.alpha() + 2.0 * PI / sc.px * m as f64; row.iter().enumerate().map(|(i, v)| v * cis(-a * g.x(i as f64 + 0.5))).sum::<c64>() / row.len() as f64 }
 fn order_range(sc: &Scene) -> i32 { ((sc.sup.sqrt().re.max(sc.sub.norm().sqrt().min(6.0)) + sc.alpha().abs()) * sc.px / (2.0 * PI)).ceil() as i32 + 1 }
+/// Power that enters an absorbing substrate: the heat in its first rows and the flux below them.
+fn entering(sc: &Scene, g: &Grid, u: &[c64], last: usize) -> f64 {
+    let nx = g.nx; let first = ((sc.height - g.z0) / g.hz).round() as usize; let (p, ph, te) = (sc.p(sc.sub), cis(sc.alpha() * sc.px), sc.pol == Pol::TE); let mut sum = 0.0;
+    for i in 0..nx {
+        for j in first..=last { let v = u[j * nx + i]; if te { sum += sc.sub.im * v.norm_sqr() * g.hz; } else {
+            let l = if i > 0 { u[j * nx + i - 1] } else { u[j * nx + nx - 1] * ph.conj() }; let w = if j == first { 0.5 } else { 1.0 }; sum -= p.im * (((v - l) / g.h).norm_sqr() + w * ((v - u[(j - 1) * nx + i]) / g.hz).norm_sqr()) * g.hz; } }
+        let (a, b) = (u[last * nx + i], u[(last + 1) * nx + i]); sum += (a.conj() * p * (b - a) / g.hz).im;
+    }
+    sum * g.h / (sc.px * (sc.p(sc.sup) * wave_sqrt(sc.sup - sc.alpha().powi(2))).re)
+}
 fn finish_periodic(sc: &Scene, g: &Grid, u: &[c64], inc: &[c64], js: usize, amp: c64) -> Outcome {
     let nx = g.nx; let jt = ((sc.height - g.z0) / g.hz).round() as usize + 2; let jr = js + 2; let mx = order_range(sc); let a0 = sc.alpha();
     let refl: Vec<c64> = (0..nx).map(|i| (u[jr * nx + i] - inc[jr] * cis(a0 * g.x(i as f64 + 0.5))) / amp).collect(); let tr: Vec<c64> = (0..nx).map(|i| u[jt * nx + i] / amp).collect();
     let (r, t): (Vec<c64>, Vec<c64>) = (-mx..=mx).map(|m| { let a = a0 + 2.0 * PI / sc.px * m as f64; let z = g.z(jt as f64 + 0.5) - sc.height; let k = -I * wave_sqrt(sc.sub - a * a) * z; (project(sc, g, &refl, m), project(sc, g, &tr, m) * if sc.sub.im > 1e-9 { k.exp() } else { ONE }) }).unzip();
-    let mut o = grating_orders(sc, &r, &t, -mx); o.unknowns = nx * g.nz; o.notes = g.notes.iter().cloned().chain(o.notes).collect(); o
+    let mut o = grating_orders(sc, &r, &t, -mx); if sc.sub.im > 1e-9 { o.enter(entering(sc, g, u, jt) / amp.norm_sqr()); } o.unknowns = nx * g.nz; o.notes = g.notes.iter().cloned().chain(o.notes).collect(); o
 }
 fn interpolate(g: &Grid, u: &[c64], x: f64, z: f64, bloch: Option<c64>) -> c64 {
     let (a, b) = ((x - g.x0) / g.h - 0.5, (z - g.z0) / g.hz - 0.5); let (i, j) = (a.floor(), b.floor().clamp(0.0, g.nz as f64 - 2.0)); let (f, t) = (a - i, b - j);

@@ -22,7 +22,7 @@ pub fn solve(q: &Request) -> Result<Reply, String> {
     let thick = q.scene.layers.get(q.layer).filter(|l| l.thickness > 0.0).ok_or("Choose a layer that has a thickness.")?;
     if !thick.shapes.is_empty() { return Err("The thick layer must be uniform, without shapes.".into()); }
     if !(q.spread >= 0.0 && 3.0 * q.spread < thick.thickness) { return Err("The layer must be thicker than three times its spread.".into()); }
-    let top = q.scene.layers[..q.layer].iter().map(|l| l.thickness).sum::<f64>() * sc.k0; let at = sc.layers.iter().position(|l| (l.z0 - top).abs() < 1e-6 * (1.0 + top)).ok_or("Choose a layer that has a thickness.")?; let e = sc.layers[at].eps; let height = sc.layers[at].h;
+    let top = q.scene.layers[..q.layer].iter().map(|l| l.thickness).sum::<f64>() * sc.k0; let at = sc.layers.iter().enumerate().filter(|(_, l)| (l.z0 - top).abs() < 1e-6 * (1.0 + top)).min_by(|(_, a), (_, b)| { let f = |l: &Layer| (l.h - thick.thickness * sc.k0).abs() + (l.z0 - top).abs(); f(a).total_cmp(&f(b)) }).map(|v| v.0).ok_or("Choose a layer that has a thickness.")?; let e = sc.layers[at].eps; let height = sc.layers[at].h;
     if e.re <= 0.0 || e.im > 1e-3 * e.re { return Err("The thick layer must be transparent. In an absorbing layer reflected and transmitted light cannot be separated this way.".into()); }
     let n = 2 * q.settings.harmonics + 1; let mid = q.settings.harmonics; let kx: Vec<f64> = (0..n).map(|j| sc.alpha() + 2.0 * PI / sc.px * (j as f64 - mid as f64)).collect();
     if [sc.sup, e, sc.sub].iter().any(|m| kx.iter().any(|k| (m - k * k).norm() < 1e-10)) { return Err("An order leaves exactly along the surface. Change the wavelength or the angle slightly.".into()); }
@@ -40,10 +40,12 @@ pub fn solve(q: &Request) -> Result<Reply, String> {
     };
     let single = coherent(height);
     // The phase of a round trip may move by half a radian between neighbouring thicknesses.
-    let sigma = q.spread * sc.k0; let samples = if sigma > 0.0 { ((2.0 * e.re.sqrt() * 6.0 * sigma / 0.5).ceil() as usize).clamp(21, 801) } else { 1 };
+    let sigma = q.spread * sc.k0; let wanted = (2.0 * e.re.sqrt() * 6.0 * sigma / 0.5).ceil() as usize; let samples = if sigma > 0.0 { wanted.clamp(21, 801) } else { 1 };
+    // With more fringes than samples, equal steps could hit the same phase every time. Steps of the golden ratio cannot.
+    let place = |i: usize| if wanted <= 801 { (i as f64 + 0.5) / samples as f64 } else { ((i as f64 + 0.5) * 0.618_033_988_749_894_9).fract() };
     let mean = if sigma == 0.0 { single.clone() } else {
         let (mut r, mut t, mut sum) = (vec![0.0; n], vec![0.0; n], 0.0);
-        for i in 0..samples { let z = -3.0 + 6.0 * (i as f64 + 0.5) / samples as f64; let w = (-z * z / 2.0).exp(); let p = coherent(height + z * sigma); sum += w; for j in 0..n { r[j] += w * p.0[j]; t[j] += w * p.1[j]; } }
+        for i in 0..samples { let z = -3.0 + 6.0 * place(i); let w = (-z * z / 2.0).exp(); let p = coherent(height + z * sigma); sum += w; for j in 0..n { r[j] += w * p.0[j]; t[j] += w * p.1[j]; } }
         (r.iter().map(|v| v / sum).collect(), t.iter().map(|v| v / sum).collect())
     };
     let lost = incoherent(&a, &b, &kx, &g, &travels, height, mid);

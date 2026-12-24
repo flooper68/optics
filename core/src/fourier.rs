@@ -103,7 +103,7 @@ fn modes(op: &Op) -> Result<Modes, String> {
         return Ok(Modes { w: eye(n), winv: eye(n), v: diag(&g.iter().map(|x| I * x * *p).collect::<Vec<_>>()), g });
     }
     let (l, w) = eig(&(&op.pinv * &op.a))?;
-    let g: Vec<c64> = l.iter().map(|x| { let g = wave_sqrt(*x); if g.norm() < 1e-9 { c64::new(1e-9, 1e-9) } else { g } }).collect();
+    let g: Vec<c64> = settled(l).iter().map(|x| { let g = wave_sqrt(*x); if g.norm() < 1e-9 { c64::new(1e-9, 1e-9) } else { g } }).collect();
     let v = &op.p * &col_scale(&w, &g.iter().map(|x| I * x).collect::<Vec<_>>());
     let winv = inv(&w);
     if !all_finite(&winv) || norm_max(&winv) * norm_max(&w) > 1e9 { return Err("The layer eigenmodes are numerically dependent. Change the number of harmonics slightly.".into()); }
@@ -386,7 +386,9 @@ pub fn solve_tapped(sc: &Scene, variant: Variant, set: &Settings, field: Option<
         })?);
         o
     } else {
-        let g = 2.0 * PI / sc.px; let mx = ((sc.sup.sqrt().re.max(sc.sub.sqrt().re) + a0.abs()) / g).ceil() as i32 + 1; let mx = if nodes { mx } else { mx.min(set.harmonics as i32) };
+        let g = 2.0 * PI / sc.px; let mx = ((sc.sup.sqrt().re.max(sc.sub.sqrt().re) + a0.abs()) / g).ceil() as i32 + 1; let listed = if nodes { mx } else { mx.min(set.harmonics as i32) };
+        // Every order carries power into an absorbing substrate, also those that are not listed.
+        let mx = if sc.sub.im > 1e-9 && !nodes { set.harmonics as i32 } else { listed };
         let ru = sub(&u_top, &inc);
         let pr = |v: &[c64], m: i32| -> c64 {
             if nodes { let h = sc.px / n as f64; return v.iter().enumerate().map(|(i, x)| x * cis(-(a0 + g * m as f64) * ((i as f64 + 0.5) * h - sc.px / 2.0))).sum::<c64>() / n as f64; }
@@ -395,7 +397,7 @@ pub fn solve_tapped(sc: &Scene, variant: Variant, set: &Settings, field: Option<
             pb.basis.project(&br, &|u| { let (x, s) = pb.basis.at(u); cis(am * x) * s.conj() }).iter().zip(v).map(|(a, b)| a.conj() * b).sum()
         };
         let (r, t): (Vec<c64>, Vec<c64>) = (-mx..=mx).map(|m| (pr(&ru, m), pr(&u, m))).unzip();
-        grating_orders(sc, &r, &t, -mx)
+        let mut o = grating_orders(sc, &r, &t, -mx); o.orders.retain(|v| v.m.abs() <= listed); o
     };
     out.unknowns = n;
     if let Some(rq) = field {

@@ -64,7 +64,7 @@ pub fn repeat(q: &RepeatRequest) -> Result<RepeatReply, String> {
         Ok(((m[0] + m[3]) * 0.5, lossy))
     };
     let rows: Vec<Option<(c64, bool)>> = q.wavelengths.iter().map(|w| trace(*w).ok()).collect(); if rows.iter().all(|r| r.is_none()) { trace(q.wavelengths[0])?; }
-    let lossy = rows.iter().flatten().any(|r| r.1); let bloch = |x: c64| { if x.im.abs() < 1e-12 && x.re.abs() <= 1.0 { return (x.re.acos(), 0.0); } let k = -I * (x + I * (ONE - x * x).sqrt()).ln(); let k = if k.im < 0.0 { -k } else { k }; ((k.re.abs()).min(PI), k.im) };
+    let lossy = rows.iter().flatten().any(|r| r.1); let bloch = |x: c64| { if x.im.abs() < 1e-12 && x.re.abs() <= 1.0 { return (x.re.acos(), 0.0); } /* The larger of the two solutions, because the other one is a difference of nearly equal numbers. */ let s = I * (ONE - x * x).sqrt(); let k = -I * (if (x + s).norm() > (x - s).norm() { x + s } else { x - s }).ln(); let k = if k.im < 0.0 { -k } else { k }; ((k.re.abs()).min(PI), k.im) };
     let solved: Vec<Option<(f64, f64)>> = rows.iter().map(|r| r.map(|r| bloch(r.0))).collect(); let mut gaps: Vec<Gap> = vec![]; let mut open: Option<(f64, bool)> = None; let excess = |w: f64| trace(w).map_or(0.0, |x| x.0.re.abs() - 1.0);
     if !lossy { for i in 0..rows.len() {
         let stop = rows[i].is_some_and(|r| r.0.re.abs() > 1.0); let w = q.wavelengths[i];
