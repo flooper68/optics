@@ -1,8 +1,9 @@
 export type Experiment = { id: string; title: string; detail: string; spec: string; symbol: string };
 /** Catalogue in reading order: pages that repeat a paper come first. `id` is the page name under /experiments/. */
 export const experimentGroups: { id: string; title: string; detail: string; experiments: Experiment[] }[] = [
-  { id: 'mirrors', title: 'Mirrors', detail: 'Three papers on mirrors without metal.', experiments: [
+  { id: 'mirrors', title: 'Mirrors', detail: 'Four papers on mirrors made of thin layers and bars.', experiments: [
     { id: 'omnidirectional-mirror', title: 'A Mirror for Every Angle', detail: 'Nine layers without any metal that reflect heat from every direction.', spec: 'Fink et al., Science 1998', symbol: '↘ ↙' },
+    { id: 'cooling-mirror', title: 'A Mirror That Cools Itself', detail: 'Seven layers on silver that stay colder than the air in full sunlight.', spec: 'Raman et al., Nature 2014', symbol: '☀ ↗' },
     { id: 'broadband-grating', title: 'A Thin Grating as a Mirror', detail: 'Half a micrometre of silicon bars that reflects 99% over 300 nm of wavelength.', spec: 'Mateus et al., 2004', symbol: '▮ ▮' },
     { id: 'grating-mirror', title: 'Grating Mirrors', detail: 'One row of silicon bars that reflects as well as a stack of sixty layers.', spec: 'High-contrast grating · TE / TM', symbol: '▮ ▮ ▮' },
   ] },

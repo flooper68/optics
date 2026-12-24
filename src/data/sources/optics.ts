@@ -495,7 +495,7 @@ export const opticsSources: Source[] = [
     id: 'astm-g173-sunlight', authors: ['ASTM International'],
     title: 'ASTM G173-03 reference spectra derived from SMARTS 2.9.2', kind: 'dataset', year: 2003,
     venue: 'Table distributed with pvlib', url: 'https://github.com/pvlib/pvlib-python/blob/main/pvlib/data/ASTMG173.csv', access: 'open',
-    reading: 'Global and direct columns, 300 to 1200 nm', checked: '2026-12-23',
+    reading: 'Global and direct columns, 300 to 1200 nm; global column to 4000 nm', checked: '2026-12-23',
   },
   {
     id: 'aspnes-1983-semiconductors', authors: ['D. E. Aspnes', 'A. A. Studna'],
@@ -556,6 +556,30 @@ export const opticsSources: Source[] = [
     title: 'Observation of trapped light within the radiation continuum', kind: 'article', year: 2013,
     venue: 'Nature 499(7457), 188–191', doi: '10.1038/nature12289', url: 'https://doi.org/10.1038/nature12289', access: 'paywalled',
     reading: 'Author manuscript: structure, figures 1, 3 and 4, and the methods', checked: '2026-12-24',
+  },
+  {
+    id: 'raman-2014-daytime-cooling', authors: ['Aaswath P. Raman', 'Marc Abou Anoma', 'Linxiao Zhu', 'Eden Rephaeli', 'Shanhui Fan'],
+    title: 'Passive radiative cooling below ambient air temperature under direct sunlight', kind: 'article', year: 2014,
+    venue: 'Nature 515, 540–544', doi: '10.1038/nature13883', url: 'https://doi.org/10.1038/nature13883', access: 'paywalled',
+    reading: 'Full text, equations 1 to 4, figures 1 to 4 and methods', checked: '2026-12-24',
+  },
+  {
+    id: 'franta-2015-hafnia', authors: ['Daniel Franta', 'David Nečas', 'Ivan Ohlídal'],
+    title: 'Universal dispersion model for characterization of optical thin films over a wide spectral range: application to hafnia', kind: 'article', year: 2015,
+    venue: 'Applied Optics 54(31), 9108–9119', doi: '10.1364/AO.54.009108', url: 'https://doi.org/10.1364/AO.54.009108', access: 'paywalled',
+    reading: 'Table of n and k as distributed by refractiveindex.info', checked: '2026-12-24',
+  },
+  {
+    id: 'franta-2016-silica', authors: ['Daniel Franta', 'David Nečas', 'Ivan Ohlídal', 'Angelo Giglia'],
+    title: 'Optical characterization of SiO2 thin films using universal dispersion model over wide spectral range', kind: 'conference', year: 2016,
+    venue: 'Proceedings of SPIE 9890, 989014', doi: '10.1117/12.2227580', url: 'https://doi.org/10.1117/12.2227580', access: 'paywalled',
+    reading: 'Table of n and k at 25 °C as distributed by refractiveindex.info', checked: '2026-12-24',
+  },
+  {
+    id: 'yang-2015-silver', authors: ['Honghua U. Yang', "Jeffrey D'Archangel", 'Michael L. Sundheimer', 'Eric Tucker', 'Glenn D. Boreman', 'Markus B. Raschke'],
+    title: 'Optical dielectric function of silver', kind: 'article', year: 2015,
+    venue: 'Physical Review B 91, 235137', doi: '10.1103/PhysRevB.91.235137', url: 'https://doi.org/10.1103/PhysRevB.91.235137', access: 'paywalled',
+    reading: 'Table of n and k as distributed by refractiveindex.info', checked: '2026-12-24',
   },
   {
     id: 'martin-moreno-2001-hole-arrays', authors: ['L. Martín-Moreno', 'F. J. García-Vidal', 'H. J. Lezec', 'K. M. Pellerin', 'T. Thio', 'J. B. Pendry', 'T. W. Ebbesen'],

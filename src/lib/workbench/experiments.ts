@@ -1,6 +1,6 @@
 /** What the editor opens with on each experiment page. */
 import { constant, air, layer, shape, type Doc, type Layer, type Material, type Selection, type Structure } from './model';
-import { EXAMPLES, barsOnOxide, fins, holeFilm, holes, reflector, runsOf, siliconSphere, vcsel, wires } from './published';
+import { COOLING_LAYERS, EXAMPLES, barsOnOxide, coolingMirror, fins, holeFilm, holes, reflector, runsOf, siliconSphere, vcsel, wires } from './published';
 import { TEMPLATES } from './templates';
 import type { SweepRange } from './sweep';
 import type { Solid } from './solid';
@@ -141,6 +141,10 @@ export const EXPERIMENTS: Record<string, () => Setup> = {
   'omnidirectional-mirror': () => { const wide = waves(6000, 20000, 100), light = { type: 'source' } as const, quarterOf = (index: number) => Number((12400 / 4 / index).toFixed(1)), weak: Structure = { ...reflector(), name: 'Mirror of weak contrast', substrate: 'air', materials: [air, n('h', 'High index', 2.2, 0, 4), n('l', 'Low index', 1.7, 0, 2)], layers: pairs(20, ['h', quarterOf(2.2)], ['l', quarterOf(1.7)]) }; return { examples: [
     ready('reflector', 'Light from straight above', s => s, { sweep: wide, quantity: 'R' }), { ...ready('reflector', 'Light at 80°, TM', () => ({ ...reflector(80, 'TM'), name: 'Mirror at 80°' }), { sweep: wide, quantity: 'R', select: light }), id: 'grazing' },
     { ...ready('reflector', 'All angles at 12.4 µm', () => ({ ...reflector(45, 'TM'), name: 'Mirror at 12.4 µm' }), { sweep: angles, quantity: 'R', select: light }), id: 'angles' }, device('weak', 'Weak contrast, 40 layers', weak, ['li', 'eme', 'fem'], { sweep: angles, quantity: 'R', tab: 'bands' }),
+  ] }; },
+  'cooling-mirror': () => { const heat: Opening = { sweep: waves(2600, 25000, 100), quantity: 'R' }, sun: Opening = { sweep: waves(300, 2500, 10), quantity: 'R' }, as = (id: string, title: string, structure: Structure, name: string, extra: Opening) => ({ ...ready('cooling', title, () => ({ ...structure, name }), extra), id }); return { examples: [
+    ready('cooling', 'Heat, 9.5 µm', s => s, heat), as('sun', 'Sunlight, 550 nm', coolingMirror(COOLING_LAYERS, 550), 'Mirror in sunlight', sun), as('angles', 'All angles at 9.5 µm', coolingMirror(COOLING_LAYERS, 9500, 45), 'Mirror at 45°', { sweep: angles, quantity: 'R' }),
+    as('silver', 'Silver alone', coolingMirror([]), 'Silver without layers', heat), as('glass', 'Silver under 1 µm of silica', coolingMirror([['silica', 1045]]), 'Silver under silica', heat),
   ] }; },
   'broadband-grating': () => ({ examples: [
     ready('broad', 'Bars on 0.5 µm of oxide'), ready('broader', 'Bars on 0.83 µm of oxide'), device('bare', 'Bars on silicon, no oxide', { ...barsOnOxide(0), name: 'Silicon bars without oxide' }, ['li', 'adaptive', 'fem'], { sweep: waves(1200, 2000, 5) }), device('turned', 'The other polarization', { ...barsOnOxide(500, 'TE'), name: 'Silicon bars in TE' }, ['li', 'adaptive', 'fem'], { sweep: waves(1200, 2000, 5) }),

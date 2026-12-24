@@ -1,0 +1,52 @@
+---
+import Lab from '../../layouts/Lab.astro';
+import Paper from '../../components/Paper.astro';
+import WorkbenchEmbed from '../../components/WorkbenchEmbed.astro';
+import Lecture from '../../components/Lecture.astro';
+import '../../styles/optics-foundations.css';
+import MathEquation from '../../components/MathEquation.astro';
+import { Tex } from '../../components/ui/Tex';
+---
+<Lab title="A Mirror That Cools Itself" currentPage="A Mirror That Cools Itself" description="Why seven thin layers on silver stay colder than the air in full sunlight, without any electricity."><header class="optics-page-heading"><h1>A Mirror That Cools Itself</h1></header>
+<Paper id="raman-2014-daytime-cooling">The seven layers on silver, how much sunlight they reflect, how much heat they send to the sky, and how cold they get.</Paper>
+<p class="optics-intro">Put a surface in full sunlight and it gets hot. In 2014 this group put a mirror on a roof, and it stayed 4.9 °C colder than the air. It uses no electricity. It sends its heat through the air into space, and it reflects almost all of the sunlight.</p>
+<WorkbenchEmbed experiment="cooling-mirror" />
+<Lecture id="cooling-mirror" />
+<section class="optics-method ui-flow optics-lecture" aria-labelledby="cooling-mirror-lecture"><h2 id="cooling-mirror-lecture">Lose more heat than you take in</h2>
+<p>The mirror is 200 nm of silver under seven layers of silica and hafnia. From the top they are 230, 485, 688, 13, 73, 34 and 54 nm thick, and silica comes first.</p>
+<h3>The sky has a window</h3>
+<p>Every warm surface sends out heat as infrared light. At 18 °C most of it lies around 10 µm. Air blocks much of the infrared and sends its own heat back down. But between 8 and 13 µm, dry air is clear, except for a narrow strip near 9.6 µm, where ozone absorbs. On the day of the measurement about 80% got through, straight up. What leaves in this window reaches space, and almost nothing comes back.</p>
+<h3>Sunlight is the problem</h3>
+<p>At night this has long been used for cooling. By day the sun brings 865 W/m² to the surface. A black surface at the temperature of the air loses only 101 W/m² more to the sky than it gets from it. The sun wins by far, and the surface heats up.</p>
+<p>So the surface has to do two opposite things. It must reflect sunlight, from 0.3 to 2.5 µm. And it must send out heat in the window, from 8 to 13 µm. Whatever sends out heat well at a wavelength also absorbs well there. This is Kirchhoff’s law. In the editor you can read it from the reflection: what the mirror does not reflect at 9.5 µm it absorbs, and this is also what it sends out.</p>
+<h3>What each part does</h3>
+<p><strong>The silver</strong> reflects 97.8% of the sunlight, but it reflects heat as well. It sends out less than 1% of what a black surface does.</p>
+<p><strong>The three thick layers</strong> send out the heat. Silica and hafnia are clear in sunlight and absorb in the window. The whole mirror sends out 89% at 9.5 µm and 81% at 10 µm, but only 36% at 11.5 µm.</p>
+<p><strong>The four thin layers</strong> raise the reflection of sunlight again, from 97.2 to 97.4%. That sounds like nothing. But each percent of the sun is 8.7 W/m², and the layers send out more heat too. Without them the cooling power falls from 32 to 23 W/m².</p>
+<h3>The balance</h3>
+<MathEquation label="Cooling power" tex={String.raw`P(T)=P_\mathrm{out}(T)-P_\mathrm{sky}-P_\mathrm{sun}-h\,(T_\mathrm{air}-T)`}/>
+<table><thead><tr><th>At the temperature of the air, 18 °C</th><th>W/m²</th></tr></thead><tbody><tr><td>Heat that the mirror sends out</td><td>137.0</td></tr><tr><td>Heat that it takes up from the sky</td><td>−82.1</td></tr><tr><td>Sunlight that it absorbs</td><td>−22.4</td></tr><tr><td><strong>Cooling power</strong></td><td><strong>32.5</strong></td></tr></tbody></table>
+<p>The mirror gets colder until nothing is left over. A colder surface sends out less, and the air around it brings heat back, <Tex tex={String.raw`h=6.9`}/> W/m² for each degree. In this calculation it stops 3.7 °C below the air. Without the sun it would be 6.2 °C, and without any heat from the air 17.7 °C.</p>
+<details class="ui-disclosure optics-derivation"><summary>Derivation</summary><div>
+<p>A surface sends out the share <Tex tex={String.raw`\epsilon(\lambda,\theta)`}/> of what a black surface does. Over all directions this gives</p>
+<MathEquation label="Heat sent out" tex={String.raw`P_\mathrm{out}(T)=\int\!\!\int \pi B(\lambda,T)\,\epsilon(\lambda,\theta)\,\mathrm{d}(\sin^2\theta)\,\mathrm{d}\lambda`}/>
+<p>with <Tex tex={String.raw`B`}/> from Planck’s law. By Kirchhoff’s law <Tex tex={String.raw`\epsilon`}/> is the absorbed share, here <Tex tex={String.raw`1-R(\lambda,\theta)`}/>, because no light gets through the silver. It is the mean of TE and TM.</p>
+<p>The sky sends out heat where the air is not clear. If the share <Tex tex={String.raw`t(\lambda)`}/> gets through straight up, less gets through at an angle, because the way is longer:</p>
+<MathEquation label="Heat from the sky" tex={String.raw`\epsilon_\mathrm{sky}(\lambda,\theta)=1-t(\lambda)^{1/\cos\theta},\qquad P_\mathrm{sky}=\int\!\!\int \pi B(\lambda,T_\mathrm{air})\,\epsilon\,\epsilon_\mathrm{sky}\,\mathrm{d}(\sin^2\theta)\,\mathrm{d}\lambda`}/>
+<p>The sums here run over 235 wavelengths from 2.5 to 26 µm and 8 directions with equal steps in <Tex tex={String.raw`\sin^2\theta`}/>.</p>
+</div></details>
+<h3>Three things to try</h3>
+<p><strong>Look at both kinds of light.</strong> The first example sweeps the heat, from 2.6 to 25 µm. The second sweeps the sunlight. The mirror is dark in one and bright in the other.</p>
+<p><strong>Take the layers away.</strong> Silver alone reflects sunlight best, but it does not cool. It would end up 2.6 °C warmer than the air.</p>
+<p><strong>Use one material.</strong> The last example has 1 µm of silica on the silver. It cools with 14 W/m². With 2 µm it reaches 40 W/m² in this calculation, more than the seven layers. So the layers are not the only way. They do it with 1.6 µm in total.</p>
+</section>
+
+<section class="optics-method ui-flow"><h2 id="cooling-mirror-model">Calculation and evidence</h2>
+<p>The scattering matrix method is exact for flat layers. The Published tab repeats the whole balance, which takes about 4,200 calculations.</p>
+<table><thead><tr><th>Quantity</th><th>Measured in the paper</th><th>Here</th></tr></thead><tbody><tr><td>Sunlight reflected</td><td>97%</td><td>97.4%</td></tr><tr><td>Cooling power</td><td>40.1 ± 4.1 W/m²</td><td>32.5 W/m²</td></tr><tr><td>Degrees below the air</td><td>4.9 ± 0.15 °C</td><td>3.7 °C; 3.3 to 5.5 °C for the range of heat from the air that the paper gives</td></tr><tr><td>Black paint, degrees above the air</td><td>more than 60 °C</td><td>55 °C for a perfectly black surface</td></tr></tbody></table>
+<p><strong>Why the cooling comes out weaker.</strong> The real films send out more heat than the calculated ones between 10 and 12 µm. With the emissivity that the authors measured, the same balance gives 38.6 W/m² and 4.3 °C. The paper takes some of its indices from its own films and does not print them. Here they come from tables of other films of <a href="/references/#ref-franta-2016-silica">silica</a>, <a href="/references/#ref-franta-2015-hafnia">hafnia</a> and <a href="/references/#ref-yang-2015-silver">silver</a>.</p>
+<p><strong>What was read from a figure.</strong> The transmission of the winter sky and the measured emissivity come from figure 2(b) of the paper, without the narrow lines of the air.</p>
+<p><strong>What is left out.</strong> The mirror on the roof was tilted by 30° and lay under a thin film of plastic. Here it lies flat and open. The sunlight falls straight on it; at 60° it still reflects 97.2%.</p>
+<p>To stay below the air, a surface with this heat radiation has to reflect at least 93.7% of the sunlight. The paper gives 94%.</p>
+</section>
+</Lab>

@@ -122,4 +122,23 @@ export const PAPERS: Lecture[] = [
     ['They used a simple rule for the surface of the silver. We also calculated the field inside the metal. It reaches about 23 nanometres deep. So for the light, each hole is a little wider than it looks. And indeed, with holes of 240 nanometres instead of 280, our two colours are almost where theirs are.', 'Hole with the soft edge; the peaks of the 240 nm holes move to the printed ones.'],
     ['In the experiment, only one broad peak was seen, near 800 nanometres. Less than 14 percent got through. That is still much more than the few percent we expected. The authors say that small differences between the holes can explain the rest. Every size of hole has its own colours.', 'Measured value; curves of three hole sizes.'],
     ['So the light does not squeeze through one hole. The whole pattern collects it on the surface, and passes it on to the other side.', 'Solved field in motion over several holes.', { hold: 0.7 }] ] } ] },
+{ id: 'cooling-mirror', title: 'A mirror that cools itself', question: 'Colder than the air, in full sunlight', chapters: [
+  { title: 'Cold in the sun', beats: [
+    ['Put a black plate in full sunlight, and it gets hot. In 2014, a group at Stanford put a mirror on a roof, right in the sun. It did not warm up. It got colder than the air around it, by almost 5 degrees.', 'Plate and mirror under the sun with two thermometers.'],
+    ['It has no plug, and no moving parts. But heat cannot just disappear. So where does it go? It goes up, through the air, and out into space.', 'Heat waves rise from the mirror past the air.'] ] },
+  { title: 'A window in the sky', beats: [
+    ['Everything warm sends out light. We cannot see it, because its waves are too long. Most of them are around 10 micrometres, about twenty times longer than the waves of green light.', 'Green wave and heat wave to scale, then the curve of heat at 18 °C.'],
+    ['The air does the same. It sends heat down to us, and for most of these waves it is like a wall. But the wall has a window. Between 8 and 13 micrometres, dry air is clear. Here heat can get out, and very little comes back.', 'The transmission of the winter sky over the curve.'] ] },
+  { title: 'Two jobs at once', beats: [
+    ['At night, this is enough. A black plate loses 100 watts per square metre to the sky, and gets colder than the air. But by day, the sun brings 865 watts. The sun wins easily.', 'Bars: 101 W out, 865 W in.'],
+    ['So the mirror must do two opposite things. For sunlight it must be bright, and send everything back. For heat it must be dark. That sounds wrong, but there is a law: a surface that takes in a wave well also sends it out well.', 'One axis with sunlight and heat; the ideal surface.'] ] },
+  { title: 'Seven thin layers', beats: [
+    ['At the bottom is silver. It reflects almost 98 percent of the sunlight. But it reflects the long waves of heat as well. So silver alone sends out almost no heat.', 'Silver; solved curves for sunlight and heat.'],
+    ['On top of it lie clear layers of silica, which is glass, and of hafnia. Sunlight passes through them. But the long waves of heat shake the atoms in the glass, and are taken in. So now the mirror can also send out heat, and it does so mostly in the window.', 'Layers appear; solved emissivity rises in the window.'],
+    ['Four of the seven layers are very thin. Their echoes join the light from the silver, and a little more sunlight goes back. But above all, they help to send out more heat. Without them, the mirror would cool with 23 watts per square metre. With them, it is 32.', 'The four thin layers enlarged; two bars.'] ] },
+  { title: 'The balance', beats: [
+    ['Now we add it all up, for one square metre, as warm as the air. The mirror sends out 137 watts. The sky sends back 82. And a good 22 come from the sunlight that was not reflected. So 32 and a half watts are left for cooling.', 'Balance with bars.'],
+    ['So the mirror gets colder. But a colder mirror sends out less, and the air around it brings heat back. In our calculation, the two are equal at 3.7 degrees below the air. There it stops.', 'Two solved lines that cross.'],
+    ['The real mirror did even better: 4.9 degrees, and 40 watts. Its layers sent out more heat than ours. We do not have the exact data of its glass, so we used tables of other films. When we put in the heat that was measured, our sum gives 4.3 degrees, and almost 39 watts.', 'Measured and calculated values; the two emissivity curves.'],
+    ['So this is the whole trick. Send the sunlight back, and let the heat out through the window, into the cold of space.', 'Mirror under the sky.', { hold: 0.7 }] ] } ] },
 ];
