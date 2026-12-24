@@ -1,16 +1,39 @@
 # Optics
 
-Nineteen optics experiments that compute in the browser: interfaces, thin films, materials, mirrors, gratings, lasers and solar cells.
+Build a structure smaller than the wavelength of light, and see what the light does. Everything is calculated in the browser.
 
-- **Site**: <https://optics.flooper.me>
-- **Docs**: <https://optics.flooper.me/docs/>
-- **Workbench**: <https://optics.flooper.me/workbench/>, with [video tutorials](https://optics.flooper.me/docs/tutorials/), a [guide](https://optics.flooper.me/docs/workbench/) and [a film per method](https://optics.flooper.me/docs/workbench-methods/)
-- **References**: <https://optics.flooper.me/references/>, every paper, book, thesis and dataset with the pages that use it
-- **Methods**: <https://optics.flooper.me/methods/>, a comparison of optical modelling methods
+[![Demo of the workbench: a grating, its field and its reflection curve. Click to play the film.](docs/demo.png)](https://optics.flooper.me/docs/)
 
-![The computed field volume of the 1D grating, with its reflected and transmitted orders](docs/screenshot.png)
+**[Watch the demo](https://optics.flooper.me/docs/)** (2½ minutes, with voice) · **[Open the workbench](https://optics.flooper.me/workbench/)** · **[See the experiments](https://optics.flooper.me/#experiments)**
 
-You edit a structure, and the reflection, transmission and fields are solved again. Every page contains the same editor, which is also available as the [workbench](https://optics.flooper.me/workbench/). It runs one structure through Fourier, finite element, finite difference and scattering solvers written in Rust, and compares them. Each page states its model and its limits. The materials are ideal, or they come from a named dataset.
+## What you can do
+
+- **Draw** gratings, layer stacks, 3D patterns and single objects, or start from one of twenty templates.
+- **Compare** seventeen methods on one structure: Fourier modal methods, finite elements, finite differences, scattering methods and approximations. The solvers are written in Rust and run as WebAssembly.
+- **See** the field as a moving wave, as a magnitude, or as a cloud in 3D.
+- **Sweep** the wavelength, the angle or a dimension, and read the result as a curve or as CSV.
+- **Model devices**: the modes and the threshold of a surface-emitting laser, the current of a solar cell, light from a dipole inside a structure.
+- **Check** the results against numbers printed in papers and books.
+
+## Published work, calculated again
+
+Each of these pages opens with the paper and its authors, then the editor, then a film that explains the physics.
+
+| Page | Paper |
+| --- | --- |
+| [Surface-emitting laser](https://optics.flooper.me/experiments/vcsel/) | Rozova et al., [3D finite element simulation of optical modes in VCSELs](https://doi.org/10.1117/12.906372), 2012 |
+| [Grating mirror](https://optics.flooper.me/experiments/grating-mirror/) | Chung, [Study on differences between high contrast grating reflectors for TM and TE polarizations and their impact on VCSEL designs](https://doi.org/10.1364/OE.23.016730), 2015 |
+| [Crystal slab](https://optics.flooper.me/experiments/crystal-slab/) | Zhang and Lu, [An efficient method for calculating resonant modes in biperiodic photonic structures](https://arxiv.org/abs/2403.04459), 2024 |
+| [Nanowire solar cell](https://optics.flooper.me/experiments/solar-cell/) | Sturmberg et al., [Optimizing Photovoltaic Charge Generation of Nanowire Arrays](https://doi.org/10.1021/ph500212y), 2014 |
+
+The next papers, and how a first run compares with them, are in [docs/replications.md](docs/replications.md). All nineteen experiments start at [optics.flooper.me](https://optics.flooper.me/#experiments).
+
+## Learn more
+
+- [Ten video tutorials](https://optics.flooper.me/docs/tutorials/) show the workbench step by step.
+- [A film for each method](https://optics.flooper.me/docs/workbench-methods/) explains how it works.
+- [References](https://optics.flooper.me/references/) lists every paper, book, thesis and dataset with the pages that use it.
+- [How results are verified](https://optics.flooper.me/docs/verification/) and [models and limits](https://optics.flooper.me/docs/models/) say what you can trust.
 
 ## Run it
 
