@@ -1,0 +1,22 @@
+---
+import MeasurementPage from '../../components/MeasurementPage.astro';
+import { NearField } from '../../components/measure/NearField';
+import Cite from '../../components/Cite.astro';
+import MathEquation from '../../components/MathEquation.astro';
+import { Tex } from '../../components/ui/Tex';
+---
+<MeasurementPage slug="near-field" sources={['vincent-2024-snompy']}>
+<Fragment slot="lead">A lens cannot show details much smaller than the wavelength. A sharp metal tip close to the surface can, because the field at its end is as small as the tip.</Fragment>
+<Fragment slot="figure"><NearField client:visible /></Fragment>
+<h2>A tip as an antenna</h2>
+<p>Light that falls on the tip gathers at its end. Below it the sample answers with an image of the charge, and this image acts back on the tip. The strength of the image depends on the permittivity <Tex tex={String.raw`\varepsilon`}/> right below the tip:</p>
+<MathEquation label="Strength of the image in the sample" tex={String.raw`\beta=\frac{\varepsilon-1}{\varepsilon+1}`}/>
+<p>The light that the tip scatters carries this answer to the detector. The size of the detail is given by the tip and not by the wavelength.</p>
+<h2>Why the tip taps</h2>
+<p>Most of the light at the detector comes from the shaft of the tip and from the surface around it. To pick out the part from the very end, the tip taps up and down. The image fades within about one radius of the tip, so the wanted light changes abruptly during each tap and holds many overtones of the tapping. The unwanted light changes slowly and has almost none. The detector keeps the second, third or fourth overtone.</p>
+<p>In the figure, with a tip radius of 30 nm, half of the first overtone is lost when the tip is lifted by 32 nm. For the third it is 11 nm, and for the fourth 8 nm. A higher overtone looks at a thinner region, but it is also weaker.</p>
+<h2>Reading the contrast</h2>
+<p>The signal has no scale of its own, so it is divided by that of a known material, here silicon. Move the real part of the permittivity to negative values. Between about −2 and −7 the tip and its image amplify each other, and the signal becomes many times stronger than on silicon, unless the material absorbs a lot. This happens in metals in visible light and in crystals such as silicon carbide in the infrared.</p>
+<p>The way back from the signal to the material is harder. Different values of ε can give the same signal, and the model depends on numbers for the tip that nobody knows exactly <Cite id="vincent-2024-snompy" />. The size and the phase together, at several overtones, narrow it down.</p>
+<Fragment slot="limits"><p>The page uses the finite dipole model in the form of the open program <em>snompy</em>. It is a simple picture of the tip with two fitted numbers. The sample is flat, endless and of one material, so there are no edges and no waves that run along the surface. The light that reaches the tip after a reflection from the sample is left out. A map of the field in the workbench is not a near-field picture, because it has no tip in it.</p></Fragment>
+</MeasurementPage>

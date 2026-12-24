@@ -3,13 +3,14 @@ import { constant, air, layer, shape, type Doc, type Layer, type Material, type 
 import { COOLING_LAYERS, EXAMPLES, barsOnOxide, coolingMirror, fins, holeFilm, holes, reflector, roundHoles, runsOf, siliconSphere, vcsel, wires, woodpile } from './published';
 import { TEMPLATES } from './templates';
 import type { SweepRange } from './sweep';
+import { IDEAL, type Measurement } from '../measurement/settings';
 import type { Solid } from './solid';
 import library from '../../data/optics-material-library.json';
 import tables from '../rcwa-material-data.json';
 
 /** How an editor starts: which workspace, panel and range come first. */
 export type Opening = {
-  space?: 'design' | 'compare' | 'materials'; tab?: 'agree' | 'orders' | 'converge' | 'bands' | 'published' | 'depth' | 'matrices' | 'coherence' | 'modes' | 'sunlight'; sweep?: SweepRange; quantity?: string; show?: 'structure' | 're' | 'abs' | 'diff' | '3d'; /** Starting point of the 3D view. */ solid?: Partial<Solid>; select?: Selection; view?: { zoom: number; x: number; z: number };
+  space?: 'design' | 'compare' | 'materials'; tab?: 'agree' | 'orders' | 'converge' | 'bands' | 'published' | 'depth' | 'matrices' | 'coherence' | 'modes' | 'sunlight' | 'measure'; sweep?: SweepRange; quantity?: string; show?: 'structure' | 're' | 'abs' | 'diff' | '3d'; /** Starting point of the 3D view. */ solid?: Partial<Solid>; select?: Selection; view?: { zoom: number; x: number; z: number };
   look?: Partial<{ show: 'index' | 'epsilon' | 'causality' | 'driven'; axis: 'wavelength' | 'energy' | 'frequency' | 'angular'; log: boolean; drive: number; against: string; from: number; to: number; window: [number, number]; intervals: number; tails: number | null }>;
 };
 export type PageExample = Opening & { id: string; title: string; doc: Doc };
@@ -169,5 +170,23 @@ export const EXPERIMENTS: Record<string, () => Setup> = {
   woodpile: () => { const at = (id: string, title: string, structure: Structure, name: string, extra: Opening = {}) => ({ ...ready('rods3d', title, () => ({ ...structure, name }), extra), id }); return { examples: [
     ready('rods3d', 'Five layers, 11 µm'), at('two', 'Two layers', woodpile(2), 'Two layers of rods'), at('eight', 'Eight layers', woodpile(8), 'Eight layers of rods'), at('tilted', 'Light at 60°', woodpile(5, 11000, { theta: 60 }), 'Rods in light at 60°'), at('unshifted', 'Eight layers, no shift', woodpile(8, 11000, { shift: false }), 'Rods without the shift'), at('weak', 'Rods with n = 2', woodpile(8, 11000, { index: 2 }), 'Rods of low index'),
   ] }; },
+  power: () => { const seen = (d: Doc, m: Partial<Measurement>): Doc => ({ ...d, measurement: { ...IDEAL, ...m } }), ruled = grating('Grating without losses', n('ridge', 'Ridge', 2, 0, 4), { period: 900 }, 300), light = { tab: 'measure', select: { type: 'source' } } as const; return { examples: [
+    { id: 'missing', title: 'Orders that miss the lens', doc: seen(ruled, { side: 'transmitted', na: 0.4 }), sweep: waves(500, 900, 5), ...light },
+    { id: 'dark', title: 'Dark field', doc: seen({ ...ruled, structure: { ...ruled.structure, name: 'Grating in a dark field' } }, { side: 'reflected', na: 0.9, dark: true }), sweep: waves(500, 900, 5), ...light },
+    { id: 'band', title: 'Narrow line, wide spectrometer', doc: seen({ ...cavity('Cavity in a wide spectrometer', 6, 6), structure: { ...cavity('Cavity in a wide spectrometer', 6, 6).structure, theta: 0 } }, { side: 'transmitted', width: 1 }), sweep: waves(545, 555, 0.05), ...light },
+    { id: 'noise', title: 'Weak light', doc: seen({ ...ruled, structure: { ...ruled.structure, name: 'Grating in weak light' } }, { side: 'transmitted', order: [1, 0], noise: true, electrons: 500, read: 5 }), sweep: waves(500, 900, 5), ...light },
+  ] }; },
+  ellipsometry: () => { const silicon = { ...measured('Si-Green-2008', '#5F6E7B'), id: 'silicon' }, oxide = { ...measured('SiO2-Malitson', '#A9C7D6'), id: 'oxide' }, on = (name: string, thick: number, m: Partial<Measurement> = {}, extra: Partial<Structure> = {}): Doc => ({ ...flat(name, thick ? [layer(thick, 'oxide')] : [], thick ? [silicon, oxide] : [silicon], { substrate: 'silicon', theta: 70, wavelength: 632.8, polarization: 'TM', ...extra }), runs: runsOf(['li', 'fem']), measurement: { ...IDEAL, view: 'angles', ...m } });
+    // Bars at 45° to the plane of incidence turn p light into s light.
+    const bars = pillars('Bars across the light', { period: 300, periodY: 300, theta: 60, phi: 45, psi: 0, wavelength: 700 }, 'rectangle', 120, 300); return { examples: [
+      { id: 'oxide', title: 'Oxide on silicon', doc: on('Oxide on silicon', 100), sweep: waves(400, 800, 5), tab: 'measure' }, { id: 'bare', title: 'Bare silicon', doc: on('Bare silicon', 0), sweep: { param: 'theta', from: 40, to: 88, step: 1 }, tab: 'measure', select: { type: 'source' } },
+      { id: 'thin', title: 'Two nanometres of oxide', doc: on('Two nanometres of oxide', 2), sweep: waves(400, 800, 5), tab: 'measure' }, { id: 'thick', title: 'Thick film in a wide band', doc: on('Thick oxide on silicon', 8000, { width: 5 }), sweep: waves(600, 660, 0.5), tab: 'measure' },
+      { id: 'bars', title: 'Bars that turn the light', doc: { ...bars, measurement: { ...IDEAL, view: 'polarization', input: 'p' } }, sweep: { param: 'phi', from: 0, to: 90, step: 5 }, tab: 'measure' },
+    ] }; },
+  scatterometry: () => { const silicon = { ...measured('Si-Green-2008', '#5F6E7B'), id: 'silicon' }, lines = (name: string, width: number, height: number): Doc => ({ ...grating(name, silicon, { period: 100, periodY: 100, theta: 65, polarization: 'TM', wavelength: 500, substrate: 'silicon', materials: [air, silicon] }, height, width / 100), measurement: { ...IDEAL, view: 'angles' } });
+    const a = lines('Silicon lines, 40 nm wide', 40, 60), id = a.structure.layers[0].shapes[0].id, tall = lines('Silicon lines, 80 nm tall', 40, 80); return { examples: [
+      { id: 'width', title: 'Width of the lines', doc: a, sweep: { param: `w:${id}`, from: 30, to: 50, step: 1 }, tab: 'measure' }, { id: 'spectrum', title: 'Over the spectrum', doc: { ...a, structure: { ...a.structure, name: 'Silicon lines over the spectrum' } }, sweep: waves(300, 800, 10), tab: 'measure' },
+      { id: 'height', title: 'Height of the lines', doc: tall, sweep: { param: `t:${tall.structure.layers[0].id}`, from: 40, to: 100, step: 2 }, tab: 'measure' },
+    ] }; },
   templates: () => ({ examples: TEMPLATES.map(t => ready(t.id, t.title)) }),
 };

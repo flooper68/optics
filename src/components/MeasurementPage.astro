@@ -1,0 +1,24 @@
+---
+import Lab from '../layouts/Lab.astro';
+import References from './References.astro';
+import '../styles/optics-foundations.css';
+import './measure/measure.css';
+import { TOPICS, topicHref } from '../data/measurements';
+/** Frame of a page about a measurement: what it answers, the figure to play with, the lesson and the limits. */
+interface Props { slug: string; sources: string[] }
+const { slug, sources } = Astro.props, i = TOPICS.findIndex(t => t.slug === slug), topic = TOPICS[i]; if (!topic) throw new Error(`No topic “${slug}”.`);
+const before = TOPICS[i - 1], after = TOPICS[i + 1];
+---
+<Lab title={topic.title} description={topic.text} parent={{ label: 'Measurements', href: '/measurements/' }}>
+  <header class="optics-page-heading"><h1>{topic.title}</h1><p><slot name="lead" /></p></header>
+  <slot name="figure" />
+  <section class="optics-method ui-flow optics-lecture"><slot /></section>
+  <section class="optics-method ui-flow" aria-labelledby="limits"><h2 id="limits">What this page leaves out</h2><slot name="limits" /></section>
+  <nav class="ms-next" aria-label="Other pages about measurements">{before && <a href={topicHref(before.slug)}><small>Before</small>{before.title}</a>}{after && <a href={topicHref(after.slug)}><small>Next</small>{after.title}</a>}</nav>
+  <References cited={sources} />
+</Lab>
+<style>
+  .ms-next { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-4); margin-block: var(--space-6); }
+  .ms-next a { color: var(--color-accent); text-decoration: underline; text-underline-offset: 3px; } .ms-next a:last-child:not(:first-child) { text-align: right; }
+  .ms-next small { display: block; color: var(--color-text-secondary); }
+</style>

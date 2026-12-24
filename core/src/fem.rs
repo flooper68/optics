@@ -158,7 +158,8 @@ pub fn solve(sc: &Scene, set: &Settings, rq: Option<&FieldRequest>) -> Result<Ou
     let loc = Locator::new(&mesh, 2.0 * PI / (res * 1.5));
     let mut o = if periodic {
         let pick = |s: usize| -> Vec<c64> { let m = proj[s][0].1.len(); (0..m).map(|k| proj[s].iter().map(|(i, v)| v[k] * x[*i]).sum()).collect() }; let (mut r, t) = (pick(0), pick(1)); let m0 = (r.len() / 2) as i32; let b0 = wave_sqrt(sc.sup - a0 * a0); r[m0 as usize] -= (I * b0 * w.z0).exp();
-        // Magnitudes at the boundary equal those at the structure for propagating orders in lossless media.
+        // Reflected waves are taken back from the edge of the mesh to the surface. Those that die out carry no power and stay as they are.
+        for (i, v) in r.iter_mut().enumerate() { let b = wave_sqrt(sc.sup - (a0 + g * (i as i32 - m0) as f64).powi(2)); if b.im == 0.0 { *v *= (I * b * w.z0).exp(); } }
         let k = m0.max((t.len() / 2) as i32); let grow = |v: Vec<c64>| { let m = (v.len() / 2) as i32; (-k..=k).map(|i| if i.abs() <= m { v[(i + m) as usize] } else { ZERO }).collect::<Vec<_>>() };
         let below = grating_orders(sc, &grow(r.clone()), &grow(t.clone()), -k).transmitted.unwrap();
         // Refer transmitted amplitudes back to the bottom interface.

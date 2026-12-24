@@ -2,6 +2,10 @@ import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { initSync, solve, stack, repeat, coherence, causality } from '../../wasm/optics_core.js';
 import { EXPERIMENTS } from './experiments';
+import { film } from '../measurement/ellipsometry';
+import { widthOf } from '../measurement/examples';
+import { anglesOf, catchOrders, jonesOfOrder, mixing, pairOf, stages } from '../measurement/response';
+import { voigt } from '../measurement/signal';
 import { mainRepeat, repeatAt, setRepeat, updateCopies } from './edit';
 import { blocker, getMethod } from './methods';
 import { constant, isFlat, parseDoc, problems, toScene } from './model';
@@ -16,7 +20,7 @@ const run = (s, r) => { const o = solve(JSON.stringify(runInput(s, r))), v = JSO
 const all = Object.entries(EXPERIMENTS).flatMap(([page, make]) => make().examples.map(e => ({ page, e }))), find = (page, id) => all.find(v => v.page === page && v.e.id === id).e;
 
 test('every page opens with examples that are valid, distinct and survive saving', () => {
-  expect(Object.keys(EXPERIMENTS)).toHaveLength(28);
+  expect(Object.keys(EXPERIMENTS)).toHaveLength(31);
   for (const [page, make] of Object.entries(EXPERIMENTS)) { const ids = make().examples.map(e => e.id); expect(ids.length, page).toBeGreaterThan(1); expect(new Set(ids).size).toBe(ids.length); }
   for (const { page, e } of all) { const at = `${page}/${e.id}`; expect(problems(e.doc.structure), at).toEqual([]); expect(parseDoc(JSON.stringify(e.doc)), at).toEqual(e.doc); if (e.sweep) { expect(sweepPoints(e.sweep).length, at).toBeGreaterThan(15); expect(sweepProblem(e.sweep, parameters(e.doc.structure).find(p => p.id === e.sweep.param)), at).toBeNull(); } }
 });
@@ -90,4 +94,21 @@ test('the causality windows and the foil behave as the pages say', () => {
   expect(kk('wide')).toBeCloseTo(0.0028, 3); expect(kk('narrow')).toBeCloseTo(0.068, 2); expect(kk('tails')).toBeLessThan(1e-5); expect(kk('coarse')).toBeCloseTo(0.15, 1);
   for (const { e } of all.filter(v => v.page === 'rcwa-incoherent')) { const s = e.doc.structure, c = ask(coherence, { scene: toScene(s), settings: { harmonics: 5 }, layer: s.layers.length - 1, spread: 100 }); for (let k = 0; k < 3; k++) expect(c.reflected[k] + c.transmitted[k]).toBeCloseTo(1, e.id === 'coated' ? 0 : 6); if (s.name === 'Relief on a foil') { expect(c.passes[0][0]).toBeCloseTo(0.033, 3); expect(c.passes[1][1]).toBeCloseTo(0.824, 3); expect(c.passes[1][0]).toBeCloseTo(0.088, 3); } }
   const thick = ask(stack, { scene: toScene(find('matrix-methods', 'thick').doc.structure) }); expect(thick.product).toBe(null); expect(Number.isFinite(thick.reflected)).toBe(true);
+});
+
+test('phases of films from the solver equal the formula for films, and turned bars mix p and s', () => {
+  const lit = (page, id, way, change = {}) => { const { doc } = find(page, id), o = run({ ...doc.structure, polarization: way === 'p' ? 'TM' : 'TE', psi: way === 'p' ? 0 : 90, ...change }, doc.runs[0]); return o.orders.find(v => !v.m && !v.n); }, jones = (page, id, change) => jonesOfOrder(lit(page, id, 'p', change), lit(page, id, 's', change), 'reflected');
+  const fixed = { substrate: 'b', materials: [constant('air', 'Air', 1), constant('oxide', 'Film', 1.46), constant('b', 'Below', 3.88, 0.02)] };
+  for (const theta of [20, 56, 70, 85]) for (const wavelength of [450, 632.8]) { const j = jones('ellipsometry', 'oxide', { ...fixed, theta, wavelength }), { rp, rs } = film(wavelength, theta, [{ n: 1.46, k: 0, thickness: 100 }], { n: 3.88, k: 0.02 }); for (const [a, b] of [[j[0], rp], [j[3], rs]]) { expect(a[0]).toBeCloseTo(b[0], 9); expect(a[1]).toBeCloseTo(b[1], 9); } expect(mixing(j)).toBeLessThan(1e-20); }
+  expect(mixing(jones('ellipsometry', 'bars'))).toBeGreaterThan(0.2); for (const phi of [0, 90]) expect(mixing(jones('ellipsometry', 'bars', { phi }))).toBeLessThan(1e-12);
+  // The energy in both columns of the matrix is the reflected share of the order.
+  const p = lit('ellipsometry', 'bars', 'p'); expect(p.er.reduce((t, v) => t + v * v, 0)).toBeCloseTo(p.r, 10);
+});
+
+test('the numbers printed on the pages about measurements come out of the examples', () => {
+  const o = find('power', 'missing'), v = run(o.doc.structure, o.doc.runs[0]), got = na => catchOrders(v.orders, { ...o.doc.measurement, na }, 1.5).caught; expect(v.transmitted).toBeCloseTo(0.908, 3); expect(got(0.4)).toBeCloseTo(0.123, 3); expect(got(0.75)).toBeCloseTo(0.614, 3); expect(got(1.45)).toBeCloseTo(v.transmitted, 9);
+  const c = find('power', 'band'), xs = sweepPoints(c.sweep), w = parameters(c.doc.structure)[0], y = xs.map(x => run(w.set(c.doc.structure, x), c.doc.runs[0]).transmitted), s = stages(xs, y, y, c.doc.measurement, true).expected.map(q => q ?? 0); expect(widthOf(xs, y)).toBeCloseTo(0.786, 2); expect(widthOf(xs, s)).toBeCloseTo(1.485, 2); expect(voigt(widthOf(xs, y), 1)).toBeCloseTo(widthOf(xs, s), 2); expect(Math.max(...s)).toBeCloseTo(0.63, 2);
+  const at = (page, id, change = q => q) => { const { doc } = find(page, id), z = way => run({ ...change(doc.structure), polarization: way === 'p' ? 'TM' : 'TE', psi: way === 'p' ? 0 : 90 }, doc.runs[0]).orders.find(q => !q.m && !q.n), a = anglesOf(pairOf(jonesOfOrder(z('p'), z('s'), 'reflected'))); return [a.psi, a.delta]; }, near = (a, b) => a.forEach((q, i) => expect(q).toBeCloseTo(b[i], 1));
+  near(at('ellipsometry', 'oxide'), [41.03, 79.72]); near(at('ellipsometry', 'bare'), [10.51, 179.34]); near(at('ellipsometry', 'thin'), [10.56, 173.6]);
+  const one = at('scatterometry', 'width'), wide = at('scatterometry', 'width', q => ({ ...q, layers: q.layers.map(l => ({ ...l, shapes: l.shapes.map(b => ({ ...b, width: 41, topWidth: 41 })) })) })), tall = at('scatterometry', 'width', q => ({ ...q, layers: q.layers.map(l => ({ ...l, thickness: 61 })) })); expect(wide[0] - one[0]).toBeCloseTo(-0.31, 2); expect(wide[1] - one[1]).toBeCloseTo(-0.76, 2); expect(tall[0] - one[0]).toBeCloseTo(0.155, 2); expect(tall[1] - one[1]).toBeCloseTo(-1.29, 2);
 });

@@ -1,0 +1,22 @@
+---
+import MeasurementPage from '../../components/MeasurementPage.astro';
+import { Quantities } from '../../components/measure/Quantities';
+import Cite from '../../components/Cite.astro';
+import MathEquation from '../../components/MathEquation.astro';
+import { Tex } from '../../components/ui/Tex';
+---
+<MeasurementPage slug="quantities" sources={['nicodemus-1976-radiation-measurements', 'woering-2026-raw-data-spectra']}>
+<Fragment slot="lead">A detector counts photons or watts. To compare its reading with a calculation, both must speak of the same quantity in the same units.</Fragment>
+<Fragment slot="figure"><Quantities client:visible /></Fragment>
+<h2>Power, and where it goes</h2>
+<p>Four quantities are easily mixed up. <strong>Power</strong> is the energy per second, in watts. <strong>Irradiance</strong> is the power that falls on a square metre. <strong>Intensity</strong> in the strict sense is the power that goes into a unit of solid angle. <strong>Radiance</strong> <Tex tex={String.raw`L`}/> is both at once: power per area and per solid angle.</p>
+<MathEquation label="Power carried by a narrow bundle of rays" tex={String.raw`d\Phi=L\,\cos\theta\,d\omega\,dA`}/>
+<p>In clear space the radiance stays the same along a ray, so a lens cannot make a surface look brighter than it is. When the light crosses into another medium, <Tex tex={String.raw`L/n^2`}/> is what stays <Cite id="nicodemus-1976-radiation-measurements" locator="p. 42" />.</p>
+<h2>Per nanometre or per terahertz</h2>
+<p>A spectrum says how much power lies in a small step of the scale. A step of 1 nm is a wide step in frequency for blue light and a narrow one for infrared light. The same light therefore gives two different curves:</p>
+<MathEquation label="Change of scale of a spectrum" tex={String.raw`S(\nu)=S(\lambda)\,\frac{\lambda^2}{c}`}/>
+<p>The heights change, and so do the places of the peaks. In the figure, a body at 5800 K has its peak at 500 nm per nanometre and at 879 nm per terahertz. Neither is wrong. A peak has a meaning only together with its unit. <Cite id="woering-2026-raw-data-spectra" locator="Eqs. 7–8" narrative /> give this rule together with the other steps from raw data to a spectrum.</p>
+<h2>Transmission and absorbance</h2>
+<p>The transmitted share is <Tex tex={String.raw`T=P_t/P_0`}/>, and the absorbance is <Tex tex={String.raw`A=\log_{10}(P_0/P_t)`}/>. Absorbance grows evenly with the thickness and the concentration, which makes it handy for solutions. It has its name from absorption, but the formula only sees that light is missing. Reflected and scattered light counts as absorbed too, unless it is measured on its own.</p>
+<Fragment slot="limits"><p>Units for the brightness that a human eye sees, such as lumen and lux, need the response of the eye and are not covered. The lamp in the figure is an ideal black body.</p></Fragment>
+</MeasurementPage>

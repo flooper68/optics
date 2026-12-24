@@ -1,0 +1,23 @@
+---
+import MeasurementPage from '../../components/MeasurementPage.astro';
+import { Averages } from '../../components/measure/Averages';
+import Cite from '../../components/Cite.astro';
+import MathEquation from '../../components/MathEquation.astro';
+import { Tex } from '../../components/ui/Tex';
+---
+<MeasurementPage slug="coherence-and-averaging" sources={['garcia-caurel-2013-ellipsometry', 'nicodemus-1979-spectroradiometer-deconvolution']}>
+<Fragment slot="lead">Calculate the reflection of a glass plate and you get dense fringes. Hold a real plate into a spectrometer and you see a flat line. Both are right.</Fragment>
+<Fragment slot="figure"><Averages client:visible /></Fragment>
+<h2>Powers add up, not waves</h2>
+<p>Inside the plate, light bounces between the two faces, and for one exact colour the bounces interfere. A plate of 20 µm has a fringe every 6 nm, and one of 1 mm has one every 0.1 nm. A detector takes in a band of colours and a spot of some width. If the thickness varies by a fraction of a wavelength within the spot, each place has its fringes elsewhere. The detector adds up the powers from all of them.</p>
+<p>What remains without any fringes is the value for bounces that do not interfere. For a plate without losses, with the reflection <Tex tex={String.raw`R`}/> at each face, it is</p>
+<MathEquation label="Reflection of a plate without interference" tex={String.raw`R_\text{plate}=\frac{2R}{1+R}`}/>
+<p>For glass this gives 7.69%. The single curve for one colour swings between zero and 14.8%.</p>
+<h2>Average the right thing</h2>
+<p>The average is taken over what the detector adds up, and that is power. Averaging the waves, or the phase, gives a different and wrong result. The same holds for <a href="/measurements/ellipsometry/">ellipsometry</a>: average the powers behind each setting of the instrument first, and find the angles afterwards. The mixed light is then partly depolarized, even though the plate is perfectly clean <Cite id="garcia-caurel-2013-ellipsometry" />.</p>
+<h2>It is not a property of the plate</h2>
+<p>People say that a thick layer is “incoherent”. The plate knows nothing of this. With a narrow laser and a small spot the fringes of the same plate come back. A lamp and a wide slit remove them. It is the light, the plate and the instrument together that decide. How the instrument weighs the colours is given by its response <Cite id="nicodemus-1979-spectroradiometer-deconvolution" locator="Eq. 7.1b" />.</p>
+<h2>In the workbench</h2>
+<p>The <a href="/experiments/rcwa-incoherent/">experiment with thick layers</a> treats chosen layers in this way without calculating the fringes first. It gives powers only. The phase and the polarization of the mixture need the average described above.</p>
+<Fragment slot="limits"><p>Only bandwidth and uneven thickness are averaged here, both with bell curves. A cone of angles does the same. A rough surface also scatters light out of the beam, which no average over smooth plates describes.</p></Fragment>
+</MeasurementPage>

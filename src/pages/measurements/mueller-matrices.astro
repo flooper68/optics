@@ -1,0 +1,23 @@
+---
+import MeasurementPage from '../../components/MeasurementPage.astro';
+import { Matrices } from '../../components/measure/Matrices';
+import Cite from '../../components/Cite.astro';
+import MathEquation from '../../components/MathEquation.astro';
+import { Tex } from '../../components/ui/Tex';
+---
+<MeasurementPage slug="mueller-matrices" sources={['garcia-caurel-2013-ellipsometry', 'gil-2007-polarimetric-characterization']}>
+<Fragment slot="lead">Send in four kinds of light, and measure the four numbers of each that comes out. The sixteen results are the Mueller matrix of the sample.</Fragment>
+<Fragment slot="figure"><Matrices client:visible /></Fragment>
+<h2>What is in the matrix</h2>
+<p>The Mueller matrix turns the four numbers of the light that goes in into those of the light that comes out. Its first entry is the share that passes when the light is not polarized. The rest of the first row says how much this share depends on the polarization. The other entries say how the polarization changes.</p>
+<h2>Waves or powers</h2>
+<p>For one wave a smaller matrix is enough. The Jones matrix holds two by two complex numbers that act on the field. Every Jones matrix <Tex tex={String.raw`T`}/> has a Mueller matrix, which follows from <Tex tex={String.raw`T\otimes T^*`}/> <Cite id="gil-2007-polarimetric-characterization" locator="Eq. 105" />. The way back exists only when the sample keeps polarized light polarized. Two things are then still missing, the common phase and everything that depends on it.</p>
+<p>A sample whose parts do not interfere has no Jones matrix. Choose the two patches in the figure. Each one is a perfect wave plate, but light at 45° comes out without any polarization, because the two patches turn it into opposite hands. The Mueller matrix is the average of the two.</p>
+<h2>How much polarization survives</h2>
+<p>One number sums this up, the depolarization index <Cite id="garcia-caurel-2013-ellipsometry" locator="Eq. 7" />:</p>
+<MathEquation label="Depolarization index" tex={String.raw`P=\sqrt{\frac{\sum_{ij}M_{ij}^2-M_{11}^2}{3M_{11}^2}}`}/>
+<p>It is one for a sample that keeps all polarization and zero for one that keeps none. For the two patches with a delay of 90° it is 0.577.</p>
+<h2>Matrices that cannot exist</h2>
+<p>Not every table of sixteen numbers belongs to a sample. A physical one can be split into at most four simple elements with positive weights. The weights are the eigenvalues of a matrix that is built from the sixteen numbers <Cite id="gil-2007-polarimetric-characterization" />. Add some noise in the figure to see one of them become negative. In a real measurement a weight that is negative by more than the noise explains points to a fault in the calibration.</p>
+<Fragment slot="limits"><p>The noise in the figure is the same in all entries, which is simpler than in a real instrument. The list of elements leaves out those that turn linear polarization in chiral media.</p></Fragment>
+</MeasurementPage>

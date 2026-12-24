@@ -94,6 +94,7 @@ Slow methods, such as FDTD, wait until you press **Run**. A method that cannot t
 | --- | --- |
 | Agreement | Reflected and transmitted power for each method, and its distance from A. |
 | Orders | How much light goes into each diffraction order, as a table or as a map. For objects this tab is **Directions**. |
+| Measurement | What an instrument would read: the light that a lens catches, the polarization of an order, or the two angles of ellipsometry. Not for single objects. |
 | Convergence | The error as every method is refined step by step. |
 | Depth | For flat layers: the field through the stack, and the power absorbed in each layer. |
 | Matrices | For flat layers: the transfer or scattering matrix of every boundary and layer, and their product. |
@@ -104,6 +105,16 @@ Slow methods, such as FDTD, wait until you press **Run**. A method that cannot t
 | Published | Printed results from the literature, recalculated in your browser. |
 
 **Distance** is the largest difference over every quantity both methods report. For objects it is the relative difference in scattering.
+
+### The Measurement tab
+
+It uses the results of the reference method and has three views.
+
+- **Collected light** shows the share that a lens catches. Set the side, the numerical aperture (**NA**) and the axis of the cone, or click one order to read it alone. In a sweep over the wavelength you can add the bandwidth of a spectrometer. **Noise** draws readings with random numbers, which are marked as made up.
+- **Polarization** calculates the structure for p light and for s light. From these two it shows how any light leaves in the chosen order, with the amplitudes and the Mueller matrix.
+- **Ψ and Δ** shows the angles of [ellipsometry](/measurements/ellipsometry/) for the light that leaves like from a mirror. It warns you when the structure turns p light into s light.
+
+The settings are saved with the structure. They never change the calculation itself. The pages about [measurements](/measurements/) explain each step.
 
 Methods can agree and still be wrong if they share an approximation. Use the Convergence tab, and compare methods that work differently. [How each method works](/docs/workbench-methods/) shows how they differ.
 

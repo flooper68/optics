@@ -1,0 +1,23 @@
+---
+import MeasurementPage from '../../components/MeasurementPage.astro';
+import { Polarimeter } from '../../components/measure/Polarimeter';
+import Cite from '../../components/Cite.astro';
+import MathEquation from '../../components/MathEquation.astro';
+import { Tex } from '../../components/ui/Tex';
+---
+<MeasurementPage slug="polarimetry" sources={['sabatke-2000-retardance-optimization', 'garcia-caurel-2013-ellipsometry', 'mccrackin-1963-ellipsometry-thin-films']}>
+<Fragment slot="lead">Light has four unknown numbers, and a detector gives one reading at a time. A polarimeter takes at least four readings with different filters and solves for the four.</Fragment>
+<Fragment slot="figure"><Polarimeter client:visible /></Fragment>
+<h2>Readings as equations</h2>
+<p>Put a wave plate that can turn and a fixed polarizer in front of the detector. Each angle of the plate gives a reading that is a known mixture of I, Q, U and V. Four angles give four equations. With more angles the best solution is found by least squares:</p>
+<MathEquation label="Readings of a polarimeter and their solution" tex={String.raw`b=W\,S\qquad\Rightarrow\qquad \hat S=W^{+}b`}/>
+<p>A polarizer alone, turned to any number of angles, never sees V. The matrix <Tex tex={String.raw`W`}/> then has a column of zeros. Choose it in the figure to see how circular light appears to have lost its polarization.</p>
+<h2>Which angles are best?</h2>
+<p>If the four filters are too much alike, a little noise in the readings becomes a lot of noise in the result. <Cite id="sabatke-2000-retardance-optimization" narrative /> searched for the best choice and found a plate with a delay of 132° at ±15.1° and ±51.7°. The noise of the four numbers, added as squares, is then 10 times that of one reading. With a quarter-wave plate at the four usual angles this factor is 21.6. The best four filters lie as far from each other as they can, like the corners of a tetrahedron.</p>
+<h2>What if the instrument is not what you think?</h2>
+<p>The solution uses the filters that you believe to have. Turn the error of the plate angle to 1°. The light is fully polarized, yet the result says 100.7%. That is impossible, so it is a useful alarm. Other errors give possible but wrong results and raise no alarm. The best angles against noise are not always the best against such errors: here the 132° plate suffers more from the wrong angle than the quarter-wave plate.</p>
+<p>This is why a calibration measures the filters themselves, with known samples such as air and a polarizer. An older way is to repeat the measurement with the elements turned to equivalent angles. Averaging over these zones cancels errors of the parts <Cite id="mccrackin-1963-ellipsometry-thin-films" locator="pp. 371–372" />.</p>
+<h2>The full matrix</h2>
+<p>To measure a <a href="/measurements/mueller-matrices/">Mueller matrix</a>, do the same on both sides of the sample. Four kinds of light go in, and each is read with four filters. The sixteen readings are <Tex tex={String.raw`B=AMW`}/>, and the matrix follows as <Tex tex={String.raw`M=A^{-1}BW^{-1}`}/> <Cite id="garcia-caurel-2013-ellipsometry" locator="Eqs. 20–21" />.</p>
+<Fragment slot="limits"><p>The noise is equal in all readings. For strong light, the noise grows with the light itself and the best angles can change. The delay of a real wave plate also depends on the colour, so that a measurement over a spectrum needs a calibration at every wavelength.</p></Fragment>
+</MeasurementPage>

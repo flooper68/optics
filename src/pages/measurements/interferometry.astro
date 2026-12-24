@@ -1,0 +1,23 @@
+---
+import MeasurementPage from '../../components/MeasurementPage.astro';
+import { Phase } from '../../components/measure/Phase';
+import Cite from '../../components/Cite.astro';
+import MathEquation from '../../components/MathEquation.astro';
+import { Tex } from '../../components/ui/Tex';
+---
+<MeasurementPage slug="interferometry" sources={['wyant-2011-phase-shifting']}>
+<Fragment slot="lead">Two beams that overlap make fringes. Their phase tells a height to a small part of a wavelength, but one picture is not enough to read it.</Fragment>
+<Fragment slot="figure"><Phase client:visible /></Fragment>
+<h2>Three unknowns in every pixel</h2>
+<p>The brightness at one place depends on the average light, on the contrast and on the phase. If the mirror of the other beam is moved, the phase changes by a known step <Tex tex={String.raw`\delta`}/>:</p>
+<MathEquation label="Brightness of one pixel in an interferometer" tex={String.raw`I=I_0\left[1+\gamma\cos(\varphi+\delta)\right]`}/>
+<p>Three unknowns need at least three pictures. With four pictures and steps of a quarter of a fringe, the average and the contrast drop out <Cite id="wyant-2011-phase-shifting" locator="Eq. 5" />:</p>
+<MathEquation label="Phase from four pictures" tex={String.raw`\tan\varphi=\frac{I_4-I_2}{I_1-I_3}`}/>
+<h2>A mirror that moves too far</h2>
+<p>If each step is 5% too long, four pictures give an error that swings by 0.079 rad across each fringe. At 633 nm this looks like ripples of 4 nm on a surface that is perfectly flat. One more picture helps a lot:</p>
+<MathEquation label="Phase from five pictures" tex={String.raw`\tan\varphi=\frac{2(I_4-I_2)}{I_1-2I_3+I_5}`}/>
+<p>Now the swing is 0.0031 rad, or 0.16 nm. <Cite id="wyant-2011-phase-shifting" narrative /> gives the same two values. The error repeats twice in every fringe. If ripples with half the spacing of the fringes appear in your data, look at the steps first.</p>
+<h2>From phase to height</h2>
+<p>For light that goes to a surface and back, a full turn of the phase is half a wavelength of height. The phase is only known up to full turns. Neighbouring pixels must differ by less than half a turn, or the program that adds up the turns guesses wrong. A step of an unknown number of half wavelengths cannot be seen at all with one colour.</p>
+<Fragment slot="limits"><p>The figure has no noise, no vibration and a camera that answers evenly. The formulas assume two beams. Light that bounces several times between the surfaces changes the shape of the fringes. If the material of the surface changes, the phase of the reflection changes as well and looks like a height.</p></Fragment>
+</MeasurementPage>

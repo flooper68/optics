@@ -2,6 +2,7 @@ import type { Source } from '../../lib/references';
 import { anchorFor } from '../../lib/references';
 import { papers, reviewedOn, sameWork, sourceIdOfPaper, type Paper } from '../optics-atlas';
 import { experimentSources } from './experiments';
+import { measurementSources } from './measurements';
 import { opticsSources } from './optics';
 
 const doiOf = (url = '') => url.match(/^https:\/\/doi\.org\/(.+)$/)?.[1];
@@ -20,7 +21,7 @@ function fromPaper(paper: Paper): Source {
 }
 
 /** One registry: every paper, book, thesis, dataset and set of notes the site uses or discusses. */
-export const sources: Source[] = [...opticsSources, ...experimentSources, ...papers.filter(p => !sameWork[p.id]).map(fromPaper)];
+export const sources: Source[] = [...opticsSources, ...experimentSources, ...measurementSources, ...papers.filter(p => !sameWork[p.id]).map(fromPaper)];
 const byId = new Map(sources.map(source => [source.id, source]));
 
 export function getSource(id: string): Source {

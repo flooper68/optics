@@ -1,0 +1,22 @@
+---
+import MeasurementPage from '../../components/MeasurementPage.astro';
+import { Resonance } from '../../components/measure/Resonance';
+import Cite from '../../components/Cite.astro';
+import MathEquation from '../../components/MathEquation.astro';
+import { Tex } from '../../components/ui/Tex';
+---
+<MeasurementPage slug="resonances" sources={['puckett-2021-422-million-q', 'biasi-2022-interferometric-ringdown', 'lino-da-silva-2005-bound-spectra']}>
+<Fragment slot="lead">The quality of a resonator says how long it keeps light. There are two ways to measure it: tune a laser across the line, or switch the laser off and watch the light fade.</Fragment>
+<Fragment slot="figure"><Resonance client:visible /></Fragment>
+<h2>Width and time</h2>
+<p>A resonator that keeps light for a time <Tex tex={String.raw`\tau`}/> has a line with the width <Tex tex={String.raw`\Delta\nu`}/>. Both follow from the same number:</p>
+<MathEquation label="Quality from linewidth and lifetime" tex={String.raw`Q=\frac{\nu}{\Delta\nu}=2\pi\nu\tau,\qquad \Delta\nu=\frac{1}{2\pi\tau}`}/>
+<p>For a low Q the time is too short to follow, so one measures the width. For a very high Q the line is narrower than most lasers, so one measures the time. <Cite id="puckett-2021-422-million-q" narrative /> did both on one ring. A line of 906 ± 23 kHz means a Q of 211 million, and the decay gives 217 million.</p>
+<h2>Which Q?</h2>
+<p>To look into a resonator, light has to get in and out, and this opening is a loss of its own. The measured Q contains both. In the ring above, half of the loss was the opening, so by the decay the ring alone has a Q of about 434 million. A Q without the word “loaded” or “intrinsic” leaves a factor of two open.</p>
+<h2>Three traps</h2>
+<p><strong>The instrument is too wide.</strong> Raise the width of the laser in the figure. The seen line grows, and the Q that is read from it falls. The resonator has not changed.</p>
+<p><strong>The line is split.</strong> A small flaw in a ring sends light back the other way. The two directions couple, and the line becomes two lines. The width of the pair says nothing about the loss. In the decay, the light swings between the directions while it fades. <Cite id="biasi-2022-interferometric-ringdown" narrative /> show that a simple fit then gives a wrong Q, and how to use interference to get it right. The sum of both directions still fades evenly, because the exchange itself loses nothing.</p>
+<p><strong>The laser heats the ring.</strong> A strong laser shifts the line while it is tuned across. The line then looks wide on one side and narrow on the other. Repeat the measurement with less light.</p>
+<Fragment slot="limits"><p>The figure has one resonance with two directions and no other lines nearby. Heating is described but not calculated. The workbench finds the Q of cavities from their fields, which is the value without a measuring instrument; see <a href="/experiments/cavities/">Cavities</a>.</p></Fragment>
+</MeasurementPage>

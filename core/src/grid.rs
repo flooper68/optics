@@ -69,7 +69,9 @@ fn entering(sc: &Scene, g: &Grid, u: &[c64], last: usize) -> f64 {
 fn finish_periodic(sc: &Scene, g: &Grid, u: &[c64], inc: &[c64], js: usize, amp: c64) -> Outcome {
     let nx = g.nx; let jt = ((sc.height - g.z0) / g.hz).round() as usize + 2; let jr = js + 2; let mx = order_range(sc); let a0 = sc.alpha();
     let refl: Vec<c64> = (0..nx).map(|i| (u[jr * nx + i] - inc[jr] * cis(a0 * g.x(i as f64 + 0.5))) / amp).collect(); let tr: Vec<c64> = (0..nx).map(|i| u[jt * nx + i] / amp).collect();
-    let (r, t): (Vec<c64>, Vec<c64>) = (-mx..=mx).map(|m| { let a = a0 + 2.0 * PI / sc.px * m as f64; let z = g.z(jt as f64 + 0.5) - sc.height; let k = -I * wave_sqrt(sc.sub - a * a) * z; (project(sc, g, &refl, m), project(sc, g, &tr, m) * if sc.sub.im > 1e-9 { k.exp() } else { ONE }) }).unzip();
+    let (r, t): (Vec<c64>, Vec<c64>) = (-mx..=mx).map(|m| { let a = a0 + 2.0 * PI / sc.px * m as f64; let z = g.z(jt as f64 + 0.5) - sc.height;
+        // Both waves are taken back to the surface where they leave. Those that die out in a transparent medium carry no power and stay as they are.
+        let back = |e: c64, z: f64| { let q = wave_sqrt(e - a * a); if e.im > 1e-9 || q.im == 0.0 { (-I * q * z).exp() } else { ONE } }; (project(sc, g, &refl, m) * back(sc.sup, -g.z(jr as f64 + 0.5)), project(sc, g, &tr, m) * back(sc.sub, z)) }).unzip();
     let mut o = grating_orders(sc, &r, &t, -mx); if sc.sub.im > 1e-9 { o.enter(entering(sc, g, u, jt) / amp.norm_sqr()); } o.unknowns = nx * g.nz; o.notes = g.notes.iter().cloned().chain(o.notes).collect(); o
 }
 fn interpolate(g: &Grid, u: &[c64], x: f64, z: f64, bloch: Option<c64>) -> c64 {
@@ -182,7 +184,7 @@ pub fn beam(sc: &Scene, set: &Settings, rq: Option<&FieldRequest>) -> Result<Out
     // Power is conserved for the scalar field weighted by the longitudinal wavenumber, without interface losses.
     let b0 = wave_sqrt(sc.sup - a0 * a0).re; let mut o = Outcome::default(); let ang = |k: usize, e: c64| { let v = (a0 + g * m(k) as f64) / e.sqrt().re; (v.abs() < 1.0).then(|| v.asin() * 180.0 / PI) };
     let nb = planes.last().unwrap().2; let total: f64 = co.iter().enumerate().filter(|(k, _)| ang(*k, sc.sub).is_some()).map(|(_, v)| v.norm_sqr()).sum(); let _ = (b0, nb);
-    for k in 0..nk { let at = ang(k, sc.sub); if at.is_some() { o.orders.push(Order { m: m(k), n: 0, r: 0.0, t: co[k].norm_sqr(), angle_r: None, angle_t: at }); } }
+    for k in 0..nk { let at = ang(k, sc.sub); if at.is_some() { o.orders.push(Order { m: m(k), n: 0, r: 0.0, t: co[k].norm_sqr(), angle_r: None, angle_t: at, k: [a0 + g * m(k) as f64, 0.0], er: None, et: None }); } }
     // The model has no backward wave, so reflection is unknown rather than zero.
     o.transmitted = Some(total); o.unknowns = nk; o.notes = vec!["Approximation: only forward scalar waves are followed. Reflection, polarization and Fresnel losses are missing.".into()];
     if let Some(rq) = rq { o.field = Some(field_map(sc, rq, sc.px, |z, xs, buf| { let i = planes.partition_point(|p| p.0 <= z).max(1) - 1; let (z0, co, _) = &planes[i]; let e = sc.eps_background(z).sqrt().re; let last = i + 1 == planes.len();

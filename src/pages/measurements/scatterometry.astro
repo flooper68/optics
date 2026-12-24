@@ -1,0 +1,20 @@
+---
+import MeasurementPage from '../../components/MeasurementPage.astro';
+import WorkbenchEmbed from '../../components/WorkbenchEmbed.astro';
+import Cite from '../../components/Cite.astro';
+---
+<MeasurementPage slug="scatterometry" sources={['hammerschmidt-2017-bayesian-scatterometry', 'garcia-caurel-2013-ellipsometry']}>
+<Fragment slot="lead">The lines on a chip are much smaller than the wavelength, so no light microscope shows them. Their size still changes the light that they reflect, and a calculation can turn this into nanometres.</Fragment>
+<Fragment slot="figure"><WorkbenchEmbed experiment="scatterometry" /></Fragment>
+<h2>A ruler without a picture</h2>
+<p>The editor opens with silicon lines that are 40 nm wide, 60 nm tall and 100 nm apart, in light of 500 nm. The spacing is so small that light only leaves like from a mirror. There is no picture and no other order. All that is left are the strength and the polarization of this one beam.</p>
+<p>That is enough. If the lines get 1 nm wider, Ψ falls by 0.31° and Δ by 0.76°. If they get 1 nm taller, Ψ rises by 0.15° and Δ falls by 1.29°. Both changes are many times what an ellipsometer resolves. They also have different directions, so width and height can be told apart.</p>
+<h2>The solver is part of the instrument</h2>
+<p>Nobody can read the width from the two angles directly. One guesses the shape, calculates the angles, compares, and improves the guess. The result is only as good as the calculation. <Cite id="hammerschmidt-2017-bayesian-scatterometry" narrative /> show what this means for a silicon grating with a spacing of 50 nm. With an accurate solver they find a height of 48.08 ± 2.48 nm. With a coarse one they find 49.63 ± 1.05 nm. The coarse result is not only shifted. It also claims to be more certain.</p>
+<p>So before you fit anything, compare two methods in the <strong>Agreement</strong> tab and look at the <strong>Convergence</strong> tab. The error of the calculation must be much smaller than the noise of the readings.</p>
+<h2>Things to try</h2>
+<ul><li><strong>Width of the lines</strong> and <strong>Height of the lines</strong> sweep one size at a time. A steep curve means a sensitive measurement.</li><li><strong>Over the spectrum</strong> shows where the lines matter most. Good measurements use many colours at once.</li><li>Give the lines slanted walls, and see whether another width undoes the change. If it does, the two sizes are correlated and a fit cannot separate them.</li></ul>
+<h2>Turned gratings</h2>
+<p>When the plane of the light is neither along nor across the lines, p light is partly turned into s light. The Mueller matrix then holds more information than Ψ and Δ, and gratings are often measured this way <Cite id="garcia-caurel-2013-ellipsometry" />.</p>
+<Fragment slot="limits"><p>These lines are endless, equal and have sharp edges. Real lines are rough and rounded, and carry a thin oxide. The page does not fit a grating to data. A made-up fit of a flat film is on the page <a href="/measurements/inference/">From readings to a result</a>.</p></Fragment>
+</MeasurementPage>

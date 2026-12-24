@@ -1,0 +1,26 @@
+---
+import MeasurementPage from '../../components/MeasurementPage.astro';
+import { Inference } from '../../components/measure/Inference';
+import Cite from '../../components/Cite.astro';
+import MathEquation from '../../components/MathEquation.astro';
+import { Tex } from '../../components/ui/Tex';
+---
+<MeasurementPage slug="inference" sources={['hammerschmidt-2017-bayesian-scatterometry', 'mccrackin-1963-ellipsometry-thin-films', 'garcia-caurel-2013-ellipsometry']}>
+<Fragment slot="lead">Most instruments do not measure what you want to know. They measure light, and a model turns the light into a thickness. The model can be wrong in ways that the numbers do not show.</Fragment>
+<Fragment slot="figure"><Inference client:visible /></Fragment>
+<h2>One reading, several answers</h2>
+<p>The figure starts with two angles measured at one colour, for a film of 100 nm. The best fits are near 100 nm, 384 nm and 668 nm, and all three explain the readings equally well. After every 284 nm the light in the film has made one more full turn, and the angles repeat. No amount of precision helps.</p>
+<p>Now choose three colours. The other dips are still there, but they no longer reach the bottom. A different kind of reading is worth more than a better one of the same kind.</p>
+<h2>What the ± means</h2>
+<p>A fit gives an uncertainty for each result. It comes from the noise of the readings and from how strongly they react to the result:</p>
+<MathEquation label="Uncertainty of a fit near its best values" tex={String.raw`C\approx\left(J^{T}\Sigma^{-1}J\right)^{-1}`}/>
+<p>Here <Tex tex={String.raw`J`}/> holds the changes of the readings for small changes of the unknowns, and <Tex tex={String.raw`\Sigma`}/> the noise. This is the answer to the question “what if I repeated the measurement with new noise?” It takes the model as true.</p>
+<h2>Two unknowns that hide behind each other</h2>
+<p>Set the thickness to 2 nm and let the index be fitted too. The uncertainty of the thickness jumps from hundredths of a nanometre to several nanometres. A thicker film with a lower index gives almost the same angles, and the correlation is above 99.9%. <Cite id="mccrackin-1963-ellipsometry-thin-films" locator="p. 376" narrative /> describe this for real films. One of the two has to come from somewhere else.</p>
+<h2>A wrong model with a small error</h2>
+<p>Go back to 100 nm, choose nine colours, take the index as known and set it to 1.5 instead of 1.457. The fit gives 90.7 nm and claims an error of ± 0.01 nm. The result is wrong by almost a thousand times its error. The only warning is the misfit, which is far too large.</p>
+<p>With one colour and two unknowns there is no such warning. Two readings fix two unknowns, and any model that can reach them fits. Always keep more readings than unknowns, and look at what the fit leaves over. A solver that is too coarse is a wrong model as well, and <Cite id="hammerschmidt-2017-bayesian-scatterometry" narrative /> show that it can make the error look smaller.</p>
+<h2>Before you believe a fit</h2>
+<ul><li>Start from many different values and see whether they all end in the same place.</li><li>Compare the misfit with what the noise explains.</li><li>Look at the correlations.</li><li>Repeat the calculation with a finer grid or another method.</li><li>Measure something that was not used in the fit, and predict it.</li></ul>
+<Fragment slot="limits"><p>All readings on this page are made up. Silicon has the same index at every colour in this example, which is not true for the real material. The noise is the same for both angles and has no slow drift. Methods that map all likely answers, instead of one best answer with an error, are only mentioned in the source above.</p></Fragment>
+</MeasurementPage>

@@ -1,0 +1,9 @@
+import { useMemo, useState } from 'react';
+import { averagedPlate, plate, powers } from '../../lib/measurement/examples';
+import { Charts, Frame, LineChart, Slide, line, percent, plain, range } from './kit';
+export function Averages() {
+  const [d, setD] = useState(20), [n, setN] = useState(1.5), [band, setBand] = useState(1), [uneven, setUneven] = useState(30), x = range(600, 620, 200), limit = powers(n), y = useMemo(() => x.map(v => averagedPlate(v, n, d * 1000, band, uneven)), [d, n, band, uneven]), high = Math.max(...y), low = Math.min(...y), space = 610 ** 2 / (2 * n * d * 1000);
+  return <Frame title="When the fringes wash out" caption="Reflection of a plate without losses. Each colour and each place on the plate has sharp fringes. The detector adds their powers, and what remains is the value for powers alone." controls={<><Slide label="Thickness of the plate" value={d} min={5} max={100} step={1} unit="µm" onChange={setD} /><Slide label="Refractive index" value={n} min={1.3} max={3.5} step={0.05} onChange={setN} /><Slide label="Bandwidth" value={band} min={0} max={10} step={0.1} unit="nm" onChange={setBand} /><Slide label="Thickness varies across the spot by" value={uneven} min={0} max={300} step={2} unit="nm" onChange={setUneven} /></>}
+    metrics={[{ label: 'Distance between fringes', value: `${plain(space, 3)} nm` }, { label: 'Contrast that is left', value: percent((high - low) / (high + low)), detail: space > 20 ? 'less than one fringe in view' : undefined }, { label: 'Value for powers alone', value: percent(limit) }]}>
+    <Charts><LineChart title="Reflection of the plate" xLabel="Wavelength (nm)" yLabel="Reflected share" height={260} table={false} line={{ y: limit, label: 'powers alone' }} series={[line('Sharp colour, one place', 0, x, x.map(v => plate(v, n, d * 1000))), line('Averaged', 1, x, y)]} /></Charts></Frame>;
+}

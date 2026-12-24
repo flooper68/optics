@@ -40,6 +40,14 @@ export const topics: { id: string; title: string; sources: string[] }[] = [
   { id: 'mirrors-and-trapped-light', title: 'Mirrors, crystal slabs, resonant particles and flat lenses', sources: [
     'fink-1998-omnidirectional', 'raman-2014-daytime-cooling', 'franta-2015-hafnia', 'franta-2016-silica', 'yang-2015-silver', 'lin-1998-woodpile', 'fleming-1999-woodpile-patent', 'mateus-2004-broadband-mirror', 'chang-hasnain-2007-grating-patent', 'chung-2015-grating-mirrors', 'garcia-etxarri-2011-silicon-spheres', 'hsu-2013-trapped-light', 'fan-2002-guided-resonances', 'martin-moreno-2001-hole-arrays', 'khorasaninejad-2016-metalens', 'capasso-2021-metalens-patent',
   ] },
+  { id: 'measurements', title: 'Measurements', sources: [
+    'nicodemus-1976-radiation-measurements', 'woering-2026-raw-data-spectra', 'gil-2007-polarimetric-characterization', 'garcia-caurel-2013-ellipsometry',
+    'mccrackin-1963-ellipsometry-thin-films', 'nist-2021-scatmech-conventions', 'sabatke-2000-retardance-optimization', 'nicodemus-1977-reflectance-nomenclature',
+    'barnes-1998-spectral-reflectance', 'hanssen-2001-integrating-sphere', 'labsphere-2017-integrating-sphere-guide', 'emva-2021-1288-linear',
+    'nicodemus-1979-spectroradiometer-deconvolution', 'lino-da-silva-2005-bound-spectra', 'wyant-2011-phase-shifting', 'puckett-2021-422-million-q',
+    'biasi-2022-interferometric-ringdown', 'van-dam-2018-quantum-yield-limits', 'brokmann-2004-radiative-nonradiative-rates', 'wahl-2009-tcspc',
+    'vincent-2024-snompy', 'hammerschmidt-2017-bayesian-scatterometry',
+  ] },
   { id: 'photovoltaics', title: 'Solar cells', sources: ['sturmberg-2014-nanowire-arrays', 'aspnes-1983-semiconductors', 'astm-g173-sunlight'] },
   { id: 'lasers', title: 'Lasers, gain and spin', sources: [
     'rozova-2012-vcsel-fem', 'camfr-vcsel-tutorial',

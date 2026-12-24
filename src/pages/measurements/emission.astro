@@ -1,0 +1,24 @@
+---
+import MeasurementPage from '../../components/MeasurementPage.astro';
+import { Emission } from '../../components/measure/Emission';
+import Cite from '../../components/Cite.astro';
+import MathEquation from '../../components/MathEquation.astro';
+import { Tex } from '../../components/ui/Tex';
+---
+<MeasurementPage slug="emission" sources={['van-dam-2018-quantum-yield-limits', 'brokmann-2004-radiative-nonradiative-rates', 'wahl-2009-tcspc']}>
+<Fragment slot="lead">An excited molecule or crystal gives its energy away as light or as heat. The yield says how often it is light. The lifetime says how soon it happens.</Fragment>
+<Fragment slot="figure"><Emission client:visible /></Fragment>
+<h2>Two rates, one decay</h2>
+<p>If light takes the energy away at the rate <Tex tex={String.raw`k_r`}/> and heat at the rate <Tex tex={String.raw`k_n`}/>, both empty the same store:</p>
+<MathEquation label="Lifetime and yield from two rates" tex={String.raw`\tau=\frac{1}{k_r+k_n},\qquad Q=\frac{k_r}{k_r+k_n}`}/>
+<p>One lifetime gives the sum of the rates and not their ratio. Swap the two rates in the figure: the decay stays the same and the yield changes.</p>
+<h2>Change one rate on purpose</h2>
+<p>A mirror close to the emitter changes how easily light leaves, and leaves the heat alone. The change can be calculated, as on the page about <a href="/experiments/dipoles/">dipoles in a laser</a>. If the lifetime reacts strongly, most of the energy leaves as light. <Cite id="brokmann-2004-radiative-nonradiative-rates" narrative /> did this with single crystals 45 nm from a surface and found an average yield of 98%. The same crystals in a liquid gave about 30%, because that sample also holds crystals that never shine.</p>
+<h2>Count photons in and out</h2>
+<p>The direct way uses an <a href="/measurements/integrating-spheres/">integrating sphere</a>. The yield is the number of photons that come out divided by the number absorbed:</p>
+<MathEquation label="Yield from counted photons" tex={String.raw`Q=\frac{N_\text{emitted}}{N_\text{reference}-N_\text{sample}}`}/>
+<p>The denominator is a small difference of two large numbers when the sample absorbs little. <Cite id="van-dam-2018-quantum-yield-limits" narrative /> work out the limit. With an uncertainty of 0.5% in each number, a sample should absorb more than about 5% of the light. With 1%, it should absorb more than about 15%.</p>
+<h2>Timing single photons</h2>
+<p>Short lifetimes are measured one photon at a time. A clock runs from the flash to the first photon, and many flashes fill a histogram. The detector smears the start of the decay by its own width, so one fits the decay together with this response. Lifetimes down to about a tenth of the width can be found this way. The light must be so weak that only one to five flashes in a hundred give a photon. Otherwise the clock misses the later ones and the decay looks too short <Cite id="wahl-2009-tcspc" />.</p>
+<Fragment slot="limits"><p>The figure has a single kind of emitter that decays with a single lifetime. Mixtures decay in a more complicated way. Light that is absorbed again by the sample, and the correction of the detector for each colour, are left out.</p></Fragment>
+</MeasurementPage>
