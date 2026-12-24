@@ -1,7 +1,7 @@
 /** The results panel: agreement, orders, convergence, bands and published cases. */
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { blocker, getMethod, settingsFor } from '../../lib/workbench/methods';
-import { absorbs, crossUnit, deviation, isAlone, isSolid, pick, problems, quantities, toScene, type Bands as BandData, type Doc, type Outcome, type Structure } from '../../lib/workbench/model';
+import { absorbs, crossUnit, deviation, isAlone, isSolid, pick, problems, quantities, toScene, type Bands as BandData, type Doc, type Outcome, type Repeated, type Structure } from '../../lib/workbench/model';
 import { ask, bands, isAbort, solve } from '../../lib/workbench/engine';
 import type { ModeReply, Tools } from '../../lib/workbench/devices';
 import { EXAMPLES, PUBLISHED_GAP, matchExample, printedAs, publishedFor, type Example } from '../../lib/workbench/published';
@@ -85,7 +85,7 @@ function useDevices() {
   const start = async (list: Example[]) => {
     control.current?.abort(); const c = control.current = new AbortController(); setData({}); setLeft(list.length); setTotal(list.length);
     for (const e of list) {
-      const m = getMethod(e.reference)!, tools: Tools = { solve: async s => (await solve({ scene: toScene(s), method: m.id, settings: settingsFor(m, s.kind, s.kind === 'crossed' ? { harmonics: 5 } : {}) }, c.signal, true)).outcome, modes: r => ask<ModeReply>('cavity', { ...r, scene: toScene(e.structure) }, c.signal, true) };
+      const m = getMethod(e.reference)!, tools: Tools = { solve: async s => (await solve({ scene: toScene(s), method: m.id, settings: settingsFor(m, s.kind, s.kind === 'crossed' ? { harmonics: 5 } : {}) }, c.signal, true)).outcome, modes: r => ask<ModeReply>('cavity', { ...r, scene: toScene(e.structure) }, c.signal, true), pair: (s, wavelengths) => ask<Repeated>('repeat', { scene: toScene(s), first: 0, count: 2, wavelengths }, c.signal, true) };
       const r = await e.published!.derive!(tools, e.structure).then(values => ({ values }), (error: Error) => ({ error: error.message })); if (c.signal.aborted) return; setData(d => ({ ...d, [e.id]: r })); setLeft(n => n - 1);
     }
   };

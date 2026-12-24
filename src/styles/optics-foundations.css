@@ -37,3 +37,6 @@
 .material-records h3 { margin: 0 0 var(--space-2); }
 .material-records p { margin: 0 0 var(--space-2); font-size: var(--type-label); }
 .optics-intro { max-width: 75ch; margin-block: var(--space-6); }
+.optics-method table{display:block;overflow-x:auto;border-collapse:collapse;margin-block:var(--space-4);font-size:.9375rem;line-height:1.5}
+.optics-method :is(th,td){padding:var(--space-2) var(--space-6) var(--space-2) 0;border-bottom:1px solid var(--color-border);text-align:left;vertical-align:top}
+.optics-method th{font-weight:600}.optics-method :is(th,td):last-child{padding-right:0}

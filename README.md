@@ -21,12 +21,16 @@ Each of these pages opens with the paper and its authors, then the editor, then 
 
 | Page | Paper |
 | --- | --- |
+| [A mirror for every angle](https://optics.flooper.me/experiments/omnidirectional-mirror/) | Fink et al., [A Dielectric Omnidirectional Reflector](https://doi.org/10.1126/science.282.5394.1679), 1998 |
+| [A thin grating as a mirror](https://optics.flooper.me/experiments/broadband-grating/) | Mateus et al., [Ultrabroadband Mirror Using Low-Index Cladded Subwavelength Grating](https://doi.org/10.1109/LPT.2003.821258), 2004, with the numbers of [the patent](https://patents.google.com/patent/US7304781) |
+| [Light that cannot leave](https://optics.flooper.me/experiments/trapped-light/) | Hsu et al., [Observation of trapped light within the radiation continuum](https://doi.org/10.1038/nature12289), 2013 |
+| [A magnetic sphere of silicon](https://optics.flooper.me/experiments/magnetic-sphere/) | García-Etxarri et al., [Strong magnetic response of submicron Silicon particles in the infrared](https://doi.org/10.1364/OE.19.004815), 2011 |
 | [Surface-emitting laser](https://optics.flooper.me/experiments/vcsel/) | Rozova et al., [3D finite element simulation of optical modes in VCSELs](https://doi.org/10.1117/12.906372), 2012 |
 | [Grating mirror](https://optics.flooper.me/experiments/grating-mirror/) | Chung, [Study on differences between high contrast grating reflectors for TM and TE polarizations and their impact on VCSEL designs](https://doi.org/10.1364/OE.23.016730), 2015 |
 | [Crystal slab](https://optics.flooper.me/experiments/crystal-slab/) | Zhang and Lu, [An efficient method for calculating resonant modes in biperiodic photonic structures](https://arxiv.org/abs/2403.04459), 2024 |
 | [Nanowire solar cell](https://optics.flooper.me/experiments/solar-cell/) | Sturmberg et al., [Optimizing Photovoltaic Charge Generation of Nanowire Arrays](https://doi.org/10.1021/ph500212y), 2014 |
 
-The next papers, and how a first run compares with them, are in [docs/replications.md](docs/replications.md). All nineteen experiments start at [optics.flooper.me](https://optics.flooper.me/#experiments).
+The next papers, and how a first run compares with them, are in [docs/replications.md](docs/replications.md). All twenty-three experiments start at [optics.flooper.me](https://optics.flooper.me/#experiments).
 
 ## Learn more
 

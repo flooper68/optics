@@ -1,0 +1,50 @@
+---
+import Lab from '../../layouts/Lab.astro';
+import Paper from '../../components/Paper.astro';
+import WorkbenchEmbed from '../../components/WorkbenchEmbed.astro';
+import Lecture from '../../components/Lecture.astro';
+import '../../styles/optics-foundations.css';
+import MathEquation from '../../components/MathEquation.astro';
+import { Tex } from '../../components/ui/Tex';
+---
+<Lab title="A Magnetic Sphere of Silicon" currentPage="A Magnetic Sphere of Silicon" description="A silicon ball smaller than the wavelength that answers to the magnetic field of light, without any magnetic material."><header class="optics-page-heading"><h1>A Magnetic Sphere of Silicon</h1></header>
+<Paper id="garcia-etxarri-2011-silicon-spheres">One silicon sphere with a radius of 230 nm, how much light it scatters from 1000 to 2000 nm, and which part of it comes from electric and from magnetic dipoles.</Paper>
+<p class="optics-intro">Ordinary materials ignore the magnetic field of light. A small ball of silicon does not. At one wavelength it behaves like a tiny magnet that swings 180 trillion times a second, although nothing in it is magnetic.</p>
+<WorkbenchEmbed experiment="magnetic-sphere" />
+<Lecture id="magnetic-sphere" />
+<section class="optics-method ui-flow optics-lecture" aria-labelledby="magnetic-sphere-lecture"><h2 id="magnetic-sphere-lecture">A ring of current without a wire</h2>
+<p>The sphere has a radius of 230 nm and an index of <Tex tex={String.raw`\sqrt{12}\approx3.46`}/>. It floats in empty space.</p>
+<h3>Light fits into the ball</h3>
+<p>Inside silicon the wavelength is 3.46 times shorter. Light of 1663 nm shrinks to 480 nm, just about the 460 nm that the ball is wide. So each half of the ball holds half a wave. When the electric field points up in the left half, it points down in the right half.</p>
+<p>Such a field runs in a circle. The charges in the silicon follow it, and this makes a ring of current. The current is strongest when the electric field passes through zero, because the charges then move fastest.</p>
+<p>A ring of current is a magnet. Its field points through the middle of the ring, along the magnetic field of the light. In the middle of the ball it is 17.5 times as strong as in the light that comes in.</p>
+<h3>Three peaks</h3>
+<p>The scattering is given as an area: how much of the incoming beam the ball deflects. Divided by the radius squared, a plain shadow would count <Tex tex={String.raw`\pi`}/>.</p>
+<table><thead><tr><th>Wavelength</th><th>Scattering</th><th>Electric dipole</th><th>Magnetic dipole</th><th>Magnetic, four poles</th></tr></thead><tbody><tr><td>1663 nm</td><td>30.1</td><td>5.2</td><td><strong>25.0</strong></td><td>0.0</td></tr><tr><td>1274 nm</td><td>16.7</td><td><strong>14.3</strong></td><td>2.2</td><td>0.1</td></tr><tr><td>1152 nm</td><td>26.8</td><td>5.2</td><td>1.7</td><td><strong>19.8</strong></td></tr></tbody></table>
+<p>At 1663 nm the ball scatters 9.6 times the light that falls on its own area. 83% of this comes from the magnetic dipole. At 1274 nm charges swing to and fro, as in an ordinary antenna. At 1152 nm there are two rings, one behind the other along the light, and their currents run in opposite directions.</p>
+<h3>The most a dipole can do</h3>
+<p>There is a limit to what a single dipole can scatter, whatever it is made of:</p>
+<MathEquation label="Largest scattering of one dipole" tex={String.raw`\sigma_{\max}=\frac{3\lambda^2}{2\pi}`}/>
+<p>At 1663 nm it is 24.96 times the radius squared, and the magnetic part of this ball reaches 24.95. That is 7.9 times the area of the ball. The size of the ball does not appear in the limit. That is why a small ball can have a large effect.</p>
+<details class="ui-disclosure optics-derivation"><summary>Derivation</summary><div>
+<p>Mie's solution writes the field as a sum of electric parts <Tex tex={String.raw`a_n`}/> and magnetic parts <Tex tex={String.raw`b_n`}/>. The paper writes each with an angle:</p>
+<MathEquation label="Scattering of a sphere without loss" tex={String.raw`\sigma=\frac{2\pi}{k^2}\sum_n(2n+1)\left(\sin^2\alpha_n+\sin^2\beta_n\right)`}/>
+<p>With <Tex tex={String.raw`x=ka`}/>, <Tex tex={String.raw`y=mx`}/>, the functions <Tex tex={String.raw`\psi_n(x)=xj_n(x)`}/> and <Tex tex={String.raw`\chi_n(x)=xy_n(x)`}/>, and a dash for the derivative,</p>
+<MathEquation label="Angles of the electric and the magnetic part" tex={String.raw`\tan\alpha_n=\frac{m\,\psi_n(y)\psi_n'(x)-\psi_n(x)\psi_n'(y)}{m\,\psi_n(y)\chi_n'(x)-\chi_n(x)\psi_n'(y)},\qquad \tan\beta_n=\frac{\psi_n(y)\psi_n'(x)-m\,\psi_n(x)\psi_n'(y)}{\psi_n(y)\chi_n'(x)-m\,\chi_n(x)\psi_n'(y)}`}/>
+<p>A part is at its strongest when its angle is 90°. For <Tex tex={String.raw`n=1`}/> it then scatters <Tex tex={String.raw`6\pi/k^2=3\lambda^2/2\pi`}/>.</p>
+<p>For a large index the first magnetic part does this near <Tex tex={String.raw`y=\pi`}/>, which means <Tex tex={String.raw`\lambda\approx2ma`}/>. Here that is 1593 nm, 4% below the exact 1663 nm.</p>
+</div></details>
+<h3>Three things to try</h3>
+<p><strong>Switch between the peaks.</strong> The first three examples show the ball at each peak. Compare the pictures of the electric field.</p>
+<p><strong>Use glass.</strong> The last example has the same size and the index 1.5. It scatters 75 times less at 1663 nm and has no peak there.</p>
+<p><strong>Change the size.</strong> Make the ball smaller by half and look at half the wavelengths. The curve is the same, as long as the index stays the same.</p>
+</section>
+
+<section class="optics-method ui-flow"><h2 id="magnetic-sphere-model">Calculation and evidence</h2>
+<p>The multipole method is exact for a sphere. Two other methods that cut the surface or the volume into pieces run next to it.</p>
+<table><thead><tr><th>Peak</th><th>Paper, read from figure 3</th><th>Here</th></tr></thead><tbody><tr><td>Magnetic dipole</td><td>1663 nm, height 30.2</td><td>1663 nm, height 30.1</td></tr><tr><td>Electric dipole</td><td>1274 nm, height 16.8</td><td>1274 nm, height 16.7</td></tr><tr><td>Magnetic, four poles</td><td>1153 nm, height 27.0</td><td>1152 nm, height 26.8</td></tr></tbody></table>
+<p><strong>Two ways to round.</strong> The paper describes silicon as <Tex tex={String.raw`\sqrt{12}\approx3.5`}/>. The caption of figure 3 prints 3.5, but the drawn curve fits <Tex tex={String.raw`\sqrt{12}`}/>. With 3.5 the magnetic peak lies at 1681 nm. The text of the paper names 1680 nm for this peak and 1250 nm for the electric one. At 1250 nm the angle of the electric part is 90°; its peak in the curve lies a little higher because the limit grows with the wavelength.</p>
+<p><strong>What is left out.</strong> The index is the same at every wavelength and nothing absorbs. The paper makes the same choice, which is good for silicon above about 1100 nm. A real ball would also sit on something.</p>
+<p><a href="/references/#ref-bohren-1998-small-particles">Bohren and Huffman</a> is the standard book on light and small particles.</p>
+</section>
+</Lab>

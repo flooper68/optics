@@ -1,33 +1,37 @@
 export type Experiment = { id: string; title: string; detail: string; spec: string; symbol: string };
-/** Catalogue in reading order. `id` is the page name under /experiments/. */
-export const experimentGroups: { id: string; title: string; experiments: Experiment[] }[] = [
-  { id: 'foundations', title: 'Foundations', experiments: [
+/** Catalogue in reading order: pages that repeat a paper come first. `id` is the page name under /experiments/. */
+export const experimentGroups: { id: string; title: string; detail: string; experiments: Experiment[] }[] = [
+  { id: 'mirrors', title: 'Mirrors', detail: 'Three papers on mirrors without metal.', experiments: [
+    { id: 'omnidirectional-mirror', title: 'A Mirror for Every Angle', detail: 'Nine layers without any metal that reflect heat from every direction.', spec: 'Fink et al., Science 1998', symbol: '↘ ↙' },
+    { id: 'broadband-grating', title: 'A Thin Grating as a Mirror', detail: 'Half a micrometre of silicon bars that reflects 99% over 300 nm of wavelength.', spec: 'Mateus et al., 2004', symbol: '▮ ▮' },
+    { id: 'grating-mirror', title: 'Grating Mirrors', detail: 'One row of silicon bars that reflects as well as a stack of sixty layers.', spec: 'High-contrast grating · TE / TM', symbol: '▮ ▮ ▮' },
+  ] },
+  { id: 'trapped', title: 'Trapped light', detail: 'Three papers on light that stays in a film or a ball for a while.', experiments: [
+    { id: 'trapped-light', title: 'Light That Cannot Leave', detail: 'A film with holes from which light should leak, and at one angle does not.', spec: 'Hsu et al., Nature 2013', symbol: '◦ ⇄ ◦' },
+    { id: 'crystal-slab', title: 'Photonic Crystal Slab', detail: 'Light trapped in a film with holes, and the narrow resonance that it leaves in the reflection.', spec: 'Guided resonance · Fano line', symbol: '◦ ◦ ◦' },
+    { id: 'magnetic-sphere', title: 'A Magnetic Sphere of Silicon', detail: 'A tiny ball without iron that answers to the magnetic field of light.', spec: 'García-Etxarri et al., 2011', symbol: '◯ H' },
+  ] },
+  { id: 'devices', title: 'Devices', detail: 'Whole devices from papers, with the numbers they print.', experiments: [
+    { id: 'vcsel', title: 'Surface-Emitting Laser', detail: 'A whole laser of 115 layers: its colour, the light it holds, and the gain it needs.', spec: 'Modes · threshold', symbol: '⊜ ↑' },
+    { id: 'solar-cell', title: 'Nanowire Solar Cell', detail: 'Wires that turn more sunlight into current than a solid film with four times the material.', spec: 'Absorption · AM1.5 sunlight', symbol: '☼ |||' },
+  ] },
+  { id: 'methods', title: 'Methods', detail: 'How the calculations for gratings and light sources work.', experiments: [
+    { id: 'rcwa', title: '1D grating diffraction', detail: 'Draw a line grating and compare RCWA with other methods: diffraction efficiencies, fields and convergence.', spec: '1D RCWA · TE / TM · absorption', symbol: '↘ ↓ ↙' },
+    { id: 'rcwa-2d', title: '2D periodic grating diffraction', detail: 'Full-vector RCWA for pillars and holes on a lattice, with three factorization rules side by side.', spec: 'Vector RCWA · 2D periodicity', symbol: '▥ ▥ ▥' },
+    { id: 'rcwa-incoherent', title: 'Coherence in periodic multilayers', detail: 'Compare coherent fringes, thickness averaging and incoherent returns using original dispersion tables.', spec: 'Coherence · complex permittivity · absorption', symbol: 'Σ |E|²' },
+    { id: 'dipoles', title: 'Dipoles in a Laser', detail: 'Where the first light comes from, how much of it there is, and in which direction it leaves.', spec: 'Dipole sheet · spontaneous emission', symbol: '↕ )))' },
+  ] },
+  { id: 'basics', title: 'Basics', detail: 'Interfaces, films, materials and stacks, one idea per page, and twenty devices to start from.', experiments: [
     { id: 'interface', title: 'Light at an Interface', detail: 'Fresnel reflection and transmission, Brewster angle and total internal reflection.', spec: 'Fresnel · TE / TM', symbol: '↘ | ↗' },
     { id: 'thin-film', title: 'Thin-Film Interference', detail: 'Coherent optical films, antireflection coatings and depth fields.', spec: 'Coherent films · TE / TM', symbol: '▱' },
     { id: 'matrix-methods', title: 'Transfer and Scattering Matrices', detail: 'Inspect interface and propagation matrices and their numerical conditioning.', spec: 'Wave matrices · stable scattering', symbol: '[ M ]' },
-  ] },
-  { id: 'materials', title: 'Materials', experiments: [
+    { id: 'layer-stack', title: 'Layer-Stack Builder', detail: 'Compose uniform layers from shared materials and calculate spectra and fields.', spec: 'Coherent stacks · 100 layers', symbol: '▱ ▱' },
+    { id: 'bragg-mirrors', title: 'Bragg Mirrors', detail: 'Repeated dielectric layers, quarter-wave mirrors and finite reflection bands.', spec: 'Finite AB stacks', symbol: 'AB AB' },
+    { id: 'cavities', title: 'Defect Modes and Optical Cavities', detail: 'Bragg-mirror spacers, localized resonances and the field inside.', spec: 'Passive coherent cavities', symbol: '| · |' },
     { id: 'material-models', title: 'Lorentz and Drude Models', detail: 'Bound oscillators, free carriers, damping and complex optical response.', spec: 'Passive analytic materials', symbol: 'ε(ω)' },
     { id: 'kramers-kronig', title: 'Kramers–Kronig Relations', detail: 'Causality, finite spectral windows and refraction rebuilt from absorption.', spec: 'Principal-value quadrature', symbol: 'P ∫' },
     { id: 'material-builder', title: 'Material Builder', detail: 'Compose a material from oscillators and use it in a film.', spec: 'Up to 12 oscillators', symbol: 'Σ χ' },
     { id: 'material-library', title: 'Material Library', detail: 'Versioned optical constants, source conditions and valid spectral ranges.', spec: 'Sourced datasets · no extrapolation', symbol: 'n + ik' },
-  ] },
-  { id: 'layered-structures', title: 'Layered structures', experiments: [
-    { id: 'layer-stack', title: 'Layer-Stack Builder', detail: 'Compose uniform layers from shared materials and calculate spectra and fields.', spec: 'Coherent stacks · 100 layers', symbol: '▱ ▱' },
-    { id: 'bragg-mirrors', title: 'Bragg Mirrors', detail: 'Repeated dielectric layers, quarter-wave mirrors and finite reflection bands.', spec: 'Finite AB stacks', symbol: 'AB AB' },
-    { id: 'cavities', title: 'Defect Modes and Optical Cavities', detail: 'Bragg-mirror spacers, localized resonances and the field inside.', spec: 'Passive coherent cavities', symbol: '| · |' },
-  ] },
-  { id: 'periodic-structures', title: 'Periodic structures', experiments: [
-    { id: 'rcwa', title: '1D grating diffraction', detail: 'Draw a line grating and compare RCWA with other methods: diffraction efficiencies, fields and convergence.', spec: '1D RCWA · TE / TM · absorption', symbol: '↘ ↓ ↙' },
-    { id: 'rcwa-2d', title: '2D periodic grating diffraction', detail: 'Full-vector RCWA for pillars and holes on a lattice, with three factorization rules side by side.', spec: 'Vector RCWA · 2D periodicity', symbol: '▥ ▥ ▥' },
-    { id: 'rcwa-incoherent', title: 'Coherence in periodic multilayers', detail: 'Compare coherent fringes, thickness averaging and incoherent returns using original dispersion tables.', spec: 'Coherence · complex permittivity · absorption', symbol: 'Σ |E|²' },
-  ] },
-  { id: 'devices', title: 'Photonic devices', experiments: [
-    { id: 'vcsel', title: 'Surface-Emitting Laser', detail: 'A whole laser of 115 layers: its colour, the light it holds, and the gain it needs.', spec: 'Modes · threshold', symbol: '⊜ ↑' },
-    { id: 'dipoles', title: 'Dipoles in a Laser', detail: 'Where the first light comes from, how much of it there is, and in which direction it leaves.', spec: 'Dipole sheet · spontaneous emission', symbol: '↕ )))' },
-    { id: 'grating-mirror', title: 'Grating Mirrors', detail: 'One row of silicon bars that reflects as well as a stack of sixty layers.', spec: 'High-contrast grating · TE / TM', symbol: '▮ ▮ ▮' },
-    { id: 'crystal-slab', title: 'Photonic Crystal Slab', detail: 'Light trapped in a film with holes, and the narrow resonance that it leaves in the reflection.', spec: 'Guided resonance · Fano line', symbol: '◦ ◦ ◦' },
-    { id: 'solar-cell', title: 'Nanowire Solar Cell', detail: 'Wires that turn more sunlight into current than a solid film with four times the material.', spec: 'Absorption · AM1.5 sunlight', symbol: '☼ |||' },
     { id: 'templates', title: 'Twenty Device Templates', detail: 'Mirrors, filters, gratings, metasurfaces and resonators to open and change.', spec: 'Layers · gratings · patterns · objects', symbol: '4 × 5' },
   ] },
 ];

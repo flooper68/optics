@@ -1,6 +1,6 @@
 /** What the editor opens with on each experiment page. */
 import { constant, air, layer, shape, type Doc, type Layer, type Material, type Selection, type Structure } from './model';
-import { EXAMPLES, runsOf, vcsel, wires } from './published';
+import { EXAMPLES, barsOnOxide, holeFilm, reflector, runsOf, siliconSphere, vcsel, wires } from './published';
 import { TEMPLATES } from './templates';
 import type { SweepRange } from './sweep';
 import type { Solid } from './solid';
@@ -137,6 +137,19 @@ export const EXPERIMENTS: Record<string, () => Setup> = {
   'crystal-slab': () => ({ examples: [ready('slab', 'At the resonance'), { ...ready('slab', 'Without holes', withoutHoles), id: 'plain' }, ready('t-slab', 'Hexagonal silicon film')] }),
   'solar-cell': () => { const cell = wires(350, 0.22, 2330), solid = (thickness: number, name: string): Structure => ({ ...cell, name, layers: [layer(thickness, 'inp')] }), sun: Opening = { tab: 'sunlight', sweep: waves(310, 920, 10), quantity: 'A' }; return { examples: [
     ready('wires', 'Nanowires'), device('film', 'Solid film of the same height', solid(2330, 'Solid film'), ['normal', 'li'], sun), device('thin', 'Solid film with the same material', solid(513, 'Thin film'), ['normal', 'li'], sun), ready('t-texture', 'Silicon with pyramids'),
+  ] }; },
+  'omnidirectional-mirror': () => { const wide = waves(6000, 20000, 100), light = { type: 'source' } as const, quarterOf = (index: number) => Number((12400 / 4 / index).toFixed(1)), weak: Structure = { ...reflector(), name: 'Mirror of weak contrast', substrate: 'air', materials: [air, n('h', 'High index', 2.2, 0, 4), n('l', 'Low index', 1.7, 0, 2)], layers: pairs(20, ['h', quarterOf(2.2)], ['l', quarterOf(1.7)]) }; return { examples: [
+    ready('reflector', 'Light from straight above', s => s, { sweep: wide, quantity: 'R' }), { ...ready('reflector', 'Light at 80°, TM', () => ({ ...reflector(80, 'TM'), name: 'Mirror at 80°' }), { sweep: wide, quantity: 'R', select: light }), id: 'grazing' },
+    { ...ready('reflector', 'All angles at 12.4 µm', () => ({ ...reflector(45, 'TM'), name: 'Mirror at 12.4 µm' }), { sweep: angles, quantity: 'R', select: light }), id: 'angles' }, device('weak', 'Weak contrast, 40 layers', weak, ['li', 'eme', 'fem'], { sweep: angles, quantity: 'R', tab: 'bands' }),
+  ] }; },
+  'broadband-grating': () => ({ examples: [
+    ready('broad', 'Bars on 0.5 µm of oxide'), ready('broader', 'Bars on 0.83 µm of oxide'), device('bare', 'Bars on silicon, no oxide', { ...barsOnOxide(0), name: 'Silicon bars without oxide' }, ['li', 'adaptive', 'fem'], { sweep: waves(1200, 2000, 5) }), device('turned', 'The other polarization', { ...barsOnOxide(500, 'TE'), name: 'Silicon bars in TE' }, ['li', 'adaptive', 'fem'], { sweep: waves(1200, 2000, 5) }),
+  ] }),
+  'trapped-light': () => { const near = (id: string, title: string, angle: number, at: number, sweep: SweepRange, name: string) => ({ ...ready('trapped', title, () => ({ ...holeFilm(angle, at), name }), { sweep }), id }); return { examples: [
+    ready('trapped', '10°: the light leaks'), near('almost', '37°: the light is trapped', 37, 741, waves(736, 746, 0.1), 'Film at the angle of the trapped light'), near('steep', '50°: it leaks again', 50, 791.12, waves(790, 792.2, 0.02), 'Film at 50°'), device('plain', '10° without holes', { ...holeFilm(10, 615.2), name: 'Film without holes', layers: [layer(180, 'sin')] }, ['normal', 'li'], { sweep: waves(610, 620, 0.1) }),
+  ] }; },
+  'magnetic-sphere': () => { const at = (id: string, title: string, wavelength: number, name: string) => ({ ...ready('sphere', title, () => ({ ...siliconSphere(wavelength), name })), id }); return { examples: [
+    ready('sphere', 'Magnetic, 1663 nm'), at('electric', 'Electric, 1274 nm', 1274, 'Silicon sphere, electric peak'), at('four', 'Four poles, 1152 nm', 1152, 'Silicon sphere, narrow peak'), { ...ready('sphere', 'Glass instead of silicon', () => ({ ...siliconSphere(1663, 1.5), name: 'Glass sphere of the same size', materials: [air, n('si', 'Glass', 1.5)] })), id: 'glass' },
   ] }; },
   templates: () => ({ examples: TEMPLATES.map(t => ready(t.id, t.title)) }),
 };

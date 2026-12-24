@@ -1,0 +1,52 @@
+---
+import Lab from '../../layouts/Lab.astro';
+import Paper from '../../components/Paper.astro';
+import WorkbenchEmbed from '../../components/WorkbenchEmbed.astro';
+import Lecture from '../../components/Lecture.astro';
+import '../../styles/optics-foundations.css';
+import MathEquation from '../../components/MathEquation.astro';
+import { Tex } from '../../components/ui/Tex';
+---
+<Lab title="A Mirror for Every Angle" currentPage="A Mirror for Every Angle" description="Why nine layers of tellurium and polystyrene reflect infrared light from every direction, and why most layered mirrors do not."><header class="optics-page-heading"><h1>A Mirror for Every Angle</h1></header>
+<Paper id="fink-1998-omnidirectional">The nine layers that the authors made, the band of wavelengths that they reflect at every angle, and how deep the light gets into them.</Paper>
+<p class="optics-intro">A mirror made of transparent layers usually works for one direction only. Tilt it, and light gets through. In 1998 this group built one that reflects infrared light from every direction and in both polarizations. It has nine layers and no metal.</p>
+<WorkbenchEmbed experiment="omnidirectional-mirror" />
+<Lecture id="omnidirectional-mirror" />
+<section class="optics-method ui-flow optics-lecture" aria-labelledby="omnidirectional-mirror-lecture"><h2 id="omnidirectional-mirror-lecture">Light that cannot reach the weak spot</h2>
+<p>The layers are 0.8 µm of tellurium with the index 4.6 and 1.65 µm of polystyrene with 1.6. They take turns, with tellurium on both outsides, on a window of salt.</p>
+<h3>Echoes in step</h3>
+<p>Each boundary between the two materials sends back 23% of the light. If the layers have the right thickness, all echoes come back in step and add up. One layer of tellurium on the salt reflects 73.6% at 12.4 µm. Three layers reflect 96.1%, five 99.5%, seven 99.93% and nine 99.991%.</p>
+<p>In such a stack without end, the light fades with depth and cannot pass. The wavelengths for which this happens form the gap of the stack.</p>
+<h3>What goes wrong at an angle</h3>
+<p>Tilting changes two things. First, the wave crosses each layer at a slant, and the gap moves to shorter wavelengths. If it moves by more than its width, no wavelength is reflected at every angle.</p>
+<p>Second, for TM light every boundary has a Brewster angle at which it reflects nothing. Between polystyrene and tellurium it is 70.8°, measured in the polystyrene. At that angle no number of layers would help.</p>
+<h3>Why this one works</h3>
+<p>Light from air bends towards the surface normal when it enters. Even light that only grazes the mirror travels in the polystyrene at</p>
+<MathEquation label="Steepest direction in the polystyrene" tex={String.raw`\arcsin\frac{1}{1.6}=38.7°`}/>
+<p>and no light from outside can go beyond that. The Brewster angle at 70.8° is out of reach. Each boundary still reflects at least 15.5% of TM light, against 23.4% at normal incidence.</p>
+<p>The large difference between 4.6 and 1.6 also makes the gap wide. It moves with the angle, but a part is common to all angles: from 9.7 µm, where the gap begins for straight light, to 15.0 µm, where it ends for grazing TM light.</p>
+<h3>How deep the light gets</h3>
+<p>The field fades to <Tex tex={String.raw`1/e`}/> within a depth <Tex tex={String.raw`\xi`}/>. For TM light this depth grows with the angle, because each boundary reflects less. For TE light it shrinks. That is why the curve for 80° and TM is the weakest of all. It stays above 99% only from 10.0 to 13.3 µm and falls to 93.8% at 15 µm.</p>
+<details class="ui-disclosure optics-derivation"><summary>Derivation</summary><div>
+<p>Over one pair of layers, thick <Tex tex={String.raw`h_1+h_2`}/>, a wave in an endless stack only gains a factor <Tex tex={String.raw`e^{iK(h_1+h_2)}`}/>. The conditions at the boundaries give</p>
+<MathEquation label="Wave number of an endless stack" tex={String.raw`\cos K(h_1+h_2)=\cos k_1h_1\cos k_2h_2-\tfrac12\left(p+\tfrac1p\right)\sin k_1h_1\sin k_2h_2`}/>
+<p>with <Tex tex={String.raw`k_i=\sqrt{(\omega n_i/c)^2-k_y^2}`}/>, and <Tex tex={String.raw`p=k_2/k_1`}/> for TE or <Tex tex={String.raw`p=n_1^2k_2/(n_2^2k_1)`}/> for TM. When the right side is larger than 1 or smaller than −1, <Tex tex={String.raw`K`}/> is complex and the light fades with <Tex tex={String.raw`\xi=1/\mathrm{Im}\,K`}/>.</p>
+<p>The edges follow in closed form if both layers are taken to be equally thick for the wave, so that <Tex tex={String.raw`\cos(k_1h_1-k_2h_2)\approx1`}/>. Light at 0° sets the short edge and TM light at 90° the long one. This is equation 6 of the paper:</p>
+<MathEquation label="Upper frequency of the common band" tex={String.raw`\omega_h=\frac{2c}{h_2n_2+h_1n_1}\arccos\left(-\frac{n_1-n_2}{n_1+n_2}\right)`}/>
+<MathEquation label="Lower frequency of the common band" tex={String.raw`\omega_l=\frac{2c}{h_2\sqrt{n_2^2-1}+h_1\sqrt{n_1^2-1}}\arccos\left|\frac{n_1^2\sqrt{n_2^2-1}-n_2^2\sqrt{n_1^2-1}}{n_1^2\sqrt{n_2^2-1}+n_2^2\sqrt{n_1^2-1}}\right|`}/>
+<p>They give 9.56 and 15.23 µm. The layers are not equally thick for the wave (3.68 and 2.64 µm times the index), so the exact edges, 9.71 and 14.95 µm, lie a little closer together.</p>
+</div></details>
+<h3>Three things to try</h3>
+<p><strong>Sweep the angle.</strong> The third example keeps 12.4 µm and turns the light from 0° to 88°. The reflection stays above 96%, and above 99% up to 80°.</p>
+<p><strong>Lower the contrast.</strong> The last example has 40 layers with the indices 2.2 and 1.7. It reflects 99.9% at 30°, but only 6.5% of TM light at 50°, because its gap has moved away.</p>
+<p><strong>Take layers away.</strong> Delete pairs of layers and watch the reflection at 80°. With five layers 90.0% is left, with nine 99.4%.</p>
+</section>
+
+<section class="optics-method ui-flow"><h2 id="omnidirectional-mirror-model">Calculation and evidence</h2>
+<p>The scattering matrix method is exact for flat layers. The band edges and depths come from one pair of layers that repeats without end.</p>
+<table><thead><tr><th>Quantity</th><th>Paper</th><th>Here</th></tr></thead><tbody><tr><td>Width of the common band</td><td>5.6 µm</td><td>5.67 µm with the formula of the paper, 5.24 µm exactly</td></tr><tr><td>Centre of the common band</td><td>12.4 µm</td><td>12.40 µm with the formula, 12.33 µm exactly</td></tr><tr><td>Depth at 0°</td><td>2.51 µm</td><td>2.47 µm</td></tr><tr><td>Depth at 45° and 80°, TE</td><td>2.43 and 2.39 µm</td><td>2.40 and 2.35 µm</td></tr><tr><td>Depth at 45° and 80°, TM</td><td>3.05 and 4.60 µm</td><td>2.99 and 4.49 µm</td></tr></tbody></table>
+<p><strong>What was assumed.</strong> The paper does not say at which wavelength it calculated the depths. All five fit at 13.8 µm, so that value is used here. The index of the salt, 1.5, is not printed either.</p>
+<p><strong>What is left out.</strong> The materials do not absorb here. In the measurement, polystyrene absorbs near 13 and 14 µm and cuts two notches into the curves. The calculation in the paper leaves them out too.</p>
+<p>The <a href="/experiments/bragg-mirrors/">page on Bragg mirrors</a> explains the gap for straight light, and the <a href="/experiments/interface/">page on one interface</a> the Brewster angle.</p>
+</section>
+</Lab>

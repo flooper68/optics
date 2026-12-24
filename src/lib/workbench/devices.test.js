@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
-import { cavity, initSync, solve } from '../../wasm/optics_core.js';
+import { cavity, initSync, repeat, solve } from '../../wasm/optics_core.js';
 import { SUN, current, photons, resonance } from './devices';
 import { getMethod, settingsFor } from './methods';
 import { air, constant, layer, toScene } from './model';
@@ -8,13 +8,15 @@ import { EXAMPLES, exampleDoc, exampleOpening, vcsel } from './published';
 
 initSync({ module: readFileSync(new URL('../../wasm/optics_core_bg.wasm', import.meta.url)) });
 const modes = (structure, request) => { const r = JSON.parse(cavity(JSON.stringify({ scene: toScene(structure), ...request }))); if (r.error) throw new Error(r.error); return r.ok; };
-const tools = (e, custom) => ({ solve: async s => { const m = getMethod(e.reference), r = solve(JSON.stringify({ scene: toScene(s), method: m.id, settings: settingsFor(m, s.kind, custom) })), j = JSON.parse(r.json); r.free(); if (j.error) throw new Error(j.error); return j.ok; }, modes: async r => modes(e.structure, r) });
+const tools = (e, custom) => ({ solve: async s => { const m = getMethod(e.reference), r = solve(JSON.stringify({ scene: toScene(s), method: m.id, settings: settingsFor(m, s.kind, custom) })), j = JSON.parse(r.json); r.free(); if (j.error) throw new Error(j.error); return j.ok; }, modes: async r => modes(e.structure, r), pair: async (s, wavelengths) => { const r = JSON.parse(repeat(JSON.stringify({ scene: toScene(s), first: 0, count: 2, wavelengths }))); if (r.error) throw new Error(r.error); return r.ok; } });
 /** Largest difference that is accepted, in the unit of the printed value. */
-const ALLOWED = { vcsel: { wavelength: 0.02, damping: 0.02, index: 0.0005 }, 'mirror-tm': { contact: 1, gap: 1 }, 'mirror-te': { contact: 1, gap: 1 }, slab: { position: 2e-4, half: 0.03 }, wires: { wide: 0.2, tall: 0.2 } };
+const ALLOWED = { vcsel: { wavelength: 0.02, damping: 0.02, index: 0.0005 }, 'mirror-tm': { contact: 1, gap: 1 }, 'mirror-te': { contact: 1, gap: 1 }, slab: { position: 2e-4, half: 0.03 }, wires: { wide: 0.2, tall: 0.2 },
+  // The printed range of the mirror comes from an approximate formula, checked below.
+  reflector: { range: 0.4, centre: 0.1, d0: 0.06, e45: 0.06, e80: 0.06, m45: 0.08, m80: 0.12 }, broad: { from: 0.025, to: 0.01 }, broader: { from: 0.005, to: 0.005, from3: 0.01, to3: 0.015 }, trapped: { low: 0.5, high: 2, along: 0.005 }, sphere: { magnetic: 1.5, height: 0.2, electric: 1.5, four: 1.5 } };
 
 describe('published devices', () => {
   for (const e of EXAMPLES.filter(v => v.published?.derive)) test(e.title, async () => {
-    const got = await e.published.derive(tools(e, e.structure.kind === 'crossed' ? { harmonics: e.id === 'wires' ? 3 : 5 } : {}), e.structure);
+    const got = await e.published.derive(tools(e, e.structure.kind === 'crossed' ? { harmonics: ['wires', 'trapped'].includes(e.id) ? 3 : 5 } : {}), e.structure);
     for (const v of e.published.values) { expect(ALLOWED[e.id][v.quantity], v.label).toBeNumber(); expect(Math.abs(got[v.quantity] - v.value), `${v.label}: ${got[v.quantity]}`).toBeLessThan(ALLOWED[e.id][v.quantity]); }
   }, 60000);
   test('each opens with its own panel', () => { expect(exampleOpening('vcsel').tab).toBe('modes'); /* Too large for a plane wave, so there is no field to show at first. */ expect(exampleOpening('vcsel').show).toBe('structure'); expect(exampleOpening('wires').tab).toBe('sunlight'); expect(exampleOpening('rods')).toBeUndefined(); });

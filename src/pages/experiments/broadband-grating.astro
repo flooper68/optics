@@ -1,0 +1,49 @@
+---
+import Lab from '../../layouts/Lab.astro';
+import Paper from '../../components/Paper.astro';
+import WorkbenchEmbed from '../../components/WorkbenchEmbed.astro';
+import Lecture from '../../components/Lecture.astro';
+import '../../styles/optics-foundations.css';
+import MathEquation from '../../components/MathEquation.astro';
+import { Tex } from '../../components/ui/Tex';
+---
+<Lab title="A Thin Grating as a Mirror" currentPage="A Thin Grating as a Mirror" description="Half a micrometre of silicon bars on oxide that reflects more than 99% of infrared light over a very wide band."><header class="optics-page-heading"><h1>A Thin Grating as a Mirror</h1></header>
+<Paper id="mateus-2004-broadband-mirror" relation="The idea comes from">The first mirror of this kind: a single thin grating with a material of low index below it.</Paper>
+<Paper id="chang-hasnain-2007-grating-patent" relation="The numbers come from the patent" read="Read the patent">The article is not free to read, so the sizes and the bands on this page are those of two calculated examples in the patent by three of its authors.</Paper>
+<p class="optics-intro">A row of silicon bars, less than half a micrometre high, reflects more than 99% of infrared light over a band of 300 nm or more. A stack of layers would need many times the thickness. This page shows what the layer of oxide below the bars does.</p>
+<WorkbenchEmbed experiment="broadband-grating" />
+<Lecture id="broadband-grating" />
+<section class="optics-method ui-flow optics-lecture" aria-labelledby="broadband-grating-lecture"><h2 id="broadband-grating-lecture">Two ways through, both closed</h2>
+<p>The bars are 525 nm wide and 460 nm high and repeat every 700 nm. Their index is 3.48. Below them are a layer of oxide with the index 1.47 and a silicon wafer. The electric field points across the bars (TM).</p>
+<h3>Straight on: closed by two waves</h3>
+<p>Light at 1550 nm crosses the bars as two waves at once. One stays mostly in the silicon and has the effective index 3.17. The other stays mostly between the bars and has 1.14. After 460 nm they are apart by</p>
+<MathEquation label="Difference between the two waves after one pass" tex={String.raw`\frac{(3.173-1.136)\cdot460\ \mathrm{nm}}{1550\ \mathrm{nm}}=0.60\ \text{waves}`}/>
+<p>That is a little more than half a wave. Together with the light that bounces inside the bars, the two cancel in the straight direction below. Only about 0.001% goes straight on.</p>
+<h3>Sideways: closed by the oxide</h3>
+<p>The bars also push light sideways. In a material with the index <Tex tex={String.raw`n`}/> the first sideways direction exists only if the wavelength is shorter than <Tex tex={String.raw`n\Lambda`}/>. In air that is 700 nm and in oxide 1029 nm. Light at 1550 nm is safe in both.</p>
+<p>In silicon it is 2436 nm. If the bars stood directly on the wafer, 74% of the light would leave through it sideways, and only 14% would be reflected.</p>
+<h3>Oxide must be thick enough</h3>
+<p>In the oxide the sideways waves do not travel, but fade. At 1550 nm the field falls to <Tex tex={String.raw`1/e`}/> within 149 nm. If the wafer is close, some light still jumps across:</p>
+<table><thead><tr><th>Oxide</th><th>Reflected</th><th>Lost sideways into the wafer</th></tr></thead><tbody><tr><td>none</td><td>14.4%</td><td>74%</td></tr><tr><td>100 nm</td><td>31.6%</td><td>66%</td></tr><tr><td>300 nm</td><td>94.7%</td><td>5.3%</td></tr><tr><td>500 nm</td><td>99.64%</td><td>0.36%</td></tr><tr><td>830 nm</td><td>99.991%</td><td>0.004%</td></tr></tbody></table>
+<p>This is why the patent calls for a layer of low index below the grating, and why it finds no broad band below about 0.3 µm of oxide.</p>
+<details class="ui-disclosure optics-derivation"><summary>Derivation</summary><div>
+<p>Behind a grating with the period <Tex tex={String.raw`\Lambda`}/>, light that arrives straight can only have the wave numbers <Tex tex={String.raw`2\pi m/\Lambda`}/> along the surface. Its wave number into the depth is</p>
+<MathEquation label="Depth part of the wave number" tex={String.raw`k_{z,m}=\sqrt{\left(\frac{2\pi n}{\lambda}\right)^2-\left(\frac{2\pi m}{\Lambda}\right)^2}`}/>
+<p>For <Tex tex={String.raw`\lambda>n\Lambda`}/> and <Tex tex={String.raw`m=\pm1`}/> the root is imaginary, and the field fades as <Tex tex={String.raw`e^{-\kappa z}`}/> with</p>
+<MathEquation label="Decay in the oxide at 1550 nm" tex={String.raw`\kappa=\frac{2\pi}{1550\ \mathrm{nm}}\sqrt{\left(\frac{1550}{700}\right)^2-1.47^2}=\frac{1}{149\ \mathrm{nm}}`}/>
+<p>The indices of the two waves in the bars solve the equation on the <a href="/experiments/grating-mirror/">page on grating mirrors</a>, with the width 525 nm and the gap 175 nm.</p>
+</div></details>
+<h3>Three things to try</h3>
+<p><strong>Make the oxide thinner.</strong> Select the layer of oxide and go from 500 nm to 100 nm.</p>
+<p><strong>Change the height of the bars.</strong> 460 nm is a sharp choice at 1550 nm. With 440 or 480 nm, 97.5% is reflected.</p>
+<p><strong>Turn the polarization.</strong> The last example has the electric field along the bars. The same grating then reflects only 29%.</p>
+</section>
+
+<section class="optics-method ui-flow"><h2 id="broadband-grating-model">Calculation and evidence</h2>
+<p>The Fourier modal method solves the bars, and the edges of the band are found by halving steps. Two examples of the patent have the same bars:</p>
+<table><thead><tr><th>Quantity</th><th>Patent</th><th>Here</th></tr></thead><tbody><tr><td>Example 3, oxide 0.5 µm: more than 99%</td><td>1.40–1.70 µm</td><td>1.38–1.71 µm</td></tr><tr><td>Example 1: more than 99%</td><td>1.33–1.80 µm</td><td>1.33–1.80 µm</td></tr><tr><td>Example 1: more than 99.9%</td><td>1.40–1.67 µm</td><td>1.41–1.68 µm</td></tr></tbody></table>
+<p><strong>What was assumed.</strong> Example 1 does not print the thickness of the oxide. 0.83 µm is used here because it fits all four edges. Between 0.75 and 0.9 µm no edge moves by more than 0.02 µm, so the agreement does not depend on the exact value. Example 3 does not name the wafer; silicon is assumed as in example 1.</p>
+<p><strong>What is left out.</strong> The bars are endless and equal, and nothing absorbs. The patent also shows a mirror that was made and measured, with bars of another size. It is not repeated here.</p>
+<p>The <a href="/experiments/grating-mirror/">page on grating mirrors</a> shows how a laser uses such a mirror.</p>
+</section>
+</Lab>
