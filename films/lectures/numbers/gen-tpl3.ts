@@ -1,0 +1,2 @@
+import { readFileSync } from 'node:fs'; import { go, T, save, span, r5 } from './lib.ts'; const s = structuredClone(T.TEMPLATES.find((x: any) => x.id === 't-bragg')!.structure), O = JSON.parse(readFileSync('data-tpl.json', 'utf8'));
+O.thicker = Array.from({ length: 13 }, (_, i) => 1 + 0.01 * i).map(k => span(420, 800, 153).map(w => r5(go({ ...s, layers: s.layers.map((l: any) => ({ ...l, thickness: l.thickness * k })), wavelength: w }, 'li', { harmonics: 0 }).reflected))); save('tpl', O);

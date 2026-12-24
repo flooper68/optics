@@ -1,0 +1,3 @@
+import { go, pub, pack, save, M } from './lib.ts';
+const s = structuredClone(pub.EXAMPLES.find((e: any) => e.id === 'rods').structure), f = { nx: 200, nz: 240, above: 420, below: 420 }, a = go(s, 'li', {}, f), b = go(s, 'exponential', {}, f), v = Array.from(a.values as Float32Array), w = Array.from(b.values as Float32Array), T = (o: any) => o.orders.find((q: any) => q.m === 0).t;
+console.log('T0', T(a), T(b), 'largest field difference', Math.max(...v.map((x, i) => Math.abs(x - w[i]))), 'orders', M.deviation(a, b, 'grating')); save('m-li24', { info: a.field, ...pack(v), period: s.period, wavelength: s.wavelength, T: [T(a), T(b)] });

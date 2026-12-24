@@ -60,6 +60,7 @@ bun run preview   # serves dist/
 - `src/lib/rcwa*`, `src/lib/optics/`: earlier TypeScript solvers, partly used by the landing page, the tests and the reader for old files
 - `src/data/sources/`: one record per cited work
 - `scripts/`: Python reference generators, reference and link checks
+- `films/`: the sources of the films: drawing code, scripts, voice and recorded pictures
 - `docs/`: notes for people who change the code
 
 More in the docs: [project structure](https://optics.flooper.me/docs/structure/), [how results are verified](https://optics.flooper.me/docs/verification/).

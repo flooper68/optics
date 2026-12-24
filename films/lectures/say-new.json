@@ -1,0 +1,35 @@
+{
+ "omnidirectional-mirror-new": {
+  "says": [
+   "The second danger is worse. Light swings sideways as it travels, and it can do that in two directions. For one of them, there is an angle at which a boundary reflects nothing at all. It is called the Brewster angle. There, even a thousand layers would not help.",
+   "Here is the solved reflection, straight on, at 45, and at 80 degrees. Between about 10 and 13 micrometres, every curve stays above 99 percent. Nine layers are not endless, so near 15 micrometres a little light gets through.",
+   "So two things make this mirror work. The gap is so wide that a part of it stays at every angle. And the weak spot lies where light from outside can never get."
+  ],
+  "text": "The second danger is worse. Light swings sideways as it travels, and it can do that in two directions. For one of them, there is an angle at which a boundary reflects nothing at all. It is called the Brewster angle. There, even a thousand layers would not help. <break time=\"1.6s\" /> Here is the solved reflection, straight on, at 45, and at 80 degrees. Between about 10 and 13 micrometres, every curve stays above 99 percent. Nine layers are not endless, so near 15 micrometres a little light gets through. <break time=\"1.6s\" /> So two things make this mirror work. The gap is so wide that a part of it stays at every angle. And the weak spot lies where light from outside can never get."
+ },
+ "broadband-grating-new": {
+  "says": [
+   "Now we slide a layer of oxide in between. There, the sideways waves cannot travel. They fade. After every 150 nanometres, only about a third is left.",
+   "If the oxide is thin, most of the light still jumps across. With 100 nanometres, 32 percent is reflected. With 300, it is 95. With 500, more than 99.",
+   "The inventors printed their numbers in a patent. For the first mirror, 1.4 to 1.7. For the second, 1.33 to 1.80. Ours agree. But the thickness of the thicker oxide is not printed. We chose the value that fits best. A little more or less changes almost nothing.",
+   "One limit remains. All this is for light that arrives straight on, and swings across the bars. If it swings along the bars, only 29 percent comes back."
+  ],
+  "text": "Now we slide a layer of oxide in between. There, the sideways waves cannot travel. They fade. After every 150 nanometres, only about a third is left. <break time=\"1.6s\" /> If the oxide is thin, most of the light still jumps across. With 100 nanometres, 32 percent is reflected. With 300, it is 95. With 500, more than 99. <break time=\"1.6s\" /> The inventors printed their numbers in a patent. For the first mirror, one point four to one point seven. For the second, one point three three to one point eight zero. Ours agree. But the thickness of the thicker oxide is not printed. We chose the value that fits best. A little more or less changes almost nothing. <break time=\"1.6s\" /> One limit remains. All this is for light that arrives straight on, and swings across the bars. If it swings along the bars, only 29 percent comes back."
+ },
+ "trapped-light-new": {
+  "says": [
+   "In general, such a sum has a size and a delay. But this film looks the same upside down, and also after half a turn. That fixes the delay. What is left is an ordinary number, positive or negative.",
+   "Say it is positive at 10 degrees. When we tilt the light, the small waves shift against each other. At 50 degrees, the sum is negative. So somewhere in between, it must be zero. There, the small waves cancel each other, and nothing leaves.",
+   "In a real film, absorption takes some light away, and rough walls scatter a little of it out. But the main way out is closed."
+  ],
+  "text": "In general, such a sum has a size and a delay. But this film looks the same upside down, and also after half a turn. That fixes the delay. What is left is an ordinary number, positive or negative. <break time=\"1.6s\" /> Say it is positive at 10 degrees. When we tilt the light, the small waves shift against each other. At 50 degrees, the sum is negative. So somewhere in between, it must be zero. There, the small waves cancel each other, and nothing leaves. <break time=\"1.6s\" /> In a real film, absorption takes some light away, and rough walls scatter a little of it out. But the main way out is closed."
+ },
+ "magnetic-sphere-new": {
+  "says": [
+   "Silicon shortens the wave. This is infrared light, with a wavelength of 1663 nanometres. Inside, it shrinks to 480. That is just about the size of the ball.",
+   "So each half of the ball holds half a wave. When the electric field points up in the left half, it points down in the right half. Follow it around, and it runs in a circle.",
+   "Here is the magnetic field from the calculation. In the middle of the ball, it is more than 17 times as strong as in the light that comes in."
+  ],
+  "text": "Silicon shortens the wave. This is infrared light, with a wavelength of sixteen hundred and sixty-three nanometres. Inside, it shrinks to 480. That is just about the size of the ball. <break time=\"1.6s\" /> So each half of the ball holds half a wave. When the electric field points up in the left half, it points down in the right half. Follow it around, and it runs in a circle. <break time=\"1.6s\" /> Here is the magnetic field from the calculation. In the middle of the ball, it is more than seventeen times as strong as in the light that comes in."
+ }
+}

@@ -1,0 +1,12 @@
+// node pictures.mjs pack|unpack [ids…]   The pictures of the app that a film uses, as one small video (in git) or as single pictures (what draw.mjs reads).
+import { execFileSync } from 'node:child_process'; import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+const T = `${import.meta.dirname}/takes`, ff = (...a) => execFileSync('ffmpeg', ['-loglevel', 'error', '-y', ...a], { stdio: 'inherit' });
+/** Films can show pictures of other films, so all takes are read. */
+const used = id => { const names = new Set(); for (const film of readdirSync(T)) for (const [, other, name] of readFileSync(`${T}/${film}/take.json`, 'utf8').matchAll(/"(?:\.\.\/([\w-]+)\/)?(\d{4,}\.jpg)"/g)) if ((other ?? film) === id) names.add(name); return [...names].sort(); };
+export const pack = id => { const d = `${T}/${id}`, names = used(id), tmp = `${d}/pack`; rmSync(tmp, { recursive: true, force: true }); mkdirSync(tmp); names.forEach((n, i) => symlinkSync(`../${n}`, `${tmp}/${String(i).padStart(5, '0')}.jpg`));
+  ff('-framerate', '30', '-i', `${tmp}/%05d.jpg`, '-c:v', 'libx265', '-preset', 'slow', '-crf', '14', '-pix_fmt', 'yuvj420p', '-x265-params', 'log-level=error', '-tag:v', 'hvc1', `${d}/pictures.mp4`); writeFileSync(`${d}/pictures.json`, JSON.stringify(names)); rmSync(tmp, { recursive: true }); return names.length; };
+export const unpack = id => { const d = `${T}/${id}`, names = JSON.parse(readFileSync(`${d}/pictures.json`, 'utf8')); if (names.every(n => existsSync(`${d}/${n}`))) return 0; const tmp = `${d}/unpack`; rmSync(tmp, { recursive: true, force: true }); mkdirSync(tmp);
+  ff('-i', `${d}/pictures.mp4`, '-fps_mode', 'passthrough', '-q:v', '2', '-start_number', '0', `${tmp}/%05d.jpg`); const got = readdirSync(tmp).sort(); if (got.length !== names.length) throw new Error(`${id}: ${got.length} pictures in the video, ${names.length} names`); names.forEach((n, i) => { if (!existsSync(`${d}/${n}`)) renameSync(`${tmp}/${got[i]}`, `${d}/${n}`); }); rmSync(tmp, { recursive: true }); return names.length; };
+/** Pictures of a film and of the films it borrows from. */
+export const ready = id => { for (const film of new Set([id, ...[...readFileSync(`${T}/${id}/take.json`, 'utf8').matchAll(/"\.\.\/([\w-]+)\//g)].map(m => m[1])])) unpack(film); };
+if (process.argv[1] === import.meta.filename) { const [what, ...only] = process.argv.slice(2), ids = only.length ? only : readdirSync(T); for (const id of ids) console.log(id, { pack, unpack }[what](id), 'pictures'); }
