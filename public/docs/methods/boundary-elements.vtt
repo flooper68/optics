@@ -1,0 +1,67 @@
+WEBVTT
+
+00:03.590 --> 00:05.250
+Light falls on a wire.
+
+00:05.270 --> 00:07.050
+Inside, the material is the same everywhere.
+
+00:07.070 --> 00:09.300
+Outside, it is the same everywhere too.
+
+00:09.320 --> 00:11.400
+So where does anything special happen?
+
+00:11.750 --> 00:13.370
+Only at the edge.
+
+00:14.620 --> 00:17.360
+In an even material, light is simple.
+
+00:17.380 --> 00:21.560
+A small source sends out round waves, and we know the formula for them.
+
+00:21.910 --> 00:27.260
+So cover the edge with short pieces, and let each one be a source.
+
+00:27.280 --> 00:30.940
+Two numbers describe each source, and we don’t know them yet.
+
+00:31.290 --> 00:34.960
+But we know what must happen at the edge.
+
+00:34.980 --> 00:38.230
+The field from inside must fit the field from outside,
+
+00:38.250 --> 00:40.480
+in its height and in its slope.
+
+00:41.310 --> 00:45.570
+Every piece feels every other one, so the table of equations is full.
+
+00:45.590 --> 00:49.940
+But it is small, because there is nothing to calculate in the open space.
+
+00:50.290 --> 00:53.250
+Once we know the numbers, we add up all the round waves,
+
+00:53.270 --> 00:55.900
+and outside also the light that came in.
+
+00:55.920 --> 00:58.880
+That gives us the field at any place we like.
+
+01:00.130 --> 01:03.120
+For a round wire, there is an exact formula.
+
+01:03.140 --> 01:08.320
+With 160 unknown numbers, we are less than two parts in a thousand away from it.
+
+01:08.670 --> 01:12.560
+And unlike that formula, this method doesn’t need a circle.
+
+01:12.580 --> 01:14.070
+Here is an ellipse.
+
+01:14.420 --> 01:18.010
+So if the materials are even, solve only the edge.

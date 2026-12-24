@@ -1,0 +1,46 @@
+---
+import Lab from '../../layouts/Lab.astro';
+import WorkbenchEmbed from '../../components/WorkbenchEmbed.astro';
+import Lecture from '../../components/Lecture.astro';
+import '../../styles/optics-foundations.css';
+import MathEquation from '../../components/MathEquation.astro';
+import { Tex } from '../../components/ui/Tex';
+---
+<Lab title="Surface-Emitting Laser" currentPage="Surface-Emitting Laser" description="The colour, stored light and threshold of a laser made of 115 layers, found from one round trip between its mirrors."><header class="optics-page-heading"><h1>Surface-Emitting Laser</h1><p>A surface-emitting laser is a stack of layers that shines straight up, out of its chip. This page calculates a complete one: the colour it chooses, how long it holds light, and how much gain it needs. The laser comes from <a href="/references/#ref-rozova-2012-vcsel-fem">a published comparison</a>, so the results can be checked.</p><p class="optics-jump"><a href="#editor">Go to the editor</a></p></header>
+<Lecture id="vcsel" />
+<section class="optics-method ui-flow optics-lecture" aria-labelledby="vcsel-lecture"><h2 id="vcsel-lecture">One round trip decides everything</h2>
+<p>The laser has 115 layers and is 8.48 µm high. A sheet 5 nm thick in the middle gives the light. Above it are 24 pairs of layers and below it 30. Each boundary reflects only 0.46% of the light, but the layers are a quarter of a wavelength thick, so all the small echoes come back in step. Seen from the middle, the upper mirror reflects 99.84% and the lower one 99.89%. The <a href="/experiments/bragg-mirrors/">Bragg mirror page</a> explains why.</p>
+<h3>Colour</h3>
+<p>Follow one wave from the sheet up to the upper mirror, down to the lower one and back. If it returns in step with itself, it supports itself. Write the two reflections, seen from the sheet, as <Tex tex={String.raw`r_1`}/> and <Tex tex={String.raw`r_2`}/>. The whole trip multiplies the wave by</p>
+<MathEquation label="Round trip between two mirrors" tex={String.raw`\rho\,e^{i\Phi}=r_1(\lambda)\,r_2(\lambda)`}/>
+<p>The angle <Tex tex={String.raw`\Phi`}/> depends on the wavelength. It must be a multiple of <Tex tex={String.raw`2\pi`}/>. Within the range that these mirrors reflect well, that happens only once, at 980.98 nm. That is the colour of the laser.</p>
+<h3>Threshold</h3>
+<p>The length <Tex tex={String.raw`\rho`}/> is 0.99883, slightly too short. On every trip about 0.12% of the wave is lost through the mirrors. After about 425 trips, or 12.3 ps, the stored light has fallen to <Tex tex={String.raw`1/e`}/> of its value. The number of radians the light swings in that time is its quality:</p>
+<MathEquation label="Quality of a mode and lifetime of its light" tex={String.raw`Q=\omega\tau=\frac{2\pi c\,\tau}{\lambda}=23\,639`}/>
+<p>To keep the light alive, the sheet has to give back what is lost. In the calculation, gain is a negative imaginary index <Tex tex={String.raw`-i\kappa`}/> of the sheet. The laser starts at the <Tex tex={String.raw`\kappa`}/> that brings <Tex tex={String.raw`\rho`}/> back to 1. Here it is 0.0091, which is a gain of <Tex tex={String.raw`g=4\pi\kappa/\lambda=1167`}/> per centimetre. It sounds like a lot, but the sheet is only 5 nm thick.</p>
+<h3>A real laser is round</h3>
+<p>A ring of oxide in one layer keeps the light near the axis. Light in a narrow opening is a mixture of many simple waves, and every layer with a ring mixes them. The reflections are then matrices, and one number is not enough. A mode is now a pattern <Tex tex={String.raw`\mathbf a`}/> that comes back unchanged:</p>
+<MathEquation label="Condition for a mode of a round laser" tex={String.raw`\mathbf R_1(\omega)\,\mathbf R_2(\omega)\,\mathbf a=\mathbf a`}/>
+<p>With an opening of 6 µm the colour moves to 980.58 nm, because the light is squeezed from the side. The threshold rises, because a part of the light passes over the edge, where the sheet absorbs. The smaller the opening, the stronger the effect:</p>
+<table><thead><tr><th>Opening</th><th>Index <Tex tex={String.raw`\kappa`}/> at threshold</th></tr></thead><tbody><tr><td>8 µm</td><td>0.0101</td></tr><tr><td>6 µm</td><td>0.0112</td></tr><tr><td>4 µm</td><td>0.0149</td></tr><tr><td>3 µm</td><td>0.0227</td></tr><tr><td>2 µm</td><td>0.0738</td></tr></tbody></table>
+<details class="ui-disclosure optics-derivation"><summary>Derivation</summary><div>
+<p>Fields vary as <Tex tex={String.raw`\exp(-i\omega t)`}/>. Choose a plane in the middle of the sheet. The upward wave <Tex tex={String.raw`a`}/> meets everything above and returns as <Tex tex={String.raw`b=r_1a`}/>. The downward wave <Tex tex={String.raw`b`}/> returns as <Tex tex={String.raw`a=r_2b`}/>. Both hold together only if <Tex tex={String.raw`r_1r_2=1`}/>, which has solutions at complex frequencies <Tex tex={String.raw`\omega=\omega_0-i\gamma`}/>. The field then fades as <Tex tex={String.raw`e^{-\gamma t}`}/> and the stored light as <Tex tex={String.raw`e^{-2\gamma t}`}/>, so <Tex tex={String.raw`\tau=1/2\gamma`}/> and</p>
+<MathEquation label="Quality from a complex frequency" tex={String.raw`Q=\frac{\omega_0}{2\gamma}`}/>
+<p>For the threshold, <Tex tex={String.raw`\omega`}/> is kept real and the index of the sheet is changed instead. The two unknowns, wavelength and <Tex tex={String.raw`\kappa`}/>, follow from the two parts of the same complex equation.</p>
+<p>In the round laser the field is written as a sum of waves of a wide round cell whose sides absorb. Each wave has the radial shape of a Bessel function. In a layer without a ring, every wave travels alone. In a layer with a ring, the eigenvectors of a matrix give the patterns that travel alone. Scattering matrices join the layers, which stays stable for any thickness.</p>
+</div></details>
+<h3>Three things to try</h3>
+<p><strong>Read the answers.</strong> The editor opens with the round laser and the <strong>Modes</strong> panel. It lists the wavelength, the quality and the threshold, and shows the light in a cut through the laser.</p>
+<p><strong>Halve the opening.</strong> Open the example with 3 µm and compare the thresholds.</p>
+<p><strong>Break a mirror.</strong> In the endlessly wide laser, delete a few pairs of the upper mirror. The colour hardly moves, but the quality drops and the threshold rises.</p>
+</section>
+<WorkbenchEmbed experiment="vcsel" />
+
+<section class="optics-method ui-flow"><h2 id="vcsel-model">Calculation and evidence</h2>
+<p>The mode finder is written in Rust and runs in the browser. The paper by Rozova and co-authors calculated the same laser with finite elements:</p>
+<table><thead><tr><th>Quantity, 6 µm opening</th><th>Paper</th><th>Here</th></tr></thead><tbody><tr><td>Wavelength</td><td>980.587 nm</td><td>980.581 nm</td></tr><tr><td><Tex tex={String.raw`\mathrm{Im}\,\omega/\mathrm{Re}\,\omega`}/></td><td>−2.388 · 10⁻⁵</td><td>−2.387 · 10⁻⁵</td></tr><tr><td>Index at threshold</td><td>about 0.011</td><td>0.0112</td></tr></tbody></table>
+<p>The paper gives the place of the oxide only in words. Position 2 of the <a href="/references/#ref-camfr-vcsel-tutorial">layer list of the comparison</a> fits. A sheet of dipoles leads to the same threshold in a different way, see <a href="/experiments/dipoles/">Dipoles in a Laser</a>.</p>
+<p><strong>What is left out.</strong> Every index is a constant. Heat, current and carriers are not calculated, so the page gives the gain that is needed and not the current. Modes need upright, round shapes on one axis. <a href="/references/#ref-san-miguel-1995-vcsel-polarization">Polarization with spin</a> is not included.</p>
+<h2>Background</h2><p>Light that slowly leaks out of a resonator is called a quasinormal mode. <a href="/references/#ref-lalanne-2018-quasinormal-modes">Lalanne and co-authors</a> review such modes and what they are used for.</p>
+</section>
+</Lab>

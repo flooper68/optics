@@ -1,0 +1,88 @@
+WEBVTT
+
+00:03.600 --> 00:06.610
+How much light do these silver discs send back?
+
+00:06.630 --> 00:09.360
+We can build the answer from smooth waves.
+
+00:09.380 --> 00:13.650
+But at every wall, we must first choose the right rule for the electric field.
+
+00:14.000 --> 00:16.706
+Where the field runs along the wall, it stays smooth,
+
+00:16.726 --> 00:19.120
+and we simply multiply it by the material.
+
+00:19.140 --> 00:21.590
+Where it points across, it jumps.
+
+00:21.610 --> 00:24.880
+There, we must divide by one over the material.
+
+00:24.900 --> 00:27.770
+With endless sums, both rules agree.
+
+00:27.790 --> 00:31.740
+With a few waves, only the right one gives a clean result.
+
+00:32.990 --> 00:35.600
+On a square, the choice is easy.
+
+00:35.620 --> 00:40.420
+Every wall faces left and right, or front and back.
+
+00:40.770 --> 00:44.350
+On a circle, the direction changes at every point.
+
+00:44.370 --> 00:46.480
+The older way ignores that.
+
+00:46.500 --> 00:50.120
+It treats the circle as if it were made of tiny steps.
+
+00:51.370 --> 00:53.831
+The better way gives every point an arrow that
+
+00:53.851 --> 00:56.620
+points straight away from the nearest wall.
+
+00:56.640 --> 00:58.760
+This is the normal vector.
+
+00:59.080 --> 01:01.550
+Now split the electric field at each point.
+
+01:01.570 --> 01:03.760
+One part follows the arrow, across the wall.
+
+01:03.780 --> 01:05.320
+The other runs along the wall.
+
+01:05.340 --> 01:07.890
+Each part gets the rule that it needs.
+
+01:09.140 --> 01:11.750
+Back to the silver discs.
+
+01:11.770 --> 01:14.390
+How much light do they reflect?
+
+01:14.410 --> 01:19.540
+A completely different method, finite elements, says 33 percent.
+
+01:19.890 --> 01:23.860
+With tiny steps, or with simple multiplying everywhere,
+
+01:23.880 --> 01:27.810
+the answer jumps around, and mostly stays too low.
+
+01:27.830 --> 01:32.500
+With normal vectors, it settles near that line, even with few waves.
+
+01:32.850 --> 01:35.530
+So first ask which way the wall faces.
+
+01:35.550 --> 01:37.160
+Then choose the rule.

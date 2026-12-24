@@ -1,0 +1,79 @@
+WEBVTT
+
+00:03.600 --> 00:06.720
+Here is a smooth, wavy surface of aluminium.
+
+00:06.740 --> 00:09.390
+Most Fourier methods need straight walls.
+
+00:09.410 --> 00:11.850
+So they would cut this curve into steps.
+
+00:12.200 --> 00:14.400
+But that is a different surface.
+
+00:14.420 --> 00:18.420
+It has flat steps and sharp corners that the real one does not have.
+
+00:18.440 --> 00:22.540
+More steps help, but a staircase never becomes a curve.
+
+00:23.790 --> 00:25.790
+So don’t cut the surface.
+
+00:25.810 --> 00:27.400
+Bend the coordinates.
+
+00:27.750 --> 00:30.290
+Draw lines that follow the shape of the surface,
+
+00:30.310 --> 00:32.660
+all the way up and all the way down.
+
+00:32.680 --> 00:35.950
+Then use these lines as your graph paper.
+
+00:36.300 --> 00:39.780
+Seen on that paper, the surface is perfectly flat.
+
+00:39.800 --> 00:42.040
+There is nothing left to cut.
+
+00:42.390 --> 00:44.040
+The price is in the equations.
+
+00:44.060 --> 00:46.600
+They get longer, because the paper is curved.
+
+00:46.620 --> 00:49.040
+But they are the same at every depth.
+
+00:49.060 --> 00:52.440
+So we solve them once for the air, and once for the metal.
+
+00:53.690 --> 00:56.470
+With only five waves on each side of the middle one,
+
+00:56.490 --> 01:00.960
+this method says that 96.6 percent of the light comes back.
+
+01:00.980 --> 01:04.010
+With twenty, it says exactly the same.
+
+01:04.360 --> 01:10.280
+The usual way, with 24 steps and 36 waves on each side, is still slightly off.
+
+01:10.300 --> 01:14.070
+It gives an answer for the staircase, not for the curve.
+
+01:14.420 --> 01:17.980
+It works for one surface between two materials.
+
+01:18.000 --> 01:20.400
+There, the rule is simple.
+
+01:20.420 --> 01:22.130
+Don’t cut the surface.
+
+01:22.150 --> 01:23.880
+Bend the coordinates.

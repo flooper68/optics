@@ -3,7 +3,7 @@ title: How each method works
 description: One short film per workbench method, with what it is good at and where it fails.
 ---
 
-The [workbench](/workbench/) has 17 methods. Each film below takes under a minute: three drawings that show the idea, then a demonstration in the editor. The films have captions and no sound.
+The [workbench](/workbench/) has 17 methods. Each film below is a short lecture of about a minute and a half: the problem, the idea step by step, and how well it works. The films have a voice and captions, and their fields and curves are results of these methods.
 
 The films show gratings and long objects. Most methods also work on 3D structures, and the text says what changes there.
 
@@ -35,41 +35,41 @@ They describe the structure and the field as sums of smooth waves. The setting t
 
 ### Fourier modal, Li’s rules
 
-<video controls muted playsinline preload="none" width="1600" height="900" poster="/docs/methods/fourier-li.webp" src="/docs/methods/fourier-li.mp4" aria-label="Film: Fourier modal, Li’s rules"></video>
+<video controls playsinline preload="none" width="1600" height="900" poster="/docs/methods/fourier-li.webp" src="/docs/methods/fourier-li.mp4" aria-label="Film: Fourier modal, Li’s rules"><track kind="captions" src="/docs/methods/fourier-li.vtt" srclang="en" label="English" /></video>
 
 One period becomes a sum of waves, and curved shapes are cut into slices with straight walls. At a wall, the ordinary product of two such sums ripples. Li’s inverse rule removes the ripples.
 
-**In the film:** On a deep metal grating, Li ends up 0.0062 from the reference and Laurent’s rule 0.67.
+**In the film:** With 15 harmonics on a deep metal grating, Li ends up 0.0065 from the reference and Laurent’s rule 0.67.
 
 **Watch for:** Sloped walls become a staircase, so metal in TM needs many slices and harmonics. Source: [Li 1996](/references/#ref-li-1996-fourier-factorization).
 
 ### Fourier modal, Laurent’s rule
 
-<video controls muted playsinline preload="none" width="1600" height="900" poster="/docs/methods/fourier-laurent.webp" src="/docs/methods/fourier-laurent.mp4" aria-label="Film: Fourier modal, Laurent’s rule"></video>
+<video controls playsinline preload="none" width="1600" height="900" poster="/docs/methods/fourier-laurent.webp" src="/docs/methods/fourier-laurent.mp4" aria-label="Film: Fourier modal, Laurent’s rule"><track kind="captions" src="/docs/methods/fourier-laurent.vtt" srclang="en" label="English" /></video>
 
 The original RCWA rule multiplies the two sums directly. Where the material and the field both jump, the product is wrong, and more waves only narrow the error.
 
-**In the film:** The Difference view shows the error around the metal in TM. In TE, where no field jumps, Laurent and Li agree.
+**In the film:** On a deep metal grating, the largest error is 1 % when the field points along the walls, and 67 % when it points across them.
 
 **Watch for:** It converges slowly in TM, and slowest on metals. Source: [Moharam and Gaylord 1981](/references/#ref-moharam-1981-rcwa).
 
 ### Fourier modal, normal vector
 
-<video controls muted playsinline preload="none" width="1600" height="900" poster="/docs/methods/fourier-normal-vector.webp" src="/docs/methods/fourier-normal-vector.mp4" aria-label="Film: Fourier modal, normal vector"></video>
+<video controls playsinline preload="none" width="1600" height="900" poster="/docs/methods/fourier-normal-vector.webp" src="/docs/methods/fourier-normal-vector.mp4" aria-label="Film: Fourier modal, normal vector"><track kind="captions" src="/docs/methods/fourier-normal-vector.vtt" srclang="en" label="English" /></video>
 
 On a round post the wall points in every direction. Each point gets the direction that crosses the nearest wall. The field is split across and along it, and each part gets its own rule.
 
-**In the film:** On a checkerboard of glass posts, the three Fourier rules agree to 0.017 at the same number of harmonics.
+**In the film:** On silver discs, finite elements reflect 33 % of the light. The normal vector rule settles close to that. The other two rules jump around and mostly stay too low.
 
 **Watch for:** Memory grows with the fourth power of the harmonics. Source: [Schuster and others 2007](/references/#ref-schuster-2007-normal-vector).
 
 ### Fourier modal, adaptive resolution
 
-<video controls muted playsinline preload="none" width="1600" height="900" poster="/docs/methods/fourier-adaptive.webp" src="/docs/methods/fourier-adaptive.mp4" aria-label="Film: Fourier modal, adaptive resolution"></video>
+<video controls playsinline preload="none" width="1600" height="900" poster="/docs/methods/fourier-adaptive.webp" src="/docs/methods/fourier-adaptive.mp4" aria-label="Film: Fourier modal, adaptive resolution"><track kind="captions" src="/docs/methods/fourier-adaptive.vtt" srclang="en" label="English" /></video>
 
 On metal, the field rises sharply at the walls. Stretching the coordinate gathers detail there, so the same number of waves follows the field more closely.
 
-**In the film:** With 8 harmonics, Adaptive is 0.0013 from finite elements and Li 0.0099.
+**In the film:** With 8 harmonics, Adaptive is 0.0014 from finite elements and Li 0.0100.
 
 **In 3D patterns:** x and y are both stretched. Slopes and round outlines gain less, because every new wall position needs waves of its own.
 
@@ -77,7 +77,7 @@ On metal, the field rises sharply at the walls. Stretching the coordinate gather
 
 ### Differential method
 
-<video controls muted playsinline preload="none" width="1600" height="900" poster="/docs/methods/differential.webp" src="/docs/methods/differential.mp4" aria-label="Film: Differential method"></video>
+<video controls playsinline preload="none" width="1600" height="900" poster="/docs/methods/differential.webp" src="/docs/methods/differential.mp4" aria-label="Film: Differential method"><track kind="captions" src="/docs/methods/differential.vtt" srclang="en" label="English" /></video>
 
 It starts with a set of waves and follows them through the depth, step by step. The slope of the wall is part of the equations, so there is no staircase.
 
@@ -89,11 +89,11 @@ It starts with a set of waves and follows them through the depth, step by step. 
 
 ### Matrix exponential
 
-<video controls muted playsinline preload="none" width="1600" height="900" poster="/docs/methods/matrix-exponential.webp" src="/docs/methods/matrix-exponential.mp4" aria-label="Film: Matrix exponential"></video>
+<video controls playsinline preload="none" width="1600" height="900" poster="/docs/methods/matrix-exponential.webp" src="/docs/methods/matrix-exponential.mp4" aria-label="Film: Matrix exponential"><track kind="captions" src="/docs/methods/matrix-exponential.vtt" srclang="en" label="English" /></video>
 
 It solves the same equations as Li’s rules without looking for layer modes. A slice is halved until the step is tiny. That step is solved, and the answer is squared until the slice is whole again.
 
-**In the film:** Its results match Li’s to better than 0.000001, also after the wavelength changes.
+**In the film:** On glass rods, its results match Li’s to better than one part in a million million.
 
 **In 3D patterns:** it finds how a thin slice reflects and transmits, then doubles it until the layer is whole. No layer modes are needed, which avoids the slowest step of the other Fourier methods. The idea follows [Park and Park 2026](/references/#ref-park-2026-mode-free-rcwa). It uses the normal-vector rule, so compare it with that method.
 
@@ -101,11 +101,11 @@ It solves the same equations as Li’s rules without looking for layer modes. A 
 
 ### Coordinate transformation (C method)
 
-<video controls muted playsinline preload="none" width="1600" height="900" poster="/docs/methods/coordinate-transformation.webp" src="/docs/methods/coordinate-transformation.mp4" aria-label="Film: Coordinate transformation (C method)"></video>
+<video controls playsinline preload="none" width="1600" height="900" poster="/docs/methods/coordinate-transformation.webp" src="/docs/methods/coordinate-transformation.mp4" aria-label="Film: Coordinate transformation (C method)"><track kind="captions" src="/docs/methods/coordinate-transformation.vtt" srclang="en" label="English" /></video>
 
 New coordinates follow the surface. In them the surface is flat, so nothing has to be sliced.
 
-**In the film:** On an aluminium sine surface, 5 harmonics are enough to stay within 0.0003 of finite elements. Li, with its staircase, is 0.0074 away.
+**In the film:** On an aluminium sine surface, 5 harmonics reflect 96.6 % of the light, and 20 give the same. Li with 24 slices and 36 harmonics is still slightly off.
 
 **In 3D patterns:** it follows any surface whose walls slope outwards, such as pyramids and domes.
 
@@ -113,7 +113,7 @@ New coordinates follow the surface. In them the surface is flat, so nothing has 
 
 ### Aperiodic Fourier modal
 
-<video controls muted playsinline preload="none" width="1600" height="900" poster="/docs/methods/aperiodic-fourier.webp" src="/docs/methods/aperiodic-fourier.mp4" aria-label="Film: Aperiodic Fourier modal"></video>
+<video controls playsinline preload="none" width="1600" height="900" poster="/docs/methods/aperiodic-fourier.webp" src="/docs/methods/aperiodic-fourier.mp4" aria-label="Film: Aperiodic Fourier modal"><track kind="captions" src="/docs/methods/aperiodic-fourier.vtt" srclang="en" label="English" /></video>
 
 Fourier waves repeat, so a single object would get neighbours that are not there. Absorbing sides stop the waves between them.
 
@@ -129,11 +129,11 @@ They divide space into small pieces and solve for the field in each. The setting
 
 ### Finite elements
 
-<video controls muted playsinline preload="none" width="1600" height="900" poster="/docs/methods/finite-elements.webp" src="/docs/methods/finite-elements.mp4" aria-label="Film: Finite elements"></video>
+<video controls playsinline preload="none" width="1600" height="900" poster="/docs/methods/finite-elements.webp" src="/docs/methods/finite-elements.mp4" aria-label="Film: Finite elements"><track kind="captions" src="/docs/methods/finite-elements.vtt" srclang="en" label="English" /></video>
 
 Curved triangles fill the space and follow the outline. They are smaller where more detail is needed, and all of them are solved together.
 
-**In the film:** A buried silver triangle is turned into an ellipse. As every method is refined, Li levels off at the error of its staircase.
+**In the film:** On elliptic rods near a resonance, the error keeps falling with more unknowns. Li with 24 slices levels off at the error of its staircase.
 
 **In 3D:** curved bricks take the place of triangles and bend to follow the outlines. They use third-order edge elements. The flat layers are solved exactly, and the solver only has to work out what the shapes change.
 
@@ -141,31 +141,31 @@ Curved triangles fill the space and follow the outline. They are smaller where m
 
 ### Finite differences, one frequency (FDFD)
 
-<video controls muted playsinline preload="none" width="1600" height="900" poster="/docs/methods/fdfd.webp" src="/docs/methods/fdfd.mp4" aria-label="Film: Finite differences, one frequency (FDFD)"></video>
+<video controls playsinline preload="none" width="1600" height="900" poster="/docs/methods/fdfd.webp" src="/docs/methods/fdfd.mp4" aria-label="Film: Finite differences, one frequency (FDFD)"><track kind="captions" src="/docs/methods/fdfd.vtt" srclang="en" label="English" /></video>
 
 A square grid covers the structure. Cells on the outline get an average of the two materials, and each cell is linked only to its neighbours.
 
-**In the film:** Near a resonance, 10 cells per wavelength leave FDFD 0.32 from finite elements. With 50 it is 0.018.
+**In the film:** Near a resonance, 10 cells per wavelength put the dip about 6 nm too high. With 50 it is within 1 nm.
 
 **Watch for:** Metal in TM converges slowly, and sharp resonances shift. Source: [Yee 1966](/references/#ref-yee-1966-fdtd).
 
 ### Finite differences in time (FDTD)
 
-<video controls muted playsinline preload="none" width="1600" height="900" poster="/docs/methods/fdtd.webp" src="/docs/methods/fdtd.mp4" aria-label="Film: Finite differences in time (FDTD)"></video>
+<video controls playsinline preload="none" width="1600" height="900" poster="/docs/methods/fdtd.webp" src="/docs/methods/fdtd.mp4" aria-label="Film: Finite differences in time (FDTD)"><track kind="captions" src="/docs/methods/fdtd.vtt" srclang="en" label="English" /></video>
 
 The electric and magnetic fields sit half a cell apart and update each other. A pulse crosses the structure, and the recorded signal is read at your wavelength.
 
-**In the film:** FDTD waits until you press **Run**. It then lands 0.088 from finite elements, close to FDFD at 0.071.
+**In the film:** One flash gives the transmission for many wavelengths. Near a resonance, the dip lies 1 to 2 nm too high.
 
 **Watch for:** Absorbing materials are matched at one wavelength, so a sweep repeats the whole run for every point. Source: [Yee 1966](/references/#ref-yee-1966-fdtd).
 
 ### Grid modes (eigenmode expansion)
 
-<video controls muted playsinline preload="none" width="1600" height="900" poster="/docs/methods/grid-modes.webp" src="/docs/methods/grid-modes.mp4" aria-label="Film: Grid modes (eigenmode expansion)"></video>
+<video controls playsinline preload="none" width="1600" height="900" poster="/docs/methods/grid-modes.webp" src="/docs/methods/grid-modes.mp4" aria-label="Film: Grid modes (eigenmode expansion)"><track kind="captions" src="/docs/methods/grid-modes.vtt" srclang="en" label="English" /></video>
 
 Points across the period hold the field. Each layer has its own patterns, called modes. Every mode moves through the layer at its own pace, and together they make the field.
 
-**In the film:** On a deep metal grating, raising the resolution from 10 to 40 brings the distance from 0.68 to 0.018.
+**In the film:** On a deep metal grating, raising the resolution from 10 to 40 brings the distance from 0.68 to 0.017.
 
 **In 3D patterns:** finite elements that meet at the walls take the place of the points.
 
@@ -177,7 +177,7 @@ They solve objects in uniform surroundings, and need the same material everywher
 
 ### Multipole series
 
-<video controls muted playsinline preload="none" width="1600" height="900" poster="/docs/methods/multipole.webp" src="/docs/methods/multipole.mp4" aria-label="Film: Multipole series"></video>
+<video controls playsinline preload="none" width="1600" height="900" poster="/docs/methods/multipole.webp" src="/docs/methods/multipole.mp4" aria-label="Film: Multipole series"><track kind="captions" src="/docs/methods/multipole.vtt" srclang="en" label="English" /></video>
 
 Ring-shaped waves fit naturally around a circle. They are added one by one, and only the first few matter.
 
@@ -189,11 +189,11 @@ Ring-shaped waves fit naturally around a circle. They are added one by one, and 
 
 ### Boundary elements
 
-<video controls muted playsinline preload="none" width="1600" height="900" poster="/docs/methods/boundary-elements.webp" src="/docs/methods/boundary-elements.mp4" aria-label="Film: Boundary elements"></video>
+<video controls playsinline preload="none" width="1600" height="900" poster="/docs/methods/boundary-elements.webp" src="/docs/methods/boundary-elements.mp4" aria-label="Film: Boundary elements"><track kind="captions" src="/docs/methods/boundary-elements.vtt" srclang="en" label="English" /></video>
 
 Inside and outside are uniform, so only the outline matters. It is split into short pieces that send out waves.
 
-**In the film:** The cylinder is widened to an ellipse. The multipole series no longer applies, and Boundary still agrees with finite elements to 0.21 %.
+**In the film:** With 160 unknowns, it is within 0.2 % of the exact series for a cylinder. Then the cylinder is widened to an ellipse, which the series cannot do.
 
 **In 3D objects:** triangles cover the surface and carry electric and magnetic currents, after [Rao, Wilton and Glisson 1982](/references/#ref-rao-1982-rwg). Metals are no harder than glass.
 
@@ -201,7 +201,7 @@ Inside and outside are uniform, so only the outline matters. It is split into sh
 
 ### Volume integral (coupled dipoles)
 
-<video controls muted playsinline preload="none" width="1600" height="900" poster="/docs/methods/volume-integral.webp" src="/docs/methods/volume-integral.mp4" aria-label="Film: Volume integral (coupled dipoles)"></video>
+<video controls playsinline preload="none" width="1600" height="900" poster="/docs/methods/volume-integral.webp" src="/docs/methods/volume-integral.mp4" aria-label="Film: Volume integral (coupled dipoles)"><track kind="captions" src="/docs/methods/volume-integral.vtt" srclang="en" label="English" /></video>
 
 The object is filled with small cells. Each one radiates onto all the others, and together they settle on one field.
 
@@ -217,21 +217,21 @@ They leave out part of the physics to be quick. Compare them with a full method 
 
 ### Effective medium
 
-<video controls muted playsinline preload="none" width="1600" height="900" poster="/docs/methods/effective-medium.webp" src="/docs/methods/effective-medium.mp4" aria-label="Film: Effective medium"></video>
+<video controls playsinline preload="none" width="1600" height="900" poster="/docs/methods/effective-medium.webp" src="/docs/methods/effective-medium.mp4" aria-label="Film: Effective medium"><track kind="captions" src="/docs/methods/effective-medium.vtt" srclang="en" label="English" /></video>
 
 When the pattern is much finer than the wave, light responds to it as one even material. The average depends on which way the field points.
 
-**In the film:** At a period of 700 nm it is 0.18 from Li. At 200 nm it is 0.0012.
+**In the film:** Up to a period of 400 nm, the film sends as much light straight on as the ridges. At 700 nm, only half of the light still goes straight on, which a flat film cannot show.
 
 **Watch for:** Use it only for periods far below the wavelength. It has no diffraction orders.
 
 ### Beam propagation
 
-<video controls muted playsinline preload="none" width="1600" height="900" poster="/docs/methods/beam-propagation.webp" src="/docs/methods/beam-propagation.mp4" aria-label="Film: Beam propagation"></video>
+<video controls playsinline preload="none" width="1600" height="900" poster="/docs/methods/beam-propagation.webp" src="/docs/methods/beam-propagation.mp4" aria-label="Film: Beam propagation"><track kind="captions" src="/docs/methods/beam-propagation.vtt" srclang="en" label="English" /></video>
 
 The structure is crossed in thin steps. In each one, glass holds part of the wave back, and then the wave spreads a little.
 
-**In the film:** On glass ridges it is 0.10 from Li. With the index lowered to 1.05 it is 0.0044.
+**In the film:** A light guide 40 µm long is within 0.5 % of Li. On glass ridges in air it is 0.10 from Li, and with the index lowered to 1.05 it is 0.0044.
 
 **Watch for:** It has no reflection and no polarization. Source: [Feit and Fleck 1978](/references/#ref-feit-1978-graded-index-fibers).
 

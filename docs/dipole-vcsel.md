@@ -22,19 +22,19 @@ All cases use the laser of the example "Surface-emitting laser", which was check
 
 | Check | Dipoles | Independent value |
 | --- | --- | --- |
-| Threshold of the flat laser: wavelength | 980.5194 nm | 980.5194 nm (mode finder) |
+| Threshold of the flat laser: wavelength | 980.9815 nm | 980.9815 nm (mode finder) |
 | Same: imaginary index of the well | 0.00910 | 0.00911 (mode finder) |
 | Dipole in uniform material: power | 1.00000 | 1 |
 | Dipole 200 nm below a glass surface: power | 0.9386 | 0.9386 (separate sum over angles) |
 
-The first two rows are now a test in `src/lib/workbench/devices.test.js`. The rest came from a script that is not in the repository.
+These are tests in `src/lib/workbench/dipoles.test.js`. The calculation is in `src/lib/workbench/dipoles.ts`, and the page “Dipoles in a Laser” shows it.
 
 | Flat laser, dipole in the well | Result |
 | --- | --- |
-| Total power at 980.52 nm, against plain material | 1.015 |
-| Range of that ratio from 960 to 1000 nm | 0.87 to 1.16 |
-| Share that leaves on top within 5° | 7.5 % |
-| Share that leaves on top in all directions | 7.8 % |
+| Total power at 980.98 nm, against plain material | 1.025 |
+| Range of that ratio from 940 to 1020 nm | 0.87 to 1.17 |
+| Share that leaves on top within 5° | 7.7 % |
+| Share that leaves on top in all directions | 8.1 % |
 
 So the mirrors hardly change how fast carriers recombine. They change where the light goes.
 

@@ -1,0 +1,172 @@
+WEBVTT
+
+00:03.600 --> 00:05.350
+This laser is thinner than a hair.
+
+00:05.370 --> 00:10.620
+It is a stack of 115 layers, and it shines straight up, out of its chip.
+
+00:10.970 --> 00:15.880
+All its light comes from one sheet in the middle, only five nanometres thick.
+
+00:16.230 --> 00:17.540
+Two questions.
+
+00:17.560 --> 00:19.560
+Which colour will it shine in?
+
+00:19.580 --> 00:24.040
+And how hard must we drive that sheet before the laser starts?
+
+00:25.290 --> 00:27.080
+Start with the mirrors.
+
+00:27.100 --> 00:29.705
+A single boundary between two of these materials
+
+00:29.725 --> 00:32.740
+sends back less than half a percent of the light.
+
+00:33.090 --> 00:39.060
+So we use many boundaries, spaced so that every echo comes back in step.
+
+00:39.080 --> 00:41.470
+Then the small echoes add up.
+
+00:41.820 --> 00:45.680
+With 24 pairs of layers above the sheet, and 30 below,
+
+00:45.700 --> 00:49.720
+both mirrors reflect more than 99.8 percent.
+
+00:50.970 --> 00:53.960
+Now follow one wave between the two mirrors.
+
+00:53.980 --> 00:57.040
+Up, down, and back to where it started.
+
+00:57.390 --> 00:59.710
+We can draw that whole trip as one arrow.
+
+00:59.730 --> 01:02.560
+Its length tells us how much of the wave is left.
+
+01:02.580 --> 01:06.110
+Its angle tells us how far out of step it comes back.
+
+01:06.460 --> 01:09.590
+Change the wavelength, and the arrow turns.
+
+01:09.610 --> 01:11.744
+Only when it points straight ahead does the
+
+01:11.764 --> 01:14.800
+wave come back in step, and support itself.
+
+01:15.150 --> 01:18.200
+Among all the colours these mirrors reflect well,
+
+01:18.220 --> 01:22.650
+that happens only once, at 980.98 nanometres.
+
+01:22.670 --> 01:25.050
+That is its colour.
+
+01:25.070 --> 01:26.770
+We have the first answer.
+
+01:28.020 --> 01:30.490
+But look closely at the tip of the arrow.
+
+01:30.510 --> 01:32.570
+It is a little too short.
+
+01:32.590 --> 01:36.740
+On every trip, about a tenth of a percent of the wave is lost.
+
+01:37.090 --> 01:38.700
+That sounds like nothing.
+
+01:38.720 --> 01:42.970
+But after some four hundred trips, about two thirds of the light is gone.
+
+01:42.990 --> 01:46.030
+And that takes only twelve trillionths of a second.
+
+01:46.380 --> 01:48.380
+Now drive the sheet with current.
+
+01:48.400 --> 01:50.850
+It adds a little light on every pass.
+
+01:50.870 --> 01:53.410
+We call this gain, and it makes the arrow grow.
+
+01:53.760 --> 01:55.860
+When the arrow reaches full length,
+
+01:55.880 --> 02:00.030
+gain and loss are equal, and the light no longer dies.
+
+02:00.050 --> 02:02.270
+This is the threshold.
+
+02:02.290 --> 02:04.180
+So here is our second answer.
+
+02:04.200 --> 02:08.650
+The sheet must give back that tenth of a percent on every trip.
+
+02:09.890 --> 02:12.810
+A real laser is not endlessly wide.
+
+02:12.830 --> 02:16.300
+A ring of oxide in one layer keeps the light near the middle.
+
+02:16.650 --> 02:21.390
+Its wave is a mixture of many simple waves, so one arrow is no longer enough.
+
+02:21.410 --> 02:23.700
+We need a whole table of them, a matrix,
+
+02:23.720 --> 02:27.190
+and we search for the pattern that comes back unchanged.
+
+02:27.540 --> 02:28.920
+Here is that pattern.
+
+02:28.940 --> 02:32.400
+It is brightest on the axis, right at the sheet.
+
+02:32.420 --> 02:40.310
+The ring also shifts the colour a little, from 980.98 to 980.58 nanometres.
+
+02:40.660 --> 02:44.850
+Make the opening half as wide, from six micrometres to three,
+
+02:44.870 --> 02:47.570
+and the laser needs twice the gain.
+
+02:47.590 --> 02:49.820
+More of the wave now spills over the edge,
+
+02:49.840 --> 02:53.080
+where the sheet takes light instead of giving it.
+
+02:54.330 --> 02:58.340
+Another group calculated the same round laser with a different method.
+
+02:58.360 --> 03:02.160
+They found 980.587 nanometres.
+
+03:02.180 --> 03:05.190
+We get 980.581.
+
+03:05.540 --> 03:07.300
+So remember the arrow.
+
+03:07.320 --> 03:09.300
+Its angle gives the colour.
+
+03:09.320 --> 03:11.430
+Its length gives the threshold.

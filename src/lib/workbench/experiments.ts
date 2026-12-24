@@ -1,6 +1,7 @@
 /** What the editor opens with on each experiment page. */
 import { constant, air, layer, shape, type Doc, type Layer, type Material, type Selection, type Structure } from './model';
-import { runsOf } from './published';
+import { EXAMPLES, runsOf, vcsel, wires } from './published';
+import { TEMPLATES } from './templates';
 import type { SweepRange } from './sweep';
 import type { Solid } from './solid';
 import library from '../../data/optics-material-library.json';
@@ -41,6 +42,15 @@ const open = (material = 'sample'): Pick<Opening, 'space' | 'select'> => ({ spac
 
 const grating = (name: string, ridge: Material, extra: Partial<Structure> = {}, height = 250, fill = 0.5) => { const period = extra.period ?? 700; return doc({ name, kind: 'grating', period, periodY: period, latticeAngle: 90, phi: 0, psi: 0, wavelength: 633, theta: 0, polarization: 'TE', superstrate: 'air', substrate: 'glass', layers: [layer(height, 'air', [shape(ridge.id, period * fill)])], materials: [air, ridge, glass], ...extra }, RULED); };
 const pillars = (name: string, extra: Partial<Structure> = {}, plan: 'rectangle' | 'ellipse' = 'rectangle', x = 350, y = 350) => doc({ name, kind: 'crossed', period: 700, periodY: 700, latticeAngle: 90, phi: 0, psi: 90, wavelength: 633, theta: 0, polarization: 'TE', superstrate: 'air', substrate: 'glass', layers: [layer(220, 'air', [shape('pillar', x, { depth: y, topDepth: y, plan })])], materials: [air, n('pillar', 'Pillar', 2, 0, 4), glass], ...extra }, CROSSED);
+
+/** A published device or a template, with its own methods and panel. */
+const ready = (id: string, title: string, change: (s: Structure) => Structure = s => s, extra: Opening = {}): PageExample => { const e = [...EXAMPLES, ...TEMPLATES].find(v => v.id === id)!; return { id, title, doc: { version: 1, structure: change(structuredClone(e.structure)), runs: runsOf(e.runs, e.settings), reference: e.reference }, ...e.opening, ...extra }; };
+/** The same layers without an edge: every ring is replaced by what is in its middle. */
+export const endless = (s: Structure, name: string): Structure => ({ ...s, name, kind: 'grating', period: 200, periodY: 200, layers: s.layers.map(l => ({ ...l, material: l.shapes[0]?.material ?? l.material, shapes: [] })) });
+export const flatLaser = () => endless(vcsel(6000, 2), 'Endlessly wide laser'), device = (id: string, title: string, structure: Structure, runs: string[], extra: Opening): PageExample => ({ id, title, doc: doc(structure, runs), ...extra });
+/** The light source of the laser under a plain surface, without mirrors. */
+export const bareChip = (): Structure => { const s = flatLaser(); return { ...s, name: 'Bare chip', layers: [layer(3700, 'gaas'), layer(5, 'well')] }; };
+const withoutHoles = (s: Structure): Structure => ({ ...s, name: 'Film without holes', layers: s.layers.map(l => ({ ...l, shapes: [] })) });
 
 type Rows = { rows: [number, number, number][] };
 /** A table of complex permittivity from the thesis, as n and k. */
@@ -115,4 +125,18 @@ export const EXPERIMENTS: Record<string, () => Setup> = {
   'rcwa-incoherent': () => { const near = waves(620, 646, 0.2), top = { show: 'structure' as const, view: { zoom: 16, x: 0, z: -25100 } }; return { examples: [
     { id: 'foil', title: 'Relief on a 50 µm foil', doc: relief('Relief on a foil', 633, 50000), sweep: near, tab: 'coherence', ...top }, { id: 'coated', title: 'Coated relief', doc: relief('Coated relief on a foil', 633, 50000, 20), sweep: near, tab: 'coherence', ...top }, { id: 'thin', title: 'Relief on a 2 µm film', doc: relief('Relief on a film', 633, 2000), sweep: waves(560, 700, 1), tab: 'coherence' },
   ] }; },
+  vcsel: () => { const modes: Opening = { tab: 'modes' }; return { examples: [
+    ready('vcsel', 'Round laser, 6 µm'), device('narrow', 'Round laser, 3 µm', { ...vcsel(3000, 2), name: 'Narrow surface-emitting laser', wavelength: 980 }, ['fem'], modes), device('flat', 'Endlessly wide', flatLaser(), ['li', 'eme'], modes), ready('t-pillar', 'Micropillar'),
+  ] }; },
+  dipoles: () => ({ examples: [
+    device('laser', 'Laser with both mirrors', { ...flatLaser(), wavelength: 980.98 }, ['li', 'eme'], { tab: 'modes', sweep: waves(940, 1020, 0.5), quantity: 'R' }), device('bare', 'Bare chip', bareChip(), ['li', 'eme'], { tab: 'depth', sweep: waves(940, 1020, 0.5), quantity: 'R' }),
+  ] }),
+  'grating-mirror': () => ({ examples: [
+    ready('mirror-tm', 'TM mirror with a gap', s => ({ ...s, layers: [{ ...s.layers[0], thickness: 750 }, ...s.layers.slice(1)] })), ready('mirror-te', 'TE mirror with a gap', s => ({ ...s, layers: [{ ...s.layers[0], thickness: 1300 }, ...s.layers.slice(1)] })), { ...ready('mirror-tm', 'TM mirror without a gap', s => ({ ...s, name: 'Grating mirror without a gap', layers: s.layers.slice(1) })), id: 'contact' },
+  ] }),
+  'crystal-slab': () => ({ examples: [ready('slab', 'At the resonance'), { ...ready('slab', 'Without holes', withoutHoles), id: 'plain' }, ready('t-slab', 'Hexagonal silicon film')] }),
+  'solar-cell': () => { const cell = wires(350, 0.22, 2330), solid = (thickness: number, name: string): Structure => ({ ...cell, name, layers: [layer(thickness, 'inp')] }), sun: Opening = { tab: 'sunlight', sweep: waves(310, 920, 10), quantity: 'A' }; return { examples: [
+    ready('wires', 'Nanowires'), device('film', 'Solid film of the same height', solid(2330, 'Solid film'), ['normal', 'li'], sun), device('thin', 'Solid film with the same material', solid(513, 'Thin film'), ['normal', 'li'], sun), ready('t-texture', 'Silicon with pyramids'),
+  ] }; },
+  templates: () => ({ examples: TEMPLATES.map(t => ready(t.id, t.title)) }),
 };

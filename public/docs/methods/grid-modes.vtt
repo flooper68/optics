@@ -1,0 +1,73 @@
+WEBVTT
+
+00:03.600 --> 00:06.490
+How does light get through a deep slot in metal?
+
+00:06.840 --> 00:10.440
+The walls hold it, and only certain patterns fit between them.
+
+00:10.460 --> 00:12.070
+They are called modes.
+
+00:13.320 --> 00:15.700
+A mode has a special property.
+
+00:15.720 --> 00:18.540
+On its way down, its shape never changes.
+
+00:18.560 --> 00:21.570
+It only moves on, and slowly fades.
+
+00:22.620 --> 00:25.960
+So once we know the modes, depth costs nothing.
+
+00:25.980 --> 00:30.280
+Make the slot twice as deep, and there is nothing new to find.
+
+00:31.530 --> 00:33.700
+But how do we find them?
+
+00:33.720 --> 00:36.030
+Put a row of points across the structure.
+
+00:36.050 --> 00:38.860
+At each point, the field is one number.
+
+00:39.180 --> 00:42.480
+Maxwell’s equations link every point to its neighbours.
+
+00:42.500 --> 00:45.680
+Then ask the computer which patterns keep their shape.
+
+00:45.700 --> 00:48.170
+It returns a whole list of modes.
+
+00:49.120 --> 00:50.990
+Finally, mix them.
+
+00:51.010 --> 00:55.250
+At the top and at the bottom, the mixture must fit the light outside.
+
+00:55.270 --> 00:58.370
+That fixes how much of each mode we need.
+
+00:59.620 --> 01:02.340
+Now put many such slots side by side.
+
+01:02.360 --> 01:04.190
+This is a metal grating.
+
+01:04.210 --> 01:08.550
+With ten points in each wavelength, the result is far off.
+
+01:08.900 --> 01:12.720
+With forty, the largest error is below two percent.
+
+01:13.070 --> 01:18.210
+Other methods use smooth waves instead of points, and need fewer of them.
+
+01:18.230 --> 01:20.630
+But the idea is the same.
+
+01:20.650 --> 01:24.470
+Find the patterns once, and any depth is easy.

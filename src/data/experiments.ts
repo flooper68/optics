@@ -22,6 +22,14 @@ export const experimentGroups: { id: string; title: string; experiments: Experim
     { id: 'rcwa-2d', title: '2D periodic grating diffraction', detail: 'Full-vector RCWA for pillars and holes on a lattice, with three factorization rules side by side.', spec: 'Vector RCWA · 2D periodicity', symbol: '▥ ▥ ▥' },
     { id: 'rcwa-incoherent', title: 'Coherence in periodic multilayers', detail: 'Compare coherent fringes, thickness averaging and incoherent returns using original dispersion tables.', spec: 'Coherence · complex permittivity · absorption', symbol: 'Σ |E|²' },
   ] },
+  { id: 'devices', title: 'Photonic devices', experiments: [
+    { id: 'vcsel', title: 'Surface-Emitting Laser', detail: 'A whole laser of 115 layers: its colour, the light it holds, and the gain it needs.', spec: 'Modes · threshold', symbol: '⊜ ↑' },
+    { id: 'dipoles', title: 'Dipoles in a Laser', detail: 'Where the first light comes from, how much of it there is, and in which direction it leaves.', spec: 'Dipole sheet · spontaneous emission', symbol: '↕ )))' },
+    { id: 'grating-mirror', title: 'Grating Mirrors', detail: 'One row of silicon bars that reflects as well as a stack of sixty layers.', spec: 'High-contrast grating · TE / TM', symbol: '▮ ▮ ▮' },
+    { id: 'crystal-slab', title: 'Photonic Crystal Slab', detail: 'Light trapped in a film with holes, and the narrow resonance that it leaves in the reflection.', spec: 'Guided resonance · Fano line', symbol: '◦ ◦ ◦' },
+    { id: 'solar-cell', title: 'Nanowire Solar Cell', detail: 'Wires that turn more sunlight into current than a solid film with four times the material.', spec: 'Absorption · AM1.5 sunlight', symbol: '☼ |||' },
+    { id: 'templates', title: 'Twenty Device Templates', detail: 'Mirrors, filters, gratings, metasurfaces and resonators to open and change.', spec: 'Layers · gratings · patterns · objects', symbol: '4 × 5' },
+  ] },
 ];
 export const experiments = experimentGroups.flatMap(group => group.experiments);
 export const experimentHref = (id: string) => `/experiments/${id}/`;
