@@ -1,0 +1,34 @@
+---
+import Lab from '../../layouts/Lab.astro';
+import WorkbenchEmbed from '../../components/WorkbenchEmbed.astro';
+import Lecture from '../../components/Lecture.astro';
+import '../../styles/optics-foundations.css';
+---
+<Lab title="Twenty Device Templates" currentPage="Twenty Device Templates" description="Twenty ready devices, from a mirror to a metasurface, sorted by the four ideas that explain them."><header class="optics-page-heading"><h1>Twenty Device Templates</h1><p>Twenty devices are ready to open: mirrors, filters, gratings, patterns and single objects. This page sorts them by the four ideas behind them and gives you something to try with each.</p><p class="optics-jump"><a href="#editor">Go to the editor</a></p></header>
+<Lecture id="templates" />
+<section class="optics-method ui-flow optics-lecture" aria-labelledby="templates-lecture"><h2 id="templates-lecture">Four ideas behind twenty devices</h2>
+<p>The editor has twenty devices to start from. They look very different, but four ideas explain most of them. Many devices use more than one, and the table lists each under the one that is easiest to see.</p>
+<h3>Echoes</h3>
+<p>Every boundary reflects a little. The thickness of the layers decides whether the echoes add up or cancel.</p>
+<table><thead><tr><th>Template</th><th>Try this</th></tr></thead><tbody><tr><td>Bragg mirror</td><td>Make all layers 10% thicker: the reflected band moves to longer wavelengths.</td></tr><tr><td>Narrow colour filter</td><td>Change only the gap in the middle: the narrow line moves, the band around it stays.</td></tr><tr><td>Anti-reflection coating</td><td>Remove the outer layer: at 550 nm the reflection rises from almost nothing to about 10%.</td></tr><tr><td>Micropillar cavity</td><td>Open the Modes panel and make the pillar narrower: the wavelength gets shorter.</td></tr><tr><td>Woodpile crystal</td><td>Make the bars wider: the reflected band gets wider.</td></tr></tbody></table>
+<h3>Directions</h3>
+<p>A repeating pattern sends light only where the waves of all its teeth arrive in step. The spacing sets the directions, the shape of the teeth shares out the light.</p>
+<table><thead><tr><th>Template</th><th>Try this</th></tr></thead><tbody><tr><td>Blazed grating</td><td>The first order takes 78% at 633 nm. Turn the teeth around and it goes to the other side.</td></tr><tr><td>Slanted grating</td><td>Make the ridges upright: left and right become equal.</td></tr><tr><td>Grating coupler</td><td>Change the angle of the light, and the wavelength that enters the chip changes.</td></tr><tr><td>Silicon solar cell with pyramids</td><td>Replace the pyramids with a flat layer. The current in the Sunlight panel falls to about half.</td></tr><tr><td>Row of silicon spheres</td><td>Look at the Directions tab, then remove the large sphere.</td></tr></tbody></table>
+<h3>Averages</h3>
+<p>Detail much finer than the wave is not seen. Light feels an average material.</p>
+<table><thead><tr><th>Template</th><th>Try this</th></tr></thead><tbody><tr><td>Wire-grid polarizer</td><td>Switch between TE and TM: metal in one direction, almost clear in the other.</td></tr><tr><td>Moth-eye surface</td><td>At most 0.25% is reflected between 400 and 800 nm. Make the cones lower, and it rises towards the 4% of flat glass.</td></tr><tr><td>Dielectric metasurface</td><td>Change the diameter of the posts and watch the wave below them: its crests move up or down.</td></tr><tr><td>Fishnet metamaterial</td><td>Close the holes: the film becomes a plain mirror.</td></tr></tbody></table>
+<h3>Resonance</h3>
+<p>Light that returns to its start in step builds up. This happens only near certain colours.</p>
+<table><thead><tr><th>Template</th><th>Try this</th></tr></thead><tbody><tr><td>Guided-mode filter</td><td>The line is about 6 nm wide. Make the grooves shallower, and it gets narrower.</td></tr><tr><td>Gold disc array</td><td>Put the discs into glass instead of air: the resonance moves to longer wavelengths.</td></tr><tr><td>Metal absorber</td><td>Change the gap below the squares and follow the absorption.</td></tr><tr><td>Hexagonal crystal slab</td><td>Change the size of the holes.</td></tr><tr><td>Four silicon discs</td><td>Move the discs apart, so that they act more like single discs.</td></tr><tr><td>Silicon waveguide</td><td>Look at the field inside the strip.</td></tr></tbody></table>
+<h3>A way to work with them</h3>
+<p>Open a template and choose one size to change. Before you look at the curve, decide which of the four ideas you are changing and what should happen. Then change it. If the result surprises you, you have found something to learn.</p>
+<p>Then solve the same device with a second method. The guided-mode filter is a good first case: the Fourier modal method and finite elements work in very different ways, and their curves lie on each other. If two such methods agree, a mistake in the calculation is much less likely.</p>
+</section>
+<WorkbenchEmbed experiment="templates" />
+
+<section class="optics-method ui-flow"><h2 id="templates-model">Calculation and evidence</h2>
+<p>Each template opens with methods that suit its shape. The tests in the repository open all twenty and check that every method they start with can solve them, that the results are physical, and that a characteristic value of the device comes out.</p>
+<p><strong>The templates are examples, not published designs.</strong> Their sizes were chosen to show an effect clearly. For devices with values from papers, see the pages on the <a href="/experiments/vcsel/">laser</a>, the <a href="/experiments/grating-mirror/">grating mirror</a>, the <a href="/experiments/crystal-slab/">crystal slab</a> and the <a href="/experiments/solar-cell/">solar cell</a>. The indices of metals, silicon and titania come from <a href="/docs/materials/">measured tables</a>.</p>
+<p>Some devices, such as the metal absorber and the woodpile, need many waves for an exact answer. Raise the accuracy in the panel of the method and see whether the curve still moves.</p>
+</section>
+</Lab>

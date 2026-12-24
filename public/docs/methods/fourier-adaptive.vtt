@@ -1,0 +1,82 @@
+WEBVTT
+
+00:03.580 --> 00:05.910
+Light on metal does something awkward.
+
+00:05.930 --> 00:08.220
+Right at the wall, its field bends sharply,
+
+00:08.240 --> 00:11.130
+and dies away within a few dozen nanometres.
+
+00:11.150 --> 00:13.360
+Everywhere else, it is calm.
+
+00:14.710 --> 00:18.500
+The Fourier modal method builds this field from smooth waves.
+
+00:18.520 --> 00:21.450
+And waves spread their detail evenly.
+
+00:21.470 --> 00:25.480
+To follow one sharp corner, we need fine waves everywhere.
+
+00:25.830 --> 00:28.840
+Why spend detail where nothing happens?
+
+00:30.090 --> 00:32.650
+Imagine that the ruler is made of rubber.
+
+00:32.670 --> 00:36.140
+Stretch it where the field is calm, and squeeze it at the walls.
+
+00:36.160 --> 00:38.660
+There, its marks crowd together.
+
+00:39.010 --> 00:43.420
+Measured with this ruler, the sharp corner becomes a gentle curve.
+
+00:43.440 --> 00:47.160
+And gentle curves need only a few waves.
+
+00:47.510 --> 00:50.050
+Here are the same twelve waves again.
+
+00:50.070 --> 00:53.260
+On the even ruler, they missed the corner.
+
+00:53.280 --> 00:56.160
+On the stretched ruler, they follow it.
+
+00:56.510 --> 00:58.780
+Does this make the equations harder?
+
+00:58.800 --> 00:59.880
+Hardly.
+
+00:59.900 --> 01:04.260
+To the computer, a stretched space looks just like a different material.
+
+01:05.510 --> 01:10.800
+Take a deep metal grating, and keep eight waves on each side of the middle one.
+
+01:10.820 --> 01:14.470
+On the even ruler, the error is one percent.
+
+01:14.490 --> 01:17.770
+With the stretched ruler, it is seven times smaller.
+
+01:20.620 --> 01:24.940
+With fifteen on each side, there are 31 unknown numbers.
+
+01:24.960 --> 01:29.290
+Finite elements need more than nine thousand for a similar answer.
+
+01:29.640 --> 01:35.100
+The walls must go straight down, so that the marks can stay in place at every depth.
+
+01:35.120 --> 01:37.010
+But then the rule is simple.
+
+01:37.030 --> 01:39.660
+Put the detail where the field changes.

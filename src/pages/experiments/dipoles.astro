@@ -1,0 +1,49 @@
+---
+import Lab from '../../layouts/Lab.astro';
+import WorkbenchEmbed from '../../components/WorkbenchEmbed.astro';
+import Lecture from '../../components/Lecture.astro';
+import '../../styles/optics-foundations.css';
+import MathEquation from '../../components/MathEquation.astro';
+import { Tex } from '../../components/ui/Tex';
+import { DipoleFigure } from '../../components/DipoleFigure';
+---
+<Lab title="Dipoles in a Laser" currentPage="Dipoles in a Laser" description="How the mirrors of a laser change the first light of its electrons: total power, directions and threshold from one sheet of current."><header class="optics-page-heading"><h1>Dipoles in a Laser</h1><p>Before a laser starts, its electrons already give off light by chance. Each of them acts like a tiny aerial, a dipole. This page calculates how much light a dipole gives between two mirrors, and in which direction that light leaves.</p><p class="optics-jump"><a href="#editor">Go to the editor</a></p></header>
+<Lecture id="dipoles" />
+<section class="optics-method ui-flow optics-lecture" aria-labelledby="dipoles-lecture"><h2 id="dipoles-lecture">A dipole meets its own echo</h2>
+<p>A dipole near a mirror gets a part of its own light back. If the echo pushes against the swing, the dipole has to work harder and gives off more light. If it pushes along with the swing, it gives off less. Next to a perfect mirror, with the dipole parallel to it at the distance <Tex tex={String.raw`d`}/>, the power against the same dipole without a mirror is</p>
+<MathEquation label="Power of a dipole parallel to a perfect mirror" tex={String.raw`\frac{P}{P_0}=1-\frac32\left[\frac{\sin x}{x}+\frac{\cos x}{x^2}-\frac{\sin x}{x^3}\right],\qquad x=\frac{4\pi n d}{\lambda}`}/>
+<p>It is zero on the mirror, reaches 1.34 at a third of a wavelength, and settles towards 1 further away. This change of the emission is called the <a href="/references/#ref-purcell-1946-spontaneous-emission">Purcell effect</a>.</p>
+<h3>One direction at a time</h3>
+<p>A laser has more than a hundred layers, and each of them sends echoes. It is easier to split the light into plane waves, one for each direction. For one direction, everything above the dipole becomes a single number <Tex tex={String.raw`Y`}/>, the ratio of the magnetic to the electric field along the layers. The same holds below. The dipole itself becomes a thin sheet of current <Tex tex={String.raw`J`}/>. The electric field is equal on both sides of the sheet, and the magnetic field jumps by the current:</p>
+<MathEquation label="Sheet of current between two stacks" tex={String.raw`\left(Y_{\text{above}}+Y_{\text{below}}\right)E=J`}/>
+<p>Solve this for <Tex tex={String.raw`E`}/>. The work of the current against the field, <Tex tex={String.raw`\tfrac12\mathrm{Re}(J^*E)`}/>, is the light sent into that direction. The sum over all directions and both polarizations is the total.</p>
+<h3>What the mirrors do</h3>
+<p>Move the wavelength below. The curve shows how much light leaves upwards at each angle. Both cases use the same light source, once inside the laser of the <a href="/experiments/vcsel/">previous page</a> and once under the plain surface of a chip.</p>
+<DipoleFigure client:visible />
+<p>The total changes little. Between 940 and 1020 nm it stays between 0.87 and 1.17 of the value in plain material, because the mirrors favour only a few of very many directions. The direction changes a lot: at 980.98 nm, more than 7% of all light leaves within 5° of the axis. For the bare chip it is 0.016%, over 400 times less. Two nanometres above this wavelength the beam is gone. Below it, the light opens into a hollow cone, because a tilted wave in the cavity is in step at a shorter wavelength.</p>
+<h3>From glow to laser</h3>
+<p>Now let the light itself drive the sheet, <Tex tex={String.raw`J=\sigma E`}/>, where <Tex tex={String.raw`\sigma`}/> stands for gain. The field cancels, and light lasts without a source when</p>
+<MathEquation label="Threshold of a sheet with gain" tex={String.raw`Y_{\text{above}}+Y_{\text{below}}=\sigma`}/>
+<p>The part of the sum that is out of step has to vanish. This gives the colour, 980.98 nm. The part in step gives the gain. The round trip on the previous page leads to the same two numbers.</p>
+<details class="ui-disclosure optics-derivation"><summary>Derivation</summary><div>
+<p>Take the sheet at <Tex tex={String.raw`z=0`}/>, with fields that vary as <Tex tex={String.raw`\exp(iqx-i\omega t)`}/>. Above and below, the tangential fields are linked by the admittances of the two stacks, both counted away from the sheet. <Tex tex={String.raw`E`}/> is continuous and <Tex tex={String.raw`H`}/> jumps by the current, which gives the sheet equation.</p>
+<p>In the layer of the dipole, with index <Tex tex={String.raw`n`}/>, a stack that reflects the tangential electric field with <Tex tex={String.raw`r`}/> has the admittance</p>
+<MathEquation label="Admittance of a stack from its reflection" tex={String.raw`Y=Y_0\frac{1-r}{1+r},\qquad Y_0^{\mathrm{TE}}=\frac{k_z}{k_0},\quad Y_0^{\mathrm{TM}}=\frac{n^2k_0}{k_z}`}/>
+<p>so the field of the current is changed by the factor</p>
+<MathEquation label="Field of a sheet between two reflecting sides" tex={String.raw`\frac{E}{E_0}=\frac{(1+r_1)(1+r_2)}{1-r_1r_2}`}/>
+<p>The denominator is again the round trip. A dipole at one point is a sum of such sheets over all <Tex tex={String.raw`q`}/>. With <Tex tex={String.raw`u=q/nk_0`}/> and <Tex tex={String.raw`c=\sqrt{1-u^2}`}/>, a dipole that lies in the plane gives</p>
+<MathEquation label="Power of a dipole in a flat stack" tex={String.raw`\frac{P}{P_0}=\frac34\,\mathrm{Re}\int_0^\infty\frac{u}{c}\left[\left(\frac{E}{E_0}\right)_{\!\mathrm{TE}}+c^2\left(\frac{E}{E_0}\right)_{\!\mathrm{TM}}\right]du`}/>
+<p>Light that is guided along the layers gives sharp poles on the real axis of <Tex tex={String.raw`u`}/>. The program moves the path of the integral below the axis, which does not change the result and avoids the poles.</p>
+</div></details>
+<h3>Things to try in the editor</h3>
+<p>The editor solves light that comes from outside. It opens with the endlessly wide laser. Its <strong>Modes</strong> panel gives the colour and the gain that the sheet of dipoles needs as well. In the sweep, the reflection has a narrow dip at the same wavelength.</p>
+</section>
+<WorkbenchEmbed experiment="dipoles" />
+
+<section class="optics-method ui-flow"><h2 id="dipoles-model">Calculation and evidence</h2>
+<p>The figure and the numbers come from <code>src/lib/workbench/dipoles.ts</code>. Its tests check that a dipole in uniform material gives exactly 1, that a dipole 200 nm below a glass surface gives 0.9386 as in a separate sum over angles, that a dipole near an almost perfect mirror follows the formula above, and that the threshold agrees with the mode finder.</p>
+<p>The way to treat a source inside a planar stack is described in the abstract of <a href="/references/#ref-benisty-1998-source-terms">Benisty, Stanley and Mayer (1998)</a>. Only the abstract could be read, so the equations here were derived again and not copied.</p>
+<p><strong>What is left out.</strong> The layers are endlessly wide, their index is constant and absorption is ignored. All dipoles lie in the plane of the layers and have the same wavelength. Output power against current would need equations for the carriers too.</p>
+<h2>Background</h2><p>E. M. Purcell pointed out in <a href="/references/#ref-purcell-1946-spontaneous-emission">a short abstract from 1946</a> that a resonator changes how fast a system gives off its energy. In 1987, <a href="/references/#ref-yablonovitch-1987-inhibited-emission">Eli Yablonovitch</a> proposed the opposite: a crystal in which emission is forbidden.</p>
+</section>
+</Lab>

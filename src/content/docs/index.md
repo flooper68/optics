@@ -3,7 +3,7 @@ title: Overview
 description: What the optics experiments compute, how the site is organised and where to start.
 ---
 
-This site has thirteen optics experiments. Each one is a calculation you can edit: change a layer, a material, an angle or a grating, and the reflection, transmission and fields are solved again. All of them use the same editor. Everything runs in your browser. There is no server and no account.
+This site has nineteen optics experiments. Each one is a calculation you can edit: change a layer, a material, an angle or a grating, and the reflection, transmission and fields are solved again. All of them use the same editor. Everything runs in your browser. There is no server and no account.
 
 ## The experiments
 

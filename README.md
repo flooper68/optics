@@ -1,6 +1,6 @@
 # Optics
 
-Thirteen optics experiments that compute in the browser: interfaces, thin films, materials, Bragg mirrors, cavities and diffraction gratings.
+Nineteen optics experiments that compute in the browser: interfaces, thin films, materials, mirrors, gratings, lasers and solar cells.
 
 - **Site**: <https://optics.flooper.me>
 - **Docs**: <https://optics.flooper.me/docs/>

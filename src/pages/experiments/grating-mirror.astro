@@ -1,0 +1,46 @@
+---
+import Lab from '../../layouts/Lab.astro';
+import WorkbenchEmbed from '../../components/WorkbenchEmbed.astro';
+import Lecture from '../../components/Lecture.astro';
+import '../../styles/optics-foundations.css';
+import MathEquation from '../../components/MathEquation.astro';
+import { Tex } from '../../components/ui/Tex';
+---
+<Lab title="Grating Mirrors" currentPage="Grating Mirrors" description="Why one row of silicon bars reflects 99.99% of the light, and why it needs a gap of air below it in a laser."><header class="optics-page-heading"><h1>Grating Mirrors</h1><p>One row of silicon bars can reflect as well as a stack of sixty layers, although it is less than a tenth as thick. This page shows the two waves inside the bars that make it work, and repeats <a href="/references/#ref-chung-2015-grating-mirrors">a published design</a> for a laser mirror at 1550 nm.</p><p class="optics-jump"><a href="#editor">Go to the editor</a></p></header>
+<Lecture id="grating-mirror" />
+<section class="optics-method ui-flow optics-lecture" aria-labelledby="grating-mirror-lecture"><h2 id="grating-mirror-lecture">Two waves that cancel</h2>
+<p>The bars are 410 nm wide and 420 nm high, repeat every 642 nm and have the index 3.47. The magnetic field of the light runs along the bars (TM).</p>
+<h3>Only two ways out</h3>
+<p>A row of bars sends light into directions where neighbouring waves are whole wavelengths apart. In a material with index <Tex tex={String.raw`n`}/>, straight light leaves at</p>
+<MathEquation label="Directions of a grating at normal incidence" tex={String.raw`\sin\theta_m=\frac{m\lambda}{n\Lambda}`}/>
+<p>With <Tex tex={String.raw`\Lambda=642`}/> nm and <Tex tex={String.raw`\lambda=1550`}/> nm in air, the first direction would need a sine of 2.4. It does not exist. Light can only go straight on or straight back.</p>
+<h3>Inside the bars</h3>
+<p>Straight light can cross the bars in two patterns. The slow one has 98% of its field energy in the silicon and an effective index of 2.96. The fast one has only 6% there and an index of 0.89. After 420 nm the slow one is behind by</p>
+<MathEquation label="Difference between the two waves after one pass" tex={String.raw`\frac{(2.957-0.886)\cdot420\ \mathrm{nm}}{1550\ \mathrm{nm}}=0.56\ \text{waves}`}/>
+<p>That is about half a wave. Straight on, only the average of the field over one period can travel, and in this average the two waves cancel. The light turns back. Free-standing bars reflect 99.998%.</p>
+<h3>Why a laser needs a gap</h3>
+<p>Put the same bars directly on a semiconductor with <Tex tex={String.raw`n=3.166`}/>. The wavelength inside it is 490 nm, shorter than the period, so the first sideways direction opens. Now 0.43% leaves sideways. The balance of the two waves is upset too, and 0.38% goes straight through. Together 0.81% is lost.</p>
+<p>A gap of air closes the sideways direction again. The sideways waves fade in it as <Tex tex={String.raw`e^{-\kappa z}`}/>, with</p>
+<MathEquation label="Decay of the sideways wave in the gap" tex={String.raw`\kappa=\frac{2\pi}{\lambda}\sqrt{\left(\frac{\lambda}{\Lambda}\right)^2-1}\approx\frac{1}{112\ \mathrm{nm}}`}/>
+<p>With the published gap of 750 nm, only 0.006% is lost. The gap is also part of the cavity, so its thickness has to fit the wavelength.</p>
+<details class="ui-disclosure optics-derivation"><summary>Derivation</summary><div>
+<p>In the bars the magnetic field <Tex tex={String.raw`H_y`}/> obeys, with <Tex tex={String.raw`\varepsilon`}/> depending on <Tex tex={String.raw`x`}/> only,</p>
+<MathEquation label="Waves between the bars" tex={String.raw`\varepsilon\frac{d}{dx}\left(\frac1\varepsilon\frac{dH_y}{dx}\right)+k_0^2\varepsilon H_y=\beta^2H_y`}/>
+<p><Tex tex={String.raw`H_y`}/> and <Tex tex={String.raw`\varepsilon^{-1}dH_y/dx`}/> are continuous at the walls. For light that arrives straight and for symmetric patterns this gives, with the width <Tex tex={String.raw`w`}/> of the bar, the gap <Tex tex={String.raw`g`}/> and <Tex tex={String.raw`k_i=\sqrt{\varepsilon_ik_0^2-\beta^2}`}/>,</p>
+<MathEquation label="Condition for the symmetric patterns, TM" tex={String.raw`\frac{k_1}{\varepsilon_1}\tan\frac{k_1w}{2}+\frac{k_2}{\varepsilon_2}\tan\frac{k_2g}{2}=0`}/>
+<p>The solutions with a positive <Tex tex={String.raw`\beta^2`}/> are <Tex tex={String.raw`(\beta/k_0)^2=8.747`}/> and <Tex tex={String.raw`0.785`}/>. All others fade inside the bars. For the TE design (period 1084 nm, bar 322 nm wide and 245 nm high) they are 9.403 and 0.215, and one pass gives 0.41 of a wave.</p>
+</div></details>
+<h3>Three things to try</h3>
+<p><strong>Change the gap.</strong> Select the layer of air and make it thinner. At 750 nm, 0.006% of the light is lost. The loss first falls to about 0.0007% near 350 nm, then rises quickly to 0.8% without a gap.</p>
+<p><strong>Look at the field.</strong> Choose <strong>Magnitude</strong> and then the wave itself. Above the bars the light forms a standing wave, behind them it is dark.</p>
+<p><strong>Turn the polarization.</strong> The TM mirror is a poor mirror for TE light. The TE example has its own bars, wider apart and lower.</p>
+</section>
+<WorkbenchEmbed experiment="grating-mirror" />
+
+<section class="optics-method ui-flow"><h2 id="grating-mirror-model">Calculation and evidence</h2>
+<p>The editor starts with several methods. The Fourier modal method writes the bars and the light as sums of waves. The study by Chung gives the lost light in decibels, read here from its figure 7 with an uncertainty of about 1 dB:</p>
+<table><thead><tr><th>Mirror</th><th>Paper</th><th>Here</th></tr></thead><tbody><tr><td>TM, no gap</td><td>−21 dB</td><td>−20.9 dB</td></tr><tr><td>TM, gap of 750 nm</td><td>−42 dB</td><td>−42.1 dB</td></tr><tr><td>TE, no gap</td><td>−10 dB</td><td>−9.6 dB</td></tr><tr><td>TE, gap of 1.3 µm</td><td>−41 dB</td><td>−41.7 dB</td></tr></tbody></table>
+<p><strong>What is left out.</strong> The bars are endless and equal, the light arrives straight, and silicon does not absorb. A real mirror is only some micrometres wide, so a part of the light also leaves at its edge.</p>
+<p>The <a href="/experiments/rcwa/">page on ruled gratings</a> explains the method itself.</p>
+</section>
+</Lab>

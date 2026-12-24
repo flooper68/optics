@@ -1,0 +1,133 @@
+WEBVTT
+
+00:03.550 --> 00:06.300
+Sunlight arrives as a stream of photons.
+
+00:06.320 --> 00:09.750
+Each photon that is absorbed can free one electron.
+
+00:09.770 --> 00:13.040
+So to get current, we have to catch photons.
+
+00:13.390 --> 00:15.560
+Here they are, sorted by colour.
+
+00:15.580 --> 00:21.570
+Our material, indium phosphide, can use everything up to 922 nanometres.
+
+00:21.920 --> 00:26.700
+If it caught them all, every square centimetre would give 31 milliamperes.
+
+00:26.720 --> 00:28.960
+That is the most we can hope for.
+
+00:30.210 --> 00:34.150
+First try: a solid film, 2.3 micrometres thick.
+
+00:34.170 --> 00:36.290
+It gives only 20.6.
+
+00:36.640 --> 00:38.510
+Would a thicker film help?
+
+00:38.530 --> 00:39.430
+Hardly.
+
+00:39.450 --> 00:42.900
+The film already absorbs almost everything that gets in.
+
+00:42.920 --> 00:46.170
+The problem is the light that never gets in.
+
+00:46.190 --> 00:48.770
+About a third bounces off the surface.
+
+00:50.020 --> 00:52.820
+So let us do something strange.
+
+00:52.840 --> 00:57.530
+We cut the film into standing wires, 185 nanometres wide,
+
+00:57.550 --> 01:00.410
+and throw away 78 percent of the material.
+
+01:00.760 --> 01:02.970
+The current goes up, to 29.
+
+01:03.320 --> 01:05.480
+And this is not a small effect.
+
+01:05.500 --> 01:10.330
+Melt these wires into a flat film, and it would give only 18.7.
+
+01:10.350 --> 01:13.260
+So how can less material catch more light?
+
+01:13.610 --> 01:17.050
+First, the surface is no longer a hard step.
+
+01:17.070 --> 01:21.490
+Light meets a mixture of wires and air, which is closer to air itself.
+
+01:21.510 --> 01:23.710
+So much less bounces off.
+
+01:24.060 --> 01:27.220
+Second, every wire works like an optical fibre.
+
+01:27.240 --> 01:29.356
+Light bends towards the denser material,
+
+01:29.376 --> 01:32.730
+so the wire also pulls in light that falls next to it.
+
+01:32.750 --> 01:35.180
+The wires fill only 22 percent of the area,
+
+01:35.200 --> 01:38.630
+but they catch 94 percent of the light they can use.
+
+01:39.880 --> 01:42.070
+How do we calculate the current?
+
+01:42.090 --> 01:44.988
+Take one colour, and solve for the light in one wire,
+
+01:45.008 --> 01:48.390
+with the same wire repeated next to it again and again.
+
+01:48.740 --> 01:53.700
+What comes in, minus what is reflected, minus what passes through.
+
+01:53.720 --> 01:55.430
+The rest was absorbed.
+
+01:55.750 --> 01:58.580
+Multiply that by the number of photons of this colour.
+
+01:58.600 --> 02:02.430
+Do the same for 63 colours, and add it all up.
+
+02:03.680 --> 02:08.540
+Another group calculated 29.2 milliamperes for the same wires.
+
+02:08.560 --> 02:10.550
+We get 29.1.
+
+02:10.900 --> 02:12.090
+One warning.
+
+02:12.110 --> 02:15.700
+We counted one electron for every absorbed photon.
+
+02:15.720 --> 02:19.730
+A real cell loses some on the way, so this is an upper limit.
+
+02:20.080 --> 02:22.170
+Still, the lesson holds.
+
+02:22.190 --> 02:25.680
+Do not only ask how well a material absorbs.
+
+02:25.700 --> 02:29.030
+Ask how the light gets in, and how to keep it there.
