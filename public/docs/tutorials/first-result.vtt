@@ -1,0 +1,85 @@
+WEBVTT
+
+00:03.600 --> 00:06.630
+A glass surface reflects about four percent of the light.
+
+00:06.650 --> 00:08.630
+Can a thin coating stop that?
+
+00:08.650 --> 00:10.240
+Let us ask the workbench.
+
+00:10.590 --> 00:13.510
+Open the File menu, and choose New structure.
+
+00:13.530 --> 00:15.080
+Here are twenty templates.
+
+00:15.100 --> 00:18.390
+Take the anti-reflection coating, and press Open.
+
+00:19.640 --> 00:21.780
+You see the structure from the side.
+
+00:21.800 --> 00:23.620
+The arrow is the light.
+
+00:23.640 --> 00:28.700
+It comes from above, passes three thin layers, and goes into the glass.
+
+00:29.050 --> 00:31.940
+Blue and orange are not the colour of the light.
+
+00:31.960 --> 00:35.710
+They are the valleys and hills of its wave, at one moment.
+
+00:35.730 --> 00:38.670
+The app calculated this when the structure opened.
+
+00:39.020 --> 00:40.788
+The numbers are below, in the table.
+
+00:40.808 --> 00:43.632
+Each row is another method; read the first one.
+
+00:43.652 --> 00:45.768
+Reflected: almost zero.
+
+00:45.788 --> 00:48.938
+Transmitted: one, so all of the light.
+
+00:48.958 --> 00:50.380
+The coating works.
+
+00:51.630 --> 00:56.100
+But that was one colour, green light of 550 nanometres.
+
+00:56.120 --> 01:00.880
+The curve on the left shows the reflection for all colours from violet to red.
+
+01:01.230 --> 01:05.290
+Drag the blue marker along the curve, to 420 nanometres.
+
+01:05.310 --> 01:09.470
+That is violet light, and the whole window is calculated for it.
+
+01:09.490 --> 01:11.830
+Now about one percent comes back.
+
+01:12.180 --> 01:13.720
+You can also type.
+
+01:13.740 --> 01:18.810
+Set the wavelength back to 550, and the angle to forty-five degrees.
+
+01:18.830 --> 01:22.430
+Now the table says that more than one percent comes back.
+
+01:22.780 --> 01:25.060
+That is how you work here.
+
+01:25.080 --> 01:29.260
+Open a structure, change one thing, read the answer.
+
+01:29.280 --> 01:32.060
+Next, you draw a structure of your own.

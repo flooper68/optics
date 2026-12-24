@@ -13,10 +13,11 @@ This site has nineteen optics experiments. Each one is a calculation you can edi
 | [Materials](/#materials) | Oscillator models, causality, and measured optical constants. |
 | [Layered structures](/#layered-structures) | Arbitrary stacks, Bragg mirrors and cavities. |
 | [Periodic structures](/#periodic-structures) | Diffraction gratings solved with RCWA, in one and two dimensions, with and without coherence. |
+| [Photonic devices](/#devices) | A whole laser, grating mirrors, a photonic crystal, a solar cell and twenty templates, each with a lecture. |
 
 If you know the question and not the page, use [Choose an experiment](/docs/choose/).
 
-The [workbench](/workbench/) is that editor on a page of its own: you draw any structure and compare up to eight methods on it. Start with [Use the workbench](/docs/workbench/), or watch [how each method works](/docs/workbench-methods/).
+The [workbench](/workbench/) is that editor on a page of its own: you draw any structure and compare up to eight methods on it. Start with the [video tutorials](/docs/tutorials/), look things up in [Use the workbench](/docs/workbench/), or watch [how each method works](/docs/workbench-methods/).
 
 ## How a page is built
 

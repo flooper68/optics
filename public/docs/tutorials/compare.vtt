@@ -1,0 +1,79 @@
+WEBVTT
+
+00:03.570 --> 00:07.540
+Four methods calculate this row of glass rods, each in its own way.
+
+00:07.560 --> 00:11.530
+That is a check: if one of them is wrong, the others show it.
+
+00:11.550 --> 00:13.440
+With plus, you can add more.
+
+00:13.790 --> 00:16.330
+Look at the Agreement table.
+
+00:16.350 --> 00:18.560
+One method is the reference.
+
+00:18.580 --> 00:22.790
+For the others, Distance is the largest difference from it, in any number.
+
+00:23.140 --> 00:26.300
+Three of them agree to about two thousandths.
+
+00:26.320 --> 00:30.290
+But the last one, FDFD, is seventy-one thousandths away.
+
+00:30.310 --> 00:32.230
+That is thirty times more.
+
+00:33.480 --> 00:36.260
+Press B next to FDFD.
+
+00:36.280 --> 00:41.770
+Now the right side of the view shows FDFD, and the left side shows the reference.
+
+00:41.790 --> 00:43.260
+Drag the line.
+
+00:43.280 --> 00:46.020
+By eye, you see almost no step.
+
+00:46.350 --> 00:49.570
+Choose Difference, and only the disagreement is left.
+
+00:49.590 --> 00:51.880
+It fills the rods and the gaps between them,
+
+00:51.900 --> 00:54.820
+so this is not a small slip at one edge.
+
+00:56.070 --> 00:56.620
+Why?
+
+00:56.640 --> 00:59.800
+FDFD cuts space into small squares.
+
+00:59.820 --> 01:04.930
+Click its name, and you see how small: 24 squares for each wavelength.
+
+01:05.280 --> 01:07.630
+Type 60 instead.
+
+01:07.650 --> 01:12.080
+The calculation takes longer, but the distance is now five times smaller.
+
+01:13.230 --> 01:15.288
+So the method was not wrong.
+
+01:15.308 --> 01:17.308
+Its squares were too big.
+
+01:17.328 --> 01:20.849
+The Compare tab shows all four side by side.
+
+01:20.869 --> 01:24.854
+When methods that work differently agree, trust begins.
+
+01:24.874 --> 01:26.920
+Next, we test that trust.

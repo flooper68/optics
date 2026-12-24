@@ -1,0 +1,88 @@
+WEBVTT
+
+00:03.580 --> 00:06.050
+Until now, we sent light onto a structure.
+
+00:06.070 --> 00:08.460
+A laser makes its own light.
+
+00:08.480 --> 00:12.730
+So the question changes: which light can live inside it?
+
+00:13.080 --> 00:14.920
+This one is thinner than a hair.
+
+00:14.940 --> 00:16.610
+Two mirrors, made of many layers,
+
+00:16.630 --> 00:19.720
+and between them one thin layer that makes the light.
+
+00:20.070 --> 00:22.870
+The Modes tab searches for light that stays.
+
+00:22.890 --> 00:25.550
+After about ten seconds, it finds three.
+
+00:25.570 --> 00:29.060
+The best one is at 980.6 nanometres.
+
+00:29.080 --> 00:31.680
+That is infrared, so we cannot see it.
+
+00:32.030 --> 00:34.580
+Quality tells you how long the light stays.
+
+00:34.600 --> 00:37.092
+Threshold gain tells you how strongly the thin
+
+00:37.112 --> 00:39.960
+layer must amplify it before the laser starts.
+
+00:40.310 --> 00:42.750
+Pull the panel up, and you see that light.
+
+00:42.770 --> 00:46.560
+It is strongest in the middle, and fades away in both mirrors.
+
+00:48.580 --> 00:49.740
+Now a solar cell.
+
+00:49.760 --> 00:51.960
+In the File menu, choose New structure.
+
+00:51.980 --> 00:54.070
+Go down, almost to the end of the list.
+
+00:54.090 --> 00:57.240
+Take the nanowire solar cell, and press Open.
+
+00:58.190 --> 01:01.050
+Thin wires stand on glass like a brush.
+
+01:01.070 --> 01:03.590
+In the Sunlight tab, press Calculate.
+
+01:03.610 --> 01:05.940
+The app works through more than sixty colours,
+
+01:05.960 --> 01:09.060
+and weighs each one with the standard spectrum of the sun.
+
+01:09.410 --> 01:15.776
+The answer is a current: at best, almost 33 milliamperes for each square centimetre.
+
+01:15.796 --> 01:18.353
+The wires cover only about a fifth of the surface,
+
+01:18.373 --> 01:22.460
+but they catch more than nine tenths of the light in this range.
+
+01:23.710 --> 01:26.210
+Now you know the tools.
+
+01:26.230 --> 01:33.547
+Templates and drawing, materials, methods, sweeps, and whole devices.
+
+01:33.567 --> 01:38.520
+Open the workbench, change one thing, and see what the light does.
