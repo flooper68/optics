@@ -54,6 +54,8 @@ These figures need many calculations each. The tests are in `src/lib/workbench/d
 | Same, 4 µm high, period 400 nm | Same | 29.9 mA/cm² | 29.8 to 29.9 mA/cm² |
 | Mirror for every angle: width and centre of the common band | [Fink et al.](/references/#ref-fink-1998-omnidirectional), page 1682 | 5.6 and 12.4 µm | 5.67 and 12.40 µm with the formula of the paper; 5.24 and 12.33 µm exactly |
 | Same: depth of the light, five values | Same, table 1 | 2.39 to 4.60 µm | 0.03 to 0.11 µm less, at 13.8 µm |
+| Mirror that cools itself: sunlight reflected | [Raman et al.](/references/#ref-raman-2014-daytime-cooling), measured | 97% | 97.4% |
+| Same: cooling power, and degrees below the air | Same, measured | 40.1 W/m² and 4.9 °C | 32.5 W/m² and 3.7 °C; 38.6 W/m² and 4.3 °C with the measured emissivity |
 | Thin grating on 0.5 µm of oxide: more than 99% reflected | [Chang-Hasnain et al.](/references/#ref-chang-hasnain-2007-grating-patent), example 3 | 1.40–1.70 µm | 1.38–1.71 µm |
 | Same bars: more than 99%, and more than 99.9% | Same, example 1 | 1.33–1.80 and 1.40–1.67 µm | 1.33–1.80 and 1.41–1.68 µm |
 | Film with holes: line at 10° and 50° | [Hsu et al.](/references/#ref-hsu-2013-trapped-light), read from figure 3 | 615 and 789.5 nm | 615.2 and 791.1 nm |
@@ -62,12 +64,13 @@ These figures need many calculations each. The tests are in `src/lib/workbench/d
 | Tiny holes in silver: two peaks of the light that passes | [Martín-Moreno et al.](/references/#ref-martin-moreno-2001-hole-arrays), figure 3(a) | 781.5 and 788 nm | 790 and 816 nm. The paper simplifies the silver, see below. |
 | Fins of a flat lens: most light that changes its handedness | [Capasso et al.](/references/#ref-capasso-2021-metalens-patent), for all three designs | up to 95% | 94, 94 and 87% at the three design wavelengths |
 
-Nine things were not printed, or not clearly, and had to be worked out:
+Ten things were not printed, or not clearly, and had to be worked out:
 
 - **The oxide layer of the laser.** Its place is given only in words. Position 2 of the [layer list](/references/#ref-camfr-vcsel-tutorial) fits. The cavity thickness, 136.49 nm, comes from a position printed elsewhere, because the listed value gives a wavelength 0.3 nm shorter.
 - **The spectrum of the solar cell.** The paper says AM1.5. Its program reads the spectrum of direct sunlight, and only that one fits. With whole-sky light the first current is 32.8 mA/cm².
 - **The index of indium phosphide near its band edge.** The [published table](/references/#ref-aspnes-1983-semiconductors) ends at 827 nm. The last three points come from the program of the authors.
 - **The wavelength of the depths in the mirror for every angle.** All five fit at 13.8 µm.
+- **The films and the sky of the mirror that cools itself.** The paper does not print its indices. Tables of other films of [silica](/references/#ref-franta-2016-silica), [hafnia](/references/#ref-franta-2015-hafnia) and [silver](/references/#ref-yang-2015-silver) are used, and they send out less heat between 10 and 12 µm than the real films. The transmission of the winter sky is read from figure 2(b).
 - **The oxide below the thin grating.** Example 1 does not print its thickness. 0.83 µm fits all four edges, and from 0.75 to 0.9 µm no edge moves by more than 0.02 µm.
 - **The angles of the film with holes.** The paper does not say in which medium they are measured. Only angles in air give its wavelengths.
 - **The index of the silicon sphere.** The caption prints 3.5 and the text √12 ≈ 3.5. The drawn curve fits √12.

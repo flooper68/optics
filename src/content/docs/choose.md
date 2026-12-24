@@ -20,6 +20,7 @@ description: Which experiment answers which optics question, and which model it 
 | How a line grating splits light into orders | [1D grating diffraction](/experiments/rcwa/) |
 | How an array of pillars or holes diffracts, with any polarization | [2D periodic grating diffraction](/experiments/rcwa-2d/) |
 | Why the fringes of a thick substrate vanish in a measured spectrum | [Coherence in periodic multilayers](/experiments/rcwa-incoherent/) |
+| How a surface can stay colder than the air in sunlight | [A Mirror That Cools Itself](/experiments/cooling-mirror/) |
 | How layers without metal can reflect light from every direction | [A Mirror for Every Angle](/experiments/omnidirectional-mirror/) |
 | Which colour a surface-emitting laser has, and how much gain it needs to start | [Surface-Emitting Laser](/experiments/vcsel/) |
 | How mirrors change the light of an emitter: how much, and in which direction | [Dipoles in a Laser](/experiments/dipoles/) |

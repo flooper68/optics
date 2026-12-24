@@ -2,6 +2,8 @@ import { air, constant, isSolid, layer, pick, shape, uid, toScene, type Outcome,
 import type { Opening } from './experiments';
 import { absorbed, atFrequency, current, edge, peak, resonance, type Tools } from './devices';
 import { TEMPLATES } from './templates';
+import { cooling } from './cooling';
+import cooler from '../../data/cooling.json';
 import indium from '../../data/indium-phosphide.json';
 import library from '../../data/optics-material-library.json';
 
@@ -64,6 +66,12 @@ const johnson = library.find(m => m.id === 'Ag-Johnson')!, silver: Material = { 
 /** Square holes in a silver film with air on both sides. Lengths in nm. */
 export const holes = (side = 280, film = 320, wavelength = 816, period = 750): Structure => ({ ...base, name: `Holes of ${side} nm in silver`, kind: 'crossed', period, periodY: period, wavelength, superstrate: 'air', substrate: 'air', materials: [air, silver], layers: [layer(film, 'ag', [shape('air', side, { depth: side, topDepth: side })])] });
 
+const measuredFilm = (id: string, name: string, color: string, samples: number[][]): Material => ({ id, name, color, model: { kind: 'tabulated-nk', samples: samples as [number, number, number][] }, range: [samples[0][0], samples.at(-1)![0]] });
+const { silica: glassFilm, hafnia, silver: silverFilm } = cooler.materials, COOLER = [measuredFilm('silica', 'Silica, Franta', '#7E99A8', glassFilm.samples), measuredFilm('hafnia', 'Hafnia, Franta', '#B0885C', hafnia.samples), measuredFilm('silver', 'Silver, Yang', '#9AA3AB', silverFilm.samples)];
+/** The seven layers on silver of the mirror that cools itself, from the top. Thicknesses in nm. */
+export const COOLING_LAYERS: [string, number][] = [['silica', 230], ['hafnia', 485], ['silica', 688], ['hafnia', 13], ['silica', 73], ['hafnia', 34], ['silica', 54]];
+export const coolingMirror = (layers = COOLING_LAYERS, wavelength = 9500, theta = 0): Structure => ({ ...base, name: 'Mirror that cools itself', kind: 'grating', period: 800, wavelength, theta, superstrate: 'air', substrate: 'silver', materials: [air, ...COOLER], layers: layers.map(([material, d]) => layer(d, material)) });
+
 export const EXAMPLES: Example[] = [
   { id: 'rods', title: 'Dielectric rods', detail: 'Elliptic cylinders, close to a resonance in TE', runs: ['li', 'differential', 'fem', 'fdfd'], reference: 'fem',
     structure: { ...base, name: 'Dielectric rods', kind: 'grating', period: 800, wavelength: 600, theta: 20, superstrate: 'air', substrate: 'air', materials: [air, constant('rod', 'Rod, n = 1.4', 1.4)], layers: [layer(400, 'air', [shape('rod', 600, { profile: 'ellipse', topWidth: 0 })])] },
@@ -121,6 +129,10 @@ export const EXAMPLES: Example[] = [
         const list = Array.from({ length: 401 }, (_, i) => 8500 + 25 * i), widest = async (theta: number) => (await t.pair({ ...s, theta, polarization: 'TM' }, list)).gaps.reduce((a, b) => b.to - b.from > a.to - a.from ? b : a), from = (await widest(0)).from / 1000, to = (await widest(89.99)).to / 1000;
         const depth = async (theta: number, polarization: 'TE' | 'TM') => 2.45 / ((await t.pair({ ...s, theta, polarization }, [13800, 13810])).decay[0] ?? NaN); return { range: to - from, centre: (from + to) / 2, d0: await depth(0, 'TE'), e45: await depth(45, 'TE'), e80: await depth(80, 'TE'), m45: await depth(45, 'TM'), m80: await depth(80, 'TM') };
       } } },
+  { id: 'cooling', title: 'Mirror that cools itself', detail: 'Seven layers on silver that reflect sunlight and send out heat', runs: ['li', 'eme'], reference: 'li', structure: coolingMirror(), opening: { sweep: { param: 'wavelength', from: 2600, to: 25000, step: 100 }, quantity: 'R' },
+    published: { source: 'raman-2014-daytime-cooling', locator: 'abstract', how: '280 wavelengths of sunlight, and 235 wavelengths of heat in 8 directions', note: 'The paper gives measured values. Its own table of the indices is not printed, so tables from other films are used. The weather is that of the paper: 865 W/m² of sunlight, air at 18 °C and a clear winter sky, read from figure 2(b).',
+      values: [{ quantity: 'sun', label: 'Sunlight reflected, %', value: 97 }, { quantity: 'net', label: 'Cooling power, W/m²', value: 40.1 }, { quantity: 'below', label: 'Degrees below the air', value: 4.9 }],
+      derive: async (t, s) => { const c = await cooling(t, s); return { sun: 100 * c.reflected, net: c.net, below: c.below }; } } },
   { id: 'broad', title: 'Thin grating, broad mirror', detail: 'Silicon bars on 0.5 µm of oxide', runs: ['li', 'adaptive', 'fem'], reference: 'li', structure: barsOnOxide(500), opening: { sweep: { param: 'wavelength', from: 1200, to: 2000, step: 5 } },
     published: { source: 'chang-hasnain-2007-grating-patent', locator: 'example 3', how: 'the edges of the band, found by halving steps', note: 'The example does not name the material below the oxide. Silicon is assumed, as in example 1.', values: [{ quantity: 'from', label: 'More than 99% reflected from, µm', value: 1.4 }, { quantity: 'to', label: 'More than 99% reflected up to, µm', value: 1.7 }],
       derive: async (t, s) => { const [from, to] = await band(t, s, 0.99); return { from: from / 1000, to: to / 1000 }; } } },
