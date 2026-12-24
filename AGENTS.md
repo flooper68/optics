@@ -4,6 +4,11 @@ An optics workbench and experiments built around published papers, at
 https://optics.flooper.me. [README.md](README.md) says how to run, check and
 deploy it.
 
+## How a change is made
+
+[docs/process.md](docs/process.md) says how a change is planned, checked, reviewed and
+merged, and what is special here. Read it before you change anything.
+
 ## Commits
 
 Never credit an AI agent as author or co-author: no `Co-Authored-By` lines and no
