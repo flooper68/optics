@@ -52,7 +52,7 @@ describe('files', () => {
   test('rejects other content', () => { expect(() => parseDoc('nope')).toThrow('not a JSON'); expect(() => parseDoc('{}')).toThrow('not a workbench'); });
   test('tables', () => { expect(parseTable('# nm n k\n600, 1.5\n500 1.6 0.1')).toEqual([[500, 1.6, 0.1], [600, 1.5, 0]]); expect(parseTable('0.5 2 0', 'um')[0][0]).toBe(500); expect(() => parseTable('500 1 -1')).toThrow('gain'); });
 });
-test('outlines stay inside the layer', () => { for (const e of EXAMPLES) for (const l of e.structure.layers) for (const q of l.shapes) for (const [x, z] of outline(q, l.thickness, e.structure.kind === 'crossed')) { expect(z).toBeGreaterThanOrEqual(0); expect(z).toBeLessThanOrEqual(l.thickness); expect(Math.abs(x)).toBeLessThanOrEqual(e.structure.period / 2 + 1e-6); } });
+test('outlines stay inside the layer', () => { for (const e of EXAMPLES) for (const l of e.structure.layers) for (const q of l.shapes) for (const [x, z] of outline(q, l.thickness, e.structure.kind === 'crossed')) { expect(z).toBeGreaterThanOrEqual(0); expect(z).toBeLessThanOrEqual(l.thickness); /* A shape in the cell may reach over its edge; it then comes in from the other side. */ expect(Math.abs(q.x)).toBeLessThanOrEqual(e.structure.period / 2); expect(Math.abs(x - q.x)).toBeLessThanOrEqual(e.structure.period / 2 + 1e-6); } });
 test('quantities list only what was found', () => { const r = run(exampleDoc('rods').structure, 'li').ok; expect(quantities('grating', [r]).map(q => q.id)).toEqual(['R', 'T', 'A', 'r:-1,0', 'r:0,0', 't:-1,0', 't:0,0']); });
 
 describe('editing', () => {

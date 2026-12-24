@@ -15,6 +15,8 @@ const ALLOWED = { vcsel: { wavelength: 0.02, damping: 0.02, index: 0.0005 }, 'mi
   reflector: { range: 0.4, centre: 0.1, d0: 0.06, e45: 0.06, e80: 0.06, m45: 0.08, m80: 0.12 }, broad: { from: 0.025, to: 0.01 }, broader: { from: 0.005, to: 0.005, from3: 0.01, to3: 0.015 }, trapped: { low: 0.5, high: 2, along: 0.005 }, sphere: { magnetic: 1.5, height: 0.2, electric: 1.5, four: 1.5 }, fins: { best: 1 },
   // The paper prints measurements; the page compares the parts of the balance.
   cooling: { sun: 0.6, net: 8, below: 1.3 },
+  // Read from a measured curve, a slope the inventors give, and what they expected from it.
+  rods3d: { five: 2, cell: 0.6, eight: 0.4 },
   // The paper simplifies the silver around the holes, so its peaks lie at shorter wavelengths. The page explains it.
   'silver-holes': { first: 9, second: 29 } };
 

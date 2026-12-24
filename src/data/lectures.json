@@ -1052,5 +1052,76 @@
     ]
    }
   ]
+ },
+ "woodpile": {
+  "title": "A crystal that blocks light",
+  "question": "Clear rods, and no way through",
+  "seconds": 185.08,
+  "chapters": [
+   {
+    "title": "A pile of rods",
+    "beats": [
+     {
+      "say": "These are rods of silicon, stacked crosswise, like logs in a pile. Each rod is just over one micrometre wide, far thinner than a hair. And almost three quarters of the pile is only air."
+     },
+     {
+      "say": "Our eyes cannot see through silicon. But infrared light, the kind that warm things send out, goes right through it. So this pile should be clear for infrared. And yet, with eight layers, only about 1 percent gets through. What stops the light?"
+     }
+    ]
+   },
+   {
+    "title": "Echoes in step",
+    "beats": [
+     {
+      "say": "Every layer of rods sends a little of the light back. One echo alone is weak. If the echoes come back out of step, they cancel each other, and the light goes on almost as if nothing had happened."
+     },
+     {
+      "say": "But one wavelength fits. Down to the next echo and back again is then exactly one wave longer. So all the echoes are in step, and they add up. The light goes back, step by step, and very little is left to go on."
+     },
+     {
+      "say": "This is the calculated field, for a wavelength of 11 and a half micrometres. The light comes from above. With every layer it gets weaker, and below the pile it is almost dark."
+     }
+    ]
+   },
+   {
+    "title": "Every layer counts",
+    "beats": [
+     {
+      "say": "Now we count the layers, at 11 micrometres. Two layers let 84 percent through. Three, 42. Four, 27. Five, only 9. And with eight layers, about 1 percent is left."
+     },
+     {
+      "say": "And this happens not only at one wavelength. From 10 to almost 15 micrometres, there is a wide, dark gap. Longer waves pass. They are too long to notice the single rods."
+     }
+    ]
+   },
+   {
+    "title": "From every side",
+    "beats": [
+     {
+      "say": "A stack of flat layers can do this too. But it has a weak point: light that runs along the layers meets no echo at all. That is why these rods are crossed. The pattern repeats in all three directions, so there are echoes on every side."
+     },
+     {
+      "say": "There is one more trick. The third layer runs like the first one, but it is shifted by half a step. So its rods lie above the gaps of the first. Without this shift, eight layers let more than four times as much light through."
+     },
+     {
+      "say": "And when we tilt the light by 60 degrees, the edge of the gap moves a little. But the gap stays."
+     }
+    ]
+   },
+   {
+    "title": "Is it right?",
+    "beats": [
+     {
+      "say": "Shawn-Yu Lin and colleagues built this crystal in 1998, with the machines that make computer chips. Through five layers, they measured about 8 percent. We calculate 9. And for eight layers, they expected about 1 percent. So do we."
+     },
+     {
+      "say": "It does not fit everywhere. With two layers, they measured about 70 percent, and we get 84. Our rods are perfect, and our light comes from exactly one direction. Theirs were real."
+     },
+     {
+      "say": "So no part of this crystal is a mirror. Every rod is clear. It is only their order that turns the light back."
+     }
+    ]
+   }
+  ]
  }
 }

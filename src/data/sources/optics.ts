@@ -540,6 +540,18 @@ export const opticsSources: Source[] = [
     reading: 'Crossref bibliographic record only; the numbers on this site come from the patent', checked: '2026-12-24',
   },
   {
+    id: 'lin-1998-woodpile', authors: ['S. Y. Lin', 'J. G. Fleming', 'D. L. Hetherington', 'B. K. Smith', 'R. Biswas', 'K. M. Ho', 'M. M. Sigalas', 'W. Zubrzycki', 'S. R. Kurtz', 'Jim Bur'],
+    title: 'A three-dimensional photonic crystal operating at infrared wavelengths', kind: 'article', year: 1998,
+    venue: 'Nature 394, 251–253', doi: '10.1038/28343', url: 'https://doi.org/10.1038/28343', access: 'paywalled',
+    reading: 'Abstract only; the sizes and curves on this site come from the patent of the same group', checked: '2026-12-24',
+  },
+  {
+    id: 'fleming-1999-woodpile-patent', authors: ['James G. Fleming', 'Shawn-Yu Lin', 'Dale L. Hetherington', 'Bradley K. Smith'],
+    title: 'Use of chemical-mechanical polishing for fabricating photonic bandgap structures', kind: 'report', year: 1999,
+    venue: 'US patent 5,998,298, filed 1998', url: 'https://patents.google.com/patent/US5998298A/en', access: 'open',
+    reading: 'Description: sizes of the second example, figures 4 and 5 and how they were measured', checked: '2026-12-24',
+  },
+  {
     id: 'chang-hasnain-2007-grating-patent', authors: ['Connie J. Chang-Hasnain', 'Carlos Fernando Rondina Mateus', 'Michael Chung-Yi Huang'],
     title: 'Ultra broadband mirror using subwavelength grating', kind: 'report', year: 2007,
     venue: 'US patent 7,304,781 B2, filed 2006, priority 2004', url: 'https://patents.google.com/patent/US7304781', access: 'open',

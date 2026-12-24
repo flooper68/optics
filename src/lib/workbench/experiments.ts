@@ -1,6 +1,6 @@
 /** What the editor opens with on each experiment page. */
 import { constant, air, layer, shape, type Doc, type Layer, type Material, type Selection, type Structure } from './model';
-import { COOLING_LAYERS, EXAMPLES, barsOnOxide, coolingMirror, fins, holeFilm, holes, reflector, runsOf, siliconSphere, vcsel, wires } from './published';
+import { COOLING_LAYERS, EXAMPLES, barsOnOxide, coolingMirror, fins, holeFilm, holes, reflector, runsOf, siliconSphere, vcsel, wires, woodpile } from './published';
 import { TEMPLATES } from './templates';
 import type { SweepRange } from './sweep';
 import type { Solid } from './solid';
@@ -161,6 +161,9 @@ export const EXPERIMENTS: Record<string, () => Setup> = {
   ] }; },
   'flat-lens': () => { const at = (id: string, title: string, structure: Structure, name: string, extra: Opening = {}) => ({ ...ready('fins', title, () => ({ ...structure, name }), extra), id }), row = at('row', 'Four fins, a piece of the lens', fins('green', [0, 45, 90, 135]), 'Four turned fins', { tab: 'orders', quantity: 't:-1,0' }); return { examples: [
     ready('fins', 'Fin for green light'), { ...row, doc: { ...row.doc, runs: runsOf(['normal', 'fem'], { normal: { harmonics: 6 }, fem: { resolution: 8 } }) } }, at('violet', 'Fin for violet light', fins('violet'), 'Fins for 405 nm'), at('red', 'Fin for red light', fins('red'), 'Fins for 660 nm'), at('square', 'Square post instead', fins('green', [0], 154, 154), 'Square posts'),
+  ] }; },
+  woodpile: () => { const at = (id: string, title: string, structure: Structure, name: string, extra: Opening = {}) => ({ ...ready('rods3d', title, () => ({ ...structure, name }), extra), id }); return { examples: [
+    ready('rods3d', 'Five layers, 11 µm'), at('two', 'Two layers', woodpile(2), 'Two layers of rods'), at('eight', 'Eight layers', woodpile(8), 'Eight layers of rods'), at('tilted', 'Light at 60°', woodpile(5, 11000, { theta: 60 }), 'Rods in light at 60°'), at('unshifted', 'Eight layers, no shift', woodpile(8, 11000, { shift: false }), 'Rods without the shift'), at('weak', 'Rods with n = 2', woodpile(8, 11000, { index: 2 }), 'Rods of low index'),
   ] }; },
   templates: () => ({ examples: TEMPLATES.map(t => ready(t.id, t.title)) }),
 };
