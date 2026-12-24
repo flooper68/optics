@@ -17,7 +17,7 @@ describe('published devices', () => {
     const got = await e.published.derive(tools(e, e.structure.kind === 'crossed' ? { harmonics: e.id === 'wires' ? 3 : 5 } : {}), e.structure);
     for (const v of e.published.values) { expect(ALLOWED[e.id][v.quantity], v.label).toBeNumber(); expect(Math.abs(got[v.quantity] - v.value), `${v.label}: ${got[v.quantity]}`).toBeLessThan(ALLOWED[e.id][v.quantity]); }
   }, 60000);
-  test('each opens with its own panel', () => { expect(exampleOpening('vcsel').tab).toBe('modes'); expect(exampleOpening('wires').tab).toBe('sunlight'); expect(exampleOpening('rods')).toBeUndefined(); });
+  test('each opens with its own panel', () => { expect(exampleOpening('vcsel').tab).toBe('modes'); /* Too large for a plane wave, so there is no field to show at first. */ expect(exampleOpening('vcsel').show).toBe('structure'); expect(exampleOpening('wires').tab).toBe('sunlight'); expect(exampleOpening('rods')).toBeUndefined(); });
 });
 describe('modes', () => {
   test('a flat cavity has its mode where the ordinary method finds the dip of the mirror', () => {
