@@ -1,0 +1,16 @@
+# Optics: agent guide
+
+An optics workbench and experiments built around published papers, at
+https://optics.flooper.me. [README.md](README.md) says how to run, check and
+deploy it.
+
+## Brain
+
+Plans, research notes and the current state are in the owner's private wiki,
+[Brain](https://brain.flooper.me), project `optics`. Read its `index.md` before
+you change anything; if you cannot reach Brain, say so.
+
+Publish changes to its pages directly, and leave a draft only when the owner asks for one.
+Read the current revision first and save with its revision ID. Publishing there
+makes nothing public: a public link, a message or a deployment still needs the
+owner's yes.
