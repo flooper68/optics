@@ -1,0 +1,142 @@
+WEBVTT
+
+00:03.570 --> 00:08.530
+This mirror is a single row of silicon bars, less than half a micrometre high.
+
+00:08.550 --> 00:12.520
+The light that hits it has a wavelength more than three times as long.
+
+00:12.540 --> 00:15.340
+And yet almost nothing gets through.
+
+00:15.690 --> 00:17.770
+Between the bars there is nothing but air.
+
+00:17.790 --> 00:21.140
+So why does the light not simply pass?
+
+00:22.390 --> 00:25.680
+Inside the bars, the light splits into two waves.
+
+00:25.700 --> 00:28.490
+One runs mostly in the silicon, and it is slow.
+
+00:28.510 --> 00:31.540
+The other runs mostly in the air, and it is fast.
+
+00:31.890 --> 00:36.020
+When they arrive at the bottom, the slow wave is more than half a wave behind.
+
+00:36.040 --> 00:39.489
+Together with the light that bounces up and down inside the bars,
+
+00:39.509 --> 00:41.470
+they cancel straight below.
+
+00:41.490 --> 00:43.450
+This way out is closed.
+
+00:44.700 --> 00:47.010
+But there is a second way out.
+
+00:47.030 --> 00:50.610
+A row of bars can also send light sideways.
+
+00:50.630 --> 00:53.780
+For that, the waves from neighbouring bars must line up.
+
+00:53.800 --> 00:57.690
+They only do that if the wavelength is shorter than the spacing.
+
+00:58.040 --> 01:01.790
+In air and in oxide, this light is too long.
+
+01:01.810 --> 01:05.270
+But silicon squeezes the wavelength to less than a third.
+
+01:05.290 --> 01:06.930
+There it fits.
+
+01:07.280 --> 01:09.520
+So if the bars stand directly on silicon,
+
+01:09.540 --> 01:13.250
+74 percent of the light escapes sideways into the chip.
+
+01:13.270 --> 01:15.680
+Only 14 percent comes back.
+
+01:16.880 --> 01:19.400
+Now we slide a layer of oxide in between.
+
+01:19.420 --> 01:22.030
+There, the sideways waves cannot travel.
+
+01:22.050 --> 01:23.120
+They fade.
+
+01:23.140 --> 01:27.890
+After every 150 nanometres, only about a third is left.
+
+01:28.240 --> 01:32.140
+If the oxide is thin, most of the light still jumps across.
+
+01:32.160 --> 01:36.040
+With 100 nanometres, 32 percent is reflected.
+
+01:36.060 --> 01:38.480
+With 300, it is 95.
+
+01:38.500 --> 01:40.990
+With 500, more than 99.
+
+01:42.240 --> 01:45.240
+The mirror works for a wide band of wavelengths.
+
+01:45.260 --> 01:47.400
+With 500 nanometres of oxide,
+
+01:47.420 --> 01:53.310
+it reflects more than 99 percent from 1.38 to 1.71 micrometres.
+
+01:53.330 --> 01:56.460
+With thicker oxide, the band is even wider.
+
+01:56.810 --> 01:59.790
+The inventors printed their numbers in a patent.
+
+01:59.810 --> 02:03.430
+For the first mirror, 1.4 to 1.7.
+
+02:03.450 --> 02:06.420
+For the second, 1.33 to 1.80.
+
+02:06.440 --> 02:07.460
+Ours agree.
+
+02:07.480 --> 02:11.580
+But the thickness of the thicker oxide is not printed.
+
+02:11.600 --> 02:13.880
+We chose the value that fits best.
+
+02:13.900 --> 02:16.610
+A little more or less changes almost nothing.
+
+02:16.960 --> 02:18.660
+One limit remains.
+
+02:18.680 --> 02:23.510
+All this is for light that arrives straight on, and swings across the bars.
+
+02:23.530 --> 02:27.530
+If it swings along the bars, only 29 percent comes back.
+
+02:27.880 --> 02:31.700
+So there are two ways out, and both are closed.
+
+02:31.720 --> 02:34.380
+The bars stop the light that goes straight on.
+
+02:34.400 --> 02:37.510
+The oxide stops the light that goes sideways.
