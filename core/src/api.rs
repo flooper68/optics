@@ -27,6 +27,9 @@ fn solve_scene(scene: &SceneInput, q: &Request) -> Result<Outcome, String> {
 const AVERAGE: &str = "Approximation: each slice is replaced by an average medium, so only the zeroth order exists.";
 /// Methods for structures in three dimensions. With `tap`, all six field components are returned at its points.
 pub fn three(sc: &Scene, method: &str, set: &Settings, rq: Option<&FieldRequest>, tap: Option<&mut Tap>) -> Result<Outcome, String> {
+    let mut o = solid_with(sc, method, set, rq, tap)?; if sc.round_metal() && method != "effective" { o.notes.push("Round walls of metal converge slowly in every method here, and the methods can differ widely. Compare several of them, and several settings, before you trust a value.".into()); } Ok(o)
+}
+fn solid_with(sc: &Scene, method: &str, set: &Settings, rq: Option<&FieldRequest>, tap: Option<&mut Tap>) -> Result<Outcome, String> {
     let only = |k: Kind| if sc.kind == k { Ok(()) } else { Err(if k == Kind::Body { "This method calculates single objects, not periodic patterns.".to_string() } else { "This method needs a structure that is periodic in x and y.".to_string() }) };
     match method {
         "li" | "laurent" | "normal" | "effective" => { only(Kind::Crossed)?; let rule = match method { "laurent" => crossed::Rule::Laurent, "normal" => crossed::Rule::Normal, /* Li’s rules need a rectangular lattice. */ "effective" if (sc.lattice - std::f64::consts::FRAC_PI_2).abs() > 1e-9 => crossed::Rule::Normal, _ => crossed::Rule::Zigzag }; let mut o = crossed::solve_tapped(sc, rule, &if method == "effective" { Settings { harmonics: 0, ..*set } } else { *set }, rq, tap)?; if method == "effective" { o.notes.push(AVERAGE.into()); } Ok(o) }

@@ -86,9 +86,13 @@ struct Device<'a> { cell: Cell, slabs: Vec<Slab>, top: String, bottom: String, a
 struct State { waves: Vec<Waves>, which: Vec<usize>, ends: (Waves, Waves) }
 impl Device<'_> {
     fn eps(&self, id: &str, wave: f64, kappa: f64) -> Result<c64, String> { let e = self.materials.get(id).ok_or("A material is missing.")?.eps(wave)?; Ok(if Some(id) == self.gain && kappa != 0.0 { c64::new(e.sqrt().re, -kappa).powi(2) } else { e }) }
+    /// Materials are known at real wavelengths. A resonance that decays sits a little beside them, and the slope of the permittivity leads there.
+    fn mild(&self, id: &str, wave: c64, kappa: f64) -> Result<c64, String> {
+        let e = self.eps(id, wave.re, kappa)?; if wave.im == 0.0 { return Ok(e); } let h = wave.re * 1e-4; let slope = match (self.eps(id, wave.re + h, kappa), self.eps(id, wave.re - h, kappa)) { (Ok(a), Ok(b)) => (a - b) / (2.0 * h), (Ok(a), Err(_)) => (a - e) / h, (Err(_), Ok(b)) => (e - b) / h, _ => ZERO }; Ok(e + I * wave.im * slope)
+    }
     fn uniform(&self, e: c64, k0: c64) -> Waves { let b = self.cell.beta(e, k0); let y = self.cell.ratio(e, k0, &b); Waves::Plain { b, y } }
     fn state(&self, wave: c64, kappa: f64) -> Result<State, String> {
-        let k0 = c(2.0 * PI) / wave; let e = |id: &str| self.eps(id, wave.re, kappa); let (mut waves, mut which, mut seen): (Vec<Waves>, Vec<usize>, Vec<(&str, Option<&(String, usize)>)>) = (vec![], vec![], vec![]);
+        let k0 = c(2.0 * PI) / wave; let e = |id: &str| self.mild(id, wave, kappa); let (mut waves, mut which, mut seen): (Vec<Waves>, Vec<usize>, Vec<(&str, Option<&(String, usize)>)>) = (vec![], vec![], vec![]);
         for s in &self.slabs { let key = (s.out.as_str(), s.inner.as_ref()); if let Some(i) = seen.iter().position(|k| *k == key) { which.push(i); continue; } seen.push(key); which.push(waves.len()); let o = e(&s.out)?; waves.push(match &s.inner { None => self.uniform(o, k0), Some((m, r)) => self.mixed(o, e(m)?, *r, k0)? }); }
         Ok(State { waves, which, ends: (self.uniform(e(&self.top)?, k0), self.uniform(e(&self.bottom)?, k0)) })
     }

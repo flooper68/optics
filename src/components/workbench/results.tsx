@@ -35,7 +35,7 @@ export function Agreement({ doc, results, onRun }: { doc: Doc; results: Results;
 function Notes({ doc, results }: { doc: Doc; results: Results }) {
   const s = doc.structure; const used = new Set([s.superstrate, s.substrate, ...s.layers.flatMap(l => [l.material, ...l.shapes.map(q => q.material)])]); const assumed = s.materials.filter(m => used.has(m.id) && m.model.kind === 'sellmeier').map(m => m.name);
   const notes = new Map<string, string[]>(); for (const r of doc.runs) for (const n of results[r.method]?.solved?.outcome.notes ?? []) notes.set(n, [...(notes.get(n) ?? []), shortName(r.method)]); if (!notes.size && !assumed.length) return null;
-  return <ul className="wb-notes">{assumed.map(n => <li key={n}><strong>{n}:</strong> the source gives no absorption, so k = 0 is assumed.</li>)}{[...notes].map(([n, who]) => <li key={n} data-warn={n.startsWith('Energy') ? '' : undefined}><strong>{who.length === doc.runs.length ? 'All methods' : who.join(', ')}:</strong> {n}</li>)}</ul>;
+  return <ul className="wb-notes">{assumed.map(n => <li key={n}><strong>{n}:</strong> the source gives no absorption, so k = 0 is assumed.</li>)}{[...notes].map(([n, who]) => <li key={n} data-warn={/^(Energy|R \+ T exceeds|Round walls|The solver stopped|The amplitudes had not settled)/.test(n) ? '' : undefined}><strong>{who.length === doc.runs.length ? 'All methods' : who.join(', ')}:</strong> {n}</li>)}</ul>;
 }
 
 /** Diffraction orders method by method, or the angular pattern of one object. */

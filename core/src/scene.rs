@@ -252,6 +252,8 @@ impl Scene {
     /// All media equal outside the shapes: needed by free-space Green-function methods.
     /// A metal whose surface does not follow the axes of a square grid.
     pub fn curved_metal(&self) -> bool { self.objects.iter().any(|o| { let q = &o.shape; q.eps.re < 0.0 && (q.plan != Plan::Rectangle || q.turn.1.abs() > 1e-9 || q.profile != Profile::Trapezoid || (q.wt - q.wb).abs() + (q.dt - q.db).abs() + q.skew.abs() > 1e-9) }) }
+    /// A pattern in which a metal, either the shapes or the film around them, has walls that follow no axis.
+    pub fn round_metal(&self) -> bool { self.kind == Kind::Crossed && self.objects.iter().any(|o| { let q = &o.shape; (q.eps.re < -1.0 || self.eps_background(o.z0 + o.h / 2.0).re < -1.0) && (q.plan != Plan::Rectangle || q.turn.0.abs().min(q.turn.1.abs()) > 1e-9) }) }
     pub fn absorbs_nothing(&self) -> bool { self.layers.iter().flat_map(|l| l.shapes.iter().map(|s| s.eps).chain([l.eps])).chain([self.sub]).all(|e| e.im.abs() < 1e-12) }
     pub fn homogeneous(&self) -> bool { let e = self.sup; (self.sub - e).norm() < 1e-9 && self.layers.iter().all(|l| (l.eps - e).norm() < 1e-9) }
     pub fn max_index(&self) -> f64 { self.layers.iter().flat_map(|l| l.shapes.iter().map(|s| s.eps).chain([l.eps])).chain([self.sup, self.sub]).map(|e| e.norm().sqrt()).fold(1.0, f64::max) }

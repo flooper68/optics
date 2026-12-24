@@ -43,3 +43,23 @@ fn go(scene: &Value, method: &str, settings: Value) -> Value { ok(run(&json!({"s
     let (a, b) = (go(&s, "aperiodic", json!({"harmonics": h, "slices": 12})), go(&s, "multipole", json!({}))); let (a, b) = (at(&a["scattering"], "scattering"), at(&b["scattering"], "scattering")); assert!((a / b - 1.0).abs() < 0.03, "{pol} {h} {a} {b}");
 } }
 #[test] fn a_narrow_line_outside_the_window() { let r = ok(run_causality(&json!({"material": {"kind": "oscillator", "epsilonInfinity": 1, "terms": [{"strength": 1, "omega0": 1.0003, "gamma": 0.0002}]}, "from": 2, "to": 6, "intervals": 512, "tails": 1}).to_string())); assert!(r["worst"][0].as_f64().unwrap() < 1e-4, "{}", r["worst"]); }
+
+fn post(plan: &str, width: f64, material: &str) -> Value { json!({"material": material, "profile": "trapezoid", "plan": plan, "x": 0, "y": 0, "width": width, "topWidth": width, "depth": width, "topDepth": width, "skew": 0}) }
+fn block(kind: &str, period: f64, wavelength: f64, height: f64, film: &str, shape: Value, sub: &str) -> Value { json!({"kind": kind, "period": period, "periodY": period, "wavelength": wavelength, "theta": 0, "superstrate": "a", "substrate": sub, "layers": [{"thickness": height, "material": film, "shapes": [shape]}],
+    "materials": {"a": m(1.0, 0.0), "d": m(2.0, 0.0), "al": m(1.2, 7.0), "w": m(3.5, 2.7), "f": m(2.0, 0.3), "ag": m(0.04, 5.6)}}) }
+/// Thin elements beside the edge of the cell hid the constant wave in rounding, and R came out as 1.54.
+#[test] fn elements_know_the_constant_wave() { for q in [10, 12, 15] { let v = go(&block("crossed", 450.0, 600.0, 150.0, "a", post("ellipse", 200.0, "d"), "al"), "fem", json!({"resolution": q, "padding": 0.3})); assert!((at(&v, "reflected") - 0.640).abs() < 2e-3, "{q} {}", at(&v, "reflected")); } }
+/// The stretched surroundings of a round shape must not count as its heat.
+#[test] fn round_shapes_beside_absorbing_media() {
+    let v = go(&block("body", 600.0, 600.0, 150.0, "f", post("ellipse", 200.0, "f"), "a"), "fem", json!({"resolution": 8, "padding": 0.3})); assert!(at(&v["scattering"], "absorption").abs() < 1e-3 && at(&v["scattering"], "extinction").abs() < 1e-3, "{}", v["scattering"]["absorption"]);
+    let v = go(&block("body", 600.0, 600.0, 150.0, "a", post("ellipse", 200.0, "d"), "w"), "fem", json!({"resolution": 8, "padding": 0.3})); assert!(at(&v["scattering"], "absorption").abs() < 1e-3 * at(&v["scattering"], "scattering"), "{}", v["scattering"]["absorption"]);
+}
+/// Elements longer than the skin depth gave R = 0.56 at the usual setting; the converged value is 0.774.
+#[test] fn square_holes_in_silver() { let v = go(&block("crossed", 750.0, 800.0, 200.0, "ag", post("rectangle", 280.0, "a"), "a"), "fem", json!({"resolution": 10, "padding": 0.3})); assert!((at(&v, "reflected") - 0.774).abs() < 0.02 && (at(&v, "transmitted") - 0.199).abs() < 0.02, "{v}"); }
+/// The linewidth in transmission gives Q = 2334; without the slope of the index it is 1574.
+#[test] fn dispersion_narrows_a_resonance() {
+    let layer = |d: f64, id: &str| json!({"thickness": d, "material": id, "shapes": []}); let mut l = vec![]; for _ in 0..5 { l.push(layer(150.0 / 2.3, "h")); l.push(layer(150.0 / 1.45, "l")); } let back: Vec<Value> = l.iter().rev().cloned().collect(); l.push(layer(1200.0, "m")); l.extend(back);
+    let table: Vec<Value> = (0..=16).map(|i| { let w = 560.0 + 5.0 * i as f64; json!([w, 2.0 - 0.002 * (w - 600.0), 0.0]) }).collect();
+    let s = json!({"kind": "grating", "period": 200, "wavelength": 600, "theta": 0, "polarization": "TE", "superstrate": "a", "substrate": "a", "materials": {"a": m(1.0, 0.0), "h": m(2.3, 0.0), "l": m(1.45, 0.0), "m": {"kind": "tabulated-nk", "samples": table}}, "layers": l});
+    let v = ok(run_cavity(&json!({"scene": s, "order": 1, "from": 590, "to": 610, "count": 1}).to_string())); let q = v["modes"][0]["q"].as_f64().unwrap(); assert!((q - 2334.0).abs() < 1.0, "{q}");
+}
