@@ -4,7 +4,8 @@ import { initSync, solve, stack, repeat, coherence, causality } from '../../wasm
 import { EXPERIMENTS } from './experiments';
 import { mainRepeat, repeatAt, setRepeat, updateCopies } from './edit';
 import { blocker, getMethod } from './methods';
-import { isFlat, parseDoc, problems, toScene } from './model';
+import { constant, isFlat, parseDoc, problems, toScene } from './model';
+import { fins } from './published';
 import { sweepPoints } from './sweep';
 import { TEMPLATES } from './templates';
 import { runInput } from './view';
@@ -15,12 +16,12 @@ const run = (s, r) => { const o = solve(JSON.stringify(runInput(s, r))), v = JSO
 const all = Object.entries(EXPERIMENTS).flatMap(([page, make]) => make().examples.map(e => ({ page, e }))), find = (page, id) => all.find(v => v.page === page && v.e.id === id).e;
 
 test('every page opens with examples that are valid, distinct and survive saving', () => {
-  expect(Object.keys(EXPERIMENTS)).toHaveLength(23);
+  expect(Object.keys(EXPERIMENTS)).toHaveLength(24);
   for (const [page, make] of Object.entries(EXPERIMENTS)) { const ids = make().examples.map(e => e.id); expect(ids.length, page).toBeGreaterThan(1); expect(new Set(ids).size).toBe(ids.length); }
   for (const { page, e } of all) { const at = `${page}/${e.id}`; expect(problems(e.doc.structure), at).toEqual([]); expect(parseDoc(JSON.stringify(e.doc)), at).toEqual(e.doc); if (e.sweep) expect(sweepPoints(e.sweep).length, at).toBeGreaterThan(15); }
 });
 /** Templates have a test of their own. A round laser is opened for its modes, and no method solves it with light from outside. */
-const devices = ['vcsel', 'dipoles', 'grating-mirror', 'crystal-slab', 'solar-cell', 'templates'], papers = ['omnidirectional-mirror', 'broadband-grating', 'trapped-light', 'magnetic-sphere'], agree = list => {
+const devices = ['vcsel', 'dipoles', 'grating-mirror', 'crystal-slab', 'solar-cell', 'templates'], papers = ['omnidirectional-mirror', 'broadband-grating', 'trapped-light', 'magnetic-sphere', 'flat-lens'], agree = list => {
   for (const { page, e } of list) {
     const s = e.doc.structure, exact = [];
     for (const r of e.doc.runs) { const m = getMethod(r.method), at = `${page}/${e.id}/${r.method}`; expect(m, at).toBeTruthy(); expect(blocker(m, s), at).toBeFalsy(); const v = run(s, r); expect(Number.isFinite(v.reflected ?? v.scattering?.scattering), at).toBe(true); if (isFlat(s) && r.method !== 'fem') exact.push(v.reflected); }
@@ -49,6 +50,19 @@ test('the numbers printed on the pages about papers come out of the examples', (
   const oxide = d => { const s = find('broadband-grating', 'broad').doc.structure; return run({ ...s, layers: d ? [s.layers[0], { ...s.layers[1], thickness: d }] : [s.layers[0]] }, { method: 'li', slot: 0, settings: { harmonics: 15 } }); }; for (const [d, r, side] of [[0, 0.144, 0.74], [100, 0.316, 0.66], [300, 0.947, 0.053], [500, 0.9964, 0.0036], [830, 0.99991, 0.00004]]) { const o = oxide(d); near(o.reflected, r, d > 400 ? 0.0001 : 0.001); near(o.orders.filter(q => q.m).reduce((t, q) => t + q.t, 0), side, d > 400 ? 0.0001 : 0.005); }
   near(R('broadband-grating', 'turned').reflected, 0.29, 0.01); const sphere = id => { const o = R('magnetic-sphere', id); return o.scattering.scattering / 230 ** 2; }; near(sphere('sphere'), 30.1, 0.05); near(sphere('electric'), 16.7, 0.05); near(sphere('four'), 26.8, 0.1); near(sphere('sphere') / sphere('glass'), 75, 1);
 }, 60000);
+test('the numbers on the page about the flat lens', () => {
+  const near = (v, want, by) => expect(Math.abs(v - want), `${v} is not ${want}`).toBeLessThanOrEqual(by), fem = (s, resolution = 10) => run(s, { method: 'fem', slot: 0, settings: { resolution } }), s = id => find('flat-lens', id).doc.structure, high = h => { const f = s('fins'); return { ...f, layers: [{ ...f.layers[0], thickness: h }] }; };
+  const o = fem(s('fins')); near(o.flipped, 0.943, 0.001); near(o.transmitted - o.flipped, 0.004, 0.0005); near(o.reflected, 0.052, 0.0005); near(fem(s('square')).flipped, 0, 1e-4); for (const [h, v] of [[400, 0.52], [800, 0.81], [1000, 0.22]]) near(fem(high(h)).flipped, v, 0.006);
+  for (const [id, v, w] of [['violet', 0.94, 0.73], ['fins', 0.94, 0.93], ['red', 0.87, 0.89]]) { const f = s(id); near(fem(f).flipped, v, 0.006); near(fem({ ...f, materials: f.materials.map(m => m.id === 'tio2' ? constant('tio2', 'n = 2.4', 2.4) : m) }).flipped, w, 0.006); }
+  const line = psi => fem({ ...s('fins'), circular: undefined, psi }); near(line(0).transmitted, 0.925, 0.001); near(line(90).transmitted, 0.969, 0.001); expect(line(0).flipped ?? null).toBeNull();
+  for (const [turns, v, angle] of [[4, 0.84, 24.2], [3, 0.76, 33.1], [6, 0.88, 15.8]]) { const row = [1, -1].map(k => run(fins('green', Array.from({ length: turns }, (_, i) => k * 180 * i / turns)), { method: 'normal', slot: 0, settings: { harmonics: turns > 4 ? 8 : 6 } }).orders), at = (list, m) => list.find(q => q.m === m && !q.n); near(at(row[0], -1).t, v, 0.006); near(at(row[0], -1).angleT, angle, 0.05); expect(at(row[0], 1).t).toBeLessThan(0.01); near(at(row[1], 1).t, v, 0.006); }
+}, 60000);
+test('a turned fin shifts the light by twice its angle', () => {
+  // Order 0 far below the fins, as the average of Ex and Ey over a row of the field.
+  const wave = (turn, extra = {}) => [0, 1].map(component => { const o = solve(JSON.stringify({ ...runInput({ ...fins('green', [turn]), ...extra }, { method: 'normal', slot: 0, settings: { harmonics: 5 } }), field: { nx: 32, nz: 4, above: -500, below: 1500, component } })), f = JSON.parse(o.json).ok.field, v = o.field, at = 2 * (f.nz - 1) * f.nx; o.free(); let re = 0, im = 0; for (let i = 0; i < f.nx; i++) { re += v[at + 2 * i] / f.nx; im += v[at + 2 * i + 1] / f.nx; } return [re, im]; });
+  const phase = turn => { const [[a, b], [c, d]] = wave(turn); return Math.atan2(a + d, c - b) * 180 / Math.PI; }, off = (a, b) => Math.abs(((a - b) % 360 + 540) % 360 - 180), start = phase(0); for (const t of [15, 30, 45, 60, 90, 135]) expect(off(phase(t), start - 2 * t), `turn ${t}`).toBeLessThan(3);
+  const angle = ([re, im]) => Math.atan2(im, re) * 180 / Math.PI, along = angle(wave(0, { circular: undefined, psi: 0 })[0]), across = angle(wave(0, { circular: undefined, psi: 90 })[1]); expect(off(along - across, 174.5)).toBeLessThan(1);
+}, 30000);
 test('repeated groups give the printed gaps and can be edited as one', () => {
   const xs = Array.from({ length: 401 }, (_, i) => 400 + i * 1.25), gap = id => { const s = { ...find('bragg-mirrors', id).doc.structure, theta: 0 }, g = mainRepeat(s); expect(g).toEqual({ first: 0, size: 2, count: 6 }); return ask(repeat, { scene: toScene(s), first: 0, count: 2, wavelengths: xs }).gaps.at(-1); };
   for (const [id, from, to] of [['high', 484.6, 635.9], ['low', 528.9, 572.8], ['detuned', 590, 766.7]]) { const g = gap(id); expect(g.from).toBeCloseTo(from, 0); expect(g.to).toBeCloseTo(to, 0); }

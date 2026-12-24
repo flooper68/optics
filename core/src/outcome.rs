@@ -44,6 +44,8 @@ pub struct Outcome {
     pub balance: Option<f64>,
     /// Absorption integrated over the material, independent of R and T.
     pub absorbed: Option<f64>,
+    /// Transmitted power whose handedness is opposite to that of the incident light, for circular light on a pattern in x and y.
+    pub flipped: Option<f64>,
     pub scattering: Option<Scattering>,
     pub unknowns: usize,
     pub notes: Vec<String>,

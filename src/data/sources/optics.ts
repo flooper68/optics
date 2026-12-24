@@ -557,4 +557,16 @@ export const opticsSources: Source[] = [
     venue: 'Nature 499(7457), 188–191', doi: '10.1038/nature12289', url: 'https://doi.org/10.1038/nature12289', access: 'paywalled',
     reading: 'Author manuscript: structure, figures 1, 3 and 4, and the methods', checked: '2026-12-24',
   },
+  {
+    id: 'khorasaninejad-2016-metalens', authors: ['Mohammadreza Khorasaninejad', 'Wei Ting Chen', 'Robert C. Devlin', 'Jaewon Oh', 'Alexander Y. Zhu', 'Federico Capasso'],
+    title: 'Metalenses at visible wavelengths: Diffraction-limited focusing and subwavelength resolution imaging', kind: 'article', year: 2016,
+    venue: 'Science 352(6290), 1190–1194', doi: '10.1126/science.aaf6644', url: 'https://doi.org/10.1126/science.aaf6644', access: 'paywalled',
+    reading: 'Crossref bibliographic record only; the numbers on this site come from the patent', checked: '2026-12-24',
+  },
+  {
+    id: 'capasso-2021-metalens-patent', authors: ['Federico Capasso', 'Wei-Ting Chen', 'Robert C. Devlin', 'Mohammadreza Khorasaninejad', 'Jaewon Oh', 'Alexander Yutong Zhu', 'Charles Roques-Carmes', 'Ishan Mishra'],
+    title: 'Meta-lenses for sub-wavelength resolution imaging', kind: 'report', year: 2021,
+    venue: 'US patent 11,092,717 B2, filed 2017, granted 2021', url: 'https://patents.google.com/patent/US11092717B2/en', access: 'open',
+    reading: 'Description of figures 1 to 3: sizes of the fins, equations 1 and 3, calculated and measured efficiencies', checked: '2026-12-24',
+  },
 ];

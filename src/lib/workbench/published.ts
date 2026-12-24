@@ -3,6 +3,7 @@ import type { Opening } from './experiments';
 import { absorbed, atFrequency, current, edge, peak, resonance, type Tools } from './devices';
 import { TEMPLATES } from './templates';
 import indium from '../../data/indium-phosphide.json';
+import library from '../../data/optics-material-library.json';
 
 export type PublishedValue = { /** A quantity of the ordinary result, or a name that `derive` returns. */ quantity: string; label: string; value: number; polarization?: 'TE' | 'TM'; note?: string; /** The source divides the cross section by this area in nm². */ area?: number };
 export type Example = {
@@ -52,6 +53,12 @@ export const holeFilm = (angle: number, wavelength: number): Structure => ({ ...
 const leak = async (t: Tools, angle: number, near: number, reach: number) => { const list = Array.from({ length: 15 }, (_, i) => near + reach * (i - 7) / 7), r = resonance((await Promise.all(list.map(w => t.solve(holeFilm(angle, w))))).map((o, i): [number, number] => [list[i], o.reflected ?? 0])); return { at: r.position, q: r.position / (2 * r.half) }; };
 const RADIUS = 230;
 export const siliconSphere = (wavelength: number, index = Number(Math.sqrt(12).toFixed(4))): Structure => ({ ...base, name: 'Silicon sphere', kind: 'body', period: 1400, periodY: 1400, wavelength, superstrate: 'air', substrate: 'air', materials: [air, constant('si', `Silicon, n = ${Number(index.toFixed(3))}`, index, 0, 4)], layers: [ball('si', 2 * RADIUS)] });
+
+const zhukovsky = library.find(m => m.id === 'TiO2-Zhukovsky')!, titania: Material = { id: 'tio2', name: 'Titanium dioxide, Zhukovsky', color: '#6F8F72', library: zhukovsky.id, model: zhukovsky.model as Material['model'], range: [zhukovsky.validity.wavelengthMinNm, zhukovsky.validity.wavelengthMaxNm] };
+/** The fins of the three lenses in nm: width, length, distance between centres and wavelength. All are 600 nm high. */
+export const FINS = { violet: [40, 150, 200, 405], green: [95, 250, 325, 532], red: [85, 410, 430, 660] } as const;
+/** Titania fins on glass in circular light that comes through the glass. Each number in `turns` is one fin of the row and its turn in degrees. */
+export const fins = (lens: keyof typeof FINS, turns: number[] = [0], width: number = FINS[lens][0], length: number = FINS[lens][1]): Structure => { const [, , cell, wavelength] = FINS[lens]; return { ...base, name: `Fins for ${wavelength} nm`, kind: 'crossed', circular: true, period: cell * turns.length, periodY: cell, wavelength, superstrate: 'silica', substrate: 'air', materials: [air, titania, constant('silica', 'Silica, n = 1.46', 1.46, 0, 2)], layers: [layer(600, 'air', turns.map((turn, i) => shape('tio2', length, { depth: width, topDepth: width, turn, x: cell * (i - (turns.length - 1) / 2) })))] }; };
 
 export const EXAMPLES: Example[] = [
   { id: 'rods', title: 'Dielectric rods', detail: 'Elliptic cylinders, close to a resonance in TE', runs: ['li', 'differential', 'fem', 'fdfd'], reference: 'fem',
@@ -125,6 +132,9 @@ export const EXAMPLES: Example[] = [
   { id: 'sphere', title: 'Magnetic silicon sphere', detail: 'A ball without iron that answers to the magnetic field of light', runs: ['multipole', 'boundary', 'volume'], reference: 'multipole', structure: siliconSphere(1663), opening: { sweep: { param: 'wavelength', from: 1000, to: 2000, step: 5 }, quantity: 'sca' },
     published: { source: 'garcia-etxarri-2011-silicon-spheres', locator: 'figure 3', how: 'the peaks of the scattering curve', note: 'Read from the figure. The caption gives the index as 3.5 and the text as √12 ≈ 3.5. The drawn curve fits √12; with 3.5 the magnetic peak lies at 1681 nm.', values: [{ quantity: 'magnetic', label: 'Magnetic peak, nm', value: 1663 }, { quantity: 'height', label: 'Scattering there, over the radius squared', value: 30.2 }, { quantity: 'electric', label: 'Electric peak, nm', value: 1274 }, { quantity: 'four', label: 'Narrow magnetic peak, nm', value: 1153 }],
       derive: async (t, s) => { const top = async (a: number, b: number, step: number) => { const list = Array.from({ length: Math.round((b - a) / step) + 1 }, (_, i) => a + i * step); return peak((await Promise.all(list.map(w => t.solve({ ...s, wavelength: w })))).map((o, i): [number, number] => [list[i], (o.scattering?.scattering ?? 0) / RADIUS ** 2])); }, m = await top(1620, 1700, 10), e = await top(1230, 1320, 10), f = await top(1140, 1164, 3); return { magnetic: m.at, height: m.value, electric: e.at, four: f.at }; } } },
+  { id: 'fins', title: 'Fins of a flat lens', detail: 'Titania fins that change the handedness of light', runs: ['normal', 'li', 'fem'], reference: 'normal', structure: fins('green'), opening: { sweep: { param: 'wavelength', from: 400, to: 750, step: 5 }, quantity: 'H', tab: 'agree' },
+    published: { source: 'capasso-2021-metalens-patent', locator: 'description of figure 1F', how: 'the fins of all three lenses, each at its own wavelength', note: 'The patent prints one number for all three designs, “as high as 95%”, and no wavelength for it. It gives the index of the titania only as about 2.4; a measured table is used here.', values: [{ quantity: 'best', label: 'Highest share of light that changes its handedness, %', value: 95 }],
+      derive: async t => ({ best: 100 * Math.max(...(await Promise.all((['violet', 'green', 'red'] as const).map(k => t.solve(fins(k))))).map(o => o.flipped ?? 0)) }) } },
 ];
 /** A calculated value in the form in which the source prints it. */
 export const printedAs = (o: Outcome, v: PublishedValue) => { const u = pick(o, v.quantity); return u === null ? null : u / (v.area ?? 1); };

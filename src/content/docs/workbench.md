@@ -78,6 +78,8 @@ For a 3D object, **Scattered light** draws a surface around it. The further the 
 
 Select the light and switch on **Beam**. The pictures then show a beam of finite width, in 2D and in 3D. Tables and curves stay those of the plane wave in its middle. 3D patterns and 3D objects have no beam, but they can have circular light.
 
+With circular light on a 3D pattern, the results also show how much of the light passes with its handedness changed. The curves have the same quantity. [A Flat Lens of Tiny Fins](/experiments/flat-lens/) uses it.
+
 **Moving wave** lets the picture at one instant run through one period after another.
 
 ## Compare two methods

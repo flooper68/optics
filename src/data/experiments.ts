@@ -12,6 +12,7 @@ export const experimentGroups: { id: string; title: string; detail: string; expe
     { id: 'magnetic-sphere', title: 'A Magnetic Sphere of Silicon', detail: 'A tiny ball without iron that answers to the magnetic field of light.', spec: 'García-Etxarri et al., 2011', symbol: '◯ H' },
   ] },
   { id: 'devices', title: 'Devices', detail: 'Whole devices from papers, with the numbers they print.', experiments: [
+    { id: 'flat-lens', title: 'A Flat Lens of Tiny Fins', detail: 'Fins 600 nm high that bend light by the way they are turned.', spec: 'Khorasaninejad et al., Science 2016', symbol: '❘ ╱ ─ ╲' },
     { id: 'vcsel', title: 'Surface-Emitting Laser', detail: 'A whole laser of 115 layers: its colour, the light it holds, and the gain it needs.', spec: 'Modes · threshold', symbol: '⊜ ↑' },
     { id: 'solar-cell', title: 'Nanowire Solar Cell', detail: 'Wires that turn more sunlight into current than a solid film with four times the material.', spec: 'Absorption · AM1.5 sunlight', symbol: '☼ |||' },
   ] },
