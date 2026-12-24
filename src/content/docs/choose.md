@@ -27,6 +27,7 @@ description: Which experiment answers which optics question, and which model it 
 | How wide the band of a single thin grating can be, and why it needs oxide below it | [A Thin Grating as a Mirror](/experiments/broadband-grating/) |
 | How one row of bars can reflect as well as a thick stack | [Grating Mirrors](/experiments/grating-mirror/) |
 | Where the sharp, uneven lines of a film with holes come from | [Photonic Crystal Slab](/experiments/crystal-slab/) |
+| How the size of the holes sets how long a film holds light | [How Long a Film Holds Light](/experiments/guided-resonance/) |
 | How light can stay in a film although it could leave | [Light That Cannot Leave](/experiments/trapped-light/) |
 | Why a tiny silicon ball answers to the magnetic field of light | [A Magnetic Sphere of Silicon](/experiments/magnetic-sphere/) |
 | How silicon rods can block light that each of them lets through | [A Crystal That Blocks Light](/experiments/woodpile/) |

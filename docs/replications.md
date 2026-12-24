@@ -14,16 +14,13 @@ An experiment page opens with the paper and its authors (`src/components/Paper.a
 | Martín-Moreno et al. 2001, light through tiny holes | `tiny-holes` |
 | Mateus et al. 2004, thin grating as a mirror; numbers from patent US 7,304,781 | `broadband-grating` |
 | Hsu et al. 2013, trapped light | `trapped-light` |
+| Fan and Joannopoulos 2002, resonances of a film with round holes | `guided-resonance` |
 | García-Etxarri et al. 2011, magnetic light in a silicon sphere | `magnetic-sphere` |
 | Khorasaninejad et al. 2016, fins of a flat lens; numbers from patent US 11,092,717 | `flat-lens` |
 | Rozova et al. 2012, modes of a surface-emitting laser | `vcsel` |
 | Chung 2015, grating mirrors | `grating-mirror` |
 | Zhang and Lu 2024, resonances of a crystal slab | `crystal-slab` |
 | Sturmberg et al. 2014, nanowire solar cell | `solar-cell` |
-
-## Not reproduced
-
-- Fan and Joannopoulos, Phys. Rev. B 65, 235112 (2002): guided resonances. Printed at 0.3076 and 0.3601 c/a. For the printed slab (ε = 12, 0.5 a thick, holes of radius 0.2 a) the engine finds narrow lines near 0.383 and 0.413. A slab of thickness a does not fit either. A flat film of the printed thickness has no guided wave that low, so an input is probably misread.
 
 ## Not tried, because the structure could not be read
 
@@ -41,5 +38,6 @@ The holes in silver first had wrong numbers, although two resolutions of the fin
 
 - Check with a second method, not only with a finer setting of the first one.
 - Check that a finer setting changes the mesh or the number of waves at all.
+- Check the polarization before you blame the printed numbers. The lines of Fan and Joannopoulos seemed to be missing, because light with the other polarization cannot reach them.
 - Read the notes of the result. "The solver stopped with a remaining error" means that the number cannot be used.
 - Scan sharp peaks in steps of 1 nm. Steps of 4 nm miss their tops.

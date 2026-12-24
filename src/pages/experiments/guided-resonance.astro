@@ -1,0 +1,54 @@
+---
+import Lab from '../../layouts/Lab.astro';
+import Paper from '../../components/Paper.astro';
+import WorkbenchEmbed from '../../components/WorkbenchEmbed.astro';
+import Lecture from '../../components/Lecture.astro';
+import '../../styles/optics-foundations.css';
+import MathEquation from '../../components/MathEquation.astro';
+import { Tex } from '../../components/ui/Tex';
+---
+<Lab title="How Long a Film Holds Light" currentPage="How Long a Film Holds Light" description="A silicon film with round holes holds light of a few exact colours. The size of the holes and the direction of the light set how long it stays."><header class="optics-page-heading"><h1>How Long a Film Holds Light</h1></header>
+<Paper id="fan-2002-guided-resonances">The silicon film with round holes, its two sharp lines in tilted light, the formula that predicts their shape, and the time the light stays.</Paper>
+<p class="optics-intro">Light crosses a thin film in an instant. A silicon film with holes is different. At a few exact colours it holds the light, and lets it out bit by bit. The size of the holes sets how long that takes. One line is even invisible for light that comes straight on.</p>
+<WorkbenchEmbed experiment="guided-resonance" />
+<Lecture id="guided-resonance" />
+<section class="optics-method ui-flow optics-lecture" aria-labelledby="guided-resonance-lecture"><h2 id="guided-resonance-lecture">The holes are the door</h2>
+<p>The film is half as thick as the spacing <Tex tex={String.raw`a`}/> of its holes. The radius of the holes is <Tex tex={String.raw`0.2\,a`}/>, and the film has <Tex tex={String.raw`\varepsilon=12`}/>, close to silicon. The paper gives only these ratios, because all lengths scale together. The editor uses a spacing of 600 nm. Then the film is 300 nm thick, the holes are 240 nm wide, and the lines lie near 1.5 µm.</p>
+<p>Without holes, light that runs along the film is trapped. The holes let it out, and let light from outside in. The <a href="/experiments/crystal-slab/">page on the photonic crystal slab</a> shows this step by step.</p>
+<h3>Small holes hold light longer</h3>
+<p>The quality <Tex tex={String.raw`Q`}/> is the frequency of a line divided by its width. Divided by 6.28 it is the number of swings after which about a third of the energy is left. This is the lowest line for light straight on:</p>
+<table><thead><tr><th>Width of the holes</th><th><Tex tex={String.raw`Q`}/>, paper</th><th><Tex tex={String.raw`Q`}/>, here</th><th>Swings</th></tr></thead><tbody><tr><td>0.4 a, 240 nm</td><td>213</td><td>204</td><td>32</td></tr><tr><td>0.3 a, 180 nm</td><td>–</td><td>462</td><td>74</td></tr><tr><td>0.2 a, 120 nm</td><td>–</td><td>1 640</td><td>260</td></tr><tr><td>0.1 a, 60 nm</td><td>about 5 000</td><td>about 17 000</td><td>2 700</td></tr></tbody></table>
+<p>With holes half as wide, the light stays eight to ten times as long. A lamp needs a line about as wide as its own light, a laser needs a long stay. So the paper proposes the size of the holes as a tool for both.</p>
+<h3>One formula for the whole curve</h3>
+<p>The curve of the light that passes has slow waves and sharp lines. The slow waves are the echoes between the two surfaces, as in a plain film. The lines come from the light that waits inside. The paper adds the two:</p>
+<MathEquation label="Direct light and light that waited" tex={String.raw`t=t_d-(t_d+r_d)\,\frac{\gamma}{\gamma-i(\omega-\omega_0)}`}/>
+<p>Here <Tex tex={String.raw`t_d`}/> and <Tex tex={String.raw`r_d`}/> belong to a plain film. The other two inputs are the place <Tex tex={String.raw`\omega_0`}/> of the line and half its width <Tex tex={String.raw`\gamma`}/>. Nothing is left to choose. The shape of the line follows, and it goes from almost 0 to almost 100%.</p>
+<p>We put the plain film of the paper and the place and width of our lines into this formula. For the first line it meets our full calculation within 0.4 percentage points everywhere, for the second within 5.</p>
+<h3>The hidden line</h3>
+<p>The lowest line of this film does not appear for light straight on. The light in the film would swing in opposite directions on opposite sides of each hole. What leaks out on one side cancels what leaks out on the other. No light gets out straight up, so none can get in that way either.</p>
+<p>Tilted light changes this, and the line appears. The tilt is given by the wave number <Tex tex={String.raw`k`}/> along the film, in units of <Tex tex={String.raw`2\pi/a`}/>:</p>
+<table><thead><tr><th><Tex tex={String.raw`k`}/></th><th>Angle</th><th>Frequency, <Tex tex={String.raw`a/\lambda`}/></th><th><Tex tex={String.raw`Q`}/></th></tr></thead><tbody><tr><td>0.01</td><td>1.6°</td><td>0.350</td><td>38 000</td></tr><tr><td>0.02</td><td>3.3°</td><td>0.349</td><td>9 300</td></tr><tr><td>0.05</td><td>8.3°</td><td>0.346</td><td>1 500</td></tr><tr><td>0.1</td><td>17°</td><td>0.336</td><td>560</td></tr><tr><td>0.2</td><td>40°</td><td>0.310</td><td>356</td></tr></tbody></table>
+<p>For small angles, half the tilt means four times the time. Straight on, the light would never get out. The film on the page <a href="/experiments/trapped-light/">Light That Cannot Leave</a> does this at a tilted angle, where no symmetry helps.</p>
+<details class="ui-disclosure optics-derivation"><summary>Derivation</summary><div>
+<p>The film looks the same from above and below. The light in both lines swings in step on the two sides of the film. So it leaves with the same amplitude <Tex tex={String.raw`f`}/> on both sides:</p>
+<MathEquation label="Light that waited, on both sides" tex={String.raw`t=t_d+f\,\frac{\gamma}{\gamma-i(\omega-\omega_0)},\qquad r=r_d+f\,\frac{\gamma}{\gamma-i(\omega-\omega_0)}`}/>
+<p>No light is lost, so <Tex tex={String.raw`|t|^2+|r|^2=1`}/> at every frequency. In a symmetric film without loss <Tex tex={String.raw`|t_d+r_d|=1`}/> too. Both hold only for <Tex tex={String.raw`f=-(t_d+r_d)`}/>. So the strength of the line does not depend on its width.</p>
+<p>For the plain film the paper uses the thickness of the film and a mean value that changes slowly with the frequency <Tex tex={String.raw`\nu=a/\lambda`}/>. It was fitted to the slow part of the curve:</p>
+<MathEquation label="Plain film that stands for the film with holes" tex={String.raw`\varepsilon(\nu)=7.18+15.18\,\nu-14.16\,\nu^2`}/>
+<p>At <Tex tex={String.raw`\nu=0.31`}/> this is 10.5. The mean over film and holes is 10.6.</p>
+<p>The hidden line leaks with an amplitude that is zero straight on and grows in proportion to <Tex tex={String.raw`k`}/>. The leak is its square, so <Tex tex={String.raw`Q\propto1/k^2`}/>. The table gives <Tex tex={String.raw`Qk^2=3.8`}/>, 3.7 and 3.8 in its first three rows.</p>
+</div></details>
+<h3>Three things to try</h3>
+<p><strong>Make the holes smaller.</strong> The second example has holes of 120 nm. Its line is eight times narrower.</p>
+<p><strong>Find the hidden line.</strong> The fifth example has light at 3.3°. Set the angle to 0 and calculate the sweep again. The line is gone.</p>
+<p><strong>Turn the polarization.</strong> In the third example, change it from 90° to 0°. The line disappears, and other lines appear elsewhere. In tilted light each line answers to one polarization only.</p>
+</section>
+
+<section class="optics-method ui-flow"><h2 id="guided-resonance-model">Calculation and evidence</h2>
+<p>The program calculates the reflection at 15 frequencies around each line, with a fixed wave number along the film, and fits its place and width. The paper followed the light in time and watched it fade. The two calculations share only the film.</p>
+<table><thead><tr><th>Quantity</th><th>Paper</th><th>Here</th></tr></thead><tbody><tr><td>First line at <Tex tex={String.raw`k=0.2`}/>, <Tex tex={String.raw`a/\lambda`}/></td><td>0.3076</td><td>0.3102</td></tr><tr><td>Half its width</td><td>4.19 · 10⁻⁴</td><td>4.36 · 10⁻⁴</td></tr><tr><td>Second line at <Tex tex={String.raw`k=0.2`}/></td><td>0.3601</td><td>0.3633</td></tr><tr><td>Half its width</td><td>0.72 · 10⁻⁴</td><td>0.78 · 10⁻⁴</td></tr><tr><td>Lowest resonance, straight on</td><td>0.35</td><td>0.349</td></tr><tr><td><Tex tex={String.raw`Q`}/> of the lowest visible line, straight on</td><td>213</td><td>204</td></tr></tbody></table>
+<p><strong>Where they differ.</strong> Our lines lie 0.8% higher. For the smallest holes we get three times the quality of the paper. The paper does not describe its grid, so we cannot say why. A hole of a tenth of the spacing needs a fine grid, and a long stay needs a long calculation.</p>
+<p><strong>How sure the numbers are.</strong> From 3 to 6 harmonics the first line moves from 0.3102 to 0.3099 and the second from 0.3633 to 0.3629. Their qualities stay within 3%. Grid modes, a second method, draw the round hole with small steps. With 4 modes in each direction they give 0.3126 and 0.3644. For the smallest holes <Tex tex={String.raw`Q`}/> still grows from 11 000 to 17 000 between 3 and 5 harmonics, and grid modes give 16 500 there.</p>
+<p><strong>What is left out.</strong> The film is endless, hangs in air and does not absorb. Real silicon films lose a little light at their rough walls, which limits the longest stays.</p>
+</section>
+</Lab>

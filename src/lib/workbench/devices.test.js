@@ -15,6 +15,8 @@ const ALLOWED = { vcsel: { wavelength: 0.02, damping: 0.02, index: 0.0005 }, 'mi
   reflector: { range: 0.4, centre: 0.1, d0: 0.06, e45: 0.06, e80: 0.06, m45: 0.08, m80: 0.12 }, broad: { from: 0.025, to: 0.01 }, broader: { from: 0.005, to: 0.005, from3: 0.01, to3: 0.015 }, trapped: { low: 0.5, high: 2, along: 0.005 }, sphere: { magnetic: 1.5, height: 0.2, electric: 1.5, four: 1.5 }, fins: { best: 1 },
   // The paper prints measurements; the page compares the parts of the balance.
   cooling: { sun: 0.6, net: 8, below: 1.3 },
+  // Another method in the paper, on a grid that it does not describe.
+  guided: { first: 0.003, firstHalf: 0.25, second: 0.0035, secondHalf: 0.06, dark: 0.001, quality: 10 },
   // Read from a measured curve, a slope the inventors give, and what they expected from it.
   rods3d: { five: 2, cell: 0.6, eight: 0.4 },
   // The paper simplifies the silver around the holes, so its peaks lie at shorter wavelengths. The page explains it.
@@ -22,7 +24,7 @@ const ALLOWED = { vcsel: { wavelength: 0.02, damping: 0.02, index: 0.0005 }, 'mi
 
 describe('published devices', () => {
   for (const e of EXAMPLES.filter(v => v.published?.derive)) test(e.title, async () => {
-    const got = await e.published.derive(tools(e, e.structure.kind === 'crossed' ? { harmonics: ['wires', 'trapped'].includes(e.id) ? 3 : 5 } : {}), e.structure);
+    const got = await e.published.derive(tools(e, e.structure.kind === 'crossed' ? { harmonics: ['wires', 'trapped', 'guided'].includes(e.id) ? 3 : 5 } : {}), e.structure);
     for (const v of e.published.values) { expect(ALLOWED[e.id][v.quantity], v.label).toBeNumber(); expect(Math.abs(got[v.quantity] - v.value), `${v.label}: ${got[v.quantity]}`).toBeLessThan(ALLOWED[e.id][v.quantity]); }
   }, 60000);
   test('each opens with its own panel', () => { expect(exampleOpening('vcsel').tab).toBe('modes'); /* Too large for a plane wave, so there is no field to show at first. */ expect(exampleOpening('vcsel').show).toBe('structure'); expect(exampleOpening('wires').tab).toBe('sunlight'); expect(exampleOpening('rods')).toBeUndefined(); });
