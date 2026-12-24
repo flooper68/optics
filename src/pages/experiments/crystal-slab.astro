@@ -1,12 +1,16 @@
 ---
 import Lab from '../../layouts/Lab.astro';
+import Paper from '../../components/Paper.astro';
 import WorkbenchEmbed from '../../components/WorkbenchEmbed.astro';
 import Lecture from '../../components/Lecture.astro';
 import '../../styles/optics-foundations.css';
 import MathEquation from '../../components/MathEquation.astro';
 import { Tex } from '../../components/ui/Tex';
 ---
-<Lab title="Photonic Crystal Slab" currentPage="Photonic Crystal Slab" description="Why a film with holes has a sharp, lopsided line in its reflection: light trapped in the film that leaks out through the holes."><header class="optics-page-heading"><h1>Photonic Crystal Slab</h1><p>A thin film with a regular pattern of holes reflects light at one exact colour very differently from its neighbours. This page finds that resonance, measures how long the light stays in the film, and compares it with <a href="/references/#ref-zhang-2024-biperiodic-modes">a published calculation</a>.</p><p class="optics-jump"><a href="#editor">Go to the editor</a></p></header>
+<Lab title="Photonic Crystal Slab" currentPage="Photonic Crystal Slab" description="Why a film with holes has a sharp, lopsided line in its reflection: light trapped in the film that leaks out through the holes."><header class="optics-page-heading"><h1>Photonic Crystal Slab</h1></header>
+<Paper id="zhang-2024-biperiodic-modes">The film with turned elliptic holes from the paper, and the position and width of its narrow resonance.</Paper>
+<p class="optics-intro">A thin film with a regular pattern of holes reflects light at one exact colour very differently from its neighbours. This page finds that resonance, measures how long the light stays in the film, and compares it with <a href="/references/#ref-zhang-2024-biperiodic-modes">a published calculation</a>.</p>
+<WorkbenchEmbed experiment="crystal-slab" />
 <Lecture id="crystal-slab" />
 <section class="optics-method ui-flow optics-lecture" aria-labelledby="crystal-slab-lecture"><h2 id="crystal-slab-lecture">A trap, a small leak and two paths</h2>
 <p>The film is 500 nm thick with the index 2.02. Elliptic holes, 600 nm long and 400 nm wide, are turned by 30° and repeat every 1000 nm in both directions. The frequency is given as period divided by wavelength.</p>
@@ -37,7 +41,6 @@ import { Tex } from '../../components/ui/Tex';
 <p><strong>Make the holes smaller.</strong> Less light leaks out. The line gets narrower and moves to longer wavelengths.</p>
 <p><strong>Compare methods.</strong> The methods agree on the shape, but place the line at slightly different positions. A line this sharp is a hard test.</p>
 </section>
-<WorkbenchEmbed experiment="crystal-slab" />
 
 <section class="optics-method ui-flow"><h2 id="crystal-slab-model">Calculation and evidence</h2>
 <p>The program calculates the reflection at 15 frequencies near the line, with the wave number along the film held fixed, and fits a smooth curve. Zhang and Lu searched for the resonance without any light from outside:</p>

@@ -1,5 +1,6 @@
 ---
 import Lab from '../../layouts/Lab.astro';
+import Paper from '../../components/Paper.astro';
 import WorkbenchEmbed from '../../components/WorkbenchEmbed.astro';
 import Lecture from '../../components/Lecture.astro';
 import '../../styles/optics-foundations.css';
@@ -7,7 +8,10 @@ import MathEquation from '../../components/MathEquation.astro';
 import { Tex } from '../../components/ui/Tex';
 import { DipoleFigure } from '../../components/DipoleFigure';
 ---
-<Lab title="Dipoles in a Laser" currentPage="Dipoles in a Laser" description="How the mirrors of a laser change the first light of its electrons: total power, directions and threshold from one sheet of current."><header class="optics-page-heading"><h1>Dipoles in a Laser</h1><p>Before a laser starts, its electrons already give off light by chance. Each of them acts like a tiny aerial, a dipole. This page calculates how much light a dipole gives between two mirrors, and in which direction that light leaves.</p><p class="optics-jump"><a href="#editor">Go to the editor</a></p></header>
+<Lab title="Dipoles in a Laser" currentPage="Dipoles in a Laser" description="How the mirrors of a laser change the first light of its electrons: total power, directions and threshold from one sheet of current."><header class="optics-page-heading"><h1>Dipoles in a Laser</h1></header>
+<Paper id="purcell-1946-spontaneous-emission" relation="This page builds on">The idea that the surroundings of an emitter change how much light it gives. Here it is applied to a sheet of dipoles between the mirrors of a laser.</Paper>
+<p class="optics-intro">Before a laser starts, its electrons already give off light by chance. Each of them acts like a tiny aerial, a dipole. This page calculates how much light a dipole gives between two mirrors, and in which direction that light leaves.</p>
+<WorkbenchEmbed experiment="dipoles" />
 <Lecture id="dipoles" />
 <section class="optics-method ui-flow optics-lecture" aria-labelledby="dipoles-lecture"><h2 id="dipoles-lecture">A dipole meets its own echo</h2>
 <p>A dipole near a mirror gets a part of its own light back. If the echo pushes against the swing, the dipole has to work harder and gives off more light. If it pushes along with the swing, it gives off less. Next to a perfect mirror, with the dipole parallel to it at the distance <Tex tex={String.raw`d`}/>, the power against the same dipole without a mirror is</p>
@@ -38,7 +42,6 @@ import { DipoleFigure } from '../../components/DipoleFigure';
 <h3>Things to try in the editor</h3>
 <p>The editor solves light that comes from outside. It opens with the endlessly wide laser. Its <strong>Modes</strong> panel gives the colour and the gain that the sheet of dipoles needs as well. In the sweep, the reflection has a narrow dip at the same wavelength.</p>
 </section>
-<WorkbenchEmbed experiment="dipoles" />
 
 <section class="optics-method ui-flow"><h2 id="dipoles-model">Calculation and evidence</h2>
 <p>The figure and the numbers come from <code>src/lib/workbench/dipoles.ts</code>. Its tests check that a dipole in uniform material gives exactly 1, that a dipole 200 nm below a glass surface gives 0.9386 as in a separate sum over angles, that a dipole near an almost perfect mirror follows the formula above, and that the threshold agrees with the mode finder.</p>

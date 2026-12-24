@@ -4,7 +4,8 @@ import WorkbenchEmbed from '../../components/WorkbenchEmbed.astro';
 import Lecture from '../../components/Lecture.astro';
 import '../../styles/optics-foundations.css';
 ---
-<Lab title="Twenty Device Templates" currentPage="Twenty Device Templates" description="Twenty ready devices, from a mirror to a metasurface, sorted by the four ideas that explain them."><header class="optics-page-heading"><h1>Twenty Device Templates</h1><p>Twenty devices are ready to open: mirrors, filters, gratings, patterns and single objects. This page sorts them by the four ideas behind them and gives you something to try with each.</p><p class="optics-jump"><a href="#editor">Go to the editor</a></p></header>
+<Lab title="Twenty Device Templates" currentPage="Twenty Device Templates" description="Twenty ready devices, from a mirror to a metasurface, sorted by the four ideas that explain them."><header class="optics-page-heading"><h1>Twenty Device Templates</h1><p>Twenty devices are ready to open: mirrors, filters, gratings, patterns and single objects. This page sorts them by the four ideas behind them and gives you something to try with each.</p></header>
+<WorkbenchEmbed experiment="templates" />
 <Lecture id="templates" />
 <section class="optics-method ui-flow optics-lecture" aria-labelledby="templates-lecture"><h2 id="templates-lecture">Four ideas behind twenty devices</h2>
 <p>The editor has twenty devices to start from. They look very different, but four ideas explain most of them. Many devices use more than one, and the table lists each under the one that is easiest to see.</p>
@@ -24,7 +25,6 @@ import '../../styles/optics-foundations.css';
 <p>Open a template and choose one size to change. Before you look at the curve, decide which of the four ideas you are changing and what should happen. Then change it. If the result surprises you, you have found something to learn.</p>
 <p>Then solve the same device with a second method. The guided-mode filter is a good first case: the Fourier modal method and finite elements work in very different ways, and their curves lie on each other. If two such methods agree, a mistake in the calculation is much less likely.</p>
 </section>
-<WorkbenchEmbed experiment="templates" />
 
 <section class="optics-method ui-flow"><h2 id="templates-model">Calculation and evidence</h2>
 <p>Each template opens with methods that suit its shape. The tests in the repository open all twenty and check that every method they start with can solve them, that the results are physical, and that a characteristic value of the device comes out.</p>
