@@ -981,5 +981,76 @@
     ]
    }
   ]
+ },
+ "cooling-mirror": {
+  "title": "A mirror that cools itself",
+  "question": "Colder than the air, in full sunlight",
+  "seconds": 201.6,
+  "chapters": [
+   {
+    "title": "Cold in the sun",
+    "beats": [
+     {
+      "say": "Put a black plate in full sunlight, and it gets hot. In 2014, a group at Stanford put a mirror on a roof, right in the sun. It did not warm up. It got colder than the air around it, by almost 5 degrees."
+     },
+     {
+      "say": "It has no plug, and no moving parts. But heat cannot just disappear. So where does it go? It goes up, through the air, and out into space."
+     }
+    ]
+   },
+   {
+    "title": "A window in the sky",
+    "beats": [
+     {
+      "say": "Everything warm sends out light. We cannot see it, because its waves are too long. Most of them are around 10 micrometres, about twenty times longer than the waves of green light."
+     },
+     {
+      "say": "The air does the same. It sends heat down to us, and for most of these waves it is like a wall. But the wall has a window. Between 8 and 13 micrometres, dry air is clear. Here heat can get out, and very little comes back."
+     }
+    ]
+   },
+   {
+    "title": "Two jobs at once",
+    "beats": [
+     {
+      "say": "At night, this is enough. A black plate loses 100 watts per square metre to the sky, and gets colder than the air. But by day, the sun brings 865 watts. The sun wins easily."
+     },
+     {
+      "say": "So the mirror must do two opposite things. For sunlight it must be bright, and send everything back. For heat it must be dark. That sounds wrong, but there is a law: a surface that takes in a wave well also sends it out well."
+     }
+    ]
+   },
+   {
+    "title": "Seven thin layers",
+    "beats": [
+     {
+      "say": "At the bottom is silver. It reflects almost 98 percent of the sunlight. But it reflects the long waves of heat as well. So silver alone sends out almost no heat."
+     },
+     {
+      "say": "On top of it lie clear layers of silica, which is glass, and of hafnia. Sunlight passes through them. But the long waves of heat shake the atoms in the glass, and are taken in. So now the mirror can also send out heat, and it does so mostly in the window."
+     },
+     {
+      "say": "Four of the seven layers are very thin. Their echoes join the light from the silver, and a little more sunlight goes back. But above all, they help to send out more heat. Without them, the mirror would cool with 23 watts per square metre. With them, it is 32."
+     }
+    ]
+   },
+   {
+    "title": "The balance",
+    "beats": [
+     {
+      "say": "Now we add it all up, for one square metre, as warm as the air. The mirror sends out 137 watts. The sky sends back 82. And a good 22 come from the sunlight that was not reflected. So 32 and a half watts are left for cooling."
+     },
+     {
+      "say": "So the mirror gets colder. But a colder mirror sends out less, and the air around it brings heat back. In our calculation, the two are equal at 3.7 degrees below the air. There it stops."
+     },
+     {
+      "say": "The real mirror did even better: 4.9 degrees, and 40 watts. Its layers sent out more heat than ours. We do not have the exact data of its glass, so we used tables of other films. When we put in the heat that was measured, our sum gives 4.3 degrees, and almost 39 watts."
+     },
+     {
+      "say": "So this is the whole trick. Send the sunlight back, and let the heat out through the window, into the cold of space."
+     }
+    ]
+   }
+  ]
  }
 }
