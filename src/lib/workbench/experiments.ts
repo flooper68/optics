@@ -1,6 +1,6 @@
 /** What the editor opens with on each experiment page. */
 import { constant, air, layer, shape, type Doc, type Layer, type Material, type Selection, type Structure } from './model';
-import { COOLING_LAYERS, EXAMPLES, barsOnOxide, coolingMirror, fins, holeFilm, holes, reflector, roundHoles, runsOf, siliconSphere, vcsel, wires, woodpile } from './published';
+import { COOLING_LAYERS, EXAMPLES, GROWING, barsOnOxide, coolingMirror, discAbsorber, fins, germaniumOnGold, holeFilm, holes, micropillar, reflector, roundHoles, runsOf, siliconSphere, vcsel, wingScale, wires, woodpile } from './published';
 import { TEMPLATES } from './templates';
 import type { SweepRange } from './sweep';
 import { IDEAL, type Measurement } from '../measurement/settings';
@@ -155,6 +155,21 @@ export const EXPERIMENTS: Record<string, () => Setup> = {
   ] }; },
   'magnetic-sphere': () => { const at = (id: string, title: string, wavelength: number, name: string) => ({ ...ready('sphere', title, () => ({ ...siliconSphere(wavelength), name })), id }); return { examples: [
     ready('sphere', 'Magnetic, 1663 nm'), at('electric', 'Electric, 1274 nm', 1274, 'Silicon sphere, electric peak'), at('four', 'Four poles, 1152 nm', 1152, 'Silicon sphere, narrow peak'), { ...ready('sphere', 'Glass instead of silicon', () => ({ ...siliconSphere(1663, 1.5), name: 'Glass sphere of the same size', materials: [air, n('si', 'Glass', 1.5)] })), id: 'glass' },
+  ] }; },
+  'butterfly-wing': () => { const at = (id: string, title: string, structure: Structure, name: string, extra: Opening = {}) => ({ ...ready('butterfly', title, () => ({ ...structure, name }), extra), id }); return { examples: [
+    ready('butterfly', 'Blue light, field along the ridges'), at('across', 'Field across the ridges', wingScale(undefined, 445, 'TM'), 'Scale in light across the ridges'), at('orders', 'Where the blue goes', wingScale(undefined, 488), 'Scale at 488 nm', { tab: 'orders' }),
+    at('wet', 'Wet with alcohol', wingScale(undefined, 488, 'TE', 1.38), 'Scale in alcohol'), at('growing', 'Lamellae that grow', wingScale(GROWING), 'Scale with a pointed top'), at('red', 'Red light passes', wingScale(undefined, 650), 'Scale in red light'),
+  ] }; },
+  'germanium-coating': () => { const at = (id: string, title: string, structure: Structure, name: string, extra: Opening = {}) => ({ ...ready('germanium', title, () => ({ ...structure, name }), extra), id }); return { examples: [
+    ready('germanium', '15 nm of germanium'), at('ten', '10 nm', germaniumOnGold(10, 562), '10 nm of germanium on gold'), at('seven', '7 nm', germaniumOnGold(7, 524), '7 nm of germanium on gold'), at('thick', '25 nm', germaniumOnGold(25, 850), '25 nm of germanium on gold'), at('bare', 'Gold alone', germaniumOnGold(0), 'Gold without a film'),
+    at('angles', 'All angles at 670 nm', germaniumOnGold(15, 670, 45), '15 nm of germanium at 45°', { sweep: angles, quantity: 'R' }),
+  ] }; },
+  'micropillar-cavity': () => { const at = (id: string, title: string, structure: Structure, name: string) => ({ ...ready('pillar', title, () => ({ ...structure, name })), id }); return { examples: [
+    ready('pillar', '1 µm wide, 15 pairs above'), at('nine', '0.9 µm wide, 9 pairs above', micropillar(900, 9, 980.3), 'Micropillar for single photons'), at('wide', '1.5 µm wide', micropillar(1500, 15, 998.73), 'Wide micropillar'), { ...ready('t-pillar', 'Pillar on a flat mirror') },
+  ] }; },
+  'perfect-absorber': () => { const at = (id: string, title: string, structure: Structure, name: string, extra: Opening = {}) => ({ ...ready('absorber', title, () => ({ ...structure, name }), extra), id }); return { examples: [
+    ready('absorber', 'Discs of 320 nm'), at('small', 'Smaller discs, 280 nm', discAbsorber(280, 1350), 'Discs of 280 nm'), at('gap', 'Discs far from the mirror', discAbsorber(320, 1500, 150), 'Discs 150 nm above the mirror'), device('none', 'No discs', { ...discAbsorber(0), name: 'Gold mirror without discs' }, ['li', 'eme', 'fem'], { sweep: waves(1200, 1800, 20), quantity: 'R' }),
+    at('angles', 'Light at 40°', discAbsorber(320, 1500, 30, 40), 'Discs in light at 40°'),
   ] }; },
   'guided-resonance': () => { const at = (id: string, title: string, structure: Structure, name: string, extra: Opening = {}) => ({ ...ready('guided', title, () => ({ ...structure, name }), extra), id }); return { examples: [
     ready('guided', 'Light straight on'), at('small', 'Holes half as wide', roundHoles(0.1, 0.3545), 'Silicon film with small holes', { sweep: waves(1686, 1698, 0.1) }), at('tilted', 'Tilted: first line', roundHoles(0.2, 0.3101, 0.2), 'Film in light at 40°', { sweep: waves(1920, 1950, 0.5) }),

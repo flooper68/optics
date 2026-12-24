@@ -617,4 +617,52 @@ export const opticsSources: Source[] = [
     venue: 'US patent 11,092,717 B2, filed 2017, granted 2021', url: 'https://patents.google.com/patent/US11092717B2/en', access: 'open',
     reading: 'Description of figures 1 to 3: sizes of the fins, equations 1 and 3, calculated and measured efficiencies', checked: '2026-12-24',
   },
+  {
+    id: 'gralak-2001-morpho', authors: ['Boris Gralak', 'Gérard Tayeb', 'Stefan Enoch'],
+    title: 'Morpho butterflies wings color modeled with lamellar grating theory', kind: 'article', year: 2001,
+    venue: 'Optics Express 9(11), 567–578', doi: '10.1364/OE.9.000567', url: 'https://doi.org/10.1364/OE.9.000567', access: 'open',
+    reading: 'Whole text, all sizes of the uniform and the tapered scale, figure 6 read from the plot', checked: '2026-12-24',
+  },
+  {
+    id: 'kats-2013-nanometre-coatings', authors: ['Mikhail A. Kats', 'Romain Blanchard', 'Patrice Genevet', 'Federico Capasso'],
+    title: 'Nanometre optical coatings based on strong interference effects in highly absorbing media', kind: 'article', year: 2013,
+    venue: 'Nature Materials 12, 20–24', doi: '10.1038/nmat3443', url: 'https://doi.org/10.1038/nmat3443', openUrl: 'https://capasso.seas.harvard.edu/sites/g/files/omnuum6306/files/capasso/files/nmat3443.pdf', access: 'paywalled',
+    reading: 'Whole text in the copy on the site of the group: thicknesses, measured curves of figure 2 read from the plot, calculated losses', checked: '2026-12-24',
+  },
+  {
+    id: 'kats-2016-thin-absorbers', authors: ['Mikhail A. Kats', 'Federico Capasso'],
+    title: 'Optical absorbers based on strong interference in ultra-thin films', kind: 'article', year: 2016,
+    venue: 'Laser & Photonics Reviews 10(5), 735–749', doi: '10.1002/lpor.201600098', url: 'https://doi.org/10.1002/lpor.201600098', openUrl: 'https://arxiv.org/abs/1606.05707', access: 'paywalled',
+    reading: 'Section on germanium and gold; figure 3 (a) and (b) read from the plot by colour', checked: '2026-12-24',
+  },
+  {
+    id: 'moreau-2002-single-photons', authors: ['Emmanuel Moreau'],
+    title: 'Étude d’une source solide monomode de photons uniques constituée par une boîte quantique semi-conductrice dans une microcavité optique', kind: 'thesis', year: 2002,
+    venue: 'Doctoral thesis, Laboratoire de photonique et de nanostructures', url: 'https://theses.hal.science/tel-00006244', access: 'open',
+    reading: 'Chapter 5: indices and pairs of the pillars, measured qualities and speed-ups; figures read by eye', checked: '2026-12-24',
+  },
+  {
+    id: 'gerard-1998-micropillars', authors: ['J. M. Gérard', 'B. Sermage', 'B. Gayral', 'B. Legrand', 'E. Costard', 'V. Thierry-Mieg'],
+    title: 'Enhanced spontaneous emission by quantum boxes in a monolithic optical microcavity', kind: 'article', year: 1998,
+    venue: 'Physical Review Letters 81(5), 1110–1113', doi: '10.1103/PhysRevLett.81.1110', url: 'https://doi.org/10.1103/PhysRevLett.81.1110', access: 'paywalled',
+    reading: 'Abstract only; its values are quoted from the thesis of Emmanuel Moreau', checked: '2026-12-24',
+  },
+  {
+    id: 'tittl-2014-perfect-absorbers', authors: ['Andreas Tittl', 'Moshe G. Harats', 'Ramon Walter', 'Xinghui Yin', 'Martin Schäferling', 'Na Liu', 'Ronen Rapaport', 'Harald Giessen'],
+    title: 'Quantitative angle-resolved small-spot reflectance measurements on plasmonic perfect absorbers: impedance matching and disorder effects', kind: 'article', year: 2014,
+    venue: 'ACS Nano 8(10), 10885–10892', doi: '10.1021/nn504708t', url: 'https://doi.org/10.1021/nn504708t', openUrl: 'https://www.pi4.uni-stuttgart.de/publications/files/2014_acsnano_tittl.pdf', access: 'paywalled',
+    reading: 'Whole text in the copy on the site of the group: sizes, indices, measured and calculated dip', checked: '2026-12-24',
+  },
+  {
+    id: 'liu-2010-perfect-absorber', authors: ['Na Liu', 'Martin Mesch', 'Thomas Weiss', 'Mario Hentschel', 'Harald Giessen'],
+    title: 'Infrared perfect absorber and its application as plasmonic sensor', kind: 'article', year: 2010,
+    venue: 'Nano Letters 10(7), 2342–2348', doi: '10.1021/nl9041033', url: 'https://doi.org/10.1021/nl9041033', access: 'paywalled',
+    reading: 'Abstract only; the structure on this site is the one of the paper of 2014 by the same group', checked: '2026-12-24',
+  },
+  {
+    id: 'chiappisi-ellipsometry-data', authors: ['leonardo-chiappisi'],
+    title: 'pyEllipsometry: SiO2_130nm_exy.txt', kind: 'dataset', year: 2022,
+    venue: 'Scan of an oxide film with a Beaglehole ellipsometer, MIT License, Copyright (c) 2020 leonardo-chiappisi', url: 'https://github.com/leonardo-chiappisi/pyEllipsometry', access: 'open',
+    reading: 'All 31 angles; values for the index of silicon as in the program', checked: '2026-12-24',
+  },
 ];

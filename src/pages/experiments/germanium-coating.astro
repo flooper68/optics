@@ -1,0 +1,43 @@
+---
+import Lab from '../../layouts/Lab.astro';
+import Paper from '../../components/Paper.astro';
+import WorkbenchEmbed from '../../components/WorkbenchEmbed.astro';
+import '../../styles/optics-foundations.css';
+import MathEquation from '../../components/MathEquation.astro';
+import { Tex } from '../../components/ui/Tex';
+import Cite from '../../components/Cite.astro';
+---
+<Lab title="Colour from a Very Thin Film" currentPage="Colour from a Very Thin Film" description="A film of germanium only 7 to 25 nm thick changes the colour of gold and keeps up to 95% of the light."><header class="optics-page-heading"><h1>Colour from a Very Thin Film</h1></header>
+<Paper id="kats-2013-nanometre-coatings" read="Read the paper">Films of germanium between 7 and 25 nm on gold, their measured colours, and the share of light that the film keeps.</Paper>
+<p class="optics-intro">A soap film needs about a hundred nanometres to show a colour, because its two echoes must be half a wave apart. This film is ten times thinner. It is only 7 to 25 nm of germanium on gold, and still it turns the gold pink, violet or blue. The trick is that both materials absorb light.</p>
+<WorkbenchEmbed experiment="germanium-coating" />
+<section class="optics-method ui-flow optics-lecture" aria-labelledby="germanium-lecture"><h2 id="germanium-lecture">Interference without room for a wave</h2>
+<p>Usually a dark film on a mirror needs a quarter of a wavelength. For red light in germanium that is <Tex tex={String.raw`670/(4\cdot4.6)=36`}/> nm. Here 15 nm are enough. The film is too thin for the wave to gain that much phase on its way. The missing phase comes from the surfaces.</p>
+<p>At the surface of a clear material the echo is exactly in step or exactly out of step. At the surface of an absorbing one it can have any phase in between. Gold at these colours is not a perfect mirror, and germanium absorbs strongly. So both surfaces add some phase, and the film needs to add only the rest.</p>
+<h3>The colour follows the thickness</h3>
+<table><thead><tr><th>Germanium</th><th>Darkest colour, paper</th><th>Darkest colour, here</th><th>Left there, paper</th><th>Left there, here</th></tr></thead><tbody><tr><td>7 nm</td><td>500 nm</td><td>524 nm</td><td>20%</td><td>20%</td></tr><tr><td>10 nm</td><td>535 nm</td><td>562 nm</td><td>16%</td><td>19%</td></tr><tr><td>15 nm</td><td>630 nm</td><td>676 nm</td><td>12%</td><td>14%</td></tr><tr><td>20 nm</td><td>750 nm</td><td>774 nm</td><td>6%</td><td>9%</td></tr><tr><td>25 nm</td><td>830 nm</td><td>850 nm or more</td><td>3%</td><td>5%</td></tr></tbody></table>
+<p>The values of the paper are measured. From 7 to 20 nm, each added nanometre moves the dark colour by about 19 nm, here and in the paper. One nanometre is only a few layers of atoms.</p>
+<h3>Where does the light go?</h3>
+<p>With 15 nm of germanium at 670 nm, 14% of the light comes back and 4% is lost in the gold. The other 82% stay in the germanium. So a film 45 times thinner than the wave keeps four fifths of the light. The authors point to light detectors and solar cells, where the light should end in a very thin film.</p>
+<p>The absorption is needed. If the germanium had the same index and did not absorb, 70% would come back at this colour.</p>
+<h3>It hardly depends on the angle</h3>
+<p>In a thick film a tilted ray has a different way, so the colour changes when you tilt it. Here the way inside the film adds little phase, and germanium bends the light steeply down. At 40° the darkest colour is the same as straight on, and 15% are left instead of 14%.</p>
+<details class="ui-disclosure optics-derivation"><summary>Derivation</summary><div>
+<p>The amplitude that comes back is the sum of all echoes. With <Tex tex={String.raw`r_1`}/> for the upper surface and <Tex tex={String.raw`r_2`}/> for the gold:</p>
+<MathEquation label="Film on a mirror, light straight on" tex={String.raw`r=\frac{r_1+r_2e^{2i\beta}}{1+r_1r_2e^{2i\beta}},\qquad \beta=\frac{2\pi}{\lambda}(n+ik)\,h`}/>
+<p>It is zero when <Tex tex={String.raw`r_1=-r_2e^{2i\beta}`}/>. In size, the first echo must be as strong as what returns from the gold. In phase, they must be half a wave apart. For a clear film <Tex tex={String.raw`r_1`}/> is a real number and a perfect mirror has <Tex tex={String.raw`r_2=-1`}/>. Then <Tex tex={String.raw`|r|=1`}/> for every thickness, and there is no colour at all. With absorption, <Tex tex={String.raw`r_1`}/> and <Tex tex={String.raw`r_2`}/> are complex, and a small <Tex tex={String.raw`h`}/> is enough.</p>
+</div></details>
+<h3>Three things to try</h3>
+<p><strong>Change the thickness.</strong> Start with 7 nm and add one nanometre at a time. Watch the dark colour walk from green to red.</p>
+<p><strong>Take the film away.</strong> The example with gold alone reflects 96% at 670 nm.</p>
+<p><strong>Tilt the light.</strong> The last example shows all angles. The two polarizations part only at steep angles.</p>
+</section>
+
+<section class="optics-method ui-flow"><h2 id="germanium-model">Calculation and evidence</h2>
+<table><thead><tr><th>15 nm, 670 nm, 7° from straight on</th><th>Paper</th><th>Here</th></tr></thead><tbody><tr><td>Reflected</td><td>about 15%</td><td>14.0%</td></tr><tr><td>Lost in the gold</td><td>about 4%</td><td>4.1%</td></tr><tr><td>Lost in the germanium</td><td>over 80%</td><td>81.9%</td></tr></tbody></table>
+<p>These three are calculations on both sides. The index of the germanium film and of the gold is the one that the authors measured. They print it as a curve, and a later review by two of them <Cite id="kats-2016-thin-absorbers" locator="figure 3" /> shows it again. We read it from there every 25 nm. One pixel of that picture is 0.03.</p>
+<p><strong>Where they differ.</strong> The measured dark colours lie 20 to 46 nm below ours. The measured gold without a film differs from its own index too: it reflects less red light, 90% instead of 97%. So the samples were not exactly the layers of the calculation. A real film may also be a little thinner than planned. With 5% less germanium, the dips move by 4 to 18 nm towards the measured ones.</p>
+<p><strong>How sure the numbers are.</strong> For flat layers all methods of the editor solve the same equations, and they agree to all printed digits. The error comes from the index that we read from a picture.</p>
+<p><strong>What is left out.</strong> The surfaces are smooth and the light comes from one direction with 7° tilt, as in the measurement. All values are means of both polarizations.</p>
+</section>
+</Lab>

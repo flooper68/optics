@@ -3,6 +3,7 @@ import { abs2, add, c, cis, div, scale, type C } from './complex';
 import { angles, film, type Film } from './ellipsometry';
 import { fit, spread, type Fit } from './fit';
 import { gauss, random } from './signal';
+import scan from '../../data/measured/oxide-scan.json';
 
 /** Light of a hot body per nm, in arbitrary units. */
 export const planck = (nm: number, kelvin: number) => { const x = 14387768.775 / (nm * kelvin); return (1000 / nm) ** 5 / Math.expm1(x); };
@@ -47,3 +48,21 @@ export const precision = (waves: number[], thickness: number, index: number, noi
 
 /** Yield of an emitter from two lifetimes: the second is taken where the emission of light is `change` times as fast. */
 export const yieldFrom = (tau: number, other: number, change: number) => (tau / other - 1) / (change - 1);
+
+/** A measured scan over the angle: oxide on silicon in light of 632.8 nm. The instrument reports x = −sin 2Ψ cos Δ and y = sin 2Ψ sin Δ. */
+export const SCAN = { wavelength: scan.wavelength, angles: scan.rows.map(r => r[0]), values: scan.rows.flatMap(r => [r[1], r[2]]) };
+/** The same two numbers for a film on silicon. The index of silicon at this colour is 3.882 + 0.019i. */
+export function readout(angle: number, thickness: number, index: number, silicon = 3.882): [number, number] { const { rp, rs } = film(SCAN.wavelength, angle, [{ n: index, k: 0, thickness }], { n: silicon, k: 0.019 }), all = abs2(rp) + abs2(rs); return [-2 * (rp[0] * rs[0] + rp[1] * rs[1]) / all, 2 * (rp[0] * rs[1] - rp[1] * rs[0]) / all]; }
+export type Free = 'one' | 'two' | 'tilt' | 'silicon';
+/** What each fit may change: thickness, then the index of the film, then an error of the angle in degrees or the index of silicon. */
+const CASES: Record<Free, { start: number[]; step: number[]; low: number[]; high: number[]; at: (p: number[], angle: number) => [number, number] }> = {
+  one: { start: [120], step: [0.05], low: [0], high: [300], at: (p, a) => readout(a, p[0], 1.457) },
+  two: { start: [120, 1.46], step: [0.05, 5e-4], low: [0, 1.3], high: [300, 1.7], at: (p, a) => readout(a, p[0], p[1]) },
+  tilt: { start: [120, 1.46, 0], step: [0.05, 5e-4, 1e-3], low: [0, 1.3, -2], high: [300, 1.7, 2], at: (p, a) => readout(a + p[2], p[0], p[1]) },
+  silicon: { start: [120, 1.46, 3.882], step: [0.05, 5e-4, 1e-3], low: [0, 1.3, 2.5], high: [300, 1.7, 5], at: (p, a) => readout(a, p[0], p[1], p[2]) },
+};
+/** Fit of the measured scan. The noise of the instrument is not known, so the errors are taken from what the fit leaves over. */
+export function fitScan(free: Free, start?: number): { values: number[]; error: number[]; left: number; curve: number[] } {
+  const k = CASES[free], model = (p: number[]) => SCAN.angles.flatMap(a => k.at(p, a)), f = fit(model, SCAN.values, SCAN.values.map(() => 1), start === undefined ? k.start : [start, ...k.start.slice(1)], k.step, k.low, k.high.map((v, i) => i ? v : 700)), spare = SCAN.values.length - k.start.length;
+  return { values: f.values, error: f.sigma.map(v => v * Math.sqrt(f.chi / spare)), left: Math.sqrt(f.chi / SCAN.values.length), curve: model(f.values) };
+}
