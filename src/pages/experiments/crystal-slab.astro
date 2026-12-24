@@ -1,0 +1,48 @@
+---
+import Lab from '../../layouts/Lab.astro';
+import WorkbenchEmbed from '../../components/WorkbenchEmbed.astro';
+import Lecture from '../../components/Lecture.astro';
+import '../../styles/optics-foundations.css';
+import MathEquation from '../../components/MathEquation.astro';
+import { Tex } from '../../components/ui/Tex';
+---
+<Lab title="Photonic Crystal Slab" currentPage="Photonic Crystal Slab" description="Why a film with holes has a sharp, lopsided line in its reflection: light trapped in the film that leaks out through the holes."><header class="optics-page-heading"><h1>Photonic Crystal Slab</h1><p>A thin film with a regular pattern of holes reflects light at one exact colour very differently from its neighbours. This page finds that resonance, measures how long the light stays in the film, and compares it with <a href="/references/#ref-zhang-2024-biperiodic-modes">a published calculation</a>.</p><p class="optics-jump"><a href="#editor">Go to the editor</a></p></header>
+<Lecture id="crystal-slab" />
+<section class="optics-method ui-flow optics-lecture" aria-labelledby="crystal-slab-lecture"><h2 id="crystal-slab-lecture">A trap, a small leak and two paths</h2>
+<p>The film is 500 nm thick with the index 2.02. Elliptic holes, 600 nm long and 400 nm wide, are turned by 30° and repeat every 1000 nm in both directions. The frequency is given as period divided by wavelength.</p>
+<h3>The trap</h3>
+<p>Without holes, a film guides light that runs along it at a flat angle. Such a wave has a wave number <Tex tex={String.raw`\beta>k_0`}/> along the film, larger than any wave in air. So it cannot leave, and light from outside cannot enter.</p>
+<h3>The holes open a door</h3>
+<p>A pattern with period <Tex tex={String.raw`a`}/> adds steps of <Tex tex={String.raw`2\pi/a`}/> to the wave number along the film. Light from outside reaches the guided wave when</p>
+<MathEquation label="Coupling between outside light and a guided wave" tex={String.raw`\left|\mathbf k_\parallel+\frac{2\pi}{a}(m,n)\right|\approx\beta(\omega)`}/>
+<p>The same step lets the trapped light out again, a little at a time. A trapped wave that leaks is a resonance. Its light fades with the lifetime <Tex tex={String.raw`\tau`}/>, and its quality is <Tex tex={String.raw`Q=\omega_0\tau`}/>.</p>
+<h3>Two paths</h3>
+<p>Light that arrives has two ways. It is reflected or passes directly, as in a plain film. Or it enters the film, stays there for a while and comes out on both sides. For the simple case of a symmetric film with one polarization, <a href="/references/#ref-fan-2003-temporal-coupled-mode">coupled-mode theory</a> adds the two amplitudes:</p>
+<MathEquation label="Direct and delayed light" tex={String.raw`r(\omega)=r_d+f\,\frac{\gamma}{\gamma-i(\omega-\omega_0)},\qquad f=-(r_d\pm t_d)`}/>
+<p>The delayed part grows towards <Tex tex={String.raw`\omega_0`}/> and turns by half a circle on the way through it, like a swing that is pushed first slowly and then too fast. On one side of the resonance it works against the direct light, on the other side it helps. So the reflection first falls to 0.13 at 0.6917 and then rises to 0.52 at 0.6926. This lopsided shape is a Fano line.</p>
+<p>In the simple case the line reaches 0 and 1. Here it does not. The holes are turned, so the trapped light leaves in both polarizations, and light of a single polarization cannot fill the trap completely.</p>
+<h3>How long the light stays</h3>
+<p>The resonance sits at 0.69248, and half its width is 3.54 · 10⁻⁴. This gives</p>
+<MathEquation label="Quality from the width of the line" tex={String.raw`Q=\frac{0.69248}{2\cdot3.54\cdot10^{-4}}\approx978`}/>
+<p>The light swings <Tex tex={String.raw`Q/2\pi\approx156`}/> times before its energy falls to <Tex tex={String.raw`1/e`}/>. It builds up in that time: the largest field in the film is 11.2 times the field that arrives, against 1.5 away from the resonance.</p>
+<details class="ui-disclosure optics-derivation"><summary>Derivation</summary><div>
+<p>Let <Tex tex={String.raw`a(t)`}/> be the amplitude of the trapped light, scaled so that <Tex tex={String.raw`|a|^2`}/> is its energy. It swings at <Tex tex={String.raw`\omega_0`}/>, leaks, and is fed by the incoming wave <Tex tex={String.raw`s`}/>:</p>
+<MathEquation label="Trapped light with a leak and a source" tex={String.raw`\frac{da}{dt}=(-i\omega_0-\gamma)\,a+\kappa s`}/>
+<p>For a source <Tex tex={String.raw`s\propto e^{-i\omega t}`}/> the solution is <Tex tex={String.raw`a=\kappa s/(\gamma-i(\omega-\omega_0))`}/>. Its phase turns from <Tex tex={String.raw`-90°`}/> to <Tex tex={String.raw`+90°`}/> across the resonance. The film radiates <Tex tex={String.raw`\kappa a`}/> to both sides. No light may be lost, for any frequency. In a symmetric film the sum <Tex tex={String.raw`r\pm t`}/> belongs to a field that is even or odd about the middle, so its size must be 1. Only the factor <Tex tex={String.raw`f=-(r_d\pm t_d)`}/> does this, because then</p>
+<MathEquation label="A symmetric film loses no light" tex={String.raw`r\pm t=-(r_d\pm t_d)\,\frac{\gamma+i(\omega-\omega_0)}{\gamma-i(\omega-\omega_0)}`}/>
+<p>The fraction has the size 1 for every real <Tex tex={String.raw`\omega`}/>.</p>
+</div></details>
+<h3>Three things to try</h3>
+<p><strong>Remove the holes.</strong> The second example is the same film without holes. The sharp line is gone.</p>
+<p><strong>Make the holes smaller.</strong> Less light leaks out. The line gets narrower and moves to longer wavelengths.</p>
+<p><strong>Compare methods.</strong> The methods agree on the shape, but place the line at slightly different positions. A line this sharp is a hard test.</p>
+</section>
+<WorkbenchEmbed experiment="crystal-slab" />
+
+<section class="optics-method ui-flow"><h2 id="crystal-slab-model">Calculation and evidence</h2>
+<p>The program calculates the reflection at 15 frequencies near the line, with the wave number along the film held fixed, and fits a smooth curve. Zhang and Lu searched for the resonance without any light from outside:</p>
+<table><thead><tr><th>Quantity</th><th>Paper</th><th>Here</th></tr></thead><tbody><tr><td>Position, <Tex tex={String.raw`a/\lambda`}/></td><td>0.69237</td><td>0.69248</td></tr><tr><td>Half width</td><td>3.539 · 10⁻⁴</td><td>3.54 · 10⁻⁴</td></tr></tbody></table>
+<p><strong>What is left out.</strong> The film is endless and does not absorb, and all holes are equal. In a real film, rough walls and the finite size make the line wider.</p>
+<p>The <a href="/experiments/rcwa-2d/">page on patterns in two directions</a> explains the Fourier method used here. <a href="/references/#ref-lalanne-2018-quasinormal-modes">Lalanne and co-authors</a> review resonances that leak.</p>
+</section>
+</Lab>

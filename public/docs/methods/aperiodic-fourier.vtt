@@ -1,0 +1,70 @@
+WEBVTT
+
+00:03.580 --> 00:04.650
+Waves have a habit.
+
+00:04.670 --> 00:05.650
+They repeat.
+
+00:05.670 --> 00:10.380
+Build one object from them, and you get it again and again, in an endless row.
+
+00:10.730 --> 00:13.260
+For a grating, that is exactly right.
+
+00:13.280 --> 00:15.730
+For a single object, it is a problem.
+
+00:15.750 --> 00:19.160
+Light from the copies comes over and disturbs the picture.
+
+00:20.410 --> 00:22.340
+We cannot remove the copies.
+
+00:22.360 --> 00:24.390
+But we can stop their light.
+
+00:24.740 --> 00:28.460
+Put a strip of a special absorber on each side of the object.
+
+00:28.480 --> 00:31.870
+It swallows a wave, and sends almost nothing back.
+
+00:32.220 --> 00:37.130
+So light leaves the object, enters the strip, and fades away.
+
+00:37.150 --> 00:39.910
+The light of the neighbours ends in the same way.
+
+00:39.930 --> 00:42.760
+Each object is now alone in its own room.
+
+00:43.060 --> 00:45.490
+The rest is the usual Fourier method.
+
+00:45.510 --> 00:49.320
+Cut the object into slices, write everything as waves,
+
+00:49.340 --> 00:51.830
+and find the strength of each wave.
+
+00:53.080 --> 00:56.920
+Here is a single round wire that absorbs a part of the light.
+
+00:56.940 --> 00:59.780
+For this shape, there is an exact formula.
+
+01:00.130 --> 01:03.970
+We compare the light that the wire sends out to all sides.
+
+01:03.990 --> 01:08.300
+Our result differs from the formula by less than a tenth of a percent.
+
+01:08.650 --> 01:13.870
+It needs some free space around the object, and metals can take many more waves.
+
+01:14.220 --> 01:15.920
+The copies are still there.
+
+01:15.940 --> 01:17.950
+But their light is not.

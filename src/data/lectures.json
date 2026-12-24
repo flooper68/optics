@@ -1,0 +1,538 @@
+{
+ "vcsel": {
+  "title": "How a laser finds its colour",
+  "question": "A surface-emitting laser, one round trip at a time",
+  "seconds": 195.28,
+  "chapters": [
+   {
+    "title": "The question",
+    "beats": [
+     {
+      "say": "This laser is thinner than a hair. It is a stack of 115 layers, and it shines straight up, out of its chip."
+     },
+     {
+      "say": "All its light comes from one sheet in the middle, only five nanometres thick."
+     },
+     {
+      "say": "Two questions. Which colour will it shine in? And how hard must we drive that sheet before the laser starts?"
+     }
+    ]
+   },
+   {
+    "title": "A mirror made of echoes",
+    "beats": [
+     {
+      "say": "Start with the mirrors. A single boundary between two of these materials sends back less than half a percent of the light."
+     },
+     {
+      "say": "So we use many boundaries, spaced so that every echo comes back in step. Then the small echoes add up."
+     },
+     {
+      "say": "With 24 pairs of layers above the sheet, and 30 below, both mirrors reflect more than 99.8 percent."
+     }
+    ]
+   },
+   {
+    "title": "One round trip",
+    "beats": [
+     {
+      "say": "Now follow one wave between the two mirrors. Up, down, and back to where it started."
+     },
+     {
+      "say": "We can draw that whole trip as one arrow. Its length tells us how much of the wave is left. Its angle tells us how far out of step it comes back."
+     },
+     {
+      "say": "Change the wavelength, and the arrow turns. Only when it points straight ahead does the wave come back in step, and support itself."
+     },
+     {
+      "say": "Among all the colours these mirrors reflect well, that happens only once, at 980.98 nanometres. That is its colour. We have the first answer."
+     }
+    ]
+   },
+   {
+    "title": "Gain against loss",
+    "beats": [
+     {
+      "say": "But look closely at the tip of the arrow. It is a little too short. On every trip, about a tenth of a percent of the wave is lost."
+     },
+     {
+      "say": "That sounds like nothing. But after some four hundred trips, about two thirds of the light is gone. And that takes only twelve trillionths of a second."
+     },
+     {
+      "say": "Now drive the sheet with current. It adds a little light on every pass. We call this gain, and it makes the arrow grow."
+     },
+     {
+      "say": "When the arrow reaches full length, gain and loss are equal, and the light no longer dies. This is the threshold. So here is our second answer. The sheet must give back that tenth of a percent on every trip."
+     }
+    ]
+   },
+   {
+    "title": "A real laser is round",
+    "beats": [
+     {
+      "say": "A real laser is not endlessly wide. A ring of oxide in one layer keeps the light near the middle."
+     },
+     {
+      "say": "Its wave is a mixture of many simple waves, so one arrow is no longer enough. We need a whole table of them, a matrix, and we search for the pattern that comes back unchanged."
+     },
+     {
+      "say": "Here is that pattern. It is brightest on the axis, right at the sheet. The ring also shifts the colour a little, from 980.98 to 980.58 nanometres."
+     },
+     {
+      "say": "Make the opening half as wide, from six micrometres to three, and the laser needs twice the gain. More of the wave now spills over the edge, where the sheet takes light instead of giving it."
+     }
+    ]
+   },
+   {
+    "title": "Is it right?",
+    "beats": [
+     {
+      "say": "Another group calculated the same round laser with a different method. They found 980.587 nanometres. We get 980.581."
+     },
+     {
+      "say": "So remember the arrow. Its angle gives the colour. Its length gives the threshold."
+     }
+    ]
+   }
+  ]
+ },
+ "dipoles": {
+  "title": "Where the light in a laser comes from",
+  "question": "Dipoles between two mirrors",
+  "seconds": 205.38,
+  "chapters": [
+   {
+    "title": "A tiny aerial",
+    "beats": [
+     {
+      "say": "A laser has a favourite colour. But who makes its very first light?"
+     },
+     {
+      "say": "It is an electron that drops to a lower energy. For the light around it, it acts like a tiny aerial, swinging back and forth. This is called a dipole."
+     },
+     {
+      "say": "How much light does it give, and where does that light go? The surprise is that this depends on what stands around it."
+     }
+    ]
+   },
+   {
+    "title": "Meeting its own echo",
+    "beats": [
+     {
+      "say": "Put a mirror next to it. Some of its light comes back, and meets the dipole again."
+     },
+     {
+      "say": "The echo pushes on the swinging dipole. If it pushes against the swing, the dipole has to work harder, and gives off more light. If it pushes along with the swing, the dipole gives off less."
+     },
+     {
+      "say": "Move the dipole, and the echo arrives earlier or later. So its power rises and falls with the distance from the mirror. This is the Purcell effect."
+     }
+    ]
+   },
+   {
+    "title": "One direction at a time",
+    "beats": [
+     {
+      "say": "In our laser there are more than a hundred layers, and echoes from every one of them. We cannot follow them all."
+     },
+     {
+      "say": "Here is the trick. Split the light into plane waves, one for each direction, and solve one direction at a time."
+     },
+     {
+      "say": "For one direction, all the layers above boil down to a single number. It says how much magnetic field goes with a given electric field. We call it Y. Think of it as an arrow. Its direction tells us the timing between the two fields."
+     },
+     {
+      "say": "The dipole becomes simple too. It acts like a thin, flat sheet of current. Across this sheet, the electric field stays the same, but the magnetic field jumps, by exactly that current."
+     },
+     {
+      "say": "That gives one short equation. The current equals Y above plus Y below, times the electric field."
+     },
+     {
+      "say": "Solve it for the field. The current has to work against that field, and this work is the light sent into that direction. Then add up all the directions."
+     }
+    ]
+   },
+   {
+    "title": "What the mirrors really do",
+    "beats": [
+     {
+      "say": "Now the result for our laser. The total light changes by less than a fifth. The mirrors favour only a few directions, and there are many others."
+     },
+     {
+      "say": "But look where it goes. In a bare chip, less than two parts in ten thousand leave straight up, within five degrees."
+     },
+     {
+      "say": "Between the mirrors it is more than seven percent. That is over four hundred times as much."
+     },
+     {
+      "say": "Why? Straight up, all the echoes come back in step. The two Ys almost cancel, and a small current makes a very large field."
+     },
+     {
+      "say": "But only for the right colour. Two nanometres longer, and the beam is gone. Two nanometres shorter, and it opens into a hollow cone."
+     }
+    ]
+   },
+   {
+    "title": "From glow to laser",
+    "beats": [
+     {
+      "say": "One last step. Let the light itself drive the sheet. The stronger the field, the stronger the current. That is gain."
+     },
+     {
+      "say": "Then the field cancels out of the equation. Light can last without a source when Y above plus Y below equals the gain."
+     },
+     {
+      "say": "For our laser that happens at 980.98 nanometres. In another film, we follow a wave on its round trip between the mirrors, and find the same colour. Two different ideas, one answer."
+     },
+     {
+      "say": "So a dipole never shines alone. What stands around it decides how much light it gives and, above all, where it goes."
+     }
+    ]
+   }
+  ]
+ },
+ "grating-mirror": {
+  "title": "One layer that does the work of sixty",
+  "question": "Mirrors made of silicon bars",
+  "seconds": 178.46,
+  "chapters": [
+   {
+    "title": "A surprising mirror",
+    "beats": [
+     {
+      "say": "This mirror is a stack of sixty layers, about seven micrometres thick."
+     },
+     {
+      "say": "And this one is a single row of silicon bars, less than a tenth as thick. Yet it reflects 99.99 percent of the light."
+     },
+     {
+      "say": "The bars have gaps between them. So why does the light not simply go through?"
+     }
+    ]
+   },
+   {
+    "title": "Only two ways out",
+    "beats": [
+     {
+      "say": "Look at the sizes first. The light has a wavelength of 1550 nanometres. The bars repeat every 642."
+     },
+     {
+      "say": "A row of bars can send light sideways only if neighbouring waves end up a whole wavelength apart. Here the bars are too close together for that."
+     },
+     {
+      "say": "So the light has two ways out. Straight on, or straight back. If we block the first, everything must take the second."
+     }
+    ]
+   },
+   {
+    "title": "Two waves that cancel",
+    "beats": [
+     {
+      "say": "Now look inside the bars. Light can cross them in two patterns. One runs almost only in the silicon, and is slow. The other runs mostly in the gaps, and is fast."
+     },
+     {
+      "say": "They start almost together at the top. By the bottom, the slow one has fallen behind by about half a wave."
+     },
+     {
+      "say": "So where one pushes, the other pulls. They do not cancel at every point, but on average they do. And only the average can travel straight on. So nothing gets through, and the light turns back."
+     }
+    ]
+   },
+   {
+    "title": "Getting the numbers",
+    "beats": [
+     {
+      "say": "To calculate this, we write both the bars and the light as sums of smooth waves. This is the Fourier modal method."
+     },
+     {
+      "say": "It finds the patterns inside the bars, matches the fields at both surfaces, and out comes the reflection."
+     },
+     {
+      "say": "Here is the solved field in motion. Above the bars, the wave going in and the wave coming back form a standing wave. Below, it is dark."
+     }
+    ]
+   },
+   {
+    "title": "Why a laser needs a gap",
+    "beats": [
+     {
+      "say": "Now we want to use this mirror in a laser. We put the bars straight onto the semiconductor, and we lose 0.8 percent. For a laser, that is a lot."
+     },
+     {
+      "say": "Here is why. Inside the semiconductor, the wavelength shrinks to 490 nanometres. Now the bars are far enough apart to send light sideways. That is a third way out. It also upsets the balance of our two waves, so a little light slips through."
+     },
+     {
+      "say": "The cure is a gap of air. In air, the sideways waves cannot travel. They fade within a fraction of a micrometre."
+     },
+     {
+      "say": "Even a small gap helps a lot. With the 750 nanometres of a published design, only 0.006 percent is lost. That is more than a hundred times less."
+     }
+    ]
+   },
+   {
+    "title": "Is it right?",
+    "beats": [
+     {
+      "say": "A published study finds the same. About 0.8 percent is lost without the gap, and about 0.006 percent with it."
+     },
+     {
+      "say": "So sixty layers add up sixty small echoes. The bars need just two waves that cancel."
+     }
+    ]
+   }
+  ]
+ },
+ "crystal-slab": {
+  "title": "Light trapped in a leaky film",
+  "question": "A photonic crystal slab and its resonance",
+  "seconds": 168.86,
+  "chapters": [
+   {
+    "title": "A strange jump",
+    "beats": [
+     {
+      "say": "Here is a thin film with a regular pattern of holes. In this range of colours, it does nothing special. It reflects some light and lets the rest through."
+     },
+     {
+      "say": "But at one exact colour, the reflection suddenly jumps. What happens there?"
+     }
+    ]
+   },
+   {
+    "title": "The trap",
+    "beats": [
+     {
+      "say": "Take the holes away for a moment. Light that runs along inside the film hits its surface at a flat angle. It cannot get out, so the film guides it."
+     },
+     {
+      "say": "For the same reason, light from outside cannot be caught. Inside the film it is always too steep, so it passes straight through."
+     }
+    ]
+   },
+   {
+    "title": "The holes open a door",
+    "beats": [
+     {
+      "say": "Now put the holes back. Every hole scatters a little light. If their spacing fits the wave, all these small pushes add up."
+     },
+     {
+      "say": "So at the right colour and angle, light from outside can enter the trap. And through the same door, trapped light leaks out again, a little on every step. This is called a resonance."
+     }
+    ]
+   },
+   {
+    "title": "Two paths",
+    "beats": [
+     {
+      "say": "That gives the light two paths. On the direct one, it bounces off the film or goes straight through. The detour goes in, along the film, and comes out late, on both sides."
+     },
+     {
+      "say": "Above the film, the two meet and add up. We can draw them as two arrows. The direct one hardly changes."
+     },
+     {
+      "say": "The detour is like a swing. Push it slowly, and it follows you. Push it too fast, and it moves against you. So as we pass the resonance, the detour arrow grows and swings around by half a turn."
+     },
+     {
+      "say": "Getting into the film and out again turns the arrow too. So here, below the resonance, the two work against each other. Above it, they help each other. That is why the curve first dips and then jumps up. This lopsided shape is called a Fano resonance."
+     }
+    ]
+   },
+   {
+    "title": "Getting the numbers",
+    "beats": [
+     {
+      "say": "To measure the resonance, we solve the film for many frequencies, one by one. The method builds the light from many simple waves."
+     },
+     {
+      "say": "Then we lay a smooth curve through the points. It tells us two things. Where the resonance sits, and how wide it is."
+     },
+     {
+      "say": "The narrower the line, the longer the light stays. Here it swings more than 150 times before most of it has leaked away."
+     },
+     {
+      "say": "In that time it builds up. At its strongest point, the field inside the film is eleven times the field that comes in."
+     }
+    ]
+   },
+   {
+    "title": "Is it right?",
+    "beats": [
+     {
+      "say": "Another group found this resonance in a completely different way, without any light from outside. Their position and ours agree to better than two parts in ten thousand."
+     },
+     {
+      "say": "Such films make very sharp filters, sensors and lasers. And all of them rest on three things. A trap for light. A small leak. And two paths that add up."
+     }
+    ]
+   }
+  ]
+ },
+ "solar-cell": {
+  "title": "More current from less material",
+  "question": "A solar cell made of nanowires",
+  "seconds": 152.88,
+  "chapters": [
+   {
+    "title": "Counting photons",
+    "beats": [
+     {
+      "say": "Sunlight arrives as a stream of photons. Each photon that is absorbed can free one electron. So to get current, we have to catch photons."
+     },
+     {
+      "say": "Here they are, sorted by colour. Our material, indium phosphide, can use everything up to 922 nanometres."
+     },
+     {
+      "say": "If it caught them all, every square centimetre would give 31 milliamperes. That is the most we can hope for."
+     }
+    ]
+   },
+   {
+    "title": "A solid film",
+    "beats": [
+     {
+      "say": "First try: a solid film, 2.3 micrometres thick. It gives only 20.6."
+     },
+     {
+      "say": "Would a thicker film help? Hardly. The film already absorbs almost everything that gets in. The problem is the light that never gets in. About a third bounces off the surface."
+     }
+    ]
+   },
+   {
+    "title": "Take most of it away",
+    "beats": [
+     {
+      "say": "So let us do something strange. We cut the film into standing wires, 185 nanometres wide, and throw away 78 percent of the material."
+     },
+     {
+      "say": "The current goes up, to 29."
+     },
+     {
+      "say": "And this is not a small effect. Melt these wires into a flat film, and it would give only 18.7. So how can less material catch more light?"
+     },
+     {
+      "say": "First, the surface is no longer a hard step. Light meets a mixture of wires and air, which is closer to air itself. So much less bounces off."
+     },
+     {
+      "say": "Second, every wire works like an optical fibre. Light bends towards the denser material, so the wire also pulls in light that falls next to it. The wires fill only 22 percent of the area, but they catch 94 percent of the light they can use."
+     }
+    ]
+   },
+   {
+    "title": "Getting the numbers",
+    "beats": [
+     {
+      "say": "How do we calculate the current? Take one colour, and solve for the light in one wire, with the same wire repeated next to it again and again."
+     },
+     {
+      "say": "What comes in, minus what is reflected, minus what passes through. The rest was absorbed."
+     },
+     {
+      "say": "Multiply that by the number of photons of this colour. Do the same for 63 colours, and add it all up."
+     }
+    ]
+   },
+   {
+    "title": "Is it right?",
+    "beats": [
+     {
+      "say": "Another group calculated 29.2 milliamperes for the same wires. We get 29.1."
+     },
+     {
+      "say": "One warning. We counted one electron for every absorbed photon. A real cell loses some on the way, so this is an upper limit."
+     },
+     {
+      "say": "Still, the lesson holds. Do not only ask how well a material absorbs. Ask how the light gets in, and how to keep it there."
+     }
+    ]
+   }
+  ]
+ },
+ "templates": {
+  "title": "Four ideas behind twenty devices",
+  "question": "A tour of the templates",
+  "seconds": 184.99,
+  "chapters": [
+   {
+    "title": "Twenty devices",
+    "beats": [
+     {
+      "say": "What do a tiny laser, a moth’s eye and a solar cell have in common? They are three of the twenty templates in the editor, and they look very different."
+     },
+     {
+      "say": "But you do not need to learn twenty things. Four ideas explain almost all of them."
+     }
+    ]
+   },
+   {
+    "title": "Idea one: echoes",
+    "beats": [
+     {
+      "say": "The first idea is echoes. Every boundary sends back a little light, and the thickness of the layer decides when that light returns."
+     },
+     {
+      "say": "When the echoes are in step, they add up to a mirror. When they are opposite, they cancel, and the surface hardly reflects at all."
+     },
+     {
+      "say": "One such mirror reflects a whole range of colours. But put a gap between two of them, and just one of those colours gets through. That is a filter."
+     }
+    ]
+   },
+   {
+    "title": "Idea two: directions",
+    "beats": [
+     {
+      "say": "The second idea is directions. A repeating pattern sends light only where the waves from all its teeth arrive in step."
+     },
+     {
+      "say": "The spacing of the teeth sets those directions. Their shape decides how much light goes into each. A saw tooth works like a tiny prism. It bends the light towards one of them, and almost eighty percent goes there."
+     }
+    ]
+   },
+   {
+    "title": "Idea three: averages",
+    "beats": [
+     {
+      "say": "Now make the pattern much finer than the wave. This is the third idea. The light no longer sees the details. It only feels their average."
+     },
+     {
+      "say": "Small cones, for example, blend smoothly from air into glass. There is no step, so almost nothing is reflected."
+     },
+     {
+      "say": "The average can even depend on direction. The field of light swings sideways, and that direction is called its polarization. Take a grid of thin metal wires."
+     },
+     {
+      "say": "If the field swings along the wires, electrons can run freely, and the grid acts like a metal mirror. If it swings across them, the electrons are stuck, and the light goes through."
+     }
+    ]
+   },
+   {
+    "title": "Idea four: resonance",
+    "beats": [
+     {
+      "say": "The last idea is resonance. If light comes back to where it started, and in step, it builds up, like a child on a swing."
+     },
+     {
+      "say": "That happens only near one colour. A film with a shallow grating, for example, reflects a band just a few nanometres wide."
+     },
+     {
+      "say": "The filter from idea one works this way too, with light caught between two mirrors. In a silicon sphere, the light runs around inside. In a gold disc, it is the electrons that swing. What holds the light is different, but the idea is the same."
+     }
+    ]
+   },
+   {
+    "title": "Try it yourself",
+    "beats": [
+     {
+      "say": "So open a template, and change one size. Before you look at the curve, ask which of the four ideas you are changing, and what should happen."
+     },
+     {
+      "say": "Then let a second method solve the same thing. If two very different methods agree, you can trust the result a good deal more."
+     },
+     {
+      "say": "Echoes, directions, averages, resonance. Behind all four is one simple fact. Light is a wave, and waves add up. Now you have twenty devices to try it on."
+     }
+    ]
+   }
+  ]
+ }
+}

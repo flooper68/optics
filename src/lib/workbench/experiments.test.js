@@ -6,6 +6,7 @@ import { mainRepeat, repeatAt, setRepeat, updateCopies } from './edit';
 import { blocker, getMethod } from './methods';
 import { isFlat, parseDoc, problems, toScene } from './model';
 import { sweepPoints } from './sweep';
+import { TEMPLATES } from './templates';
 import { runInput } from './view';
 
 initSync({ module: readFileSync(new URL('../../wasm/optics_core_bg.wasm', import.meta.url)) });
@@ -14,17 +15,21 @@ const run = (s, r) => { const o = solve(JSON.stringify(runInput(s, r))), v = JSO
 const all = Object.entries(EXPERIMENTS).flatMap(([page, make]) => make().examples.map(e => ({ page, e }))), find = (page, id) => all.find(v => v.page === page && v.e.id === id).e;
 
 test('every page opens with examples that are valid, distinct and survive saving', () => {
-  expect(Object.keys(EXPERIMENTS)).toHaveLength(13);
+  expect(Object.keys(EXPERIMENTS)).toHaveLength(19);
   for (const [page, make] of Object.entries(EXPERIMENTS)) { const ids = make().examples.map(e => e.id); expect(ids.length, page).toBeGreaterThan(1); expect(new Set(ids).size).toBe(ids.length); }
   for (const { page, e } of all) { const at = `${page}/${e.id}`; expect(problems(e.doc.structure), at).toEqual([]); expect(parseDoc(JSON.stringify(e.doc)), at).toEqual(e.doc); if (e.sweep) expect(sweepPoints(e.sweep).length, at).toBeGreaterThan(15); }
 });
-test('every method an example starts with can solve it, and the exact ones agree', () => {
-  for (const { page, e } of all) {
+/** Templates have a test of their own. A round laser is opened for its modes, and no method solves it with light from outside. */
+const devices = ['vcsel', 'dipoles', 'grating-mirror', 'crystal-slab', 'solar-cell', 'templates'], agree = list => {
+  for (const { page, e } of list) {
     const s = e.doc.structure, exact = [];
     for (const r of e.doc.runs) { const m = getMethod(r.method), at = `${page}/${e.id}/${r.method}`; expect(m, at).toBeTruthy(); expect(blocker(m, s), at).toBeFalsy(); const v = run(s, r); expect(Number.isFinite(v.reflected), at).toBe(true); if (isFlat(s) && r.method !== 'fem') exact.push(v.reflected); }
     for (const v of exact) expect(v, `${page}/${e.id}`).toBeCloseTo(exact[0], 2);
   }
-}, 60000);
+};
+test('every method an example starts with can solve it, and the exact ones agree', () => agree(all.filter(v => !devices.includes(v.page))), 60000);
+test('the same for whole devices', () => agree(all.filter(v => devices.includes(v.page) && !v.e.id.startsWith('t-') && !['vcsel', 'narrow'].includes(v.e.id))), 60000);
+test('every template is on the page of templates, and other pages use them unchanged', () => { expect(EXPERIMENTS.templates().examples.map(e => e.id)).toEqual(TEMPLATES.map(t => t.id)); for (const { e } of all.filter(v => v.e.id.startsWith('t-'))) expect(e.doc.structure).toEqual(TEMPLATES.find(t => t.id === e.id).structure); });
 const R = (page, id, change = {}) => { const { doc } = find(page, id), s = { ...doc.structure, ...change }; return run(s, doc.runs[0]); };
 test('the numbers printed on the pages come out of the examples', () => {
   expect(R('interface', 'air-glass').reflected).toBeCloseTo(0.0920, 4); expect(R('interface', 'air-glass', { polarization: 'TM' }).reflected).toBeCloseTo(0.0085, 4);

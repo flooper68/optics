@@ -1,0 +1,82 @@
+WEBVTT
+
+00:03.590 --> 00:06.800
+A grating is a surface with fine, regular ridges.
+
+00:06.820 --> 00:08.650
+Light on it is hard to calculate,
+
+00:08.670 --> 00:12.140
+because the material changes suddenly at every wall.
+
+00:12.490 --> 00:16.950
+The Fourier modal method first cuts the structure into flat slices.
+
+00:16.970 --> 00:20.370
+Inside each slice, every wall is straight.
+
+00:21.620 --> 00:25.090
+Then it writes each slice as a sum of smooth waves.
+
+00:25.110 --> 00:27.050
+One wave is a poor copy.
+
+00:27.070 --> 00:30.160
+Add finer and finer ones, and the walls appear.
+
+00:30.510 --> 00:33.350
+The light is written in the same way.
+
+00:33.370 --> 00:37.770
+Now the computer only has to find one number for each wave: its strength.
+
+00:39.020 --> 00:44.970
+The laws of light, Maxwell’s equations, multiply the material by the electric field.
+
+00:44.990 --> 00:47.430
+At a wall, the material jumps.
+
+00:47.450 --> 00:52.320
+The field across the wall jumps too, just so that their product has no jump.
+
+00:52.660 --> 00:54.870
+Now multiply the two sums instead.
+
+00:54.890 --> 00:57.150
+Neither of them can make a sharp jump.
+
+00:57.170 --> 01:01.270
+The small errors meet at the wall, and the product gets false ripples.
+
+01:01.620 --> 01:03.600
+Lifeng Li found the better rule.
+
+01:03.620 --> 01:04.660
+Turn it around.
+
+01:04.680 --> 01:08.710
+One divided by the material, times the smooth product, gives the field.
+
+01:08.730 --> 01:13.160
+Now only one of the two has a jump, and the false ripples disappear.
+
+01:14.410 --> 01:16.910
+Here is a deep metal grating.
+
+01:16.930 --> 01:21.460
+On the left is Li’s rule, on the right a much finer calculation.
+
+01:21.480 --> 01:23.530
+You cannot see a difference.
+
+01:23.880 --> 01:25.150
+Add more waves.
+
+01:25.170 --> 01:29.200
+If we simply multiply the two sums, the error jumps up and down.
+
+01:29.220 --> 01:31.670
+With Li’s rule, it keeps falling.
+
+01:32.020 --> 01:35.500
+Treat the walls correctly, and a few waves are enough.

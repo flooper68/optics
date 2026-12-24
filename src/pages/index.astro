@@ -2,19 +2,25 @@
 import Site from '../layouts/Site.astro';
 import BuiltBy from '../components/BuiltBy.astro';
 import Clip from '../components/Clip.astro';
-import { experimentGroups, experimentHref } from '../data/experiments';
+import { experimentGroups, experimentHref, experiments } from '../data/experiments';
 import { sources } from '../data/sources';
 import { methods } from '../data/optics-methods';
 import { cardArt } from '../lib/landing-art';
 import { HERO } from '../lib/landing-field';
 
-/** Experiments whose picture is a recording of a computed 3D field. */
+/** Experiments whose picture is a recording: of a computed 3D field, or of a scene from the film on the page. */
 /** The surface takes 0.9 s per period of light at this wavelength (src/scripts/hero.ts); a real period is wavelength / c. */
 const slower = Math.round(.9 * 299792458 / (HERO.wavelength * 1e-9) / 1e13) * 10;
 const clips: Record<string, string> = {
   rcwa: 'The field of light crossing a 1D grating, in 3D',
   'rcwa-2d': 'The field around a lattice of pillars, in 3D',
   'rcwa-incoherent': 'The field inside a periodic multilayer, in 3D',
+  vcsel: 'The light that a surface-emitting laser holds between its mirrors',
+  dipoles: 'Waves around a dipole that swings to and fro',
+  'grating-mirror': 'Light standing in front of one row of silicon bars',
+  'crystal-slab': 'Light that runs along a film with holes and leaks out late',
+  'solar-cell': 'Light between nanowires, one colour',
+  templates: 'Twenty devices, turning slowly',
 };
 ---
 <Site>
@@ -27,7 +33,7 @@ const clips: Record<string, string> = {
     <div class="fm-wrap hero-in">
       <div class="hero-copy">
         <h1>Optics experiments that compute in the browser</h1>
-        <p>Thirteen experiments on interfaces, thin films, materials and gratings. Changing a structure solves it again and shows its reflection, transmission and fields. Each page states its model, its limits and its sources.</p>
+        <p>Nineteen experiments on interfaces, thin films, gratings, lasers and solar cells. Changing a structure solves it again and shows its reflection, transmission and fields. Each page states its model, its limits and its sources.</p>
         <div class="fm-actions"><a class="fm-button fm-button-primary" href="/experiments/rcwa/">Open the 1D grating</a><a class="fm-button" href="/docs/choose/">Choose an experiment</a></div>
       </div>
       <div class="bench">
@@ -61,8 +67,8 @@ const clips: Record<string, string> = {
 
   <div class="fm-wrap" id="experiments">
     <section class="intro">
-      <div class="with-button"><h2>13 experiments</h2><button class="fm-button" type="button" data-clips hidden>Pause the videos</button></div>
-      <p>The curves on the cards were computed by the experiments' own solvers when this page was built. The videos are recorded from the experiments.</p>
+      <div class="with-button"><h2>{experiments.length} experiments</h2><button class="fm-button" type="button" data-clips hidden>Pause the videos</button></div>
+      <p>The curves on the cards were computed by the experiments' own solvers when this page was built. The videos are recorded from the experiments and from their films.</p>
     </section>
     {experimentGroups.map(group => (
       <section class="group" aria-labelledby={group.id}>

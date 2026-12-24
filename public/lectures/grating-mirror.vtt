@@ -1,0 +1,148 @@
+WEBVTT
+
+00:03.600 --> 00:07.830
+This mirror is a stack of sixty layers, about seven micrometres thick.
+
+00:08.180 --> 00:13.140
+And this one is a single row of silicon bars, less than a tenth as thick.
+
+00:13.160 --> 00:17.120
+Yet it reflects 99.99 percent of the light.
+
+00:17.470 --> 00:19.390
+The bars have gaps between them.
+
+00:19.410 --> 00:22.180
+So why does the light not simply go through?
+
+00:23.430 --> 00:25.460
+Look at the sizes first.
+
+00:25.480 --> 00:29.560
+The light has a wavelength of 1550 nanometres.
+
+00:29.580 --> 00:32.980
+The bars repeat every 642.
+
+00:33.330 --> 00:36.098
+A row of bars can send light sideways only if
+
+00:36.118 --> 00:39.650
+neighbouring waves end up a whole wavelength apart.
+
+00:39.670 --> 00:42.060
+Here the bars are too close together for that.
+
+00:42.410 --> 00:44.770
+So the light has two ways out.
+
+00:44.790 --> 00:47.300
+Straight on, or straight back.
+
+00:47.320 --> 00:51.150
+If we block the first, everything must take the second.
+
+00:52.370 --> 00:54.070
+Now look inside the bars.
+
+00:54.090 --> 00:56.320
+Light can cross them in two patterns.
+
+00:56.340 --> 01:00.190
+One runs almost only in the silicon, and is slow.
+
+01:00.210 --> 01:03.620
+The other runs mostly in the gaps, and is fast.
+
+01:03.970 --> 01:06.670
+They start almost together at the top.
+
+01:06.690 --> 01:10.710
+By the bottom, the slow one has fallen behind by about half a wave.
+
+01:11.060 --> 01:13.390
+So where one pushes, the other pulls.
+
+01:13.410 --> 01:16.230
+They do not cancel at every point, but on average they do.
+
+01:16.250 --> 01:18.620
+And only the average can travel straight on.
+
+01:18.640 --> 01:21.660
+So nothing gets through, and the light turns back.
+
+01:22.910 --> 01:28.080
+To calculate this, we write both the bars and the light as sums of smooth waves.
+
+01:28.100 --> 01:30.430
+This is the Fourier modal method.
+
+01:30.780 --> 01:33.170
+It finds the patterns inside the bars,
+
+01:33.190 --> 01:37.500
+matches the fields at both surfaces, and out comes the reflection.
+
+01:37.850 --> 01:40.750
+Here is the solved field in motion.
+
+01:40.770 --> 01:46.580
+Above the bars, the wave going in and the wave coming back form a standing wave.
+
+01:46.600 --> 01:48.290
+Below, it is dark.
+
+01:49.510 --> 01:52.130
+Now we want to use this mirror in a laser.
+
+01:52.150 --> 01:57.150
+We put the bars straight onto the semiconductor, and we lose 0.8 percent.
+
+01:57.170 --> 01:59.620
+For a laser, that is a lot.
+
+01:59.970 --> 02:02.040
+Here is why.
+
+02:02.060 --> 02:07.020
+Inside the semiconductor, the wavelength shrinks to 490 nanometres.
+
+02:07.040 --> 02:10.480
+Now the bars are far enough apart to send light sideways.
+
+02:10.500 --> 02:12.750
+That is a third way out.
+
+02:12.770 --> 02:17.460
+It also upsets the balance of our two waves, so a little light slips through.
+
+02:17.810 --> 02:19.160
+The cure is a gap of air.
+
+02:19.180 --> 02:22.440
+In air, the sideways waves cannot travel.
+
+02:22.460 --> 02:25.040
+They fade within a fraction of a micrometre.
+
+02:25.390 --> 02:27.680
+Even a small gap helps a lot.
+
+02:27.700 --> 02:34.890
+With the 750 nanometres of a published design, only 0.006 percent is lost.
+
+02:34.910 --> 02:37.550
+That is more than a hundred times less.
+
+02:38.800 --> 02:41.120
+A published study finds the same.
+
+02:41.140 --> 02:47.880
+About 0.8 percent is lost without the gap, and about 0.006 percent with it.
+
+02:48.230 --> 02:51.670
+So sixty layers add up sixty small echoes.
+
+02:51.690 --> 02:54.611
+The bars need just two waves that cancel.
