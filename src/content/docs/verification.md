@@ -104,6 +104,8 @@ Circular cylinders are compared with an exact multipole series. Finite elements 
 - Gratings that become a uniform film at zero height, or when the bar fills the whole period.
 - Averaging with zero spread returns the coherent answer.
 - The phases of reflected and transmitted light: five methods agree on them for a line grating and five for a pattern in two directions, and for flat films they equal the formula to nine digits.
+- The picture on the camera equals the field that the solver finds eight wavelengths below a grating, and lines give the same picture as a pattern in one and in two directions.
+- The polarization of light from a thick plate equals the sum over all bounces, written as a formula, to ten digits. With one exact thickness it equals the Fourier modal method.
 - The tools for measurements: the noise of a polarimeter with four angles is 10.0 as in the paper by Sabatke and others, wrong phase steps give the errors printed by Wyant, and repeated made-up fits scatter as much as the fit states.
 
 ## Data and references

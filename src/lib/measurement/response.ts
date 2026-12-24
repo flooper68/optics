@@ -2,7 +2,7 @@
 import type { Order } from '../workbench/model';
 import { collect } from './collection';
 import { abs2, arg, c, conj, mul, type C } from './complex';
-import type { Jones, Stokes } from './polarization';
+import type { Jones, Mueller, Stokes } from './polarization';
 import { gauss, poisson, random, smooth, type Kernel } from './signal';
 import type { Light, Measurement } from './settings';
 
@@ -33,6 +33,8 @@ export const lights: Record<Light, Stokes> = { p: [1, 1, 0, 0], s: [1, -1, 0, 0]
 export type Pair = { p: number; s: number; cross: C };
 /** |rp|², |rs|² and rp rs* of a sample that keeps p and s apart. These add up when light of several colours falls on one pixel; Ψ and Δ do not. */
 export const pairOf = (j: Jones): Pair => ({ p: abs2(j[0]), s: abs2(j[3]), cross: mul(j[0], conj(j[3])) });
+/** The Mueller matrix of averaged light, for a sample that keeps p and s apart. */
+export const muellerOfPair = ({ p, s, cross: [re, im] }: Pair): Mueller => [(p + s) / 2, (p - s) / 2, 0, 0, (p - s) / 2, (p + s) / 2, 0, 0, 0, 0, re, -im, 0, 0, im, re];
 export function averaged(x: number[], v: Pair[], at: number, kernel: Kernel, width: number): Pair & { lost: number } {
   const f = (g: (q: Pair) => number) => smooth(x, v.map(g), at, kernel, width), p = f(q => q.p); return { p: p.value, s: f(q => q.s).value, cross: [f(q => q.cross[0]).value, f(q => q.cross[1]).value], lost: p.lost };
 }

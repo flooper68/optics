@@ -9,6 +9,11 @@ export const reads = (s: Setting, q: Instrument): number[] => chain(muellerOf(po
 export const turning = (count: number): Setting[] => Array.from({ length: count }, (_, i) => ({ plate: 180 * i / count, polarizer: 0 }));
 /** The four plate angles that spread the four readings most evenly for a delay near 132°. */
 export const four: Setting[] = [-51.7, -15.1, 15.1, 51.7].map(plate => ({ plate, polarizer: 0 }));
+export type Plan = 'best' | 'quarter' | 'eight' | 'blind';
+/** Sets of plate angles in use. The last one cannot tell right-handed from left-handed light. */
+export const PLANS: Record<Plan, { name: string; delay: number; set: Setting[] }> = {
+  best: { name: 'Four angles, plate of 132°', delay: 132, set: four }, quarter: { name: 'Four angles, quarter-wave plate', delay: 90, set: [-90, -45, 30, 60].map(plate => ({ plate, polarizer: 0 })) },
+  eight: { name: 'Eight even steps, quarter-wave plate', delay: 90, set: turning(8) }, blind: { name: 'Polarizer only, turned four times', delay: 0, set: [0, 45, 90, 135].map(polarizer => ({ plate: 0, polarizer })) } };
 /** Singular values, largest first, and the least-squares inverse. Directions that the readings do not contain are left at zero. */
 export function inverse(w: number[][], cut = 1e-9): { singular: number[]; rank: number; condition: number; inverse: number[][] } {
   const n = w[0].length, a = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => w.reduce((t, r) => t + r[i] * r[j], 0))), v = a.map((_, i) => a.map((_, j) => +(i === j)));
@@ -28,4 +33,12 @@ export const made = (s: Setting, q: Instrument): Stokes => apply(chain(muellerOf
 export const table = (m: Mueller, make: Setting[], read: Setting[], q: Instrument) => { const lights = make.map(v => apply(m, made(v, q))); return read.map(v => { const row = reads(v, q); return lights.map(s => dot(row, s)); }); };
 export function recoverMatrix(values: number[][], make: Setting[], read: Setting[], q: Instrument) {
   const w = inverse(read.map(v => reads(v, q))), g = inverse(make.map(v => [...made(v, q)])), half = w.inverse.map(r => values[0].map((_, j) => r.reduce((t, x, i) => t + x * values[i][j], 0))); return { m: half.flatMap(r => g.inverse.map(x => dot(x, r))) as Mueller, condition: w.condition * g.condition, rank: w.rank * g.rank };
+}
+/** Which of I, Q, U, V the readings determine. The others are not zero but unknown. */
+export function known(set: Setting[], q: Instrument): boolean[] { const w = set.map(v => reads(v, q)), back = inverse(w).inverse; return [0, 1, 2, 3].map(i => Math.abs(back[i].reduce((t, x, r) => t + x * w[r][i], 0) - 1) < 1e-6); }
+/** Errors that the calibration does not know about: degrees of the plate, degrees of its delay, and the leak of the polarizers. */
+export type Faults = { tilt: number; delay: number; leak: number };
+/** A sample measured with all pairs of settings, and the matrix that an instrument without faults would conclude from them. */
+export function measure(m: Mueller, plan: Plan, f: Faults, disturb: (reading: number) => number = v => v) {
+  const { set, delay } = PLANS[plan], believed = ideal(delay), values = table(m, set, set, { delay: delay + f.delay, tilt: f.tilt, leak: f.leak }).map(r => r.map(disturb)); return { values, known: known(set, believed), ...recoverMatrix(values, set, set, believed) };
 }

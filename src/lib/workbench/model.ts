@@ -55,7 +55,7 @@ export type Stack = {
 export type Repeated = { period: number; phase: (number | null)[]; decay: (number | null)[]; gaps: { from: number; to: number; open: [boolean, boolean] }[]; lossy: boolean };
 /** Every triple holds the coherent, the averaged and the incoherent value. */
 type Triple = [number, number, number];
-export type Coherence = { reflected: Triple; transmitted: Triple; /** Reflected and transmitted power of each pass of the incoherent sum. */ passes: [number, number][]; orders: { m: number; r: Triple; t: Triple }[]; thicknesses: number; notes: string[] };
+export type Coherence = { reflected: Triple; transmitted: Triple; /** Reflected and transmitted power of each pass of the incoherent sum. */ passes: [number, number][]; orders: { m: number; r: Triple; t: Triple }[]; thicknesses: number; notes: string[]; /** For p and s light together: both powers, and the real and imaginary part of the mean of rp rs*. */ polarized?: { m: number; r: [Four, Four, Four]; t: [Four, Four, Four] }[] };
 export type Causality = { energy: number[]; real: number[]; loss: number[]; rebuilt: number[]; worst: [number, number]; change: number; background: number };
 export type FieldRequest = { nx: number; nz: number; above: number; below: number; y: number; component: number; /** Depth of a horizontal cut; the rows then run along y. */ plan?: number };
 export type Arrow = { m: number; n: number; up: boolean; power: number; direction: [number, number, number] };

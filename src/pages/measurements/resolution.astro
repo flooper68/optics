@@ -1,5 +1,6 @@
 ---
 import MeasurementPage from '../../components/MeasurementPage.astro';
+import WorkbenchEmbed from '../../components/WorkbenchEmbed.astro';
 import { Sampling } from '../../components/measure/Sampling';
 import Cite from '../../components/Cite.astro';
 import MathEquation from '../../components/MathEquation.astro';
@@ -19,5 +20,9 @@ import { Tex } from '../../components/ui/Tex';
 <p>The rule is to have more than two pixels per fringe. Some blur in front of the camera is therefore a good thing, because it removes the fringes that the pixels would get wrong.</p>
 <h2>The same in a spectrum</h2>
 <p>A spectrometer has a slit instead of a lens and moves in steps instead of having pixels. With equal slits for the entrance and the exit, its response is a triangle <Cite id="nicodemus-1979-spectroradiometer-deconvolution" locator="p. 32" />. Steps that are wider than the slit can miss a line completely. The <a href="/measurements/power/">workbench</a> warns when the points of a sweep are too far apart for the chosen bandwidth.</p>
-<Fragment slot="limits"><p>The spot of the lens is a bell curve, while a real one has faint rings. The fringes run straight along the pixels. Colour cameras have a filter on every pixel, so pixels of one colour are further apart than the data sheet says. A calculated map of the field from the workbench does not contain any of these effects.</p></Fragment>
+<Fragment slot="bench"><h2>The picture of a calculated pattern</h2>
+<p>In laser light, the blur of a lens is not a spot that is added at the end. A pattern sends light into a few directions, its orders. The lens lets some of them pass, and they interfere on the camera. With one order there is no pattern in the picture at all. This is the rule of Abbe. In the workbench, open <strong>Measurement</strong> and <strong>Camera</strong>. The example has lines 1.5 µm apart in light of 600 nm.</p>
+<p>With <strong>Lens too small</strong>, the first orders leave at 23.6° and miss a lens with NA 0.35. The picture is even, although the lines are there. A lens with NA 0.5 catches three orders, and the lines appear. In <strong>Pixels too far apart</strong>, the pixels lie 1.2 µm apart on the sample. The picture then shows lines 6 µm apart, which do not exist.</p></Fragment>
+<Fragment slot="editor"><WorkbenchEmbed experiment="camera" /></Fragment>
+<Fragment slot="limits"><p>In the figure at the top, the spot of the lens is a bell curve, while a real one has faint rings. The fringes run straight along the pixels. Colour cameras have a filter on every pixel, so pixels of one colour are further apart than the data sheet says. The camera of the workbench lights the pattern with one plane wave and has a lens without errors. A lamp lights it from many directions at once, and then the picture is the sum of many such pictures. The map of the field in the viewport contains none of these effects.</p></Fragment>
 </MeasurementPage>
