@@ -126,7 +126,7 @@ export const EXPERIMENTS: Record<string, () => Setup> = {
     { id: 'foil', title: 'Relief on a 50 µm foil', doc: relief('Relief on a foil', 633, 50000), sweep: near, tab: 'coherence', ...top }, { id: 'coated', title: 'Coated relief', doc: relief('Coated relief on a foil', 633, 50000, 20), sweep: near, tab: 'coherence', ...top }, { id: 'thin', title: 'Relief on a 2 µm film', doc: relief('Relief on a film', 633, 2000), sweep: waves(560, 700, 1), tab: 'coherence' },
   ] }; },
   vcsel: () => { const modes: Opening = { tab: 'modes' }; return { examples: [
-    ready('vcsel', 'Round laser, 6 µm'), device('narrow', 'Round laser, 3 µm', { ...vcsel(3000, 2), name: 'Narrow surface-emitting laser', wavelength: 980 }, ['fem'], modes), device('flat', 'Endlessly wide', flatLaser(), ['li', 'eme'], modes), ready('t-pillar', 'Micropillar'),
+    ready('vcsel', 'Round laser, 6 µm'), device('narrow', 'Round laser, 3 µm', { ...vcsel(3000, 2), name: 'Narrow surface-emitting laser', wavelength: 980 }, ['fem'], { ...modes, show: 'structure' }), device('flat', 'Endlessly wide', flatLaser(), ['li', 'eme'], modes), ready('t-pillar', 'Micropillar'),
   ] }; },
   dipoles: () => ({ examples: [
     device('laser', 'Laser with both mirrors', { ...flatLaser(), wavelength: 980.98 }, ['li', 'eme'], { tab: 'modes', sweep: waves(940, 1020, 0.5), quantity: 'R' }), device('bare', 'Bare chip', bareChip(), ['li', 'eme'], { tab: 'depth', sweep: waves(940, 1020, 0.5), quantity: 'R' }),
