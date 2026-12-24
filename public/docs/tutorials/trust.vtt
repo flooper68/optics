@@ -1,0 +1,88 @@
+WEBVTT
+
+00:03.590 --> 00:07.130
+A computer always gives you a number, even when it is wrong.
+
+00:07.150 --> 00:10.320
+So before you use one, give it two tests.
+
+00:10.670 --> 00:16.050
+Test one: calculate more finely, and see if the answer still moves.
+
+00:16.070 --> 00:19.720
+Open Convergence, and press Refine every method.
+
+00:20.070 --> 00:22.300
+Each line is one method.
+
+00:22.320 --> 00:25.100
+To the right, the calculation gets finer.
+
+00:25.120 --> 00:27.620
+Further down, the error gets smaller.
+
+00:27.970 --> 00:30.170
+A line that falls is a good sign.
+
+00:30.190 --> 00:32.390
+But look at Li, the blue line.
+
+00:32.410 --> 00:34.020
+It goes flat.
+
+00:34.040 --> 00:37.010
+Li cuts the curved rod into 24 flat slices,
+
+00:37.030 --> 00:39.880
+and this test does not make them thinner.
+
+00:39.900 --> 00:42.040
+So a small error stays.
+
+00:43.290 --> 00:45.770
+But finer is not always right.
+
+00:45.790 --> 00:47.960
+The model itself can be wrong.
+
+00:47.980 --> 00:51.240
+So test two uses results from other people.
+
+00:51.570 --> 00:53.870
+Open Published, and press Recalculate all.
+
+00:53.890 --> 00:58.240
+The app now solves problems that were printed in books and papers.
+
+00:58.590 --> 01:02.600
+On the left is the printed number, then ours, then the difference.
+
+01:02.620 --> 01:06.640
+For these glass rods, our numbers agree with every printed digit.
+
+01:06.990 --> 01:10.960
+And where something does not fit, the note says so.
+
+01:10.980 --> 01:15.510
+For the silver triangles, one number in the book seems to be a misprint,
+
+01:15.530 --> 01:18.470
+and one of our values does not match.
+
+01:19.720 --> 01:22.490
+With the last film, you now have three tests.
+
+01:22.510 --> 01:23.560
+Refine it.
+
+01:23.580 --> 01:25.740
+Compare methods that work differently.
+
+01:25.760 --> 01:26.980
+Check a known case.
+
+01:27.000 --> 01:28.620
+Then use the number.
+
+01:28.640 --> 01:32.320
+Next, we search for a mirror that works for one colour only.

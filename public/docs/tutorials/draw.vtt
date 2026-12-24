@@ -1,0 +1,85 @@
+WEBVTT
+
+00:03.590 --> 00:04.980
+A template is quick.
+
+00:05.000 --> 00:07.630
+But what if your structure is not in the list?
+
+00:07.650 --> 00:09.020
+Then you draw it.
+
+00:09.040 --> 00:11.940
+Our goal is a row of ridges on glass.
+
+00:12.290 --> 00:14.830
+In the File menu, choose New structure.
+
+00:14.850 --> 00:16.940
+Under Empty, take Grating.
+
+00:17.290 --> 00:19.910
+You get one glass block on a glass plate.
+
+00:19.930 --> 00:22.290
+The dashed lines mark one period.
+
+00:22.310 --> 00:26.010
+The block repeats to the left and to the right without end.
+
+00:27.260 --> 00:31.430
+Drag the small square on the side, and the block gets narrower.
+
+00:31.450 --> 00:34.340
+The light is calculated again while you drag.
+
+00:34.690 --> 00:37.840
+For an exact size, type it on the right.
+
+00:37.860 --> 00:41.580
+Width at the bottom: three hundred nanometres.
+
+00:41.600 --> 00:44.480
+Width at the top: two hundred.
+
+00:44.500 --> 00:46.240
+Now the walls lean.
+
+00:47.640 --> 00:48.769
+The block is still glass.
+
+00:48.789 --> 00:53.770
+Choose titanium dioxide from the library on the left, and press Use for Block 1.
+
+00:54.620 --> 00:57.770
+Back in Design, the wave inside the ridge is shorter now.
+
+00:57.790 --> 01:01.580
+Titanium dioxide slows light down much more than glass.
+
+01:02.830 --> 01:04.800
+You can also draw by hand.
+
+01:04.820 --> 01:08.100
+Take the ellipse tool, and pull out a second shape.
+
+01:10.050 --> 01:11.400
+Not what you wanted?
+
+01:11.420 --> 01:15.522
+Press Command Z, or Control Z on Windows.
+
+01:15.542 --> 01:17.190
+The shape is gone.
+
+01:17.540 --> 01:19.761
+Are you happy with it?
+
+01:19.781 --> 01:23.070
+Save file, in the File menu, writes the structure,
+
+01:23.090 --> 01:26.797
+its materials and the methods into one small file.
+
+01:26.817 --> 01:29.530
+Next: where do the materials come from?

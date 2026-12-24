@@ -3,7 +3,7 @@ title: Use the workbench
 description: Draw a structure, choose its materials and compare up to eight methods on it.
 ---
 
-The [workbench](/workbench/) is an editor for optical structures. You draw a cross-section or build a 3D shape, and several methods calculate the same structure side by side. Everything runs in your browser. The [experiment pages](/docs/choose/) contain the same editor, with examples for their topic.
+The [workbench](/workbench/) is an editor for optical structures. You draw a cross-section or build a 3D shape, and several methods calculate the same structure side by side. Everything runs in your browser. The [experiment pages](/docs/choose/) contain the same editor, with examples for their topic. Ten short [video tutorials](/docs/tutorials/) show the same steps in the app.
 
 ![The workbench: methods and materials on the left, the field in the middle, the outliner and properties on the right, the sweep and the results below](/docs/workbench.webp)
 
