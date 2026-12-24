@@ -3,7 +3,7 @@ title: Overview
 description: What the optics experiments compute, how the site is organised and where to start.
 ---
 
-This site has twenty-four optics experiments. Nine of them repeat a published paper. Each one is a calculation you can edit: change a layer, a material, an angle or a grating, and the reflection, transmission and fields are solved again. All of them use the same editor. Everything runs in your browser. There is no server and no account.
+This site has twenty-five optics experiments. Ten of them repeat a published paper. Each one is a calculation you can edit: change a layer, a material, an angle or a grating, and the reflection, transmission and fields are solved again. All of them use the same editor. Everything runs in your browser. There is no server and no account.
 
 <video controls playsinline preload="none" width="1600" height="900" poster="/docs/demo.webp" src="/docs/demo.mp4" aria-label="Demo of the workbench"><track kind="captions" src="/docs/demo.vtt" srclang="en" label="English" /></video>
 
@@ -14,7 +14,7 @@ The film shows the whole editor in two and a half minutes, with voice and captio
 | Group | What it covers |
 | --- | --- |
 | [Mirrors](/#mirrors) | Three papers on mirrors without metal: nine layers for every angle, and two kinds of silicon bars. |
-| [Trapped light](/#trapped) | Three papers on light that stays in a film with holes or in a silicon sphere. |
+| [Trapped light](/#trapped) | Four papers on light that stays in a film with holes, on a silver film or in a silicon sphere. |
 | [Devices](/#devices) | Three papers on whole devices: a flat lens, a surface-emitting laser and a nanowire solar cell. |
 | [Methods](/#methods) | Gratings in one and two dimensions, coherence, and light from a dipole. |
 | [Basics](/#basics) | Interfaces, films, stacks, cavities and materials, one idea per page, and twenty templates. |

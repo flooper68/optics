@@ -1,6 +1,6 @@
 /** What the editor opens with on each experiment page. */
 import { constant, air, layer, shape, type Doc, type Layer, type Material, type Selection, type Structure } from './model';
-import { EXAMPLES, barsOnOxide, fins, holeFilm, reflector, runsOf, siliconSphere, vcsel, wires } from './published';
+import { EXAMPLES, barsOnOxide, fins, holeFilm, holes, reflector, runsOf, siliconSphere, vcsel, wires } from './published';
 import { TEMPLATES } from './templates';
 import type { SweepRange } from './sweep';
 import type { Solid } from './solid';
@@ -150,6 +150,10 @@ export const EXPERIMENTS: Record<string, () => Setup> = {
   ] }; },
   'magnetic-sphere': () => { const at = (id: string, title: string, wavelength: number, name: string) => ({ ...ready('sphere', title, () => ({ ...siliconSphere(wavelength), name })), id }); return { examples: [
     ready('sphere', 'Magnetic, 1663 nm'), at('electric', 'Electric, 1274 nm', 1274, 'Silicon sphere, electric peak'), at('four', 'Four poles, 1152 nm', 1152, 'Silicon sphere, narrow peak'), { ...ready('sphere', 'Glass instead of silicon', () => ({ ...siliconSphere(1663, 1.5), name: 'Glass sphere of the same size', materials: [air, n('si', 'Glass', 1.5)] })), id: 'glass' },
+  ] }; },
+  'tiny-holes': () => { const at = (id: string, title: string, structure: Structure, name: string, extra: Opening = {}) => ({ ...ready('silver-holes', title, () => ({ ...structure, name }), extra), id }); return { examples: [
+    ready('silver-holes', 'Second peak, 816 nm'), at('first', 'First peak, 790 nm', holes(280, 320, 790), 'Holes at the first peak'), at('narrow', 'Holes of 240 nm', holes(240, 320, 792), 'Holes of 240 nm in silver'),
+    at('thick', 'Film of 500 nm', holes(280, 500, 803), 'Holes in a thick film'), at('spacing', 'Holes 700 nm apart', holes(280, 320, 782, 700), 'Holes 700 nm apart', { sweep: waves(736, 796, 2) }),
   ] }; },
   'flat-lens': () => { const at = (id: string, title: string, structure: Structure, name: string, extra: Opening = {}) => ({ ...ready('fins', title, () => ({ ...structure, name }), extra), id }), row = at('row', 'Four fins, a piece of the lens', fins('green', [0, 45, 90, 135]), 'Four turned fins', { tab: 'orders', quantity: 't:-1,0' }); return { examples: [
     ready('fins', 'Fin for green light'), { ...row, doc: { ...row.doc, runs: runsOf(['normal', 'fem'], { normal: { harmonics: 6 }, fem: { resolution: 8 } }) } }, at('violet', 'Fin for violet light', fins('violet'), 'Fins for 405 nm'), at('red', 'Fin for red light', fins('red'), 'Fins for 660 nm'), at('square', 'Square post instead', fins('green', [0], 154, 154), 'Square posts'),

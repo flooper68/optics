@@ -558,6 +558,12 @@ export const opticsSources: Source[] = [
     reading: 'Author manuscript: structure, figures 1, 3 and 4, and the methods', checked: '2026-12-24',
   },
   {
+    id: 'martin-moreno-2001-hole-arrays', authors: ['L. Martín-Moreno', 'F. J. García-Vidal', 'H. J. Lezec', 'K. M. Pellerin', 'T. Thio', 'J. B. Pendry', 'T. W. Ebbesen'],
+    title: 'Theory of extraordinary optical transmission through subwavelength hole arrays', kind: 'article', year: 2001,
+    venue: 'Physical Review Letters 86(6), 1114–1117', doi: '10.1103/PhysRevLett.86.1114', url: 'https://doi.org/10.1103/PhysRevLett.86.1114', openUrl: 'https://arxiv.org/abs/cond-mat/0008204', access: 'paywalled',
+    reading: 'Author manuscript, arXiv:cond-mat/0008204: the text, equations 1 and 2, and figures 1 to 4', checked: '2026-12-24',
+  },
+  {
     id: 'khorasaninejad-2016-metalens', authors: ['Mohammadreza Khorasaninejad', 'Wei Ting Chen', 'Robert C. Devlin', 'Jaewon Oh', 'Alexander Y. Zhu', 'Federico Capasso'],
     title: 'Metalenses at visible wavelengths: Diffraction-limited focusing and subwavelength resolution imaging', kind: 'article', year: 2016,
     venue: 'Science 352(6290), 1190–1194', doi: '10.1126/science.aaf6644', url: 'https://doi.org/10.1126/science.aaf6644', access: 'paywalled',

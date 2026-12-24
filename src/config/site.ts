@@ -9,7 +9,7 @@ const nav: NavItem[] = [
 export const SITE = {
   name: 'Optics',
   tagline: 'optics experiments that compute in the browser',
-  description: 'Twenty-four optics experiments that compute in the browser. Nine repeat a published paper: mirrors, trapped light, a flat lens, a laser and a solar cell.',
+  description: 'Twenty-five optics experiments that compute in the browser. Ten repeat a published paper: mirrors, trapped light, a flat lens, a laser and a solar cell.',
   shareAlt: 'Optics: the computed electric field of a light beam crossing a diffraction grating',
   repo: 'https://github.com/flooper68/optics',
   licence: 'MIT licence. Optical data are separately licensed.',
