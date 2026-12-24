@@ -2,6 +2,7 @@
 import Lab from '../../layouts/Lab.astro';
 import '../../styles/optics-foundations.css';
 import '../../styles/rcwa-reading.css';
+import Paper from '../../components/Paper.astro';
 import WorkbenchEmbed from '../../components/WorkbenchEmbed.astro';
 import OpticsResearch from '../../components/OpticsResearch.astro';
 import MathEquation from '../../components/MathEquation.astro';
@@ -12,7 +13,9 @@ import References from '../../components/References.astro';
 ---
 <Lab wide title="2D RCWA pillar lattice" currentPage="2D lattice" description="A full-vector 2D RCWA extension of a thesis-based optical modelling framework, with a lattice editor, polarization coupling, fields and diffraction spectra.">
     
-<header class="optics-page-heading"><h1>2D Periodic Grating Diffraction</h1><p>A layer of pillars or holes that repeats in two directions sends light into a grid of orders and mixes its polarizations. Edit the lattice and compare three ways to write the same problem in Fourier harmonics.</p></header>
+<header class="optics-page-heading"><h1>2D Periodic Grating Diffraction</h1></header>
+<Paper id="li-1997-crossed-gratings" relation="This page builds on">The way to multiply fields and materials for patterns that repeat in two directions. The editor shows the results of these rules next to older and newer ones.</Paper>
+<p class="optics-intro">A layer of pillars or holes that repeats in two directions sends light into a grid of orders and mixes its polarizations. Edit the lattice and compare three ways to write the same problem in Fourier harmonics.</p>
 <WorkbenchEmbed experiment="rcwa-2d" />
 <section class="rcwa-reading" aria-labelledby="rcwa-2d-try"><h2 id="rcwa-2d-try">Things to try</h2><p><strong>Read the grid of orders.</strong> The square pillars let nine orders through into the glass and five back into the air. At normal incidence the <strong>Orders</strong> tab shows 42% in the straight beam. The electric field points along y here, so orders (0, ±1) carry 7.5% each and orders (±1, 0) carry 12.1%. Turn the polarization by 90° and the two pairs swap.</p>
 <p><strong>Compare the product rules.</strong> The pillars open with 4 harmonics per axis. Laurent’s rule gives 5.8% reflection, Li’s rules and the normal-vector form 5.6%. Open <strong>Convergence</strong>: the last two agree from 2 harmonics on, and Laurent’s rule approaches them slowly from above.</p>

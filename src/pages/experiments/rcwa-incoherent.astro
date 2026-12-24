@@ -2,6 +2,7 @@
 import Lab from '../../layouts/Lab.astro';
 import '../../styles/optics-foundations.css';
 import '../../styles/rcwa-reading.css';
+import Paper from '../../components/Paper.astro';
 import WorkbenchEmbed from '../../components/WorkbenchEmbed.astro';
 import OpticsResearch from '../../components/OpticsResearch.astro';
 import MathEquation from '../../components/MathEquation.astro';
@@ -12,7 +13,9 @@ const TABLES = ['CCL_grid_substrate', 'CCL_grid_coating', 'CCL_grid_lak', 'subst
 ---
 <Lab wide title="Incoherent light in periodic layers" currentPage="Incoherent light" description="Interactive numerical models from a master’s thesis: dispersive RCWA, coherent scattering, thickness averaging, and incoherent propagation in periodic multilayers.">
     
-<header class="optics-page-heading"><h1>Coherence in Periodic Multilayers</h1><p>A thick foil under a grating adds fringes that real measurements often do not show, because the thickness varies. Compare one exact thickness, the average over many, and the limit without interference in the foil.</p></header>
+<header class="optics-page-heading"><h1>Coherence in Periodic Multilayers</h1></header>
+<Paper id="postava-2024-incoherent-periodic" relation="This page follows">The treatment of light that no longer interferes in a thick layer under a grating. The specimens come from the thesis that came before the paper.</Paper>
+<p class="optics-intro">A thick foil under a grating adds fringes that real measurements often do not show, because the thickness varies. Compare one exact thickness, the average over many, and the limit without interference in the foil.</p>
 <WorkbenchEmbed experiment="rcwa-incoherent" />
 <section class="rcwa-reading" aria-labelledby="rcwa-incoherent-try"><h2 id="rcwa-incoherent-try">Things to try</h2><p><strong>Compare the three curves.</strong> The first example is a polymer relief on a 50 µm foil at 6°. The <strong>Coherence</strong> tab shows dense fringes for the exact thickness. At 633 nm it reflects 21.9%, while the average over a spread of 100 nm gives 14.1% and the limit without interference 14.2%.</p>
 <p><strong>Reduce the spread.</strong> Set <strong>Spread</strong> to 0 and the averaged curve falls onto the exact one. Around 633 nm the fringes keep 78% of their height at a spread of 30 nm, 36% at 60 nm and 14% at 100 nm. One fringe corresponds to about 200 nm of thickness, so the spread has to be a good part of that before the phase is lost.</p>

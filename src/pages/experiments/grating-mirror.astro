@@ -1,12 +1,16 @@
 ---
 import Lab from '../../layouts/Lab.astro';
+import Paper from '../../components/Paper.astro';
 import WorkbenchEmbed from '../../components/WorkbenchEmbed.astro';
 import Lecture from '../../components/Lecture.astro';
 import '../../styles/optics-foundations.css';
 import MathEquation from '../../components/MathEquation.astro';
 import { Tex } from '../../components/ui/Tex';
 ---
-<Lab title="Grating Mirrors" currentPage="Grating Mirrors" description="Why one row of silicon bars reflects 99.99% of the light, and why it needs a gap of air below it in a laser."><header class="optics-page-heading"><h1>Grating Mirrors</h1><p>One row of silicon bars can reflect as well as a stack of sixty layers, although it is less than a tenth as thick. This page shows the two waves inside the bars that make it work, and repeats <a href="/references/#ref-chung-2015-grating-mirrors">a published design</a> for a laser mirror at 1550 nm.</p><p class="optics-jump"><a href="#editor">Go to the editor</a></p></header>
+<Lab title="Grating Mirrors" currentPage="Grating Mirrors" description="Why one row of silicon bars reflects 99.99% of the light, and why it needs a gap of air below it in a laser."><header class="optics-page-heading"><h1>Grating Mirrors</h1></header>
+<Paper id="chung-2015-grating-mirrors">The two silicon gratings of the paper, one for each polarization, and how much light each loses when the air gap below it gets thinner.</Paper>
+<p class="optics-intro">One row of silicon bars can reflect as well as a stack of sixty layers, although it is less than a tenth as thick. This page shows the two waves inside the bars that make it work, and repeats <a href="/references/#ref-chung-2015-grating-mirrors">a published design</a> for a laser mirror at 1550 nm.</p>
+<WorkbenchEmbed experiment="grating-mirror" />
 <Lecture id="grating-mirror" />
 <section class="optics-method ui-flow optics-lecture" aria-labelledby="grating-mirror-lecture"><h2 id="grating-mirror-lecture">Two waves that cancel</h2>
 <p>The bars are 410 nm wide and 420 nm high, repeat every 642 nm and have the index 3.47. The magnetic field of the light runs along the bars (TM).</p>
@@ -35,7 +39,6 @@ import { Tex } from '../../components/ui/Tex';
 <p><strong>Look at the field.</strong> Choose <strong>Magnitude</strong> and then the wave itself. Above the bars the light forms a standing wave, behind them it is dark.</p>
 <p><strong>Turn the polarization.</strong> The TM mirror is a poor mirror for TE light. The TE example has its own bars, wider apart and lower.</p>
 </section>
-<WorkbenchEmbed experiment="grating-mirror" />
 
 <section class="optics-method ui-flow"><h2 id="grating-mirror-model">Calculation and evidence</h2>
 <p>The editor starts with several methods. The Fourier modal method writes the bars and the light as sums of waves. The study by Chung gives the lost light in decibels, read here from its figure 7 with an uncertainty of about 1 dB:</p>

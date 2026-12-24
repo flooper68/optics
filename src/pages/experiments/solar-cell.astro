@@ -1,12 +1,16 @@
 ---
 import Lab from '../../layouts/Lab.astro';
+import Paper from '../../components/Paper.astro';
 import WorkbenchEmbed from '../../components/WorkbenchEmbed.astro';
 import Lecture from '../../components/Lecture.astro';
 import '../../styles/optics-foundations.css';
 import MathEquation from '../../components/MathEquation.astro';
 import { Tex } from '../../components/ui/Tex';
 ---
-<Lab title="Nanowire Solar Cell" currentPage="Nanowire Solar Cell" description="Why a forest of thin wires turns more sunlight into current than a solid film with more than four times the material."><header class="optics-page-heading"><h1>Nanowire Solar Cell</h1><p>Cut a film of indium phosphide into thin standing wires and throw 78% of it away. The current from sunlight goes up. This page calculates why, for <a href="/references/#ref-sturmberg-2014-nanowire-arrays">a published design</a> of wires.</p><p class="optics-jump"><a href="#editor">Go to the editor</a></p></header>
+<Lab title="Nanowire Solar Cell" currentPage="Nanowire Solar Cell" description="Why a forest of thin wires turns more sunlight into current than a solid film with more than four times the material."><header class="optics-page-heading"><h1>Nanowire Solar Cell</h1></header>
+<Paper id="sturmberg-2014-nanowire-arrays">Two optimized arrays of indium phosphide wires from the paper, and the current that each gets from sunlight.</Paper>
+<p class="optics-intro">Cut a film of indium phosphide into thin standing wires and throw 78% of it away. The current from sunlight goes up. This page calculates why, for <a href="/references/#ref-sturmberg-2014-nanowire-arrays">a published design</a> of wires.</p>
+<WorkbenchEmbed experiment="solar-cell" />
 <Lecture id="solar-cell" />
 <section class="optics-method ui-flow optics-lecture" aria-labelledby="solar-cell-lecture"><h2 id="solar-cell-lecture">Counting photons</h2>
 <p>Each absorbed photon can free one electron. The largest current per area is therefore a count of absorbed photons:</p>
@@ -29,7 +33,6 @@ import { Tex } from '../../components/ui/Tex';
 <p><strong>Change the width of the wires.</strong> Thin wires miss red light, wide ones reflect more. The best width lies between them.</p>
 <p><strong>Open the pyramids.</strong> The silicon cell uses a different surface for the same two aims: let light in, and keep it there.</p>
 </section>
-<WorkbenchEmbed experiment="solar-cell" />
 
 <section class="optics-method ui-flow"><h2 id="solar-cell-model">Calculation and evidence</h2>
 <table><thead><tr><th>Wires</th><th>Paper</th><th>Here</th></tr></thead><tbody><tr><td>2.33 µm high, period 350 nm</td><td>29.2 mA/cm²</td><td>29.1 mA/cm²</td></tr><tr><td>4 µm high, period 400 nm</td><td>29.9 mA/cm²</td><td>29.8 mA/cm²</td></tr></tbody></table>
