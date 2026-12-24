@@ -1,0 +1,67 @@
+WEBVTT
+
+00:03.580 --> 00:06.700
+Light on a difficult shape has no simple formula.
+
+00:06.720 --> 00:11.340
+So cut the space into small pieces, where a simple one is enough.
+
+00:11.690 --> 00:13.780
+The pieces are triangles.
+
+00:13.800 --> 00:16.920
+A few with straight edges make a poor copy of a curve.
+
+00:16.940 --> 00:20.330
+More of them, with edges that bend, follow it closely.
+
+00:21.580 --> 00:26.090
+Inside one small triangle, the field can only do something simple.
+
+00:26.110 --> 00:30.260
+A few numbers, at the corners and in the middle of the edges, describe it.
+
+00:30.610 --> 00:33.500
+Two neighbours share an edge, and the numbers on it.
+
+00:33.520 --> 00:36.500
+So the field fits together from piece to piece.
+
+00:36.850 --> 00:40.720
+Where the field changes quickly, we make the triangles smaller.
+
+00:40.740 --> 00:43.460
+Where it is calm, they can stay large.
+
+00:43.810 --> 00:47.410
+The laws of light, Maxwell’s equations, tie all these numbers together.
+
+00:47.430 --> 00:52.030
+That gives thousands of small equations, and the computer solves them all at once.
+
+00:53.280 --> 00:57.250
+Here are glass rods, at a colour where light almost gets caught in them.
+
+00:57.270 --> 00:59.750
+That makes them hard to calculate.
+
+00:59.770 --> 01:03.100
+First the triangles, and now the finished field.
+
+01:04.550 --> 01:07.580
+Now let both methods use more numbers.
+
+01:07.600 --> 01:10.950
+One that cuts the rods into 24 flat steps gets stuck,
+
+01:10.970 --> 01:14.300
+because its steps never become the curve.
+
+01:14.320 --> 01:16.660
+The triangles keep getting better.
+
+01:18.210 --> 01:23.420
+The price is size: thousands of unknown numbers instead of a few dozen.
+
+01:23.440 --> 01:28.060
+But simple pieces, joined together, can describe any shape.

@@ -1,0 +1,40 @@
+---
+import Lab from '../../layouts/Lab.astro';
+import WorkbenchEmbed from '../../components/WorkbenchEmbed.astro';
+import Lecture from '../../components/Lecture.astro';
+import '../../styles/optics-foundations.css';
+import MathEquation from '../../components/MathEquation.astro';
+import { Tex } from '../../components/ui/Tex';
+---
+<Lab title="Nanowire Solar Cell" currentPage="Nanowire Solar Cell" description="Why a forest of thin wires turns more sunlight into current than a solid film with more than four times the material."><header class="optics-page-heading"><h1>Nanowire Solar Cell</h1><p>Cut a film of indium phosphide into thin standing wires and throw 78% of it away. The current from sunlight goes up. This page calculates why, for <a href="/references/#ref-sturmberg-2014-nanowire-arrays">a published design</a> of wires.</p><p class="optics-jump"><a href="#editor">Go to the editor</a></p></header>
+<Lecture id="solar-cell" />
+<section class="optics-method ui-flow optics-lecture" aria-labelledby="solar-cell-lecture"><h2 id="solar-cell-lecture">Counting photons</h2>
+<p>Each absorbed photon can free one electron. The largest current per area is therefore a count of absorbed photons:</p>
+<MathEquation label="Current from absorbed photons" tex={String.raw`J=e\int A(\lambda)\,\Phi(\lambda)\,d\lambda`}/>
+<p><Tex tex={String.raw`\Phi(\lambda)`}/> is the number of photons in <a href="/references/#ref-astm-g173-sunlight">sunlight</a> per area, time and wavelength, and <Tex tex={String.raw`A(\lambda)`}/> the share that the cell absorbs. Indium phosphide can use light up to 922 nm. If it caught everything (<Tex tex={String.raw`A=1`}/>), the current would be 31.0 mA/cm².</p>
+<h3>Film against wires</h3>
+<p>The wires are 2.33 µm high and 185 nm wide, and stand 350 nm apart. They fill 22% of the area.</p>
+<table><thead><tr><th>Cell</th><th>Current, mA/cm²</th></tr></thead><tbody><tr><td>Solid film, 2.33 µm</td><td>20.6</td></tr><tr><td>Solid film, 4 µm</td><td>20.7</td></tr><tr><td>Wires, 2.33 µm</td><td>29.1</td></tr><tr><td>Solid film with the material of the wires, 0.51 µm</td><td>18.7</td></tr></tbody></table>
+<p>A thicker film does not help. It already absorbs nearly all the light that gets in. About a third is reflected at its surface, because the index jumps from 1 to about 3.5.</p>
+<h3>Why the wires win</h3>
+<p><strong>Less is reflected.</strong> Light meets a mixture of wires and air. Its average index is much closer to that of air, so only 3 to 5% bounces off.</p>
+<p><strong>Light is drawn into the wires.</strong> A wire guides light like an optical fibre, and a part of the guided field runs next to the wire. So a wire also catches light that would pass beside it. The wires cover 22% of the area and catch 94% of the light they can use.</p>
+<details class="ui-disclosure optics-derivation"><summary>Derivation</summary><div>
+<p>A photon of wavelength <Tex tex={String.raw`\lambda`}/> has the energy <Tex tex={String.raw`hc/\lambda`}/>. If the sun sends the power <Tex tex={String.raw`S(\lambda)`}/> per area and wavelength, the number of photons is</p>
+<MathEquation label="Photons in sunlight" tex={String.raw`\Phi(\lambda)=\frac{\lambda\,S(\lambda)}{hc}`}/>
+<p>The absorbed share follows from what is left over, <Tex tex={String.raw`A=1-R-T`}/>, where <Tex tex={String.raw`T`}/> is the light that enters the glass below. The integral is a sum over 63 wavelengths from 300 to 922 nm. The program solves the field at each of them for one wire and its endless copies.</p>
+</div></details>
+<h3>Three things to try</h3>
+<p><strong>Read the current.</strong> The <strong>Sunlight</strong> panel adds up the photons after a sweep over the wavelength. Run the sweep for the wires and for the film.</p>
+<p><strong>Change the width of the wires.</strong> Thin wires miss red light, wide ones reflect more. The best width lies between them.</p>
+<p><strong>Open the pyramids.</strong> The silicon cell uses a different surface for the same two aims: let light in, and keep it there.</p>
+</section>
+<WorkbenchEmbed experiment="solar-cell" />
+
+<section class="optics-method ui-flow"><h2 id="solar-cell-model">Calculation and evidence</h2>
+<table><thead><tr><th>Wires</th><th>Paper</th><th>Here</th></tr></thead><tbody><tr><td>2.33 µm high, period 350 nm</td><td>29.2 mA/cm²</td><td>29.1 mA/cm²</td></tr><tr><td>4 µm high, period 400 nm</td><td>29.9 mA/cm²</td><td>29.8 mA/cm²</td></tr></tbody></table>
+<p>The paper names the spectrum only as AM1.5. Its program reads the spectrum of direct sunlight, and only that one fits. With light from the whole sky the first current would be 32.8 mA/cm². The index of indium phosphide comes from <a href="/references/#ref-aspnes-1983-semiconductors">Aspnes and Studna</a> up to 827 nm. The last three points come from the program of the authors.</p>
+<p><strong>What is left out.</strong> Every absorbed photon counts as one electron. A real cell loses some electrons before they reach a contact, and the contacts absorb light too. So these currents are upper limits.</p>
+<p>The wires form a pattern in two directions. The <a href="/experiments/rcwa-2d/">page on pillars and holes</a> explains the method.</p>
+</section>
+</Lab>

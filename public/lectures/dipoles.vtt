@@ -1,0 +1,190 @@
+WEBVTT
+
+00:03.600 --> 00:05.280
+A laser has a favourite colour.
+
+00:05.300 --> 00:07.820
+But who makes its very first light?
+
+00:08.170 --> 00:11.160
+It is an electron that drops to a lower energy.
+
+00:11.180 --> 00:15.730
+For the light around it, it acts like a tiny aerial, swinging back and forth.
+
+00:15.750 --> 00:17.870
+This is called a dipole.
+
+00:18.220 --> 00:21.840
+How much light does it give, and where does that light go?
+
+00:21.860 --> 00:25.660
+The surprise is that this depends on what stands around it.
+
+00:26.910 --> 00:28.430
+Put a mirror next to it.
+
+00:28.450 --> 00:31.830
+Some of its light comes back, and meets the dipole again.
+
+00:32.180 --> 00:35.310
+The echo pushes on the swinging dipole.
+
+00:35.330 --> 00:36.290
+If it pushes against the swing,
+
+00:36.310 --> 00:40.220
+the dipole has to work harder, and gives off more light.
+
+00:40.240 --> 00:44.070
+If it pushes along with the swing, the dipole gives off less.
+
+00:44.420 --> 00:48.270
+Move the dipole, and the echo arrives earlier or later.
+
+00:48.290 --> 00:51.670
+So its power rises and falls with the distance from the mirror.
+
+00:51.690 --> 00:53.650
+This is the Purcell effect.
+
+00:54.900 --> 00:57.760
+In our laser there are more than a hundred layers,
+
+00:57.780 --> 01:00.030
+and echoes from every one of them.
+
+01:00.050 --> 01:01.800
+We cannot follow them all.
+
+01:02.150 --> 01:03.320
+Here is the trick.
+
+01:03.340 --> 01:05.390
+Split the light into plane waves,
+
+01:05.410 --> 01:08.890
+one for each direction, and solve one direction at a time.
+
+01:09.240 --> 01:13.120
+For one direction, all the layers above boil down to a single number.
+
+01:13.140 --> 01:17.270
+It says how much magnetic field goes with a given electric field.
+
+01:17.290 --> 01:18.830
+We call it Y.
+
+01:18.850 --> 01:20.360
+Think of it as an arrow.
+
+01:20.380 --> 01:23.740
+Its direction tells us the timing between the two fields.
+
+01:24.090 --> 01:26.760
+The dipole becomes simple too.
+
+01:26.780 --> 01:29.930
+It acts like a thin, flat sheet of current.
+
+01:29.950 --> 01:33.170
+Across this sheet, the electric field stays the same,
+
+01:33.190 --> 01:37.170
+but the magnetic field jumps, by exactly that current.
+
+01:37.520 --> 01:39.670
+That gives one short equation.
+
+01:39.690 --> 01:44.780
+The current equals Y above plus Y below, times the electric field.
+
+01:45.130 --> 01:47.920
+Solve it for the field.
+
+01:47.940 --> 01:49.680
+The current has to work against that field,
+
+01:49.700 --> 01:53.720
+and this work is the light sent into that direction.
+
+01:53.740 --> 01:56.200
+Then add up all the directions.
+
+01:57.450 --> 01:59.800
+Now the result for our laser.
+
+01:59.820 --> 02:02.940
+The total light changes by less than a fifth.
+
+02:02.960 --> 02:07.620
+The mirrors favour only a few directions, and there are many others.
+
+02:07.970 --> 02:10.180
+But look where it goes.
+
+02:10.200 --> 02:12.365
+In a bare chip, less than two parts in ten
+
+02:12.385 --> 02:16.020
+thousand leave straight up, within five degrees.
+
+02:16.370 --> 02:18.890
+Between the mirrors it is more than seven percent.
+
+02:18.910 --> 02:21.770
+That is over four hundred times as much.
+
+02:22.120 --> 02:22.690
+Why?
+
+02:22.710 --> 02:26.350
+Straight up, all the echoes come back in step.
+
+02:26.370 --> 02:31.140
+The two Ys almost cancel, and a small current makes a very large field.
+
+02:31.490 --> 02:33.510
+But only for the right colour.
+
+02:33.530 --> 02:36.640
+Two nanometres longer, and the beam is gone.
+
+02:36.660 --> 02:40.490
+Two nanometres shorter, and it opens into a hollow cone.
+
+02:41.740 --> 02:43.590
+One last step.
+
+02:43.610 --> 02:46.390
+Let the light itself drive the sheet.
+
+02:46.410 --> 02:49.190
+The stronger the field, the stronger the current.
+
+02:49.210 --> 02:50.980
+That is gain.
+
+02:51.330 --> 02:54.090
+Then the field cancels out of the equation.
+
+02:54.110 --> 02:59.390
+Light can last without a source when Y above plus Y below equals the gain.
+
+02:59.740 --> 03:04.970
+For our laser that happens at 980.98 nanometres.
+
+03:04.990 --> 03:07.121
+In another film, we follow a wave on its round
+
+03:07.141 --> 03:10.180
+trip between the mirrors, and find the same colour.
+
+03:10.200 --> 03:12.970
+Two different ideas, one answer.
+
+03:13.320 --> 03:16.020
+So a dipole never shines alone.
+
+03:16.040 --> 03:21.530
+What stands around it decides how much light it gives and, above all, where it goes.

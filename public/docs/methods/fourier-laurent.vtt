@@ -1,0 +1,94 @@
+WEBVTT
+
+00:03.600 --> 00:07.620
+In the early 1980s, two researchers calculated gratings,
+
+00:07.640 --> 00:12.600
+surfaces with fine ridges, by building everything from smooth waves.
+
+00:12.620 --> 00:14.200
+For glass, this worked well.
+
+00:14.220 --> 00:19.100
+For metal, it often went wrong, and for years nobody was sure why.
+
+00:19.450 --> 00:21.400
+The plan is simple.
+
+00:21.420 --> 00:24.260
+Write the material as a sum of waves.
+
+00:24.280 --> 00:26.660
+Write the light as a sum of waves.
+
+00:27.010 --> 00:29.550
+Then multiply the two.
+
+00:29.570 --> 00:32.710
+Every wave of the material meets every wave of the light,
+
+00:32.730 --> 00:35.390
+and each pair gives a new wave.
+
+00:35.410 --> 00:37.180
+This is Laurent’s rule.
+
+00:38.430 --> 00:41.140
+With endless sums, this would be exact.
+
+00:41.160 --> 00:43.940
+But a computer has to stop somewhere.
+
+00:43.960 --> 00:47.640
+And a short sum of waves cannot make a sharp jump.
+
+00:47.990 --> 00:50.000
+It overshoots at the wall.
+
+00:50.020 --> 00:53.910
+More waves make the overshoot narrower, but not lower.
+
+00:54.230 --> 00:55.650
+Now look at metal.
+
+00:55.670 --> 01:00.630
+At its wall, the material jumps, and the electric field across the wall jumps too.
+
+01:00.650 --> 01:04.070
+Two overshoots meet, and the product is wrong.
+
+01:07.320 --> 01:09.700
+But the field does not always jump.
+
+01:09.720 --> 01:12.980
+If it points along the wall, it is smooth.
+
+01:13.000 --> 01:16.970
+Then only one of the two sums has a jump, and the rule works.
+
+01:17.320 --> 01:20.540
+Turn the light, so that the field points across the wall.
+
+01:20.560 --> 01:22.390
+Now both jump.
+
+01:22.410 --> 01:26.200
+The same rule, with the same number of waves, is far off.
+
+01:26.550 --> 01:29.840
+Look at how much light goes into each direction.
+
+01:29.860 --> 01:35.590
+In the first case, the largest error is one percent of all the light.
+
+01:35.610 --> 01:37.720
+In the second, it is 67 percent.
+
+01:38.070 --> 01:39.710
+So the waves were fine.
+
+01:39.730 --> 01:42.380
+The way of multiplying them was not.
+
+01:42.400 --> 01:47.430
+In 1996, Lifeng Li explained why, and gave the right rule.

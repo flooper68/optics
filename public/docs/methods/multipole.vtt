@@ -1,0 +1,79 @@
+WEBVTT
+
+00:03.570 --> 00:07.230
+Light hits a round wire, and is thrown off to all sides.
+
+00:07.250 --> 00:08.780
+How much goes where?
+
+00:08.800 --> 00:11.770
+For a circle, we can work it out exactly.
+
+00:12.120 --> 00:14.460
+Straight waves don’t suit a circle.
+
+00:14.480 --> 00:16.870
+So use waves that run around it.
+
+00:17.220 --> 00:20.960
+After one full turn, such a wave must meet itself again.
+
+00:20.980 --> 00:24.380
+So only whole numbers of crests fit.
+
+00:24.400 --> 00:27.380
+None, one, two, three, and so on.
+
+00:28.630 --> 00:33.400
+Even light that comes in as straight crests is a sum of these round patterns.
+
+00:33.420 --> 00:37.300
+The more we add, the larger the area where the crests are straight.
+
+00:37.650 --> 00:40.830
+And here is the gift of the circle.
+
+00:40.850 --> 00:44.370
+The wire sends each pattern back on its own.
+
+00:44.390 --> 00:47.250
+A pattern never turns into another one.
+
+00:47.270 --> 00:51.050
+So for each, there is just one small equation.
+
+00:51.370 --> 00:53.030
+Now add up the results.
+
+00:53.050 --> 00:56.800
+One pattern, two, three, and the true field appears.
+
+00:57.150 --> 00:59.940
+Patterns with many crests hardly reach into the wire.
+
+00:59.960 --> 01:02.780
+So after a few, nothing changes any more.
+
+01:04.030 --> 01:08.690
+We stop at fifteen crests, running either way around, plus the pattern with none.
+
+01:08.710 --> 01:11.470
+That makes 31 unknown numbers.
+
+01:11.490 --> 01:13.136
+Our finite element calculation,
+
+01:13.156 --> 01:16.950
+with its small triangles, uses more than seven thousand.
+
+01:18.200 --> 01:21.960
+And this answer has no grid and no staircase in it.
+
+01:21.980 --> 01:25.890
+So we use it to measure how good the other methods are.
+
+01:27.040 --> 01:28.970
+It works only for circles.
+
+01:28.990 --> 01:32.880
+But there, a few round waves come as close to the truth as we like.

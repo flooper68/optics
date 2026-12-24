@@ -20,6 +20,12 @@ description: Which experiment answers which optics question, and which model it 
 | How a line grating splits light into orders | [1D grating diffraction](/experiments/rcwa/) |
 | How an array of pillars or holes diffracts, with any polarization | [2D periodic grating diffraction](/experiments/rcwa-2d/) |
 | Why the fringes of a thick substrate vanish in a measured spectrum | [Coherence in periodic multilayers](/experiments/rcwa-incoherent/) |
+| Which colour a surface-emitting laser has, and how much gain it needs to start | [Surface-Emitting Laser](/experiments/vcsel/) |
+| How mirrors change the light of an emitter: how much, and in which direction | [Dipoles in a Laser](/experiments/dipoles/) |
+| How one row of bars can reflect as well as a thick stack | [Grating Mirrors](/experiments/grating-mirror/) |
+| Where the sharp, uneven lines of a film with holes come from | [Photonic Crystal Slab](/experiments/crystal-slab/) |
+| How much sunlight a solar cell with wires or pyramids can use | [Nanowire Solar Cell](/experiments/solar-cell/) |
+| Which device to start from: polarizer, metasurface, coupler, absorber and others | [Twenty Device Templates](/experiments/templates/) |
 
 ## By structure
 
@@ -27,6 +33,7 @@ description: Which experiment answers which optics question, and which model it 
 - **Grooves that are uniform in one direction:** use the 1D grating. Walls can be straight, sloped or curved.
 - **A pattern in both directions:** use the 2D grating. It allows up to 9 harmonics per axis, so check in the **Convergence** tab that the powers stop changing.
 - **A single object:** open the [workbench](/workbench/) and choose **File → New structure**.
+- **A whole device:** start from one of the [twenty templates](/experiments/templates/).
 
 Every experiment page contains the full editor of the workbench, set up for its topic. You can change any example into something else, and **Open in the workbench** takes it along.
 

@@ -1,0 +1,82 @@
+WEBVTT
+
+00:03.600 --> 00:05.030
+A computer gives you a number.
+
+00:05.050 --> 00:06.750
+How do you know that it is right?
+
+00:06.770 --> 00:10.210
+One good way is to calculate it again, by a different route.
+
+00:10.560 --> 00:15.030
+The usual route looks for patterns that cross a slice without changing their shape.
+
+00:15.050 --> 00:16.520
+They are called modes.
+
+00:16.540 --> 00:18.520
+Finding them is the hard part.
+
+00:19.770 --> 00:21.940
+The second route never looks for them.
+
+00:21.960 --> 00:23.930
+It asks a simpler question.
+
+00:23.950 --> 00:27.650
+When light crosses a slice, how does each wave change?
+
+00:28.000 --> 00:30.690
+For a very thin slice, that is easy.
+
+00:30.710 --> 00:34.150
+Almost nothing happens, and a short formula is enough.
+
+00:34.500 --> 00:36.490
+So cut the slice in half.
+
+00:36.510 --> 00:38.340
+And again, and again.
+
+00:38.360 --> 00:42.840
+After six cuts, for example, one sixty-fourth of it is left.
+
+00:43.140 --> 00:43.720
+Solve this thin piece.
+
+00:43.740 --> 00:47.250
+The answer is a table of numbers, a matrix.
+
+00:47.270 --> 00:50.780
+It says how much each wave passes on to every other one.
+
+00:51.130 --> 00:53.660
+Now put two equal pieces together.
+
+00:53.680 --> 00:56.540
+For that, we multiply the table by itself.
+
+00:56.560 --> 01:00.200
+Six of these doublings, and we have the whole slice.
+
+01:01.450 --> 01:04.490
+We solved these glass rods by both routes.
+
+01:04.510 --> 01:08.380
+The results differ by less than one part in a million million.
+
+01:08.730 --> 01:13.930
+Careful: both use the same equations, the same slices and the same waves.
+
+01:13.950 --> 01:16.760
+So this does not prove that the model is right.
+
+01:16.780 --> 01:19.290
+But it does show that we solved it correctly.
+
+01:19.640 --> 01:21.710
+Two routes, one answer.
+
+01:21.730 --> 01:26.000
+If something is still wrong, it is in the model, not in the solving.
