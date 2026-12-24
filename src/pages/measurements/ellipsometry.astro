@@ -1,0 +1,26 @@
+---
+import MeasurementPage from '../../components/MeasurementPage.astro';
+import WorkbenchEmbed from '../../components/WorkbenchEmbed.astro';
+import Cite from '../../components/Cite.astro';
+import MathEquation from '../../components/MathEquation.astro';
+import { Tex } from '../../components/ui/Tex';
+---
+<MeasurementPage slug="ellipsometry" sources={['garcia-caurel-2013-ellipsometry', 'mccrackin-1963-ellipsometry-thin-films']}>
+<Fragment slot="lead">Light that is reflected at a slant changes its polarization. Ellipsometry measures this change instead of the power, which makes it sensitive to films of less than a nanometre.</Fragment>
+<Fragment slot="figure"><WorkbenchEmbed experiment="ellipsometry" /></Fragment>
+<h2>Two angles</h2>
+<p>A surface reflects p light and s light differently, both in strength and in phase. The ratio of the two is written with two angles:</p>
+<MathEquation label="Definition of the two angles of ellipsometry" tex={String.raw`\frac{r_p}{r_s}=\tan\Psi\;e^{i\Delta}`}/>
+<p>Ψ says how much stronger p is than s, and Δ how far it is shifted. Because it is a ratio, a lamp that gets weaker during the measurement does no harm. The phase is what makes the method so sensitive. A power measurement throws it away.</p>
+<h2>Try it on silicon</h2>
+<p>The editor opens with 100 nm of oxide on silicon in light at 70°. At 632.8 nm it gives Ψ = 41.0° and Δ = 79.7°. Choose <strong>Bare silicon</strong>: now Ψ = 10.5° and Δ = 179.3°. <Cite id="garcia-caurel-2013-ellipsometry" locator="Table II" narrative /> list 10.57° and 179.2° for bare silicon at 633 nm, with slightly different data for the material.</p>
+<p>With <strong>Two nanometres of oxide</strong>, Ψ hardly moves, but Δ drops by 5.7°. That is 0.3° for each tenth of a nanometre. Instruments resolve one or two hundredths of a degree, so they see about 0.01 nm <Cite id="garcia-caurel-2013-ellipsometry" />. This is an average over the spot. It does not mean that a film can have a hundredth of an atom.</p>
+<h2>Two numbers in, two numbers out</h2>
+<p>One colour gives two angles, so at most two unknowns can be found. For a very thin film even that fails. Its thickness and its index change the angles in the same way, and only the thickness can be found, if the index is known <Cite id="mccrackin-1963-ellipsometry-thin-films" locator="p. 376" />. Many colours or several angles help. A model is still needed, and a wrong one can fit well. The page <a href="/measurements/inference/">From readings to a result</a> shows how.</p>
+<h2>When the angles are not enough</h2>
+<p><strong>Thick film in a wide band</strong> has fringes that are close together. A spectrometer with a width of 5 nm mixes light of different polarization, and the mixture is only partly polarized. The workbench averages the light and then derives the angles, as an instrument does. The average of the angles would be something else.</p>
+<p><strong>Bars that turn the light</strong> lie at 45° to the light. They change 29.5% of it from p to s or back. Two angles cannot describe this, and a warning appears under <strong>Ψ and Δ</strong>. In such cases, and whenever a sample destroys polarization, the whole <a href="/measurements/mueller-matrices/">Mueller matrix</a> has to be measured.</p>
+<h2>Signs</h2>
+<p>The solvers here count time as <Tex tex={String.raw`e^{-i\omega t}`}/>, but the books on ellipsometry use the other sign. The workbench follows the books when it shows Δ, so that a film on silicon makes Δ smaller than 180°. For light that falls straight on, p and s are the same thing and <Tex tex={String.raw`r_p=-r_s`}/>, which gives Ψ = 45° and Δ = 180°.</p>
+<Fragment slot="limits"><p>Rough surfaces, films with an uneven index and light that returns from the back of the wafer are not in these examples. The optical data are for pure materials at room temperature. The angles for the pattern belong to the light that leaves like from a mirror.</p></Fragment>
+</MeasurementPage>

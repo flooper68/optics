@@ -25,7 +25,14 @@ pub struct FieldRequest { pub nx: usize, pub nz: usize, pub above: f64, pub belo
 
 #[derive(Serialize, Clone, Debug)]
 #[serde(rename_all = "camelCase")]
-pub struct Order { pub m: i32, pub n: i32, pub r: f64, pub t: f64, pub angle_r: Option<f64>, pub angle_t: Option<f64> }
+pub struct Order { pub m: i32, pub n: i32, pub r: f64, pub t: f64, pub angle_r: Option<f64>, pub angle_t: Option<f64>,
+    /// Wave vector along the surface, in units of the vacuum one.
+    pub k: [f64; 2],
+    /// Amplitudes [p real, p imaginary, s real, s imaginary] of the wave that leaves, scaled so that their squares add up to its share of the power.
+    #[serde(skip_serializing_if = "Option::is_none")] pub er: Option<[f64; 4]>, #[serde(skip_serializing_if = "Option::is_none")] pub et: Option<[f64; 4]> }
+/// p, s and the direction of travel form a right-handed set for every wave, so the two p axes of light straight on and straight back point in opposite directions along the surface.
+/// Phases belong to the surface where the wave leaves, at x = y = 0.
+pub fn amplitudes(p: c64, s: c64, size: f64) -> [f64; 4] { let (p, s) = (p * size, s * size); [p.re, p.im, s.re, s.im] }
 #[derive(Serialize, Clone, Debug)]
 pub struct Scattering { pub scattering: f64, pub absorption: f64, pub extinction: f64, pub up: Vec<(f64, f64)>, pub down: Vec<(f64, f64)>,
     /// Extinction that neither the far field nor the absorption explains (single 3D objects).
@@ -73,7 +80,11 @@ pub fn grating_orders(sc: &Scene, r: &[c64], t: &[c64], first: i32) -> Outcome {
         let pr = (sc.p(sc.sup) * wave_sqrt(sc.sup - a * a)).re.max(0.0) / flux0 * r.norm_sqr();
         let pt = (sc.p(sc.sub) * wave_sqrt(sc.sub - a * a)).re.max(0.0) / flux0 * t.norm_sqr();
         let (ar, at) = (ang(a, sc.sup), ang(a, sc.sub));
-        if ar.is_some() || at.is_some() || pt > 1e-9 { out.orders.push(Order { m, n: 0, r: pr, t: pt, angle_r: ar, angle_t: at }); }
+        if ar.is_some() || at.is_some() || pt > 1e-9 {
+            // In TM the amplitudes are those of Hy, which is the index times the p part of the electric field for every wave.
+            let wave = |v: c64, power: f64| { let v = if v.norm() > 0.0 { v / v.norm() } else { ZERO }; match sc.pol { Pol::TE => amplitudes(ZERO, v, power.sqrt()), Pol::TM => amplitudes(v, ZERO, power.sqrt()) } };
+            out.orders.push(Order { m, n: 0, r: pr, t: pt, angle_r: ar, angle_t: at, k: [a, 0.0], er: ar.map(|_| wave(*r, pr)), et: at.map(|_| wave(*t, pt)) });
+        }
     }
     let (rr, tt) = (out.orders.iter().map(|o| o.r).sum::<f64>(), out.orders.iter().map(|o| o.t).sum::<f64>());
     out.reflected = Some(rr); out.transmitted = Some(tt); out.balance = Some(1.0 - rr - tt);

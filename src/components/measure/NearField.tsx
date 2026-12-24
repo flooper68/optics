@@ -1,0 +1,12 @@
+import { useMemo, useState } from 'react';
+import { abs2, type C } from '../../lib/measurement/complex';
+import { contrast, image, overtone } from '../../lib/measurement/nearfield';
+import { Charts, Choose, Frame, LineChart, Slide, line, plain, range } from './kit';
+const SILICON: C = [11.7, 0];
+export function NearField() {
+  const [re, setRe] = useState(2), [im, setIm] = useState(0.5), [radius, setRadius] = useState(30), [swing, setSwing] = useState(30), [n, setN] = useState<'1' | '2' | '3' | '4'>('3'), t = { radius, half: 300, swing }, beta = image([re, im]), z = range(0, 150, 60);
+  const fall = useMemo(() => [1, 2, 3, 4].map(k => { const v = z.map(h => Math.sqrt(abs2(overtone(k, h, beta, t, 128)))); return v.map(q => v[0] > 0 && q > 1e-4 * v[0] ? q / v[0] : null); }), [re, im, radius, swing]), e = range(-20, 20, 160), at = useMemo(() => e.map(v => contrast(+n, 0, [v, im], SILICON, t).size), [im, radius, swing, n]), now = contrast(+n, 0, [re, im], SILICON, t), half = fall[+n - 1].findIndex(v => (v ?? 0) < 0.5);
+  return <Frame title="What the tip feels" caption="The finite dipole model for a flat, endless sample. The signal is divided by that of silicon. Light that reaches the tip over the surface is left out." controls={<><Slide label="Permittivity, real part" value={re} min={-20} max={20} step={0.1} onChange={setRe} /><Slide label="Permittivity, imaginary part" value={im} min={0.05} max={10} step={0.05} onChange={setIm} /><Slide label="Radius of the tip" value={radius} min={10} max={100} step={1} unit="nm" onChange={setRadius} /><Slide label="Swing of the tapping" value={swing} min={5} max={100} step={1} unit="nm" onChange={setSwing} /><Choose label="Overtone" value={n} onChange={setN} options={[['1', 'First'], ['2', 'Second'], ['3', 'Third'], ['4', 'Fourth']]} /></>}
+    metrics={[{ label: 'Signal, against silicon', value: `${plain(now.size, 3)} ×` }, { label: 'Phase, against silicon', value: `${plain(now.phase, 3)}°` }, { label: 'Half of the signal is lost at', value: half < 1 ? '–' : `${plain(z[half], 3)} nm` }]}>
+    <Charts><LineChart title="Lifting the tip" xLabel="Lowest height of the tip (nm)" yLabel="Signal, against contact" height={250} yDomain={[0, 1]} table={false} series={fall.map((v, i) => line(['First', 'Second', 'Third', 'Fourth'][i], i, z, v))} /><LineChart title="Changing the sample" xLabel="Permittivity, real part" yLabel="Signal, against silicon" height={250} table={false} mark={re} series={[line(`Overtone ${n}`, +n - 1, e, at)]} /></Charts></Frame>;
+}

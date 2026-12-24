@@ -19,6 +19,8 @@ The film shows the whole editor in two and a half minutes, with voice and captio
 | [Methods](/#methods) | Gratings in one and two dimensions, coherence, and light from a dipole. |
 | [Basics](/#basics) | Interfaces, films, stacks, cavities and materials, one idea per page, and twenty templates. |
 
+The [measurements](/measurements/) section has sixteen pages about instruments: which light they catch, how they see polarization, and how a reading becomes a result.
+
 If you know the question and not the page, use [Choose an experiment](/docs/choose/).
 
 The [workbench](/workbench/) is that editor on a page of its own: you draw any structure and compare up to eight methods on it. Start with the [video tutorials](/docs/tutorials/), look things up in [Use the workbench](/docs/workbench/), or watch [how each method works](/docs/workbench-methods/).

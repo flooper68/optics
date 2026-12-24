@@ -1,0 +1,23 @@
+---
+import MeasurementPage from '../../components/MeasurementPage.astro';
+import { Pixel } from '../../components/measure/Pixel';
+import Cite from '../../components/Cite.astro';
+import MathEquation from '../../components/MathEquation.astro';
+import { Tex } from '../../components/ui/Tex';
+---
+<MeasurementPage slug="detectors" sources={['emva-2021-1288-linear', 'woering-2026-raw-data-spectra']}>
+<Fragment slot="lead">A detector turns photons into electrons and electrons into a number. Noise enters at every step, and the first step cannot be improved by a better instrument.</Fragment>
+<Fragment slot="figure"><Pixel client:visible /></Fragment>
+<h2>Light itself is noisy</h2>
+<p>Photons arrive at random. If a pixel collects <Tex tex={String.raw`N`}/> of them on average, single readings scatter by <Tex tex={String.raw`\sqrt{N}`}/>. A hundred photons give an uncertainty of 10%, ten thousand give 1%. To halve the noise, collect four times the light.</p>
+<h2>What the pixel adds</h2>
+<p>A pixel turns only a share <Tex tex={String.raw`\eta`}/> of the photons into electrons. Heat frees more electrons, even in the dark. The readout adds noise of its own, and the rounding to whole counts adds a little more. All the parts add up as squares <Cite id="emva-2021-1288-linear" locator="Eqs. 15 and 21" />:</p>
+<MathEquation label="Signal over noise of a pixel" tex={String.raw`\mathrm{SNR}=\frac{\eta N}{\sqrt{\eta N+\sigma_d^2+\sigma_q^2/K^2}}`}/>
+<p>Here <Tex tex={String.raw`\sigma_d`}/> is the noise in the dark in electrons, <Tex tex={String.raw`K`}/> the number of counts per electron, and <Tex tex={String.raw`\sigma_q^2=1/12`}/> the effect of rounding.</p>
+<h2>Three regions</h2>
+<p>In the figure, weak light lies on a steep line: twice the light gives twice the signal over noise, and a quieter readout helps. Strong light lies on a flatter line, where only more light helps. At the end the pixel is full, and the reading says nothing any more. A pixel that holds 30,000 electrons reaches at best 173 to 1 in one picture.</p>
+<p>One long exposure and many short ones collect the same photons, but the short ones add the noise of the readout every time. For weak light, expose once and long. For strong light, take the average of many pictures.</p>
+<h2>From counts to light</h2>
+<p>Counts are not photons. To correct a spectrum, subtract a reading in the dark, divide by the exposure, and divide by the response at each wavelength <Cite id="woering-2026-raw-data-spectra" locator="Eqs. 5–6" />. The response in amperes per watt and the share of photons that count are linked by <Tex tex={String.raw`\eta=R\,hc/(\lambda e)`}/>. A detector with an even response in watts is therefore not even in photons.</p>
+<Fragment slot="limits"><p>The pixel in the figure answers evenly until it is full. Real cameras bend a little before that, and their pixels are not all alike. Detectors with a built-in gain, for instance photomultipliers, add noise of another kind. The name EMVA 1288 stands for a full test procedure; this page uses only its formula for the noise.</p></Fragment>
+</MeasurementPage>

@@ -1,0 +1,9 @@
+/** Pictures of polarized light and of what an element does to it. */
+import { degree, ellipse, type Mueller, type Stokes } from '../../lib/measurement/polarization';
+
+export function EllipsePicture({ light, label, size = 120 }: { light: Stokes; label: string; size?: number }) {
+  const e = ellipse(light), d = degree(light) ?? 0, r = 0.4 * size, c = size / 2; if (!e || d < 1e-6) return <svg viewBox={`0 0 ${size} ${size}`} width={size} height={size} role="img" aria-label={`${label}: no polarization`}><circle cx={c} cy={c} r={r} className="wb-horizon" /></svg>;
+  const a = r * Math.sqrt(d) / Math.hypot(1, e.ratio), b = a * e.ratio, way = e.right ? 1 : -1, tip = `translate(${a} 0) rotate(${way > 0 ? 90 : -90})`;
+  return <svg viewBox={`0 0 ${size} ${size}`} width={size} height={size} role="img" aria-label={`${label}: long axis at ${e.angle.toFixed(1)}°, axis ratio ${e.ratio.toFixed(3)}${e.ratio > 1e-3 ? `, ${e.right ? 'right' : 'left'}-handed` : ''}`}><circle cx={c} cy={c} r={r} className="wb-horizon" /><line x1={c - r} x2={c + r} y1={c} y2={c} className="wb-grid" /><line y1={c - r} y2={c + r} x1={c} x2={c} className="wb-grid" /><g transform={`translate(${c} ${c}) rotate(${-e.angle})`} className="wb-ellipse">{e.ratio > 1e-3 ? <><ellipse rx={a} ry={b} /><path d="M-5 5L0 -3L5 5" transform={tip} /></> : <line x1={-a} x2={a} y1={0} y2={0} />}</g></svg>;
+}
+export const MuellerTable = ({ m }: { m: Mueller }) => <table className="wb-t wb-mueller" aria-label="Mueller matrix"><tbody>{[0, 1, 2, 3].map(r => <tr key={r}>{[0, 1, 2, 3].map(k => { const v = m[4 * r + k], a = Math.min(1, Math.abs(v)); return <td key={k} style={{ '--share': `${Math.round(45 * a)}%` } as React.CSSProperties} data-sign={v < 0 ? 'minus' : 'plus'}>{Math.abs(v) < 5e-5 ? '0' : v.toFixed(3).replace('-', '−')}</td>; })}</tr>)}</tbody></table>;

@@ -1,0 +1,23 @@
+---
+import MeasurementPage from '../../components/MeasurementPage.astro';
+import { Sphere } from '../../components/measure/Sphere';
+import Cite from '../../components/Cite.astro';
+import MathEquation from '../../components/MathEquation.astro';
+import { Tex } from '../../components/ui/Tex';
+---
+<MeasurementPage slug="integrating-spheres" sources={['labsphere-2017-integrating-sphere-guide', 'barnes-1998-spectral-reflectance', 'hanssen-2001-integrating-sphere']}>
+<Fragment slot="lead">A white hollow sphere mixes light from all directions until its wall is evenly bright. A small detector then sees the whole power, wherever the sample sent it.</Fragment>
+<Fragment slot="figure"><Sphere client:visible /></Fragment>
+<h2>Many bounces</h2>
+<p>Light that enters the sphere is reflected by the white wall again and again, until it finds a port or is absorbed. If <Tex tex={String.raw`\bar\rho`}/> is the average reflectance of the inside, with the open ports counted as black, the bounces add up to</p>
+<MathEquation label="Sphere multiplier" tex={String.raw`M=\frac{\rho}{1-\bar\rho}`}/>
+<p>For usual spheres this is between 10 and 30 <Cite id="labsphere-2017-integrating-sphere-guide" locator="Eqs. 13–14" />. The large factor also explains why small changes matter: at 98%, one per cent of dirt on the wall costs far more than one per cent of the signal.</p>
+<h2>The sample dims the lamp</h2>
+<p>To measure reflectance, one puts the sample and then a white reference in front of the same port. But the sample is part of the wall. A dark sample takes light away from every bounce, so the whole sphere gets darker. In the figure, a sample of 50% that covers one per cent of the wall reads 45.5%.</p>
+<p>A second port solves this. The sample and the reference are both in the sphere all the time, and only the beam moves from one to the other. The average reflectance then stays the same in both readings <Cite id="labsphere-2017-integrating-sphere-guide" locator="pp. 12–13" />. <Cite id="barnes-1998-spectral-reflectance" locator="Eq. 2.38" narrative /> combine four readings, with the sample and the reference in exchanged places, to get rid of differences between the ports.</p>
+<h2>With or without the shine</h2>
+<p>A glossy sample sends part of the light away like a mirror. If the light falls straight on it, this part leaves through the entrance again and is lost. At an angle of 6° it hits the wall and is counted <Cite id="barnes-1998-spectral-reflectance" />. Two numbers for the same sample can both be right, so the angle belongs to the result.</p>
+<h2>Absorption as what is left</h2>
+<p>When a sphere has caught all the reflected and all the transmitted light, <Tex tex={String.raw`A=1-R-T`}/> is the absorbed share. <Cite id="hanssen-2001-integrating-sphere" narrative /> built a sphere with equal places for sample and reference for this purpose. Any light that is missed in one of the two measurements is counted as absorbed.</p>
+<Fragment slot="limits"><p>The figure assumes that the wall and the sample scatter evenly in all directions and that the detector never sees the first bright spot. Screens inside the sphere, fluorescent samples and thick samples that let light out at the side need more care.</p></Fragment>
+</MeasurementPage>

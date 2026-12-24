@@ -103,6 +103,8 @@ Circular cylinders are compared with an exact multipole series. Finite elements 
 - Bragg mirrors against the analytic two-layer dispersion relation.
 - Gratings that become a uniform film at zero height, or when the bar fills the whole period.
 - Averaging with zero spread returns the coherent answer.
+- The phases of reflected and transmitted light: five methods agree on them for a line grating and five for a pattern in two directions, and for flat films they equal the formula to nine digits.
+- The tools for measurements: the noise of a polarimeter with four angles is 10.0 as in the paper by Sabatke and others, wrong phase steps give the errors printed by Wyant, and repeated made-up fits scatter as much as the fit states.
 
 ## Data and references
 
@@ -114,6 +116,7 @@ Circular cylinders are compared with an exact multipole series. Finite elements 
 ## What is not checked
 
 - No experiment is compared with a measured sample.
+- The **Measurement** tab models an ideal lens, spectrometer and detector. No real instrument was compared with it.
 - Effective medium and beam propagation are approximations, so they have no accuracy limit in the tests.
 - In 3D, the aperiodic method was up to 14 % off finite elements for glass cones and domes, and much further off for metals. No test sets a limit there.
 - For round holes and discs of metal, the 3D methods converge slowly and can differ by a lot. There is no reference value for such a structure, and the results carry a warning.

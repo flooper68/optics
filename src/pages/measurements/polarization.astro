@@ -1,0 +1,23 @@
+---
+import MeasurementPage from '../../components/MeasurementPage.astro';
+import { Polarization } from '../../components/measure/Polarization';
+import Cite from '../../components/Cite.astro';
+import MathEquation from '../../components/MathEquation.astro';
+import { Tex } from '../../components/ui/Tex';
+---
+<MeasurementPage slug="polarization" sources={['garcia-caurel-2013-ellipsometry', 'nist-2021-scatmech-conventions', 'gil-2007-polarimetric-characterization']}>
+<Fragment slot="lead">A wave has a direction in which its field swings. Four numbers describe it, also for light that is only partly polarized.</Fragment>
+<Fragment slot="figure"><Polarization client:visible /></Fragment>
+<h2>The four numbers</h2>
+<p>Measure the light through a polarizer along x, along y, at 45° and at −45°, and then through filters for right-handed and left-handed light. The Stokes parameters are the sum and the three differences:</p>
+<MathEquation label="Stokes parameters" tex={String.raw`I=I_x+I_y,\quad Q=I_x-I_y,\quad U=I_{45}-I_{-45},\quad V=I_R-I_L`}/>
+<p>All four are powers, so an ordinary detector can measure them. The polarized share is <Tex tex={String.raw`\sqrt{Q^2+U^2+V^2}/I`}/>, and it can never be more than one <Cite id="gil-2007-polarimetric-characterization" locator="Eqs. 14–15" />.</p>
+<h2>Which hand is right?</h2>
+<p>The sign of <Tex tex={String.raw`V`}/> is a choice, and books differ. This site takes the point of view of the receiver: in right-handed light the field turns clockwise for the one who looks towards the source, and then <Tex tex={String.raw`V`}/> is positive. <Cite id="garcia-caurel-2013-ellipsometry" locator="Eq. 3" narrative /> and the program SCATMECH <Cite id="nist-2021-scatmech-conventions" /> subtract the other way round, so their <Tex tex={String.raw`V`}/> has the opposite sign. Before you compare two sets of data, find out which choice was made.</p>
+<h2>Two beams that meet again</h2>
+<p>Split light into a part along x and a part along y, send them on two paths and join them. If the difference between the paths is steady, the two <em>waves</em> add up, and the result is fully polarized: a line, a circle or an ellipse. If the difference changes quickly, or if the paths differ by more than the light can keep in step, only the two <em>powers</em> add up. Then U and V vanish.</p>
+<p>Try it in the figure. With equal parts and a phase of 90°, a turned polarizer always reads one half in both cases. The first light is circular and the second is not polarized at all. A polarizer alone cannot tell them apart. A wave plate in front of it can, and that is the subject of <a href="/measurements/polarimetry/">polarimetry</a>.</p>
+<h2>In the workbench</h2>
+<p>Open the <strong>Measurement</strong> tab and choose <strong>Polarization</strong>. It shows the light that you send in and the light of each order that comes out. The letters p and s stand for a field in the plane of incidence and across it.</p>
+<Fragment slot="limits"><p>The figure shows the two extremes, waves with a fixed phase and waves without one. Real light lies between them. Strongly focused light also has a field along the direction of travel, which these four numbers do not describe.</p></Fragment>
+</MeasurementPage>

@@ -33,6 +33,12 @@ fn opposite(eps: f64, kx: f64, ky: f64, ex: c64, ey: c64) -> f64 {
     if all > 0.0 { (c64::new(0.0, 1.0) * p + s).norm_sqr() / (2.0 * all) } else { 0.0 }
 }
 
+/// p and s parts of a wave from its field along the surface. `way` is 1 for light going down and −1 for light going up.
+fn parts(sc: &Scene, order: (i32, i32), eps: f64, kx: f64, ky: f64, e: &[c64; 2], way: f64, f0: f64) -> [f64; 4] {
+    let k = kx.hypot(ky); // The zeroth order keeps the axes of the incident light, and so does a wave that leaves straight.
+    let (sf, cf) = if order == (0, 0) || k < 1e-9 { sc.phi.sin_cos() } else { (ky / k, kx / k) }; let ct = (1.0 - k * k / eps).max(1e-24).sqrt();
+    amplitudes((e[0] * cf + e[1] * sf) / ct * way, e[1] * cf - e[0] * sf, (eps.sqrt() * ct / f0).sqrt())
+}
 /// Diffraction efficiencies from tangential amplitudes at the two interfaces.
 pub fn crossed_orders(sc: &Scene, amps: &[(i32, i32, [c64; 2], [c64; 2])]) -> Outcome {
     let (e0, k0x, k0y) = incident(sc); let f0 = flux(&admittance(sc.sup, k0x, k0y), e0[0], e0[1]); let mut o = Outcome::default(); let mut flipped = 0.0;
@@ -41,7 +47,7 @@ pub fn crossed_orders(sc: &Scene, amps: &[(i32, i32, [c64; 2], [c64; 2])]) -> Ou
         let ang = |e: c64| (e.im.abs() < 1e-9 && k2 < e.re).then(|| (k2 / e.re).sqrt().asin() * 180.0 / PI); let (ar, at) = (ang(sc.sup), ang(sc.sub));
         let pr = if ar.is_some() { flux(&admittance(sc.sup, kx, ky), r[0], r[1]) / f0 } else { 0.0 }; let pt = if at.is_some() || sc.sub.im > 1e-9 { flux(&admittance(sc.sub, kx, ky), t[0], t[1]) / f0 } else { 0.0 };
         if at.is_some() { flipped += pt * opposite(sc.sub.re, kx, ky, t[0], t[1]); }
-        if ar.is_some() || at.is_some() || pt > 1e-9 { o.orders.push(Order { m: *m, n: *n, r: pr, t: pt, angle_r: ar, angle_t: at }); }
+        if ar.is_some() || at.is_some() || pt > 1e-9 { o.orders.push(Order { m: *m, n: *n, r: pr, t: pt, angle_r: ar, angle_t: at, k: [kx, ky], er: ar.map(|_| parts(sc, (*m, *n), sc.sup.re, kx, ky, r, -1.0, f0)), et: at.map(|_| parts(sc, (*m, *n), sc.sub.re, kx, ky, t, 1.0, f0)) }); }
     }
     let (r, t) = (o.orders.iter().map(|o| o.r).sum::<f64>(), o.orders.iter().map(|o| o.t).sum::<f64>()); o.reflected = Some(r); o.transmitted = Some(t); o.balance = Some(1.0 - r - t); if sc.circular && sc.sub.im.abs() < 1e-9 { o.flipped = Some(flipped); }
     if sc.sub.im > 1e-9 { o.notes.push("The substrate absorbs, so transmitted power is the power entering the substrate.".into()); } o

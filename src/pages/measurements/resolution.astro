@@ -1,0 +1,23 @@
+---
+import MeasurementPage from '../../components/MeasurementPage.astro';
+import { Sampling } from '../../components/measure/Sampling';
+import Cite from '../../components/Cite.astro';
+import MathEquation from '../../components/MathEquation.astro';
+import { Tex } from '../../components/ui/Tex';
+---
+<MeasurementPage slug="resolution" sources={['nicodemus-1979-spectroradiometer-deconvolution', 'wyant-2011-phase-shifting']}>
+<Fragment slot="lead">A camera turns a smooth picture into a grid of numbers. Three different things limit it: the lens, the size of the pixels and the distance between them.</Fragment>
+<Fragment slot="figure"><Sampling client:visible /></Fragment>
+<h2>Blur from the lens</h2>
+<p>Even a perfect lens turns a point into a small spot. Fine fringes lose contrast, because the light from bright places spills into dark ones. The spacing stays correct as long as any contrast is left.</p>
+<h2>Blur from the pixels</h2>
+<p>Each pixel adds up the light over its sensitive area. For fringes with the spacing <Tex tex={String.raw`p`}/> and a pixel with the width <Tex tex={String.raw`w`}/>, the contrast is multiplied by</p>
+<MathEquation label="Contrast left by pixels of a given width" tex={String.raw`\left|\frac{\sin(\pi w/p)}{\pi w/p}\right|`}/>
+<p>A pixel as wide as a fringe reads the same everywhere. In interferometry, light that is collected while the mirror moves through a quarter of a fringe suffers from the same formula, and 90% of the contrast is left <Cite id="wyant-2011-phase-shifting" locator="Eq. 6" />.</p>
+<h2>Fringes that are not there</h2>
+<p>The distance between the pixels has another effect. It does not blur, it misleads. The figure opens with fringes 6 µm apart on pixels 5 µm apart. The picture shows fringes 30 µm apart. They look real, and no later processing can tell that they are false.</p>
+<p>The rule is to have more than two pixels per fringe. Some blur in front of the camera is therefore a good thing, because it removes the fringes that the pixels would get wrong.</p>
+<h2>The same in a spectrum</h2>
+<p>A spectrometer has a slit instead of a lens and moves in steps instead of having pixels. With equal slits for the entrance and the exit, its response is a triangle <Cite id="nicodemus-1979-spectroradiometer-deconvolution" locator="p. 32" />. Steps that are wider than the slit can miss a line completely. The <a href="/measurements/power/">workbench</a> warns when the points of a sweep are too far apart for the chosen bandwidth.</p>
+<Fragment slot="limits"><p>The spot of the lens is a bell curve, while a real one has faint rings. The fringes run straight along the pixels. Colour cameras have a filter on every pixel, so pixels of one colour are further apart than the data sheet says. A calculated map of the field from the workbench does not contain any of these effects.</p></Fragment>
+</MeasurementPage>

@@ -31,6 +31,14 @@ Wavelengths are vacuum wavelengths.
 
 Because those matrices use `Ex`, their TM reflection amplitude has the opposite sign to programs that use the travelling-wave basis, such as [tmm](/references/#ref-byrnes-2024-tmm). The powers are the same.
 
+## Polarization of an order
+
+The **Measurement** tab gives each order axes of its own: p in the plane of its direction and the normal, s across it. The directions p, s and that of travel form a right-handed set, so `rp = −rs` for light that falls straight on.
+
+- `V` is positive for right-handed light, whose field turns clockwise for the one who receives it. Some programs subtract the other way round.
+- Ψ and Δ follow the books on ellipsometry, which count time as `exp(+iωt)`: Δ is minus the phase of `rp/rs` in the convention of this site.
+- Phases of the orders belong to the surface where the light leaves, at the middle of the cell.
+
 ## Normalisation
 
 - The incident amplitude is 1. The **Depth** tab shows the total |E|² relative to the incident light.

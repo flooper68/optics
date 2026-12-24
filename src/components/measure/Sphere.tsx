@@ -1,0 +1,9 @@
+import { useState } from 'react';
+import { sphere, substitution } from '../../lib/measurement/collection';
+import { Charts, Frame, LineChart, Slide, line, percent, plain, range } from './kit';
+export function Sphere() {
+  const [wall, setWall] = useState(0.98), [ports, setPorts] = useState(0.03), [area, setArea] = useState(0.01), [sample, setSample] = useState(0.5), white = 0.99, x = range(0.02, 0.99, 97), at = substitution(sample, white, wall, ports, area), s = sphere(wall, ports, area, sample);
+  return <Frame title="A sphere that knows its sample" caption="The sample and a white tile of 99 % take turns in the same port. A dark sample darkens the whole sphere, so its reading falls more than its reflectance. A second port that always holds the other of the two removes the error." controls={<><Slide label="Reflectance of the wall" value={wall} min={0.8} max={0.995} step={0.005} show={v => percent(v)} onChange={setWall} /><Slide label="Open ports, share of the wall" value={ports} min={0} max={0.1} step={0.005} show={v => percent(v)} onChange={setPorts} /><Slide label="Sample, share of the wall" value={area} min={0.001} max={0.05} step={0.001} show={v => percent(v)} onChange={setArea} /><Slide label="Reflectance of the sample" value={sample} min={0.02} max={0.99} step={0.01} show={v => percent(v)} onChange={setSample} /></>}
+    metrics={[{ label: 'Brightness of the wall, against one bounce', value: `${plain(s.multiplier, 3)} ×` }, { label: 'Reading taken for the reflectance', value: percent(at.ratio * white) }, { label: 'Error', value: percent(at.ratio * white - sample) }]}>
+    <Charts><LineChart title="Reading of one port against the truth" xLabel="Reflectance of the sample" yLabel="Reflectance from the reading" height={260} yDomain={[0, 1]} mark={sample} series={[line('One port', 0, x, x.map(v => substitution(v, white, wall, ports, area).ratio * white)), line('Truth', 1, x, x)]} /></Charts></Frame>;
+}

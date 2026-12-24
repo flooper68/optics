@@ -1,0 +1,24 @@
+---
+import MeasurementPage from '../../components/MeasurementPage.astro';
+import WorkbenchEmbed from '../../components/WorkbenchEmbed.astro';
+import Cite from '../../components/Cite.astro';
+import MathEquation from '../../components/MathEquation.astro';
+import { Tex } from '../../components/ui/Tex';
+---
+<MeasurementPage slug="power" sources={['nicodemus-1977-reflectance-nomenclature', 'barnes-1998-spectral-reflectance', 'lino-da-silva-2005-bound-spectra', 'nicodemus-1979-spectroradiometer-deconvolution']}>
+<Fragment slot="lead">A solver adds up all light that leaves a structure. An instrument only sees what enters its opening, within the band of colours that it lets through.</Fragment>
+<Fragment slot="figure"><WorkbenchEmbed experiment="power" /></Fragment>
+<h2>Orders that miss the lens</h2>
+<p>The first example is a grating without losses, in light of 633 nm. It passes 90.8% of the light, but only 12.3% goes straight on. The rest leaves in four other directions, at 28° and 70° in the glass. A lens with a numerical aperture of 0.4 catches the straight light alone.</p>
+<p>Someone who reads 12.3% transmission and 9.2% reflection may conclude that the grating absorbs almost 79% of the light. It absorbs nothing. Raise <strong>NA</strong> to 0.75 to catch the first pair of orders and to 1.45 to catch them all.</p>
+<p>A pattern that repeats without end sends light only into these sharp directions. For a rough surface the light spreads out, and one speaks of the reflectance per solid angle, or BRDF. It is a density, can be larger than one, and is always an average over the opening of the instrument <Cite id="nicodemus-1977-reflectance-nomenclature" locator="Eq. 9" />.</p>
+<h2>What to divide by</h2>
+<p>An instrument measures the sample and the lamp one after the other, and the ratio cancels most of its own properties. <Cite id="barnes-1998-spectral-reflectance" locator="Eq. 2.31" narrative /> describe how a national laboratory does this and reach an uncertainty near 0.3%. If the two readings do not see the same directions, the error does not cancel.</p>
+<h2>A narrow line in a wide spectrometer</h2>
+<p>The third example is a cavity that passes all light at 550 nm, in a line 0.79 nm wide. A spectrometer that takes in 1 nm at a time shows a peak of 63% and a width of 1.49 nm. It reads the average of the spectrum, weighted with its own response:</p>
+<MathEquation label="Reading of a spectrometer" tex={String.raw`S(\lambda_0)=\int E(\lambda)\,R(\lambda_0,\lambda)\,d\lambda`}/>
+<p>When the line is a Lorentzian and the response a bell curve, the widths combine to about <Tex tex={String.raw`0.535\,w_L+\sqrt{0.217\,w_L^2+w_G^2}`}/>, a formula of Olivero and Longbothum that is quoted by <Cite id="lino-da-silva-2005-bound-spectra" narrative />. It gives 1.49 nm here as well. Going back is harder. Several spectra can give the same reading, and the calculation makes noise larger <Cite id="nicodemus-1979-spectroradiometer-deconvolution" locator="p. 55" />. It is better to blur the calculated spectrum and to compare that with the reading.</p>
+<h2>Weak light</h2>
+<p>The last example reads a single order with 500 electrons for the whole lamp. The dots are made up with random numbers, not measured. Choose <strong>Read again</strong> to draw new ones. More about this is on the page about <a href="/measurements/detectors/">detectors</a>.</p>
+<Fragment slot="limits"><p>The pattern is endless and the light is a plane wave, so each order is caught whole or not at all. A real beam gives orders with a width, and the rim of the lens can cut them. The numbers are not cross sections of a single object. Losses in the lens and at the back of the glass are left out.</p></Fragment>
+</MeasurementPage>

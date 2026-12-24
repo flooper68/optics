@@ -35,6 +35,8 @@ Each of these pages opens with the paper and its authors, then the editor, then 
 | [Crystal slab](https://optics.flooper.me/experiments/crystal-slab/) | Zhang and Lu, [An efficient method for calculating resonant modes in biperiodic photonic structures](https://arxiv.org/abs/2403.04459), 2024 |
 | [Nanowire solar cell](https://optics.flooper.me/experiments/solar-cell/) | Sturmberg et al., [Optimizing Photovoltaic Charge Generation of Nanowire Arrays](https://doi.org/10.1021/ph500212y), 2014 |
 
+Sixteen pages about [measurements](https://optics.flooper.me/measurements/) show what an instrument would read from a structure: polarization, ellipsometry, detectors, resolution and fits.
+
 The next papers, and how a first run compares with them, are in [docs/replications.md](docs/replications.md). All twenty-eight experiments start at [optics.flooper.me](https://optics.flooper.me/#experiments).
 
 ## Learn more
@@ -60,6 +62,7 @@ bun run preview   # serves dist/
 ## What is where
 
 - `src/pages/experiments/`: one page per experiment
+- `src/pages/measurements/`: one page per kind of measurement
 - `core/`: the solvers in Rust; `src/wasm/` is their build
 - `src/lib/workbench/`, `src/components/workbench/`: the editor, its examples and tests
 - `src/lib/rcwa*`, `src/lib/optics/`: earlier TypeScript solvers, partly used by the landing page, the tests and the reader for old files

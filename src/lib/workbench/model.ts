@@ -1,4 +1,5 @@
 /** The one structure that every solver, view and file in the workbench reads. Lengths are in nm, angles in degrees. */
+import { readMeasurement, type Measurement } from '../measurement/settings';
 export type Kind = 'grating' | 'finite' | 'crossed' | 'body';
 /** Shapes have an outline in x and y, so the structure is modelled in three dimensions. */
 export const isSolid = (k: Kind) => k === 'crossed' || k === 'body';
@@ -26,10 +27,12 @@ export type Structure = {
 export type Beam = { radius: number; samples: number };
 /** A method that takes part in the comparison. `slot` fixes its chart colour while it stays in the list. */
 export type Run = { method: string; slot: number; settings: Partial<Settings> };
-export type Doc = { version: 1; structure: Structure; runs: Run[]; reference: string };
+export type Doc = { version: 1; structure: Structure; runs: Run[]; reference: string; /** The instrument. Without it, everything that leaves is caught. */ measurement?: Measurement };
 export type Selection = { type: 'source' | 'cell' | 'superstrate' | 'substrate' } | { type: 'layer'; layer: string } | { type: 'shape'; layer: string; shape: string } | { type: 'material'; material: string } | { type: 'method'; method: string };
 
-export type Order = { m: number; n: number; r: number; t: number; angleR: number | null; angleT: number | null };
+export type Order = { m: number; n: number; r: number; t: number; angleR: number | null; angleT: number | null; /** Wave vector along the surface, in units of the vacuum one. */ k?: [number, number];
+  /** Amplitudes [p real, p imaginary, s real, s imaginary] of the reflected and the transmitted wave. Their squares add up to `r` and `t`. */ er?: Four; et?: Four };
+export type Four = [number, number, number, number];
 export type FieldInfo = { nx: number; nz: number; x0: number; x1: number; z0: number; z1: number };
 export type Outcome = {
   orders: Order[]; reflected: number | null; transmitted: number | null; balance: number | null; absorbed: number | null;
@@ -184,7 +187,7 @@ export function parseDoc(text: string): Doc {
   if (typeof s.superstrate !== 'string' || typeof s.substrate !== 'string' || (s.polarization !== undefined && s.polarization !== 'TE' && s.polarization !== 'TM')) throw new Error('The file is missing the outer materials, or its polarization is unknown.');
   for (const l of s.layers) if (!num(l?.thickness) || typeof l.id !== 'string' || typeof l.material !== 'string' || !Array.isArray(l.shapes) || l.shapes.some(q => !q || typeof q.material !== 'string' || ![q.x, q.y, q.width, q.topWidth, q.skew, q.depth, q.topDepth].every(num) || typeof q.id !== 'string' || [q.turn, q.height, q.bottom].some(v => v !== undefined && !num(v)) || !['trapezoid', 'ellipse', 'sine'].includes(q.profile) || !['rectangle', 'ellipse', 'diamond', 'hexagon', 'triangle'].includes(q.plan))) throw new Error('A layer in the file is incomplete.');
   for (const m of s.materials) if (typeof m?.id !== 'string' || typeof m.name !== 'string' || !whole(m.model) || (m.range && !(Array.isArray(m.range) && m.range.length === 2 && m.range.every(num)))) throw new Error('A material in the file is incomplete.');
-  return { version: 1, structure: { ...s, name: typeof s.name === 'string' ? s.name : 'Structure from a file', polarization: s.polarization ?? 'TE' }, runs: d.runs.filter(r => typeof r?.method === 'string' && num(r.slot)).map(r => ({ method: r.method, slot: r.slot, settings: r.settings ?? {} })), reference: String(d.reference ?? '') };
+  return { version: 1, structure: { ...s, name: typeof s.name === 'string' ? s.name : 'Structure from a file', polarization: s.polarization ?? 'TE' }, runs: d.runs.filter(r => typeof r?.method === 'string' && num(r.slot)).map(r => ({ method: r.method, slot: r.slot, settings: r.settings ?? {} })), reference: String(d.reference ?? ''), ...(d.measurement ? { measurement: readMeasurement(d.measurement) } : {}) };
 }
 /** Table text (λ, n, k per line; k optional) to samples. */
 export function parseTable(text: string, unit: 'nm' | 'um' = 'nm'): [number, number, number][] {
