@@ -57,6 +57,12 @@ test('the numbers on the page about the flat lens', () => {
   const line = psi => fem({ ...s('fins'), circular: undefined, psi }); near(line(0).transmitted, 0.925, 0.001); near(line(90).transmitted, 0.969, 0.001); expect(line(0).flipped ?? null).toBeNull();
   for (const [turns, v, angle] of [[4, 0.84, 24.2], [3, 0.76, 33.1], [6, 0.88, 15.8]]) { const row = [1, -1].map(k => run(fins('green', Array.from({ length: turns }, (_, i) => k * 180 * i / turns)), { method: 'normal', slot: 0, settings: { harmonics: turns > 4 ? 8 : 6 } }).orders), at = (list, m) => list.find(q => q.m === m && !q.n); near(at(row[0], -1).t, v, 0.006); near(at(row[0], -1).angleT, angle, 0.05); expect(at(row[0], 1).t).toBeLessThan(0.01); near(at(row[1], 1).t, v, 0.006); }
 }, 60000);
+test('rows of red fins lose more, and the green fin has two narrow dips', () => {
+  const fem = (s, resolution) => run(s, { method: 'fem', slot: 0, settings: { resolution } }), near = (v, want, by) => expect(Math.abs(v - want), `${v} is not ${want}`).toBeLessThanOrEqual(by);
+  // The coarse grid of six fins stays about 1 % below the settled value.
+  for (const [turns, v, back, resolution, by] of [[3, 0.63, 0.26, 10, 0.006], [4, 0.64, 0.26, 8, 0.006], [6, 0.735, 0.175, 8, 0.01]]) { const o = fem(fins('red', Array.from({ length: turns }, (_, i) => 180 * i / turns)), resolution); near(o.orders.find(q => q.m === -1 && !q.n).t, v, by); near(o.reflected, back, 0.006); }
+  for (const method of ['fem', 'normal']) { const at = wavelength => run({ ...fins('green'), wavelength }, { method, slot: 0, settings: method === 'fem' ? { resolution: 12 } : { harmonics: 6 } }).flipped; for (const dip of [518, 568]) expect(at(dip)).toBeLessThan(0.4); for (const beside of [514, 524, 562, 574]) expect(at(beside)).toBeGreaterThan(0.85); }
+}, 60000);
 test('a turned fin shifts the light by twice its angle', () => {
   // Order 0 far below the fins, as the average of Ex and Ey over a row of the field.
   const wave = (turn, extra = {}) => [0, 1].map(component => { const o = solve(JSON.stringify({ ...runInput({ ...fins('green', [turn]), ...extra }, { method: 'normal', slot: 0, settings: { harmonics: 5 } }), field: { nx: 32, nz: 4, above: -500, below: 1500, component } })), f = JSON.parse(o.json).ok.field, v = o.field, at = 2 * (f.nz - 1) * f.nx; o.free(); let re = 0, im = 0; for (let i = 0; i < f.nx; i++) { re += v[at + 2 * i] / f.nx; im += v[at + 2 * i + 1] / f.nx; } return [re, im]; });
