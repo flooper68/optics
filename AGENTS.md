@@ -4,6 +4,12 @@ An optics workbench and experiments built around published papers, at
 https://optics.flooper.me. [README.md](README.md) says how to run, check and
 deploy it.
 
+## Commits
+
+Never credit an AI agent as author or co-author: no `Co-Authored-By` lines and no
+"Generated with" lines in commits, pull requests or code. The person who asked for
+the work is the author.
+
 ## Brain
 
 Plans, research notes and the current state are in the owner's private wiki,
