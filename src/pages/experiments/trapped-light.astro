@@ -1,0 +1,48 @@
+---
+import Lab from '../../layouts/Lab.astro';
+import Paper from '../../components/Paper.astro';
+import WorkbenchEmbed from '../../components/WorkbenchEmbed.astro';
+import Lecture from '../../components/Lecture.astro';
+import '../../styles/optics-foundations.css';
+import MathEquation from '../../components/MathEquation.astro';
+import { Tex } from '../../components/ui/Tex';
+---
+<Lab title="Light That Cannot Leave" currentPage="Light That Cannot Leave" description="A film with holes in which light stays trapped at one angle, although it could travel away in the space outside."><header class="optics-page-heading"><h1>Light That Cannot Leave</h1></header>
+<Paper id="hsu-2013-trapped-light">The film of silicon nitride with round holes, the narrow line in its reflection at three angles, and the angle at which this line disappears.</Paper>
+<p class="optics-intro">Light in a film with holes leaks out, because the holes scatter it to the outside. At one particular angle this film does not leak at all. No mirror holds the light, and no rule of symmetry forbids it to leave. Its waves cancel outside.</p>
+<WorkbenchEmbed experiment="trapped-light" />
+<Lecture id="trapped-light" />
+<section class="optics-method ui-flow optics-lecture" aria-labelledby="trapped-light-lecture"><h2 id="trapped-light-lecture">A leak that passes through zero</h2>
+<p>The film is 180 nm of silicon nitride with the index 2.02. Round holes of 160 nm repeat every 336 nm in both directions. Silica with the index 1.46 surrounds the film and fills the holes.</p>
+<h3>A leaky trap</h3>
+<p>A film guides light along itself. The holes let this light out and let light from outside in. At the right colour the light from outside builds up in the film and leaks out later. This makes a narrow line in the reflection, as on the <a href="/experiments/crystal-slab/">page on crystal slabs</a>.</p>
+<p>The width of the line tells how long the light stays. The quality <Tex tex={String.raw`Q`}/> is the wavelength divided by the width of the line. A larger <Tex tex={String.raw`Q`}/> means a smaller leak. Divided by 6.28 it gives the number of swings after which about a third of the light is left. The video counts these swings.</p>
+<h3>Follow the line</h3>
+<p>When the angle changes, the line moves to another wavelength and its width changes too. Angles are measured in air:</p>
+<table><thead><tr><th>Angle</th><th>Wavelength of the line</th><th><Tex tex={String.raw`Q`}/></th></tr></thead><tbody><tr><td>10°</td><td>615.2 nm</td><td>4 800</td></tr><tr><td>25°</td><td>687.4 nm</td><td>26 000</td></tr><tr><td>30°</td><td>710.5 nm</td><td>82 000</td></tr><tr><td>35°</td><td>732.6 nm</td><td>1 000 000</td></tr><tr><td>about 37°</td><td>741 nm</td><td>no limit found</td></tr><tr><td>41°</td><td>757.6 nm</td><td>340 000</td></tr><tr><td>45°</td><td>773.1 nm</td><td>92 000</td></tr><tr><td>50°</td><td>791.1 nm</td><td>39 000</td></tr></tbody></table>
+<p>Near 37° the line becomes narrower and narrower and vanishes. The light in the film is still there. But light from outside cannot reach it any more, and it cannot get out.</p>
+<h3>Why the leak can be exactly zero</h3>
+<p>Every hole sends out a small wave, and so does every depth of the film. Outside, they add up to one plane wave with the amplitude <Tex tex={String.raw`c`}/>. Light is trapped when <Tex tex={String.raw`c=0`}/>.</p>
+<p>In general <Tex tex={String.raw`c`}/> is a complex number. Two conditions would have to be met at once, and turning one knob is not enough. This film looks the same upside down and after half a turn. For such a film <Tex tex={String.raw`c`}/> can be written as a real number. A real number that changes from plus to minus has to pass through zero. So it is enough to turn one knob, the angle.</p>
+<p>This also makes the trap robust. Holes of 170 instead of 160 nm do not destroy it. They only move it from 37° to 36°.</p>
+<details class="ui-disclosure optics-derivation"><summary>Derivation</summary><div>
+<p>Close to the special angle the amplitude is a straight line in the wave number <Tex tex={String.raw`k`}/> along the film, <Tex tex={String.raw`c\propto k-k_0`}/>. The leak is the power, so</p>
+<MathEquation label="Leak near the trapped light" tex={String.raw`\frac1Q\propto|c|^2\propto(k-k_0)^2`}/>
+<p>and <Tex tex={String.raw`Q^{-1/2}`}/> falls to zero along a straight line from both sides. That gives a way to find <Tex tex={String.raw`k_0`}/> without having to calculate an endlessly narrow line. At 30° the values are <Tex tex={String.raw`k=0.2365`}/> and <Tex tex={String.raw`Q^{-1/2}=0.00350`}/>, at 45° <Tex tex={String.raw`k=0.3073`}/> and <Tex tex={String.raw`0.00330`}/>, with <Tex tex={String.raw`k`}/> in units of <Tex tex={String.raw`2\pi/a`}/>. The two lines meet zero at</p>
+<MathEquation label="Wave number of the trapped light" tex={String.raw`k_0\approx0.2365+(0.3073-0.2365)\,\frac{0.00350}{0.00350+0.00330}=0.273`}/>
+<p>With <Tex tex={String.raw`k=a\sin\theta/\lambda`}/> and the wavelength of 741 nm this is an angle of 37°.</p>
+<p>In the silica the light travels at a smaller angle, <Tex tex={String.raw`\sin\theta_s=\sin\theta/1.46`}/>. The editor shows that one, 6.83° for 10° in air.</p>
+</div></details>
+<h3>Three things to try</h3>
+<p><strong>Compare the examples.</strong> At 10° and at 50° a sharp line stands in the sweep. At 37° there is nothing to see.</p>
+<p><strong>Remove the holes.</strong> The fourth example is the same film without holes. It has no line at any angle, because its light never leaves.</p>
+<p><strong>Break the symmetry.</strong> Replace the silica on one side by air. The two sides then need different conditions, and one angle cannot meet both. The line stays visible at every angle, with a quality of at most about 38 000 near 45°. The editor asks for the angle in the medium above the film, so enter the angle in air.</p>
+</section>
+
+<section class="optics-method ui-flow"><h2 id="trapped-light-model">Calculation and evidence</h2>
+<p>The program calculates the reflection at 15 wavelengths around each line and fits its position and width. For the table on this page, 7 harmonics in each direction were used. With 11 the positions change by less than 0.01 nm and <Tex tex={String.raw`Q`}/> by about 1%.</p>
+<table><thead><tr><th>Quantity</th><th>Paper</th><th>Here</th></tr></thead><tbody><tr><td>Line at 10°</td><td>615 nm, simulation in figure 3</td><td>615.2 nm</td></tr><tr><td>Line at 50°</td><td>789.5 nm, simulation in figure 3</td><td>791.1 nm</td></tr><tr><td>Wave number of the trapped light</td><td>0.27, figure 1(d)</td><td>0.273</td></tr><tr><td>Angle of the trapped light</td><td>near 35°</td><td>37°</td></tr><tr><td><Tex tex={String.raw`Q`}/> near this angle</td><td>1 000 000 measured, the limit of the instrument</td><td>1 000 000 at 35°, no limit at 37°</td></tr></tbody></table>
+<p>The paper gives a difference of up to 2 nm between its own simulation and the measurement. Holes that are 10 nm wider would explain half of the difference in the angle.</p>
+<p><strong>What is left out.</strong> The calculated film is endless and does not absorb. In the experiment absorption, rough walls and the edge of the sample limit the quality to about 10 000, so the light does not stay forever. The 6 µm of silica and the silicon wafer below are left out too. They add slow ripples to the measured curves.</p>
+</section>
+</Lab>

@@ -2,8 +2,8 @@
 import { getSource, referenceHref } from '../data/sources';
 import { venueLabel, yearLabel } from '../lib/references';
 /** The work that an experiment page repeats or builds on, with every author named. It comes first on the page. The slot says what is taken from it. */
-interface Props { id: string; /** How the page relates to the work. */ relation?: string }
-const { id, relation = 'This page replicates' } = Astro.props, s = getSource(id), open = s.openUrl ?? (s.access === 'open' ? s.url : undefined);
+interface Props { id: string; /** How the page relates to the work. */ relation?: string; /** Text of the link to an open copy. */ read?: string }
+const { id, relation = 'This page replicates', read = 'Read the paper' } = Astro.props, s = getSource(id), open = s.openUrl ?? (s.access === 'open' ? s.url : undefined);
 const authors = s.authors.length > 1 ? `${s.authors.slice(0, -1).join(', ')} and ${s.authors.at(-1)}` : s.authors[0];
 ---
 <aside class="paper" aria-label="The paper behind this page">
@@ -12,7 +12,7 @@ const authors = s.authors.length > 1 ? `${s.authors.slice(0, -1).join(', ')} and
   <p class="authors">{authors}</p>
   <p class="venue">{venueLabel(s).replace(/\.$/, '')}{s.venue.includes(yearLabel(s)) ? '' : `, ${yearLabel(s)}`}</p>
   <div class="taken"><slot /></div>
-  <p class="links">{open && <a href={open}>Read the paper</a>}<a href={referenceHref(id)}>Reference record</a></p>
+  <p class="links">{open && <a href={open}>{read}</a>}<a href={referenceHref(id)}>Reference record</a></p>
 </aside>
 <style>
   .paper { max-width: 960px; margin-block: var(--space-6); padding: var(--space-4) var(--space-6); border: 1px solid var(--color-border); border-left: 4px solid var(--color-accent); border-radius: 12px; background: var(--color-bg-secondary); }

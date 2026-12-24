@@ -527,4 +527,34 @@ export const opticsSources: Source[] = [
     venue: 'MPB documentation, Read the Docs', url: 'https://mpb.readthedocs.io/en/latest/Scheme_Tutorial/', access: 'open',
     reading: 'Square and triangular lattices of rods: printed band gaps', checked: '2026-12-22',
   },
+  {
+    id: 'fink-1998-omnidirectional', authors: ['Yoel Fink', 'Joshua N. Winn', 'Shanhui Fan', 'Chiping Chen', 'Jurgen Michel', 'John D. Joannopoulos', 'Edwin L. Thomas'],
+    title: 'A Dielectric Omnidirectional Reflector', kind: 'article', year: 1998,
+    venue: 'Science 282(5394), 1679–1682', doi: '10.1126/science.282.5394.1679', url: 'https://doi.org/10.1126/science.282.5394.1679', access: 'paywalled',
+    reading: 'Whole paper: equations 5 and 6, table 1, figures 2–4 and the notes on the layers', checked: '2026-12-24',
+  },
+  {
+    id: 'mateus-2004-broadband-mirror', authors: ['C. F. R. Mateus', 'M. C. Y. Huang', 'Y. Deng', 'A. R. Neureuther', 'C. J. Chang-Hasnain'],
+    title: 'Ultrabroadband Mirror Using Low-Index Cladded Subwavelength Grating', kind: 'article', year: 2004,
+    venue: 'IEEE Photonics Technology Letters 16(2), 518–520', doi: '10.1109/LPT.2003.821258', url: 'https://doi.org/10.1109/LPT.2003.821258', access: 'paywalled',
+    reading: 'Crossref bibliographic record only; the numbers on this site come from the patent', checked: '2026-12-24',
+  },
+  {
+    id: 'chang-hasnain-2007-grating-patent', authors: ['Connie J. Chang-Hasnain', 'Carlos Fernando Rondina Mateus', 'Michael Chung-Yi Huang'],
+    title: 'Ultra broadband mirror using subwavelength grating', kind: 'report', year: 2007,
+    venue: 'US patent 7,304,781 B2, filed 2006, priority 2004', url: 'https://patents.google.com/patent/US7304781', access: 'open',
+    reading: 'Examples 1–4 of the description: materials, sizes and reflection bands', checked: '2026-12-24',
+  },
+  {
+    id: 'garcia-etxarri-2011-silicon-spheres', authors: ['A. García-Etxarri', 'R. Gómez-Medina', 'L. S. Froufe-Pérez', 'C. López', 'L. Chantada', 'F. Scheffold', 'J. Aizpurua', 'M. Nieto-Vesperinas', 'J. J. Sáenz'],
+    title: 'Strong magnetic response of submicron Silicon particles in the infrared', kind: 'article', year: 2011,
+    venue: 'Optics Express 19(6), 4815–4826; arXiv:1005.5446', doi: '10.1364/OE.19.004815', url: 'https://doi.org/10.1364/OE.19.004815', access: 'open', openUrl: 'https://arxiv.org/abs/1005.5446',
+    reading: 'arXiv version: equations 2–6 and figures 2–4', checked: '2026-12-24',
+  },
+  {
+    id: 'hsu-2013-trapped-light', authors: ['Chia Wei Hsu', 'Bo Zhen', 'Jeongwon Lee', 'Song-Liang Chua', 'Steven G. Johnson', 'John D. Joannopoulos', 'Marin Soljačić'],
+    title: 'Observation of trapped light within the radiation continuum', kind: 'article', year: 2013,
+    venue: 'Nature 499(7457), 188–191', doi: '10.1038/nature12289', url: 'https://doi.org/10.1038/nature12289', access: 'paywalled',
+    reading: 'Author manuscript: structure, figures 1, 3 and 4, and the methods', checked: '2026-12-24',
+  },
 ];

@@ -52,12 +52,23 @@ These figures need many calculations each. The tests are in `src/lib/workbench/d
 | Same: half width | Same | 3.539 · 10⁻⁴ | 3.54 to 3.56 · 10⁻⁴ |
 | Nanowire solar cell, 2.33 µm high: current | [Sturmberg et al.](/references/#ref-sturmberg-2014-nanowire-arrays) | 29.2 mA/cm² | 29.1 to 29.2 mA/cm² |
 | Same, 4 µm high, period 400 nm | Same | 29.9 mA/cm² | 29.8 to 29.9 mA/cm² |
+| Mirror for every angle: width and centre of the common band | [Fink et al.](/references/#ref-fink-1998-omnidirectional), page 1682 | 5.6 and 12.4 µm | 5.67 and 12.40 µm with the formula of the paper; 5.24 and 12.33 µm exactly |
+| Same: depth of the light, five values | Same, table 1 | 2.39 to 4.60 µm | 0.03 to 0.11 µm less, at 13.8 µm |
+| Thin grating on 0.5 µm of oxide: more than 99% reflected | [Chang-Hasnain et al.](/references/#ref-chang-hasnain-2007-grating-patent), example 3 | 1.40–1.70 µm | 1.38–1.71 µm |
+| Same bars: more than 99%, and more than 99.9% | Same, example 1 | 1.33–1.80 and 1.40–1.67 µm | 1.33–1.80 and 1.41–1.68 µm |
+| Film with holes: line at 10° and 50° | [Hsu et al.](/references/#ref-hsu-2013-trapped-light), read from figure 3 | 615 and 789.5 nm | 615.2 and 791.1 nm |
+| Same: wave number of the trapped light | Same, read from figure 1(d) | 0.27 · 2π/a | 0.273 · 2π/a |
+| Silicon sphere: three peaks | [García-Etxarri et al.](/references/#ref-garcia-etxarri-2011-silicon-spheres), read from figure 3 | 1663, 1274 and 1153 nm | 1663, 1274 and 1152 nm |
 
-Three things were not printed and had to be worked out:
+Seven things were not printed, or not clearly, and had to be worked out:
 
 - **The oxide layer of the laser.** Its place is given only in words. Position 2 of the [layer list](/references/#ref-camfr-vcsel-tutorial) fits. The cavity thickness, 136.49 nm, comes from a position printed elsewhere, because the listed value gives a wavelength 0.3 nm shorter.
 - **The spectrum of the solar cell.** The paper says AM1.5. Its program reads the spectrum of direct sunlight, and only that one fits. With whole-sky light the first current is 32.8 mA/cm².
 - **The index of indium phosphide near its band edge.** The [published table](/references/#ref-aspnes-1983-semiconductors) ends at 827 nm. The last three points come from the program of the authors.
+- **The wavelength of the depths in the mirror for every angle.** All five fit at 13.8 µm.
+- **The oxide below the thin grating.** Example 1 does not print its thickness. 0.83 µm fits all four edges, and from 0.75 to 0.9 µm no edge moves by more than 0.02 µm.
+- **The angles of the film with holes.** The paper does not say in which medium they are measured. Only angles in air give its wavelengths.
+- **The index of the silicon sphere.** The caption prints 3.5 and the text √12 ≈ 3.5. The drawn curve fits √12.
 
 The table gives the closest method. The Published tab shows the others too. On the checkerboard, the pyramids and the holes, 5 to 7 of the 3D methods are tested against the printed values, and the largest difference is 0.007.
 

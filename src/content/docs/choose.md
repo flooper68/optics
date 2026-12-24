@@ -20,10 +20,14 @@ description: Which experiment answers which optics question, and which model it 
 | How a line grating splits light into orders | [1D grating diffraction](/experiments/rcwa/) |
 | How an array of pillars or holes diffracts, with any polarization | [2D periodic grating diffraction](/experiments/rcwa-2d/) |
 | Why the fringes of a thick substrate vanish in a measured spectrum | [Coherence in periodic multilayers](/experiments/rcwa-incoherent/) |
+| How layers without metal can reflect light from every direction | [A Mirror for Every Angle](/experiments/omnidirectional-mirror/) |
 | Which colour a surface-emitting laser has, and how much gain it needs to start | [Surface-Emitting Laser](/experiments/vcsel/) |
 | How mirrors change the light of an emitter: how much, and in which direction | [Dipoles in a Laser](/experiments/dipoles/) |
+| How wide the band of a single thin grating can be, and why it needs oxide below it | [A Thin Grating as a Mirror](/experiments/broadband-grating/) |
 | How one row of bars can reflect as well as a thick stack | [Grating Mirrors](/experiments/grating-mirror/) |
 | Where the sharp, uneven lines of a film with holes come from | [Photonic Crystal Slab](/experiments/crystal-slab/) |
+| How light can stay in a film although it could leave | [Light That Cannot Leave](/experiments/trapped-light/) |
+| Why a tiny silicon ball answers to the magnetic field of light | [A Magnetic Sphere of Silicon](/experiments/magnetic-sphere/) |
 | How much sunlight a solar cell with wires or pyramids can use | [Nanowire Solar Cell](/experiments/solar-cell/) |
 | Which device to start from: polarizer, metasurface, coupler, absorber and others | [Twenty Device Templates](/experiments/templates/) |
 

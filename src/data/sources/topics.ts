@@ -37,9 +37,12 @@ export const topics: { id: string; title: string; sources: string[] }[] = [
     'goodman-2017-fourier-optics', 'kalkman-wavefield-propagation', 'feit-1978-graded-index-fibers', 'hadley-1992-wide-angle-bpm', 'yee-1966-fdtd', 'taflove-1980-fdtd-penetration', 'berenger-1994-pml', 'taflove-2005-computational-electrodynamics', 'oskooi-2010-meep',
     'reddy-1994-fem-eigenvalue', 'jin-2014-fem-electromagnetics', 'demesy-2013-fem-chapter', 'richmond-1965-dielectric-cylinder', 'rao-1982-rwg', 'vico-2016-truncated-kernels', 'yurkin-2006-dda-convergence', 'mpb-scheme-tutorial', 'zhang-2024-biperiodic-modes', 'bohren-1998-small-particles', 'waterman-1965-matrix-scattering', 'beutel-2024-treams', 'lalanne-2018-quasinormal-modes', 'quantum-qnm', 'galiffi-2022-time-varying-media', 'floquet-qnm', 'time-refraction',
   ] },
+  { id: 'mirrors-and-trapped-light', title: 'Mirrors, crystal slabs and resonant particles', sources: [
+    'fink-1998-omnidirectional', 'mateus-2004-broadband-mirror', 'chang-hasnain-2007-grating-patent', 'chung-2015-grating-mirrors', 'garcia-etxarri-2011-silicon-spheres', 'hsu-2013-trapped-light',
+  ] },
   { id: 'photovoltaics', title: 'Solar cells', sources: ['sturmberg-2014-nanowire-arrays', 'aspnes-1983-semiconductors', 'astm-g173-sunlight'] },
   { id: 'lasers', title: 'Lasers, gain and spin', sources: [
-    'rozova-2012-vcsel-fem', 'chung-2015-grating-mirrors', 'camfr-vcsel-tutorial',
+    'rozova-2012-vcsel-fem', 'camfr-vcsel-tutorial',
     'san-miguel-1995-vcsel-polarization', 'ziolkowski-1995-maxwell-bloch-fdtd', 'bloch-spin', 'tureci-2006-self-consistent-lasing', 'salt-foundation', 'wurtzite-spin', 'spin-exceptional', 'commercial-spin', 'mutual-spin', 'spin-lattice',
     'vcsel-thermal', 'vcsel-shape', 'vcsel-transformer', 'coupled-nanolaser-pulses', 'pcsel-transmitter', 'bic-flatband', 'moire-polariton', 'silicon-spin-photon',
   ] },

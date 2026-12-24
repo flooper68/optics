@@ -1,6 +1,6 @@
 /** Figures of whole devices: laser modes, the current of a solar cell, and the frequency of a narrow resonance. */
 import sunlight from '../../data/sunlight.json';
-import type { Outcome, Scene, Structure } from './model';
+import type { Outcome, Repeated, Scene, Structure } from './model';
 
 /** What the mode finder of the core is asked. Lengths in nm. */
 export type ModeRequest = { scene: Scene; /** Material whose gain is raised until the light no longer decays. */ gain?: string; /** The field turns by order · 2π around the axis. */ order?: number; degree?: number; element?: number; from: number; to: number; count?: number; /** Points along the radius and the depth. */ field?: [number, number] };
@@ -38,5 +38,14 @@ export function resonance(points: [number, number][]): { position: number; half:
 }
 /** Light with a fixed wave vector along the surface, given in units of 2π / period, at the frequency period / λ. */
 export const atFrequency = (s: Structure, f: number, a: number, b: number): Structure => ({ ...s, wavelength: s.period / f, theta: Math.asin(Math.hypot(a, b) / f) * 180 / Math.PI, phi: Math.atan2(b, a) * 180 / Math.PI });
-/** The two calculations a printed device figure is worked out from. */
-export type Tools = { solve: (s: Structure) => Promise<Outcome>; modes: (r: Omit<ModeRequest, 'scene'>) => Promise<ModeReply> };
+/** The calculations a printed device figure is worked out from. */
+export type Tools = { solve: (s: Structure) => Promise<Outcome>; modes: (r: Omit<ModeRequest, 'scene'>) => Promise<ModeReply>; /** Gaps and decay of the first two layers, repeated without end. */ pair: (s: Structure, wavelengths: number[]) => Promise<Repeated> };
+/** Steps out from `start` while `holds` is true, then halves the last step. */
+export async function edge(holds: (w: number) => Promise<boolean>, start: number, step: number): Promise<number> {
+  if (!await holds(start)) return NaN; let a = start, b = start + step; while (Math.abs(b - start) < 60 * Math.abs(step) && await holds(b)) { a = b; b += step; }
+  for (let i = 0; i < 6; i++) { const c = (a + b) / 2; if (await holds(c)) a = c; else b = c; } return (a + b) / 2;
+}
+/** The highest value of a smooth curve near `at`, from a parabola through the three best points. */
+export function peak(points: [number, number][]): { at: number; value: number } {
+  const i = Math.min(points.length - 2, Math.max(1, points.reduce((b, p, k) => p[1] > points[b][1] ? k : b, 0))), [[, a], [x, b], [z, c]] = [points[i - 1], points[i], points[i + 1]], u = (a - c) / (2 * (a - 2 * b + c)); return { at: x + u * (z - x), value: b - (a - c) * u / 4 };
+}

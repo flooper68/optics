@@ -14,6 +14,10 @@ const pictures: Record<string, string> = {
   rcwa: 'The magnetic field of light in the deep grooves of a metal grating',
   'rcwa-2d': 'Silver discs on glass, lit from above',
   'rcwa-incoherent': 'Reflection of a foil with a grating: fringes for one exact thickness, and the smooth curve without interference',
+  'omnidirectional-mirror': 'Nine thin layers that send light back at every angle',
+  'broadband-grating': 'Light at 1550 nm in front of silicon bars on oxide',
+  'trapped-light': 'Light held by a film with holes, with nothing leaving on either side',
+  'magnetic-sphere': 'The magnetic field in a silicon sphere, and the electric field that runs around it in a circle',
   vcsel: 'The light that a surface-emitting laser holds between its mirrors',
   dipoles: 'Waves around a dipole that swings to and fro',
   'grating-mirror': 'Light standing in front of one row of silicon bars',
@@ -32,7 +36,7 @@ const pictures: Record<string, string> = {
     <div class="fm-wrap hero-in">
       <div class="hero-copy">
         <h1>Optics experiments that compute in the browser</h1>
-        <p>Nineteen experiments on interfaces, thin films, gratings, lasers and solar cells. Changing a structure solves it again and shows its reflection, transmission and fields. Each page states its model, its limits and its sources.</p>
+        <p>Twenty-three experiments. Eight repeat a published paper: mirrors, trapped light, a laser and a solar cell. Changing a structure solves it again and shows its reflection, transmission and fields. Each page states its model, its limits and its sources.</p>
         <div class="fm-actions"><a class="fm-button fm-button-primary" href="/experiments/rcwa/">Open the 1D grating</a><a class="fm-button" href="/docs/choose/">Choose an experiment</a></div>
       </div>
       <div class="bench">
@@ -72,6 +76,7 @@ const pictures: Record<string, string> = {
     {experimentGroups.map(group => (
       <section class="group" aria-labelledby={group.id}>
         <h3 id={group.id}>{group.title}</h3>
+        <p>{group.detail}</p>
         <ul class={`cards of-${group.experiments.length}`}>{group.experiments.map(experiment => {
           const art = cardArt(experiment.id);
           return <li><a class="fm-card tile" href={experimentHref(experiment.id)}>
@@ -154,7 +159,8 @@ const pictures: Record<string, string> = {
   .intro { padding-top: 72px; }
   .intro p { margin: 12px 0 0; max-width: 68ch; color: var(--color-text-secondary); }
   .group { padding-top: 40px; }
-  .group > h3 { margin: 0 0 16px; font-size: 1.25rem; }
+  .group > h3 { margin: 0; font-size: 1.25rem; }
+  .group > p { max-width: 68ch; margin: 4px 0 16px; color: var(--color-text-secondary); }
   .cards { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .cards.of-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .tile { padding: 0; gap: 0; overflow: hidden; }

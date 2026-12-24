@@ -1,0 +1,145 @@
+WEBVTT
+
+00:03.600 --> 00:06.370
+The mirror in your bathroom works at every angle.
+
+00:06.390 --> 00:10.770
+There is metal behind the glass, and metal always swallows a little of the light.
+
+00:11.120 --> 00:15.000
+Layers of clear material can reflect light without any metal.
+
+00:15.020 --> 00:18.680
+But tilt such a mirror, and light usually slips through.
+
+00:19.030 --> 00:22.729
+In 1998, Yoel Fink and six colleagues built one
+
+00:22.749 --> 00:25.730
+that works at every angle, for infrared light.
+
+00:25.750 --> 00:27.320
+It has only nine layers.
+
+00:27.340 --> 00:28.170
+How?
+
+00:29.420 --> 00:33.280
+Start with a single boundary, between tellurium and plastic.
+
+00:33.300 --> 00:35.840
+It sends back 23 percent of the light.
+
+00:36.190 --> 00:38.190
+Now add more boundaries.
+
+00:38.210 --> 00:40.160
+If the layers have the right thickness,
+
+00:40.180 --> 00:43.800
+all the echoes come back in step, and they add up.
+
+00:43.820 --> 00:46.080
+One layer reflects 74 percent.
+
+00:46.100 --> 00:47.920
+Three reflect 96.
+
+00:47.940 --> 00:50.970
+And nine reflect 99.99.
+
+00:51.270 --> 00:53.740
+This works for a whole range of wavelengths.
+
+00:53.760 --> 00:57.390
+Light in this range fades inside the stack and cannot pass.
+
+00:57.410 --> 00:59.600
+The range is called the gap.
+
+01:00.850 --> 01:02.490
+Now tilt the light.
+
+01:02.510 --> 01:04.770
+The gap moves to shorter wavelengths.
+
+01:04.790 --> 01:09.580
+If it moves too far, there is no wavelength left that is reflected at every angle.
+
+01:09.930 --> 01:12.210
+The second danger is worse.
+
+01:12.230 --> 01:17.110
+Light swings sideways as it travels, and it can do that in two directions.
+
+01:17.130 --> 01:21.380
+For one of them, there is an angle at which a boundary reflects nothing at all.
+
+01:21.400 --> 01:23.870
+It is called the Brewster angle.
+
+01:23.890 --> 01:27.070
+There, even a thousand layers would not help.
+
+01:28.320 --> 01:31.620
+But look what happens when light enters from air.
+
+01:31.640 --> 01:32.980
+It bends.
+
+01:33.000 --> 01:35.316
+Even light that only skims the surface ends
+
+01:35.336 --> 01:38.560
+up at no more than 39 degrees in the plastic.
+
+01:38.910 --> 01:41.970
+The Brewster angle is at 71 degrees.
+
+01:41.990 --> 01:44.500
+Light from outside can never get there.
+
+01:44.850 --> 01:46.460
+The gap still moves.
+
+01:46.480 --> 01:50.430
+But tellurium and plastic are so different that the gap is very wide.
+
+01:50.450 --> 01:55.740
+One part of it is shared by all angles, from about 10 to 15 micrometres.
+
+01:56.990 --> 02:01.960
+Here is the solved reflection, straight on, at 45, and at 80 degrees.
+
+02:01.980 --> 02:07.540
+Between about 10 and 13 micrometres, every curve stays above 99 percent.
+
+02:07.560 --> 02:12.860
+Nine layers are not endless, so near 15 micrometres a little light gets through.
+
+02:13.210 --> 02:17.198
+The paper gives the width of the shared band as 5.6 micrometres,
+
+02:17.218 --> 02:19.160
+from a simplified formula.
+
+02:19.180 --> 02:21.740
+The same formula gives us 5.7.
+
+02:21.760 --> 02:24.610
+The exact width is 5.2.
+
+02:24.960 --> 02:28.450
+The real mirror also absorbed a little light in the plastic.
+
+02:28.470 --> 02:31.990
+Our calculation leaves that out, and so did theirs.
+
+02:32.340 --> 02:34.840
+So two things make this mirror work.
+
+02:34.860 --> 02:38.610
+The gap is so wide that a part of it stays at every angle.
+
+02:38.630 --> 02:42.190
+And the weak spot lies where light from outside can never get.

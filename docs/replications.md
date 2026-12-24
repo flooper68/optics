@@ -8,19 +8,14 @@ An experiment page opens with the paper and its authors (`src/components/Paper.a
 
 | Paper | Page |
 | --- | --- |
+| Fink et al. 1998, mirror for every angle | `omnidirectional-mirror` |
+| Mateus et al. 2004, thin grating as a mirror; numbers from patent US 7,304,781 | `broadband-grating` |
+| Hsu et al. 2013, trapped light | `trapped-light` |
+| García-Etxarri et al. 2011, magnetic light in a silicon sphere | `magnetic-sphere` |
 | Rozova et al. 2012, modes of a surface-emitting laser | `vcsel` |
 | Chung 2015, grating mirrors | `grating-mirror` |
 | Zhang and Lu 2024, resonances of a crystal slab | `crystal-slab` |
 | Sturmberg et al. 2014, nanowire solar cell | `solar-cell` |
-
-## The first run agrees
-
-| Paper | Structure | Printed | First run |
-| --- | --- | --- | --- |
-| Fink et al., Science 282, 1679 (1998): mirror for every angle | Nine layers on salt, Te first and last; 0.8 µm Te (n = 4.6), 1.65 µm polystyrene (1.6) | High reflection at 10–15 µm for every angle | At least 0.94 at 0°, 45° and 80°, both polarizations; at least 0.99 except TM at 80° |
-| Mateus et al. 2004: grating mirror. Numbers from patent US 7,304,781 | Silicon bars (3.48), period 700, height 460, fill 0.75, on oxide (1.47) on silicon | R > 0.99 at 1.33–1.80 µm, R > 0.999 at 1.40–1.67 µm | 1.335–1.80 µm and 1.41–1.68 µm in TM, with 830 nm of oxide. The patent does not print that thickness for this example. |
-| García-Etxarri et al., Optics Express 19, 4815 (2011): magnetic light | Silicon sphere (3.5), radius 230 nm, in vacuum | Magnetic resonance at 1680 nm, electric at 1250 nm | Peaks of the whole curve at 1680 and 1284 nm. The electric part alone still has to be separated. |
-| Hsu et al., Nature 499, 188 (2013): trapped light | Si₃N₄ (2.02), 180 nm, square lattice 336 nm, holes 160 nm, in silica (1.46) | The resonance disappears near 35°. Measured Q reaches 10⁶, the limit of the instrument | Q is 8 · 10⁴ at 30°, above 10⁹ at 37° and 9 · 10⁴ at 45°, in p polarization along x |
 
 ## The first run looks right, but an input or a check is missing
 
@@ -39,17 +34,10 @@ An experiment page opens with the paper and its authors (`src/components/Paper.a
 
 Kats et al. 2013 (germanium on gold; also needs germanium data), Weisbuch et al. 1992 (light and matter in a cavity), Gérard et al. 1998 (micropillar), Liu et al. 2010 (perfect absorber), Gralak et al. 2001 (Morpho wing).
 
-## Proposed structure of the experiments
+## Order of the experiments
 
-Papers first, basics after them. Nothing is deleted, and addresses stay.
+Papers first, basics after them (`src/data/experiments.ts`): Mirrors, Trapped light, Devices, Methods, Basics. The addresses of the pages did not change.
 
-| Group | Pages |
-| --- | --- |
-| Mirrors | A mirror for every angle (Fink), a thin grating as a mirror (Mateus), grating mirrors with ridges on ridges (Chung), a surface that cools in the sun (Raman) |
-| Trapped light | Light that cannot leave (Hsu), resonances of a crystal slab (Zhang and Lu), a magnetic sphere (García-Etxarri), light through tiny holes (Martín-Moreno) |
-| Lenses and crystals | A flat lens (Khorasaninejad), the woodpile (Lin) |
-| Devices | A surface-emitting laser (Rozova), a nanowire solar cell (Sturmberg) |
-| Methods | The four pages on gratings and dipoles, each with the paper behind its method |
-| Basics | The ten pages on interfaces, films, materials, stacks and cavities, and the templates |
+Still to come: Raman under Mirrors, Martín-Moreno under Trapped light, and a new group, Lenses and crystals, for Khorasaninejad and Lin.
 
-Order of work: Fink, Mateus, García-Etxarri and Hsu first, because their first run agrees. Khorasaninejad next, because it only needs one more quantity in the editor.
+Khorasaninejad is next, because it only needs one more quantity in the editor.
