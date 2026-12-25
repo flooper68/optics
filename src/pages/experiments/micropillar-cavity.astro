@@ -32,14 +32,14 @@ import Cite from '../../components/Cite.astro';
 <h3>Three things to try</h3>
 <p><strong>See the light in the pillar.</strong> Open the first example and calculate the mode. The brightest spot lies in the middle layer, on the axis.</p>
 <p><strong>Make it wider.</strong> The third example is 1.5 µm wide. Its line moves to a longer wavelength, because the light is squeezed less.</p>
-<p><strong>Take pairs away.</strong> The second example has only 9 pairs above. The light leaves six times faster, and more of it leaves at the top.</p>
+<p><strong>Take pairs away.</strong> The second example has only 9 pairs above and is 0.9 µm wide. The light leaves six times faster, and more of it leaves at the top.</p>
 </section>
 
 <section class="optics-method ui-flow"><h2 id="pillar-model">Calculation and evidence</h2>
 <table><thead><tr><th>Pillar of 1 µm, 15 pairs above</th><th>Printed</th><th>Here</th></tr></thead><tbody><tr><td>Volume of the mode</td><td>5 <Tex tex={String.raw`(\lambda/n)^3`}/></td><td>5.8 <Tex tex={String.raw`(\lambda/n)^3`}/></td></tr><tr><td><Tex tex={String.raw`F`}/> for a quality of 2000</td><td>32</td><td>26</td></tr><tr><td>Quality of an endlessly wide pillar</td><td>5000, and 1000 with 9 pairs</td><td>5872, and 831 with 9 pairs</td></tr></tbody></table>
 <p>The measured qualities are read by eye from figure 5.1 of the thesis. It quotes the volume and the 32 from the paper of 1998, which we could not read.</p>
-<p><strong>What had to be chosen.</strong> The thesis prints the indices, the number of pairs and the rule of a quarter wave, but not the thickness in nanometres. We set it so that the line of the pillar of 0.9 µm lies at 1.263 eV, where it was measured. Quality and volume do not depend on this choice.</p>
-<p><strong>How sure the numbers are.</strong> The mode finder solves each layer exactly along the pillar and uses polynomials across it. For the pillar of 1 µm, the quality is 5085 with degree 7, 5048 with degree 9 and 5041 with degree 11. The volume changes by 2%. The editor uses a quicker setting, so its last digits differ from this page.</p>
+<p><strong>What had to be chosen.</strong> The thesis prints the indices, the number of pairs and the rule of a quarter wave, but not the thickness in nanometres. We set it so that the line of the pillar of 0.9 µm lies close to 1.263 eV, where it was measured. It comes out at 1.265 eV. Quality and volume depend on this choice only a little: with layers 3% thinner, the quality of the pillar of 1 µm rises by 2% to 3% and its volume by 9%.</p>
+<p><strong>How sure the numbers are.</strong> The mode finder solves each layer exactly along the pillar and uses polynomials across it. For the pillar of 1 µm, the quality is 5085 with degree 7, 5048 with degree 9 and 5041 with degree 11. The volume is 5.8 with degree 7 and 5.7 with degree 9. The editor uses a quicker setting, so its last digits differ from this page.</p>
 <p><strong>What is left out.</strong> The materials do not absorb, the walls are smooth and upright, and the indices do not change with the colour. A measured source is never exactly in the middle. The thesis reports that its sources became three to five times faster, less than <Tex tex={String.raw`F`}/>.</p>
 </section>
 </Lab>

@@ -660,7 +660,7 @@ export const opticsSources: Source[] = [
     reading: 'Abstract only; the structure on this site is the one of the paper of 2014 by the same group', checked: '2026-12-24',
   },
   {
-    id: 'chiappisi-ellipsometry-data', authors: ['leonardo-chiappisi'],
+    id: 'chiappisi-ellipsometry-data', authors: ['Leonardo Chiappisi'],
     title: 'pyEllipsometry: SiO2_130nm_exy.txt', kind: 'dataset', year: 2022,
     venue: 'Scan of an oxide film with a Beaglehole ellipsometer, MIT License, Copyright (c) 2020 leonardo-chiappisi', url: 'https://github.com/leonardo-chiappisi/pyEllipsometry', access: 'open',
     reading: 'All 31 angles; values for the index of silicon as in the program', checked: '2026-12-24',

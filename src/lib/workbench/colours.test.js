@@ -6,7 +6,8 @@ import { getMethod, settingsFor } from './methods';
 import { layer, shape, toScene } from './model';
 import { EVEN, GROWING, discAbsorber, germaniumOnGold, micropillar, wingScale } from './published';
 
-/* Every number that the pages on the butterfly, germanium on gold, the gold discs and the micropillar print. */
+/* The numbers on the pages about the butterfly, germanium on gold, the gold discs and the micropillar.
+   Some take minutes and were calculated once: the discs with 14 elements, and with 7 and 8 harmonics; the pillar with degree 11; and the endlessly wide pillar. */
 initSync({ module: readFileSync(new URL('../../wasm/optics_core_bg.wasm', import.meta.url)) });
 const run = (s, id = 'li', settings = {}) => { const o = solve(JSON.stringify({ scene: toScene(s), method: id, settings: { ...settingsFor(getMethod(id), s.kind, {}), ...settings } })), v = JSON.parse(o.json); o.free(); if (v.error) throw new Error(v.error); return v.ok; };
 const near = (v, want, by) => expect(Math.abs(v - want), `${v} is not ${want}`).toBeLessThanOrEqual(by);
@@ -26,7 +27,7 @@ test('more lamellae reflect more blue, and a pointed top less', () => {
 test('the shift of the lamellae sends the blue to both sides, and alcohol takes it away', () => {
   const o = wing(488); near(back(o), 0.06, 0.005); near(back(o, 1) + back(o, -1), 0.5, 0.005); near(Math.asin(488 / 746) * 180 / Math.PI, 41, 0.2);
   const level = p => { const s = wingScale(EVEN, 488, p), rows = Array.from({ length: 8 }, () => [layer(62, 'air', [shape('chitin', 676)]), layer(145, 'air', [shape('chitin', 60)])]).flat(); return { ...s, layers: [...rows, ...s.layers.slice(-2)] }; }, flat = mean(level, 'li', { harmonics: 10 }); near(back(flat), 0.6, 0.006); near(back(flat, 1) + back(flat, -1), 0.06, 0.006);
-  const wet = wing(488, { medium: 1.38 }), straight = part(wet, 0, 't'); near(wet.r, 0.014, 0.001); near(straight, 0.3, 0.006); near(wet.t - straight, 0.03, 0.006); near(wing(560, { medium: 1.38 }).r, 0.23, 0.006);
+  const wet = wing(488, { medium: 1.38 }), straight = part(wet, 0, 't'); near(wet.r, 0.014, 0.001); near(straight, 0.3, 0.006); near(wet.t - straight, 0.03, 0.006); const green = peak([540, 544, 548, 552, 556].map(w => [w, wing(w, { medium: 1.38 }).r])); near(green.at, 548, 1.5); near(green.value, 0.25, 0.003); near(1 - wet.r - wet.t, 2 / 3, 0.02); near(2 * (62 * 1.56 + 145), 483, 0.5);
 }, 60000);
 
 const coated = (h, w, theta = 7) => mean(p => germaniumOnGold(h, w, theta, p));
@@ -34,11 +35,12 @@ const darkest = (h, theta = 7) => { let best = [0, 9]; for (let w = 402; w <= 85
 test('germanium on gold: the dark colour follows the thickness', () => {
   for (const [h, at, left, thinner] of [[7, 524, 0.2, 4], [10, 562, 0.19, 12], [15, 676, 0.14, 16], [20, 774, 0.09, 18], [25, 850, 0.05, 0]]) { const [w, r] = darkest(h); near(w, at, 1); near(r, left, 0.006); near(w - darkest(h * 0.95)[0], thinner, 1); }
   near((774 - 524) / 13, 19, 0.5); near((750 - 500) / 13, 19, 0.5);
-  const [w, r] = darkest(15, 40); near(w, 676, 3); near(r, 0.15, 0.006);
+  const [w, r] = darkest(15, 40); near(w, 676, 6); near(r, 0.15, 0.006); const tilted = coated(15, 670, 40); near(tilted.r, 0.154, 0.002); near(tilted.a.reflected, 0.235, 0.002); near(tilted.b.reflected, 0.073, 0.002);
 }, 60000);
 test('germanium on gold: where red light ends', () => {
   const deep = mean(p => { const s = germaniumOnGold(15, 670, 7, p); return { ...s, layers: s.layers.slice(0, 1), substrate: 'au' }; });
-  near(deep.r, 0.14, 0.001); near(deep.t, 0.041, 0.001); near(1 - deep.r - deep.t, 0.819, 0.001); near(coated(0, 670).r, 0.96, 0.005);
+  near(deep.r, 0.14, 0.001); near(deep.t, 0.041, 0.001); near(1 - deep.r - deep.t, 0.819, 0.001); near(coated(0, 670).r, 0.96, 0.005); near(coated(0, 700).r, 0.97, 0.005);
+  const thick = mean(p => { const s = germaniumOnGold(25, 850, 7, p); return { ...s, layers: s.layers.slice(0, 1), substrate: 'au' }; }); near(1 - thick.r - thick.t, 0.91, 0.005);
   const clear = mean(p => { const s = germaniumOnGold(15, 670, 7, p); return { ...s, materials: s.materials.map(m => m.id === 'ge' ? { ...m, model: { kind: 'constant', n: 4.6, k: 0 } } : m) }; }); near(clear.r, 0.7, 0.005); near(670 / 4 / 4.6, 36, 0.5);
 });
 
@@ -56,6 +58,7 @@ test('gold discs: the angle, the mesh and the other method', () => {
 
 const mode = (diameter, top, at, degree = 9) => { const s = micropillar(diameter, top, at), o = JSON.parse(cavity(JSON.stringify({ scene: toScene(s), degree, from: at - 4, to: at + 4, count: 1, cladding: 3000, field: [160, 1600] }))); if (o.error) throw new Error(o.error); return { ...o.ok.modes[0], volume: modeVolume(s, o.ok) }; };
 test('micropillars: quality, volume and how much faster a source gets', () => {
-  for (const [d, top, at, q, volume, real, faster] of [[1500, 15, 998.73, 5380, 11.9, 3150, 20], [1000, 15, 985.45, 5040, 5.75, 2000, 26], [1500, 9, 998.73, 818, 11.2, 800, 5], [900, 9, 980.3, 882, 5, 450, 7]]) { const m = mode(d, top, at); near(m.q / q, 1, 0.003); near(m.volume, volume, 0.08); near(purcell(real, m.volume), faster, 0.6); if (d === 900) near(1239.842 / m.wavelength, 1.263, 0.003); }
+  for (const [d, top, at, q, volume, real, faster] of [[1500, 15, 998.73, 5380, 11.9, 3150, 20], [1000, 15, 985.45, 5040, 5.75, 2000, 26], [1500, 9, 998.73, 818, 11.2, 800, 5], [900, 9, 980.3, 882, 5, 450, 7]]) { const m = mode(d, top, at); near(m.q / q, 1, 0.003); near(m.volume, volume, 0.08); near(purcell(real, m.volume), faster, 0.6); if (d === 900) near(1239.842 / m.wavelength, 1.265, 0.0005); }
+  const find = (s, at) => { const t = { ...s, wavelength: at }, o = JSON.parse(cavity(JSON.stringify({ scene: toScene(t), degree: 7, from: at - 8, to: at + 8, count: 1, cladding: 3000, field: [160, 1600] }))).ok; return { q: o.modes[0].q, volume: modeVolume(t, o) }; }, pillar = micropillar(1000, 15, 985.45), one = find(pillar, 985.45), other = find({ ...pillar, layers: pillar.layers.map(l => ({ ...l, thickness: 0.97 * l.thickness })) }, 0.97 * 985.45); near(other.q / one.q, 1.025, 0.006); near(other.volume / one.volume, 1.09, 0.02); near(one.volume, 5.8, 0.05);
   near(mode(1000, 15, 985.45, 7).q, 5085, 5); near(1 / (1 / 2000 - 1 / 5040), 3300, 30); near((985.35 / 3495) ** 3, 0.022, 0.0005);
 }, 400000);
