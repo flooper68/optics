@@ -1,4 +1,4 @@
-//! Errors that a review of all solvers found. Each test failed before its repair.
+//! Errors that a review of all solvers found. Each test failed before its repair, unless its comment says otherwise.
 use optics_core::api::*;
 use serde_json::{json, Value};
 fn ok(text: String) -> Value { let v: Value = serde_json::from_str(&text).unwrap(); assert!(!v["ok"].is_null(), "{v}"); v["ok"].clone() }
@@ -72,10 +72,10 @@ fn block(kind: &str, period: f64, wavelength: f64, height: f64, film: &str, shap
 #[test] fn the_differential_method_stays_stable_on_metals() {
     for (n, k) in [(0.06, 4.2), (1.2, 7.0), (4.2, 21.5)] { for (profile, height, width, sub, tol) in [("ellipse", 400.0, 600.0, m(1.0, 0.0), 0.14), ("sine", 120.0, 800.0, m(n, k), 0.05)] {
         let mut b = bar(0.0, width, 0.0, 0.0); b["profile"] = json!(profile); let mut s = scene("grating", "TM", 800.0, height, b, m(n, k), sub); s["theta"] = json!(20.0); let want = go(&s, "fem", json!({"resolution": 14}));
-        for h in [8, 12, 16] { let o = go(&s, "differential", json!({"harmonics": h, "slices": 60})); let e = (at(&o, "reflected") - at(&want, "reflected")).abs(); println!("{profile} {n}+{k}i, {h} harmonics: {e:.4}, R + T = {:.4}", at(&o, "reflected") + at(&o, "transmitted")); assert!(e < tol, "{profile} {n} {h}: {e}"); assert!(at(&o, "balance") > -1e-3, "{}", at(&o, "balance")); }
+        for h in [8, 12, 16] { let o = go(&s, "differential", json!({"harmonics": h, "slices": 60})); let e = (at(&o, "reflected") - at(&want, "reflected")).abs().max((at(&o, "transmitted") - at(&want, "transmitted")).abs()); println!("{profile} {n}+{k}i, {h} harmonics: {e:.4}, R + T = {:.4}", at(&o, "reflected") + at(&o, "transmitted")); assert!(e < tol, "{profile} {n} {h}: {e}"); assert!(at(&o, "balance") > -1e-3, "{}", at(&o, "balance")); }
     } }
 }
-/// Stiff steps are joined without keeping their parts. The field inside them has to stay the one that finite elements find.
+/// Stiff steps are joined without keeping their parts. The field inside them has to stay the one that finite elements find. This also held before the change.
 #[test] fn the_differential_method_knows_the_field_in_a_metal() {
     let mut b = bar(0.0, 800.0, 0.0, 0.0); b["profile"] = json!("sine"); let mut s = scene("grating", "TM", 800.0, 120.0, b, m(1.2, 7.0), m(1.2, 7.0)); s["theta"] = json!(20.0);
     let field = |method: &str, settings: Value| { let (j, d) = run(&json!({"scene": s, "method": method, "settings": settings, "field": {"nx": 40, "nz": 60, "above": 300, "below": 20}}).to_string()); ok(j); d };
@@ -105,4 +105,23 @@ const WIRES: f64 = 716.5;
     } }
         // In an absorbing ground all methods read the light at the same distance.
         let s = wire(pol, m(1.5, 0.0), m(1.5, 0.2)); let e = sca(&s, "fem", json!({"resolution": 24, "padding": 0.9})) / sca(&s, "aperiodic", json!({"harmonics": 40, "slices": 24})) - 1.0; assert!(e.abs() < 0.03, "{pol} {e}"); }
+}
+/// In a narrow window there is no room for a ring that the elements can follow. Read over such a ring, the scattering was 6 to 27 % off.
+#[test] fn finite_elements_in_a_narrow_window() {
+    for (n, k) in [(1.5, 0.0), (0.06, 4.2)] { for (period, x) in [(324.0, 0.0), (340.0, 0.0), (360.0, 0.0), (380.0, 0.0), (400.0, 0.0), (900.0, 280.0)] {
+        let s = json!({"kind": "finite", "period": period, "wavelength": 633, "theta": 0, "polarization": "TM", "superstrate": "air", "substrate": "air", "materials": {"air": m(1.0, 0.0), "f": m(n, k)}, "layers": [{"thickness": 300, "material": "air", "shapes": [{"material": "f", "profile": "ellipse", "x": x, "width": 300, "topWidth": 0, "skew": 0}]}]});
+        let sca = |method: &str, set: Value| go(&s, method, set)["scattering"]["scattering"].as_f64().unwrap(); let want = sca("multipole", json!({}));
+        for (r, tol) in [(12, 0.025), (24, 5e-3)] { let e = sca("fem", json!({"resolution": r})) / want - 1.0; println!("{n} window {period} at {x}, {r}: {:.3} %", 100.0 * e); assert!(e.abs() < tol, "{n} {period} {x} {r}: {e}"); }
+    } }
+}
+/// The larger of two wires needs more terms than two equal ones with the same gap. The length was too short for it, and no note said so.
+#[test] fn the_multipole_series_knows_unequal_wires() {
+    let q = |r: f64| json!({"material": "f", "profile": "ellipse", "x": 0, "width": 2.0 * r, "topWidth": 0, "skew": 0});
+    for gap in [4.0, 2.0] { let s = json!({"kind": "finite", "period": 1600, "wavelength": 633, "theta": 0, "polarization": "TM", "superstrate": "air", "substrate": "air", "materials": {"air": m(1.0, 0.0), "f": m(0.05, 2.5)}, "layers": [{"thickness": 40, "material": "air", "shapes": [q(20.0)]}, {"thickness": gap, "material": "air", "shapes": []}, {"thickness": 400, "material": "air", "shapes": [q(200.0)]}]});
+        let (a, b) = (go(&s, "multipole", json!({})), go(&s, "boundary", json!({"resolution": 80}))); for key in ["scattering", "absorption"] { let e = at(&a["scattering"], key) / at(&b["scattering"], key) - 1.0; println!("gap {gap}, {key}: {:.4} %", 100.0 * e); assert!(e.abs() < 2e-3, "{gap} {key} {e}"); } assert!(a["notes"].to_string().contains("almost touch"), "{}", a["notes"]); }
+}
+/// Next to a metal wall the cells differ in width. A flat film below the wall must not look tilted there: this bar on silver was 0.12 off.
+#[test] fn finite_differences_keep_flat_films_flat() {
+    let s = json!({"kind": "grating", "period": 400, "wavelength": 633, "theta": 0, "polarization": "TM", "superstrate": "a", "substrate": "g", "materials": {"a": m(1.0, 0.0), "g": m(1.5, 0.0), "ag": m(0.06, 4.2)}, "layers": [{"thickness": 60, "material": "a", "shapes": [{"material": "ag", "profile": "trapezoid", "x": 0, "width": 60, "topWidth": 60, "skew": 0}]}, {"thickness": 63, "material": "ag", "shapes": []}]});
+    let want = go(&s, "adaptive", json!({"harmonics": 40})); for (r, tol) in [(12, 0.05), (24, 0.01), (28, 2e-3)] { let o = go(&s, "fdfd", json!({"resolution": r})); let e = (at(&o, "reflected") - at(&want, "reflected")).abs(); println!("{r}: {e:.4}"); assert!(e < tol, "{r} {e}"); }
 }

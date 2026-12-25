@@ -174,9 +174,10 @@ pub fn solve(sc: &Scene, set: &Settings, rq: Option<&FieldRequest>) -> Result<Ou
         // Fields that vary quickly along an absorbing substrate carry power into it as well, more than the listed orders hold.
         if sc.sub.im > 1e-9 { o.enter(below + under / unit); o.absorbed = Some((ab - under) / unit); } o
     } else {
-        let b = sc.bounds().unwrap(); let scattering = if sc.sub.im > 1e-9 || sc.layers.iter().any(|l| l.eps.im > 1e-9) {
+        let b = sc.bounds().unwrap(); let clear = (b.0 + ext[0]).min(ext[0] - b.1).min(ext[1]); let scattering = if sc.sub.im > 1e-9 || sc.layers.iter().any(|l| l.eps.im > 1e-9) || clear < 0.7 * 2.0 * PI / res {
             // Light that passes an absorbing ground gets weaker on its way, so the result depends on where it is read. All methods read it on the same line.
-            let clear = (b.0 + ext[0]).min(ext[0] - b.1).min(ext[1]); scattering(sc, &bg, (clear * 0.5).min(1.0), &|x, z| loc.eval(&mesh, &u, x, z).unwrap_or((ZERO, ZERO, ZERO)))?
+            // A ring much narrower than one element is not sampled well enough: below 0.7 of an element the line was the better choice for glass, silver and absorbing wires.
+            scattering(sc, &bg, (clear * 0.5).min(1.0), &|x, z| loc.eval(&mesh, &u, x, z).unwrap_or((ZERO, ZERO, ZERO)))?
         } else {
             // The slope of the field is rough inside each element. So the energy flow is not read along one line but averaged over the ring between the objects and the absorbing layer, with a smooth weight c(x)·c(z) that falls from 1 to 0.
             let wide = [b.0 + ext[0], ext[0] - b.1, ext[1], ext[1]].map(|v| v.min(2.0 * PI));
