@@ -93,8 +93,10 @@ Slow methods, such as FDTD, wait until you press **Run**. A method that cannot t
 | Tab | What it shows |
 | --- | --- |
 | Agreement | Reflected and transmitted power for each method, and its distance from A. |
+| Answer | One result with its error. You say how exact it must be, and the solver picks the methods. |
 | Orders | How much light goes into each diffraction order, as a table or as a map. For objects this tab is **Directions**. |
 | Measurement | What an instrument would read: the light that a lens catches, the polarization of an order, the two angles of ellipsometry, or the picture on a camera. Not for single objects. |
+| Fit | The sizes and indices that explain measured readings best, with their errors. |
 | Convergence | The error as every method is refined step by step. |
 | Depth | For flat layers: the field through the stack, and the power absorbed in each layer. |
 | Matrices | For flat layers: the transfer or scattering matrix of every boundary and layer, and their product. |
@@ -105,6 +107,51 @@ Slow methods, such as FDTD, wait until you press **Run**. A method that cannot t
 | Published | Printed results from the literature, recalculated in your browser. |
 
 **Distance** is the largest difference over every quantity both methods report. For objects it is the relative difference in scattering.
+
+### The Answer tab
+
+Use it when you do not know which method to trust. Choose the largest error you accept and the time you allow, then press **Find the answer**.
+
+1. The solver picks methods that suit the structure, for example the coordinate method for smooth slopes.
+2. It calculates with finer and finer settings until the last three results agree. All settings get finer together. A step counts only if the calculation really became larger.
+3. A second method that works in a different way does the same. Two Fourier methods cannot confirm each other.
+
+The sentence above the table says how sure the result is:
+
+- **Confirmed:** both methods settled, and they agree.
+- **Nothing to refine:** the method is exact for this structure, as for flat layers or one sphere.
+- **No second method confirmed it:** one method settled alone. An error that this method makes at every setting would not show.
+- **Not settled:** the numbers still move, or two methods disagree. The sentence says whether more time, a smaller error or a larger error can help.
+
+The error is twice the largest difference that the solver saw. For repeating structures it counts in shares of the incoming light, so 1 % means 0.01 and not a hundredth of the result. If the substrate absorbs, it states only the reflected light. **Use these methods in the editor** opens the result with both methods and their final settings.
+
+### The Fit tab
+
+Use it when you have readings from an instrument and want to know the structure behind them.
+
+1. Draw the structure as you expect it to be, and make a method that suits it the reference (**A**).
+2. Paste a table, or open a CSV or text file. Each row holds a wavelength or an angle first, then the readings.
+3. Tick what the fit may change: thicknesses, widths, the period, the angle, or the index of a material with one fixed value. Set the range to search.
+4. Check the noise, which is how much one reading scatters. Press **Fit the structure**.
+
+The first line may name the columns:
+
+| Name | Reading |
+| --- | --- |
+| `wavelength (nm)`, `wavelength (µm)`, `energy (eV)`, `wavenumber (cm-1)`, `angle` | The first column. |
+| `R`, `T`, `A` | Shares of the light, or percent, in the polarization of the light source. All orders together. |
+| `R0`, `T0` | Only the light that leaves like from a mirror, or goes straight through. Many instruments read this. |
+| `Rp`, `Rs`, `Tp`, `Ts` | The same for p light and for s light. |
+| `psi`, `delta` | The angles of [ellipsometry](/measurements/ellipsometry/) in degrees. |
+| `scattering`, `absorption`, `extinction` | Cross sections, only for single objects. |
+
+The fit first looks at places spread over the whole range, then improves the best ones. A narrow range makes it faster and safer. It tells you:
+
+- **whether noise explains the rest.** If the readings miss the model by more, the errors are widened. If neighbours miss in the same direction, something is missing in the model;
+- **whether another place fits nearly as well**, which happens often with thick films and few readings;
+- **which values cannot be told apart**, because they change the readings in the same way.
+
+The stated errors come from the noise. They do not include what the model leaves out, such as roughness or a wrong index of the substrate. Tables hold up to 400 rows, and up to six values can change together.
 
 ### The Measurement tab
 

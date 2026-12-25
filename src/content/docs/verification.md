@@ -3,7 +3,7 @@ title: How results are verified
 description: The tests, the independent reference solvers behind them, and what they do not cover.
 ---
 
-The checks compare the solvers with analytic limits and with separate programs. They cover the mathematics. They are not a comparison with measured samples.
+The checks compare the solvers with analytic limits and with separate programs. They cover the mathematics. Only a few rows compare with measured samples, and they say so.
 
 ## Independent references
 
@@ -116,6 +116,18 @@ Circular cylinders are compared with an exact multipole series. Finite elements 
 - The polarization of light from a thick plate equals the sum over all bounces, written as a formula, to ten digits. With one exact thickness it equals the Fourier modal method.
 - The tools for measurements: the noise of a polarimeter with four angles is 10.0 as in the paper by Sabatke and others, wrong phase steps give the errors printed by Wyant, and repeated made-up fits scatter as much as the fit states.
 
+## Errors of the Answer tab
+
+The [Answer tab](/docs/workbench/#the-answer-tab) states an error, and that error was tested too. For 32 structures whose answer is known from a series or from much finer settings, 103 of 104 stated values lay within their error. The last one was 3 % outside: 0.00024 off, with an error of 0.00023. The solver did not use the method that gave the known answer for cylinders, spheres and sine gratings.
+
+It cannot settle everything. With one minute and an error of 2 % it settled 25 of the 32 published examples: in 19 a second method confirmed the first, and 6 need no refining. The other seven are three films with very sharp resonances, the gold discs, two silver spheres that nearly touch, and two whole devices that are too large to be treated as one object. For these it says that the result has not settled, that no second method could fully check it, or that it has none. The count depends on the computer: one of the 25, the crossed wires, needs almost the whole minute and can miss it on a slower or busy one.
+
+## The Fit tab
+
+- A film's thickness and index, and the width and height of grating ridges, come back from made-up spectra with noise, within the stated errors.
+- 24 repeated made-up measurements scatter as much as the fit states.
+- The open scan of a real oxide film gives 121.4 nm and an index of 1.460. The separate fit on the page about [fitting](/measurements/inference/) gives 122.0 nm and 1.459. The tab also reports that this simple model misses something.
+
 ## Data and references
 
 - The six library datasets are checked against SHA-256 hashes, and the seven grating tables are compared with the bundled rows.
@@ -125,12 +137,12 @@ Circular cylinders are compared with an exact multipole series. Finite elements 
 
 ## What is not checked
 
-- No experiment is compared with a measured sample.
+- We measured no sample ourselves. The measured values come from papers, and from one open scan of an oxide film on the page about [fitting](/measurements/inference/).
 - The **Measurement** tab models an ideal lens, spectrometer and detector. No real instrument was compared with it.
 - Effective medium and beam propagation are approximations, so they have no accuracy limit in the tests.
 - In 3D, the aperiodic method was up to 14 % off finite elements for glass cones and domes, and much further off for metals. No test sets a limit there.
 - For round holes and discs of metal, the 3D methods converge slowly and can differ by a lot. There is no reference value for such a structure, and the results carry a warning.
-- Fourier convergence is not decided for you. Use the **Convergence** tab.
+- In the **Agreement** tab nobody checks that a method has settled. Use the **Convergence** or the **Answer** tab.
 - Speed on phones is not measured.
 
 Run everything with `bun run test`. See [Run it locally](/docs/run-locally/).

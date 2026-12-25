@@ -48,6 +48,7 @@ description: Which experiment answers which optics question, and which model it 
 - **A pattern in both directions:** use the 2D grating. It allows up to 9 harmonics on each side per axis, or 10 with some methods, so check in the **Convergence** tab that the powers stop changing.
 - **A single object:** open the [workbench](/workbench/) and choose **File → New structure**.
 - **A whole device:** start from one of the [twenty templates](/experiments/templates/).
+- **Anything, when you do not know the method:** open the [**Answer** tab](/docs/workbench/#the-answer-tab). It picks the methods and states an error.
 
 Every experiment page contains the full editor of the workbench, set up for its topic. You can change any example into something else, and **Open in the workbench** takes it along.
 

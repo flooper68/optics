@@ -4,7 +4,7 @@ import { direction } from '../../lib/measurement/collection';
 import { abs2, arg } from '../../lib/measurement/complex';
 import { PLANS, measure, type Plan } from '../../lib/measurement/polarimeter';
 import { apply, check, degree, diattenuation, muellerOf, normalized, type Mueller, type Stokes } from '../../lib/measurement/polarization';
-import { anglesOf, averaged, catchOrders, indexOf, jonesOfOrder, lights, mixing, muellerOfPair, pairOf, stages, type Pair } from '../../lib/measurement/response';
+import { anglesOf, averaged, catchOrders, indexOf, jonesOfOrder, lights, mixing, muellerOfPair, pairOf, polarized as lit, stages, type Pair } from '../../lib/measurement/response';
 import { IDEAL, type Light, type Measurement } from '../../lib/measurement/settings';
 import { gauss, poisson, random, type Kernel } from '../../lib/measurement/signal';
 import { isAbort, peek, solve, type Solved } from '../../lib/workbench/engine';
@@ -21,8 +21,6 @@ import { useAnswer, type SweepState } from './hooks';
 
 const Notice = ({ children }: { children: ReactNode }) => <p className="wb-warn" role="status">{children}</p>;
 const degrees = (v: number | null | undefined) => v === null || v === undefined || !Number.isFinite(v) ? '–' : `${plain(Number(v.toFixed(2)))}°`, percent = (v: number | null | undefined) => v === null || v === undefined || !Number.isFinite(v) ? '–' : `${Number((100 * v).toPrecision(4))} %`.replace('-', '−');
-/** The same structure in light whose field lies in the plane of incidence, or across it. */
-const lit = (s: Structure, way: 'p' | 's'): Structure => ({ ...s, polarization: way === 'p' ? 'TM' : 'TE', psi: way === 'p' ? 0 : 90, circular: undefined, beam: undefined });
 
 /** Orders for p light and for s light, at one structure or at every point of a sweep. */
 function useTwo(doc: Doc, points: Structure[] | null) {
