@@ -46,9 +46,11 @@ test('the sensitivity table: glass rods react strongly to their inputs', () => {
   const base = LADDER.structure, t = change => { const s = structuredClone(base); change(s); return run(s, 'fem', { resolution: 40 }).transmitted; }, zero = t(() => {}); expect(zero).toBeCloseTo(0.4971, 4);
   for (const [change, moves] of [[s => { s.materials[1].model.n += 0.01; }, 0.119], [s => { s.layers[0].shapes[0].width += 6; }, 0.062], [s => { s.theta += 0.1; }, 0.034], [s => { s.layers[0].thickness += 4; }, 0.025]]) expect(t(change) - zero).toBeCloseTo(moves, 2);
 }, 60000);
-test('the charts: a quick point of every line comes out of the solvers', () => {
+test('the charts: a quick point of every line comes out of the solvers, except for four slow lines', () => {
+  const slow = [];
   for (const c of CASES) { const best = run(c.structure, c.reference.method, c.reference.settings);
-    for (const row of measured.cases[c.id].rows) { const series = seriesOf(row.method, c), quick = row.points.map((p, k) => ({ ...p, settings: series[k].settings })).filter(p => p.ms < 400); if (!quick.length) continue; for (const p of new Set([quick[0], quick.at(-1)])) { expect(p.setting).toBe(p.settings[getMethod(row.method, c.structure.kind).uses[0]] ?? null); same(difference(run(c.structure, row.method, p.settings), best), p.error, `${c.id} ${row.method} ${p.setting}`); } } }
+    for (const row of measured.cases[c.id].rows) { const series = seriesOf(row.method, c), quick = row.points.map((p, k) => ({ ...p, settings: series[k].settings })).filter(p => p.ms < 400); if (!quick.length) { slow.push(`${c.id} ${row.method}`); continue; } for (const p of new Set([quick[0], quick.at(-1)])) { expect(p.setting).toBe(p.settings[getMethod(row.method, c.structure.kind).uses[0]] ?? null); same(difference(run(c.structure, row.method, p.settings), best), p.error, `${c.id} ${row.method} ${p.setting}`); } } }
+  expect(slow.sort()).toEqual(['pyramid adaptive', 'sphere aperiodic', 'sphere fdtd', 'sphere fem']);
 }, 200000);
 test('the page about precision and the overview: old addresses lead to the right place', () => {
   const page = readFileSync(new URL('src/pages/methods/index.astro', root), 'utf8'), script = page.match(/<script is:inline>([\s\S]*?)<\/script>/)[1]; expect(script.trim().startsWith('{')).toBe(false);
@@ -68,4 +70,5 @@ describe('numbers that appear only in the text', () => {
   }, 60000);
   test('Laurent in the estimator, with 8, 16 and 32 harmonics', () => { for (const [structure, values] of [[TRAPS.find(t => t.id === 'energy').structure, ['0.8188', '0.6693', '0.5799']], [CASES.find(c => c.id === 'metal').structure, ['0.7469', '0.4980', '0.9188']]]) { says('precision', `['${values.join("', '")}']`); expect([8, 16, 32].map(harmonics => run(structure, 'laurent', { harmonics }).reflected.toFixed(4))).toEqual(values); } });
   test('silver rods with many slices', () => { const s = structuredClone(pair('li').fails.structure); s.materials.find(m => m.id === s.layers[0].shapes[0].material).model = { kind: 'constant', n: 0.06, k: 4.2 }; s.polarization = 'TM'; expect(difference(run(s, 'li', { harmonics: 60, slices: 60 }), run(s, 'fem', { resolution: 30 }))).toBeCloseTo(0.026, 3); }, 60000);
+  test('times', () => { const time = ms => `${(ms / 1000).toPrecision(ms < 100 ? 1 : 2)} s`; for (const [id, slug] of [['fdtd', 'fdtd'], ['adaptive', 'fourier-adaptive']]) says(slug, `in ${time(stored.pairs[id].instead.ms)}`); });
 });

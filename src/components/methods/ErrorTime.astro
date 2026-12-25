@@ -8,8 +8,8 @@ import { errorText, timeText, timeTick } from './format';
 interface Props { id: CaseId; method: string }
 const { id, method } = Astro.props, c = CASES.find(v => v.id === id)!, all = (measured.cases as unknown as Record<CaseId, { check: number | null; rows: { method: string; points: Point[] }[] }>)[id];
 const alone = c.structure.kind === 'finite' || c.structure.kind === 'body', name = (m: string) => getMethod(m)!.short;
-// The reference itself has no error, and points that the program coarsened repeat the one before.
-const rows = all.rows.map(r => ({ ...r, points: r.points.filter(p => p.error > 0 && !p.coarsened) })).filter(r => r.points.length), own = rows.find(r => r.method === method);
+// The reference itself has no error. Points whose setting the program lowered mostly repeat the one before, so the chart shows one only if there is no other.
+const measuredRows = all.rows.map(r => ({ ...r, points: r.points.filter(p => p.error > 0) })).filter(r => r.points.length), rows = measuredRows.map(r => { const free = r.points.filter(p => !p.coarsened); return { ...r, points: free.length ? free : r.points.slice(0, 1) }; }), own = rows.find(r => r.method === method);
 const self = c.reference.method, best = (r: (typeof rows)[number]) => Math.min(...r.points.map(p => p.error)), others = rows.filter(r => r !== own);
 // Two methods to compare with: the most precise one, and the fastest one that gets below 1 %.
 const quick = [...others].filter(r => best(r) < 0.01 && r.method !== self).sort((a, b) => Math.min(...a.points.filter(p => p.error < 0.01).map(p => p.ms)) - Math.min(...b.points.filter(p => p.error < 0.01).map(p => p.ms)))[0], sharp = [...others].sort((a, b) => best(a) - best(b)).find(r => r !== quick && r.method !== self);
@@ -28,16 +28,16 @@ const unit = alone ? 'of the scattered or the absorbed light, whichever is large
       {range(t0, t1).map(k => <><i class="grid down" style={`left:${X(10 ** k)}%`} /><span class:list={['x', t1 - t0 > 4 && (k - t0) % 2 === 1 && 'odd']} style={`left:${X(10 ** k)}%`}>{timeTick(10 ** k)}</span></>)}
       {all.check && <i class="floor" style={`top:${Y(all.check)}%`} />}
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">{shown.map(r => <polyline class:list={[r === own ? 'own' : beside.includes(r) ? 'beside' : 'far']} points={r.points.map(p => `${X(p.ms)},${Y(p.error)}`).join(' ')} vector-effect="non-scaling-stroke" />)}</svg>
-      {shown.flatMap(r => r.points.map(p => <span class:list={['dot', r === own ? 'own' : beside.includes(r) ? 'beside' : 'far', { right: X(p.ms) > 60 }]} style={`left:${X(p.ms)}%;top:${Y(p.error)}%`} data-tip={`${name(r.method)}${setting(p, r.method)}: ${errorText(p.error)}, ${timeText(p.ms)}`} />))}
+      {shown.flatMap(r => r.points.map(p => <span class:list={['dot', r === own ? 'own' : beside.includes(r) ? 'beside' : 'far', { right: X(p.ms) > 60 }]} style={`left:${X(p.ms)}%;top:${Y(p.error)}%`} data-tip={`${name(r.method)}${setting(p, r.method)}: ${errorText(p.error)}, ${timeText(p.ms)}${p.coarsened ? ', setting lowered by the program' : ''}`} />))}
       {labelled.map(l => <span class:list={['name', l.r === own && 'own', l.x > 78 && 'left']} style={`left:${l.x}%;top:${l.y}%`}>{name(l.r.method)}</span>)}
     </div>
   </div>
-  {!own && <p class="ui-caption">{name(method)} is the reference here, so it has no error of its own.</p>}
+  {!own && method === self && <p class="ui-caption">{name(method)} is the reference here, so it has no error of its own.</p>}
   {own && method === self && <p class="ui-caption">The reference is {name(self)} itself with finer settings.</p>}
   {all.check && <p class="ui-caption">Dashed line: two different methods with fine settings, {name(self)} and {name(c.check!.method)}, agree to {errorText(all.check)}. Errors below it only show how a line settles.</p>}
-  <details class="ui-disclosure"><summary>All numbers</summary><div class="ui-table-region table" tabindex="0" role="region" aria-label="All measured points"><table><thead><tr><th scope="col">Setting</th><th scope="col">Error</th><th scope="col">Time</th></tr></thead><tbody>
-    {[...rows].sort((a, b) => best(a) - best(b)).map(r => <><tr class="of-method"><th scope="rowgroup" colspan="3"><a href={pageHref(r.method)}>{name(r.method)}</a>{r.method === self && ' (reference)'}</th></tr>{r.points.map(p => <tr><td>{p.setting === null ? '–' : setting(p, r.method).replace(' with ', '')}{p.coarsened && ' (lowered by the program)'}</td><td>{errorText(p.error)}</td><td>{timeText(p.ms)}</td></tr>)}</>)}
-  </tbody></table><p class="ui-caption">Processor time in WebAssembly on one thread of an {measured.computer.split(',')[0]}. The reference is {getMethod(c.reference.method)!.name.toLowerCase().startsWith('multi') ? 'the multipole series' : name(c.reference.method)} with fine settings.</p></div></details>
+  <details class="ui-disclosure"><summary>All numbers</summary><div class="ui-table-region table" tabindex="0" role="region" aria-label="All measured points"><table><thead><tr><th scope="col">Setting</th><th scope="col">Error</th><th scope="col">Time</th></tr></thead>
+    {[...measuredRows].sort((a, b) => best(a) - best(b)).map(r => <tbody><tr class="of-method"><th scope="rowgroup" colspan="3"><a href={pageHref(r.method)}>{name(r.method)}</a>{r.method === self && ' (reference)'}</th></tr>{r.points.map(p => <tr><td>{p.setting === null ? '–' : setting(p, r.method).replace(' with ', '')}{p.coarsened && ' (lowered by the program)'}</td><td>{errorText(p.error)}</td><td>{timeText(p.ms)}</td></tr>)}</tbody>)}
+  </table><p class="ui-caption">Processor time in WebAssembly on one thread of an {measured.computer.split(',')[0]}. The reference is {getMethod(c.reference.method)!.name.toLowerCase().startsWith('multi') ? 'the multipole series' : name(c.reference.method)} with fine settings.</p></div></details>
 </figure>
 <style>
   .mp-chart { max-width: 46rem; }
