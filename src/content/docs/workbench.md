@@ -106,7 +106,7 @@ Slow methods, such as FDTD, wait until you press **Run**. A method that cannot t
 | Coherence | The result with and without interference inside one thick layer, and averaged over its thickness. Also per order, and pass by pass. |
 | Published | Printed results from the literature, recalculated in your browser. |
 
-**Distance** is the largest difference over every quantity both methods report. For objects it is the relative difference in scattering.
+**Distance** is the largest difference over every quantity both methods report. For objects, scattering, absorption and extinction are each compared with their own value, or with 1 % of the extinction if they are smaller than that. So a small absorption that is wrong shows up as a very large distance.
 
 ### The Answer tab
 
