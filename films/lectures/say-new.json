@@ -60,5 +60,39 @@
    "So this is the whole trick. Send the sunlight back, and let the heat out through the window, into the cold of space."
   ],
   "text": "So the mirror must do two opposite things. For sunlight it must be bright, and send everything back. For heat it must be dark. That sounds wrong, but there is a law: a surface that takes in a wave well also sends it out well. <break time=\"1.6s\" /> Four of the seven layers are very thin. Their echoes join the light from the silver, and a little more sunlight goes back. But above all, they help to send out more heat. Without them, the mirror would cool with 23 watts per square metre. With them, it is 32. <break time=\"1.6s\" /> So the mirror gets colder. But a colder mirror sends out less, and the air around it brings heat back. In our calculation, the two are equal at three point seven degrees below the air. There it stops. <break time=\"1.6s\" /> So this is the whole trick. Send the sunlight back, and let the heat out through the window, into the cold of space."
+ },
+ "micropillar-cavity-new": {
+  "says": [
+   "But the real pillar held its light for only about 320 swings, not 800. The thesis from this group names the reason. The pillar was cut out of a block, and its wall is rough. There, light is scattered out.",
+   "So a smaller room helps less than it should. This one is less than half as large. But the light also leaves almost twice as early. So a crystal in it gets 7 times faster, and not 12.",
+   "With the measured stay, our pillar should make a crystal 26 times faster. The printed number is 32. Most of the difference is the room. Theirs has a size of 5, and ours has 5.8.",
+   "The thesis does not print how thick the layers are. We chose them, so that one pillar has the measured colour.",
+   "Both speeds are for a crystal in exactly the right place, with exactly the right colour. In the real pillars, the crystals became 3 to 5 times faster.",
+   "The crystal alone does not decide how fast its light comes. The room around it decides too."
+  ],
+  "text": "But the real pillar held its light for only about 320 swings, not 800. The thesis from this group names the reason. The pillar was cut out of a block, and its wall is rough. There, light is scattered out. <break time=\"1.6s\" /> So a smaller room helps less than it should. This one is less than half as large. But the light also leaves almost twice as early. So a crystal in it gets 7 times faster, and not 12. <break time=\"1.6s\" /> With the measured stay, our pillar should make a crystal 26 times faster. The printed number is 32. Most of the difference is the room. Theirs has a size of 5, and ours has 5.8. <break time=\"1.6s\" /> The thesis does not print how thick the layers are. We chose them, so that one pillar has the measured colour. <break time=\"1.6s\" /> Both speeds are for a crystal in exactly the right place, with exactly the right colour. In the real pillars, the crystals became 3 to 5 times faster. <break time=\"1.6s\" /> The crystal alone does not decide how fast its light comes. The room around it decides too."
+ },
+ "butterfly-wing-new": {
+  "says": [
+   "The wing is covered with scales, and on each scale stand thin walls. Every wall carries 16 small shelves, one to the left, one to the right, and so on. One shelf is only 62 nanometres thick. A hair is about a thousand times thicker.",
+   "A real wing is less tidy. Its walls are pointed at the top, for example. With seven shorter shelves at the top, only 14 percent of this blue comes back. So our 58 percent is for a perfect wall. And real walls differ in height. This spreads the two directions into a wide glow. We leave it out."
+  ],
+  "text": "The wing is covered with scales, and on each scale stand thin walls. Every wall carries 16 small shelves, one to the left, one to the right, and so on. One shelf is only 62 nanometres thick. A hair is about a thousand times thicker. <break time=\"1.6s\" /> A real wing is less tidy. Its walls are pointed at the top, for example. With seven shorter shelves at the top, only 14 percent of this blue comes back. So our 58 percent is for a perfect wall. And real walls differ in height. This spreads the two directions into a wide glow. We leave it out."
+ },
+ "germanium-coating-new": {
+  "says": [
+   "And where is the red light now? 14 percent of it comes back. 4 percent is lost in the gold. And 82 percent stays in the germanium, in a film that is 45 times thinner than the wave. There, it turns into heat.",
+   "Now change the thickness. With 7 nanometres, green is the darkest colour. With 15, it is red. With 20, it is already past what we can see. Every added nanometre moves the dark colour by about 19 nanometres. And one nanometre is only a few layers of atoms.",
+   "So a film does not need room for a wave. If its materials swallow light, the surfaces bring the missing delay."
+  ],
+  "text": "And where is the red light now? 14 percent of it comes back. 4 percent is lost in the gold. And 82 percent stays in the germanium, in a film that is 45 times thinner than the wave. There, it turns into heat. <break time=\"1.6s\" /> Now change the thickness. With 7 nanometres, green is the darkest colour. With 15, it is red. With 20, it is already past what we can see. Every added nanometre moves the dark colour by about 19 nanometres. And one nanometre is only a few layers of atoms. <break time=\"1.6s\" /> So a film does not need room for a wave. If its materials swallow light, the surfaces bring the missing delay."
+ },
+ "perfect-absorber-new": {
+  "says": [
+   "Half a wave has to fit under the disc. The thin gap slows the light, so this wave is much shorter than in air. A wider disc catches a longer wave. With 280 nanometres, the darkest colour is at 1353. With 320, it is at 1503. And with 340, near 1580.",
+   "We calculated this in two ways, and round metal edges are hard for both. The first way cuts space into small pieces. With finer pieces, the dark colour settles at one place. The second way builds the light from waves. There, the dark colour jumps between 1454 and 1521. So we trust the first.",
+   "So a mirror can turn dark without any black paint. It only needs a second echo, just as strong as the first. The light ends as heat in the gold."
+  ],
+  "text": "Half a wave has to fit under the disc. The thin gap slows the light, so this wave is much shorter than in air. A wider disc catches a longer wave. With 280 nanometres, the darkest colour is at 1353. With 320, it is at 1503. And with 340, near 1580. <break time=\"1.6s\" /> We calculated this in two ways, and round metal edges are hard for both. The first way cuts space into small pieces. With finer pieces, the dark colour settles at one place. The second way builds the light from waves. There, the dark colour jumps between 1454 and 1521. So we trust the first. <break time=\"1.6s\" /> So a mirror can turn dark without any black paint. It only needs a second echo, just as strong as the first. The light ends as heat in the gold."
  }
 }

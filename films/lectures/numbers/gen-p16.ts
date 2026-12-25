@@ -1,0 +1,7 @@
+import { pub, dev, modes, save, pack, r5 } from './lib.ts';
+/** Micropillars: the light in three of them, how much of it is at the wall, quality and volume. */
+const mode = (d: number, top: number, at: number) => { const s = pub.micropillar(d, top, at), o = modes(s, { degree: 9, from: at - 4, to: at + 4, count: 1, cladding: 3000, field: [160, 1600] }), f = o.field, m = o.modes[0], step = 3, nz = Math.floor(f.nz / step), nr = 80; let best = 0, row = 0; f.values.forEach((v: number, i: number) => { if (v > best) { best = v; row = Math.floor(i / f.nr); } });
+  const out: number[] = []; for (let j = 0; j < nz; j++) for (let i = 0; i < nr; i++) { let t = 0; for (let k = 0; k < step; k++) t += f.values[(j * step + k) * f.nr + 2 * i] + f.values[(j * step + k) * f.nr + 2 * i + 1]; out.push(t / 2 / step); }
+  const line = Array.from(f.values.slice(row * f.nr, (row + 1) * f.nr) as number[]), dr = f.radius / f.nr, area = line.reduce((t, v, i) => t + v * 2 * Math.PI * (i + 0.5) * dr * dr, 0), wall = Math.floor(d / 2 / dr) - 1;
+  return { d, top, q: Math.round(m.q), wavelength: r5(m.wavelength), volume: r5(dev.modeVolume(s, o)), info: { nr, nz, radius: f.radius, height: f.height }, layers: s.layers.map((l: any) => [l.shapes[0].material, r5(l.thickness)]), profile: line.filter((_, i) => i % 4 === 0).map(v => r5(v / best)), wall: r5(line[wall] * Math.PI * d / area * 1000), brightest: r5((row + 0.5) * f.height / f.nz), ...pack(out) }; };
+save('p-pillar', { one: mode(1000, 15, 985.45), wide: mode(1500, 9, 998.73), small: mode(900, 9, 980.3) });
