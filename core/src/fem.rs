@@ -174,8 +174,18 @@ pub fn solve(sc: &Scene, set: &Settings, rq: Option<&FieldRequest>) -> Result<Ou
         // Fields that vary quickly along an absorbing substrate carry power into it as well, more than the listed orders hold.
         if sc.sub.im > 1e-9 { o.enter(below + under / unit); o.absorbed = Some((ab - under) / unit); } o
     } else {
-        let b = sc.bounds().unwrap(); let clear = (b.0 + ext[0]).min(ext[0] - b.1).min(ext[1]); let mut o = Outcome::default();
-        o.scattering = Some(scattering(sc, &bg, (clear * 0.5).min(1.0), &|x, z| loc.eval(&mesh, &u, x, z).unwrap_or((ZERO, ZERO, ZERO)))?); o
+        let b = sc.bounds().unwrap(); let scattering = if sc.sub.im > 1e-9 || sc.layers.iter().any(|l| l.eps.im > 1e-9) {
+            // Light that passes an absorbing ground gets weaker on its way, so the result depends on where it is read. All methods read it on the same line.
+            let clear = (b.0 + ext[0]).min(ext[0] - b.1).min(ext[1]); scattering(sc, &bg, (clear * 0.5).min(1.0), &|x, z| loc.eval(&mesh, &u, x, z).unwrap_or((ZERO, ZERO, ZERO)))?
+        } else {
+            // The slope of the field is rough inside each element. So the energy flow is not read along one line but averaged over the ring between the objects and the absorbing layer, with a smooth weight c(x)·c(z) that falls from 1 to 0.
+            let wide = [b.0 + ext[0], ext[0] - b.1, ext[1], ext[1]].map(|v| v.min(2.0 * PI));
+            let fall = |t: f64, w: f64| if t <= 0.0 { (1.0, 0.0) } else if t >= w { (0.0, 0.0) } else { let v = t / w; (1.0 - v * v * v * (10.0 - 15.0 * v + 6.0 * v * v), -30.0 * v * v * (1.0 - v) * (1.0 - v) / w) };
+            let weight = |x: f64, z: f64| { let side = |lo: f64, hi: f64, a: f64, b: f64, v: f64| if v < lo { let (c, d) = fall(lo - v, a); (c, -d) } else { fall(v - hi, b) }; let ((cx, dx), (cz, dz)) = (side(b.0, b.1, wide[0], wide[1], x), side(b.2, b.3, wide[2], wide[3], z)); (-dx * cz, -cx * dz) };
+            let mut ring = vec![]; for q in &mesh.tris { let p = q.map(|i| mesh.nodes[i]); for (l, wt) in &TRI { let (n, d, (x, z), area) = curved(&p, *l); let (nx, nz) = weight(x, z); if nx != 0.0 || nz != 0.0 { ring.push(((x, z, wt * area, nx, nz), (0..6).fold((ZERO, ZERO, ZERO), |s, i| (s.0 + u[q[i]] * n[i], s.1 + u[q[i]] * d[i].0, s.2 + u[q[i]] * d[i].1)))); } } }
+            gather(sc, &bg, ring.into_iter())?
+        };
+        Outcome { scattering: Some(scattering), ..Default::default() }
     };
     o.unknowns = nd; o.notes.push(format!("{} quadratic triangles.", mesh.tris.len()));
     if let Some(rq) = rq {

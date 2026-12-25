@@ -95,3 +95,14 @@ const WIRES: f64 = 716.5;
         let mut s = scene("crossed", "TM", 700.0, 200.0, b, m(n, k), m(1.5, 0.0)); for (key, v) in [("theta", 25), ("phi", 30), ("psi", 20)] { s[key] = json!(v); } go(&s, "differential", json!({"harmonics": 2, "slices": 12})) };
         let (a, b) = (run(0.0, 0.0), run(90.0, 60.0)); for (p, q) in a["orders"].as_array().unwrap().iter().zip(b["orders"].as_array().unwrap()) { for key in ["r", "t"] { assert!((at(p, key) - at(q, key)).abs() < tol, "{n} {p} {q}"); } } assert!(at(&b, "reflected") + at(&b, "transmitted") < 1.0 + 1e-3); }
 }
+/// The energy flow around a single object used to be read along one line inside the elements, which left errors up to 0.6 %.
+#[test] fn finite_elements_read_the_scattered_light_exactly() {
+    let wire = |pol: &str, f: Value, sub: Value| json!({"kind": "finite", "period": 700, "periodY": 0, "latticeAngle": 90, "wavelength": 633, "theta": 0, "phi": 0, "psi": 0, "polarization": pol, "superstrate": "air", "substrate": "sub", "materials": {"air": m(1.0, 0.0), "sub": sub, "f": f},
+        "layers": [{"thickness": 300, "material": "air", "shapes": [{"material": "f", "profile": "ellipse", "x": 0, "width": 300, "topWidth": 0, "skew": 0}]}]});
+    let sca = |s: &Value, method: &str, set: Value| go(s, method, set)["scattering"]["scattering"].as_f64().unwrap();
+    for pol in ["TE", "TM"] { for (n, k) in [(1.5, 0.0), (0.06, 4.2)] { for set in [json!({"resolution": 24}), json!({"resolution": 24, "padding": 0.9})] {
+        let s = wire(pol, m(n, k), m(1.0, 0.0)); let e = sca(&s, "fem", set.clone()) / sca(&s, "multipole", json!({})) - 1.0; assert!(e.abs() < 1e-3, "{pol} {n} {set}: {e}");
+    } }
+        // In an absorbing ground all methods read the light at the same distance.
+        let s = wire(pol, m(1.5, 0.0), m(1.5, 0.2)); let e = sca(&s, "fem", json!({"resolution": 24, "padding": 0.9})) / sca(&s, "aperiodic", json!({"harmonics": 40, "slices": 24})) - 1.0; assert!(e.abs() < 0.03, "{pol} {e}"); }
+}
