@@ -121,7 +121,7 @@ The sentence above the table says how sure the result is:
 - **Confirmed:** both methods settled, and they agree.
 - **Nothing to refine:** the method is exact for this structure, as for flat layers or one sphere.
 - **No second method confirmed it:** one method settled alone. An error that this method makes at every setting would not show.
-- **Not settled:** the numbers still move. Allow more time, or accept a larger error.
+- **Not settled:** the numbers still move, or two methods disagree. The sentence says whether more time, a smaller error or a larger error can help.
 
 The error is twice the largest difference that the solver saw. For repeating structures it counts in shares of the incoming light, so 1 % means 0.01 and not a hundredth of the result. If the substrate absorbs, it states only the reflected light. **Use these methods in the editor** opens the result with both methods and their final settings.
 
