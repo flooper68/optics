@@ -84,6 +84,8 @@ impl Outline {
 #[derive(Clone)]
 pub struct PlanCut { pub base: c64, pub shapes: Vec<Outline>, pub px: f64, pub py: f64, pub lat: f64, /** Shapes that overlap without one lying inside the other. */ clash: bool }
 impl PlanCut {
+    /// Whether a metal meets another material at this depth.
+    pub fn metal(&self) -> bool { !self.shapes.is_empty() && self.shapes.iter().map(|s| s.eps).chain([self.base]).any(|e| e.re < 0.0) }
     pub fn new(sc: &Scene, l: &Layer, s: f64) -> Self {
         let mut shapes: Vec<Outline> = vec![]; let mut clash = false;
         for q in &l.shapes {

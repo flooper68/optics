@@ -102,7 +102,16 @@ For 3D objects, the tests also compare:
 - the magnetic field next to a metal surface with the exact series;
 - a pattern with the same pattern moved across the edge of its cell.
 
-Circular cylinders are compared with an exact multipole series. Finite elements stay within 0.3 % of it. FDFD in TM on a metal cylinder is still 6 % off at the tested grid.
+Circular cylinders are compared with an exact multipole series. Finite elements stay within 0.1 % of it with 24 cells per wavelength. FDFD in TM on a metal cylinder is still 6 % off at the tested grid.
+
+FDFD lets its grid lines pass through every upright metal wall. A cell that a metal shares with air can average to a permittivity near zero and then resonate by itself. Before this rule, the reflection of deep metal gratings in TM was up to 0.04 off when a wall fell inside a cell. A test now holds five bar widths within 0.012 of the adaptive Fourier method, and they lie within 0.001. A flat face of a metal can still fall inside a cell, for example the top of a film, and cause the same kind of error.
+
+Four more errors were found by comparing methods on shapes that no published table covers:
+
+- The differential method in TM on round metal rods took steps that were too long for the fast fields inside a metal, and R + T could reach 10⁵ and far more. The steps now follow the equations themselves. For metals the field across a wall and the field along it are now kept strictly apart, so that cutting off the sum cannot create energy. Too few slices still can. A test holds rods and waves of three metals to a finite element result. The method still converges slowly on them: with 8 to 16 harmonics, R and T of silver rods are 0.03 to 0.12 off.
+- The 3D differential method gave a different answer when a cone was moved inside its cell, because one coupling was mirrored. For aluminium, single orders changed by up to 0.18. Now they change by less than 0.002, and for glass by less than 0.0001. A test repeats this.
+- Finite elements read the light that a single object scatters along one line, from slopes inside the elements. That left up to 0.6 % of error, and finer elements hardly helped. The energy flow is now averaged over the whole ring around the object. With 24 cells per wavelength, glass and silver cylinders 300 nm wide agree with the exact series within 0.1 %. In a window that leaves less than 0.7 of an element beside the object there is no room for a ring. There the line is still used, and the error of these cylinders stays below 0.5 %. In narrow windows, thin wires can be 1 to 2 % off, so leave some free space around an object.
+- The multipole series for cylinders chose its length from their size alone. For two silver wires 1 nm apart the scattering was 3 % too low. The length now follows from the gap and from the larger of the two wires as well, and boundary elements agree within 0.1 %. When the wires almost touch and the series has to be cut, a note says so for metals, and for other materials when less than half the length is left. Metals with a permittivity between about −1.5 and −4 resonate in a narrow gap, and there even the full series can be clearly off.
 
 ## Analytic checks
 
@@ -118,7 +127,7 @@ Circular cylinders are compared with an exact multipole series. Finite elements 
 
 ## Errors of the Answer tab
 
-The [Answer tab](/docs/workbench/#the-answer-tab) states an error, and that error was tested too. For 32 structures whose answer is known from a series or from much finer settings, 103 of 104 stated values lay within their error. The last one was 3 % outside: 0.00024 off, with an error of 0.00023. The solver did not use the method that gave the known answer for cylinders, spheres and sine gratings.
+The [Answer tab](/docs/workbench/#the-answer-tab) states an error, and that error was tested too. For 32 structures whose answer is known from a series or from much finer settings, 103 of 104 stated values lay within their error. The last one was 3 % outside: 0.00024 off, with an error of 0.00023. After the corrections to finite elements, FDFD and the differential method, the test was repeated on 12 single cylinders and 8 metal gratings. All 40 values lay within their error. The solver did not use the method that gave the known answer for cylinders, spheres and sine gratings.
 
 It cannot settle everything. With one minute and an error of 2 % it settled 25 of the 32 published examples: in 19 a second method confirmed the first, and 6 need no refining. The other seven are three films with very sharp resonances, the gold discs, two silver spheres that nearly touch, and two whole devices that are too large to be treated as one object. For these it says that the result has not settled, that no second method could fully check it, or that it has none. The count depends on the computer: one of the 25, the crossed wires, needs almost the whole minute and can miss it on a slower or busy one.
 

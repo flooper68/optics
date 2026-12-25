@@ -88,7 +88,33 @@ struct Op { p: CMat, pinv: CMat, a: CMat, diagonal: Option<(Vec<c64>, c64)> }
 struct Modes { w: CMat, winv: CMat, v: CMat, g: Vec<c64> }
 /// Particular solution driven by the background: Σ (U, V) exp(iσ z), z from the layer top.
 type Source = Vec<(c64, Vec<c64>, Vec<c64>)>;
-enum Body { Modal(Modes), Step { t: [CMat; 4], m: Option<[CMat; 4]>, m1: Option<[CMat; 4]> } }
+enum Body { Modal(Modes), Step { t: [CMat; 4], m: Option<[CMat; 4]>, m1: Option<[CMat; 4]> }, Block(Block) }
+/// One stiff step, joined from equal parts by doubling. `ends` gives v at the top and the bottom from u at the top and the bottom.
+/// The rest is kept only for pictures of the field: u in the middle of ever smaller parts, `ends` of the smallest one, and the equations at the top and the bottom.
+struct Block { ends: [CMat; 4], middle: Vec<[CMat; 2]>, part: Option<[CMat; 4]>, law: Option<[[CMat; 4]; 2]> }
+impl Block {
+    fn new(t: &[CMat; 4], doublings: usize, law: Option<[[CMat; 4]; 2]>) -> Self {
+        let b = inv(&t[1]); let d = &t[3] * &b; let mut p = [scale(&(&b * &t[0]), c(-1.0)), b, &t[2] - &(&d * &t[0]), d]; let (mut middle, mut part) = (vec![], None);
+        for k in 0..doublings {
+            // Both halves need the same v where they meet, which gives u there.
+            let x = inv(&(&p[3] - &p[0])); let (from_top, from_bottom) = (scale(&(&x * &p[2]), c(-1.0)), &x * &p[1]);
+            let next = [&p[0] + &(&p[1] * &from_top), &p[1] * &from_bottom, &p[2] * &from_top, &p[3] + &(&p[2] * &from_bottom)];
+            if law.is_some() && doublings - k <= 3 { if part.is_none() { part = Some(p); } middle.push([from_top, from_bottom]); }
+            p = next;
+        }
+        middle.reverse(); Block { ends: p, middle, part, law }
+    }
+    /// u, v and their derivatives at the borders of the parts, from u at both ends.
+    fn inside(&self, top: &[c64], bottom: &[c64]) -> Vec<(Vec<c64>, Vec<c64>)> {
+        let Some(law) = &self.law else { return vec![(top.to_vec(), vec![]), (bottom.to_vec(), vec![])] };
+        let sum = |a: &CMat, u: &[c64], b: &CMat, v: &[c64]| { let mut o = mul_vec(a, u); axpy(&mut o, ONE, &mul_vec(b, v)); o };
+        let mut us = vec![top.to_vec(), bottom.to_vec()];
+        for [a, b] in &self.middle { let mut next = vec![us[0].clone()]; for w in us.windows(2) { next.push(sum(a, &w[0], b, &w[1])); next.push(w[1].clone()); } us = next; }
+        let (p, last) = (self.part.as_ref().unwrap_or(&self.ends), us.len() - 1);
+        (0..=last).map(|i| { let v = if i < last { sum(&p[0], &us[i], &p[1], &us[i + 1]) } else { sum(&p[2], &us[i - 1], &p[3], &us[i]) }; let t = i as f64 / last as f64;
+            let (a, b) = (sum(&law[0][0], &us[i], &law[0][1], &v), sum(&law[1][0], &us[i], &law[1][1], &v)); (us[i].clone(), a.iter().zip(&b).map(|(a, b)| a * (1.0 - t) + b * t).collect()) }).collect()
+    }
+}
 struct Piece { z0: f64, h: f64, body: std::rc::Rc<Body>, src: Source }
 /// Solved piece.
 struct Solved { z0: f64, h: f64, body: std::rc::Rc<Body>, src: Source, a: Vec<c64>, b: Vec<c64>, da: Vec<c64>, db: Vec<c64> }
@@ -198,19 +224,36 @@ impl Problem<'_> {
         let (br, seg) = self.breaks(&cut);
         let cv = |f: &dyn Fn(usize, f64) -> c64, k: bool| b.conv(&br, f, k);
         let e = cv(&|i, _| cut.eps[seg[i]], true); let ei = inv(&cv(&|i, _| cut.eps[seg[i]].inv(), true));
-        // Wall normal N ∝ (1, −dx/dz): twice its angle is interpolated between neighbouring walls.
-        let walls: Vec<(f64, f64)> = cut.x[1..cut.x.len() - 1].iter().zip(&cut.slope).map(|(x, d)| (*x, 2.0 * (-d).atan())).collect();
-        let normal = |x: f64| {
-            let k = walls.partition_point(|w| w.0 <= x); let m = walls.len();
-            let (a, z) = if k == 0 { let w = walls[m - 1]; ((w.0 - b.width, w.1), walls[0]) } else if k == m { (walls[m - 1], (walls[0].0 + b.width, walls[0].1)) } else { (walls[k - 1], walls[k]) };
-            let mut d = z.1 - a.1; while d > PI { d -= 2.0 * PI; } while d < -PI { d += 2.0 * PI; }
-            let t = a.1 + d * (x - a.0) / (z.0 - a.0); (t.cos(), t.sin())
+        let (qxx, qxz, qzx, qzz) = if cut.eps.iter().any(|e| e.re < 0.0) {
+            // Direction of the wall normal (cos t, sin t) ∝ (1, −dx/dz), turned evenly from wall to wall. A normal and its opposite describe the same wall,
+            // so every turn is the shorter one. After a full period the direction must return to itself and not to its opposite.
+            let (at, first): (Vec<f64>, Vec<f64>) = cut.x[1..cut.x.len() - 1].iter().zip(&cut.slope).map(|(x, d)| (*x, (-d).atan())).unzip(); let m = at.len();
+            let mut turn: Vec<f64> = (0..m).map(|k| { let d = first[(k + 1) % m] - first[k]; d - PI * (d / PI).round() }).collect();
+            if (turn.iter().sum::<f64>() / PI).round() as i64 % 2 != 0 { let k = (0..m).max_by(|a, b| turn[*a].abs().total_cmp(&turn[*b].abs())).unwrap(); turn[k] -= PI * if turn[k] > 0.0 { 1.0 } else { -1.0 }; }
+            let mut angle = vec![first[0]]; for d in &turn { angle.push(angle[angle.len() - 1] + d); }
+            let normal = |x: f64| { let k = at.partition_point(|w| *w <= x); let (k, x) = if k == 0 { (m - 1, x + b.width) } else { (k - 1, x) }; let end = if k + 1 < m { at[k + 1] } else { at[0] + b.width }; let t = angle[k] + turn[k] * (x - at[k]) / (end - at[k]); (t.cos(), t.sin()) };
+            let (nx, nz) = (cv(&|_, x| c(normal(x).0), false), cv(&|_, x| c(normal(x).1), false));
+            // Laurent's rule acts between two projections on the wall, the inverse rule between two projections on its normal. A material that absorbs then stays one after the sums are cut off,
+            // whatever the wall looks like. Products such as [[ε]][[N²]] can create energy, and with metals they do.
+            let (ex, ez, ix, iz) = (&e * &nx, &e * &nz, &ei * &nx, &ei * &nz);
+            let (qxx, qzz) = (&(&nz * &ez) + &(&nx * &ix), &(&nx * &ex) + &(&nz * &iz)); let (qxz, qzx) = (&(&nx * &iz) - &(&nz * &ex), &(&nz * &ix) - &(&nx * &ez));
+            (qxx, qxz, qzx, qzz)
+        } else {
+            // Wall normal N ∝ (1, −dx/dz): twice its angle is interpolated between neighbouring walls.
+            let walls: Vec<(f64, f64)> = cut.x[1..cut.x.len() - 1].iter().zip(&cut.slope).map(|(x, d)| (*x, 2.0 * (-d).atan())).collect();
+            let normal = |x: f64| {
+                let k = walls.partition_point(|w| w.0 <= x); let m = walls.len();
+                let (a, z) = if k == 0 { let w = walls[m - 1]; ((w.0 - b.width, w.1), walls[0]) } else if k == m { (walls[m - 1], (walls[0].0 + b.width, walls[0].1)) } else { (walls[k - 1], walls[k]) };
+                let mut d = z.1 - a.1; while d > PI { d -= 2.0 * PI; } while d < -PI { d += 2.0 * PI; }
+                let t = a.1 + d * (x - a.0) / (z.0 - a.0); (t.cos(), t.sin())
+            };
+            let nn = cv(&|_, x| c((1.0 + normal(x).0) / 2.0), false); let xz = cv(&|_, x| c(normal(x).1 / 2.0), false);
+            let zz = &eye(n) - &nn; let dl = &e - &ei;
+            let (qxx, qzz) = (&(&e * &zz) + &(&ei * &nn), &(&e * &nn) + &(&ei * &zz)); let qxz = scale(&(&dl * &xz), c(-1.0));
+            (qxx, qxz.clone(), qxz, qzz)
         };
-        let nn = cv(&|_, x| c((1.0 + normal(x).0) / 2.0), false); let xz = cv(&|_, x| c(normal(x).1 / 2.0), false);
-        let zz = &eye(n) - &nn; let dl = &e - &ei;
-        let (qxx, qzz) = (&(&e * &zz) + &(&ei * &nn), &(&e * &nn) + &(&ei * &zz)); let qxz = scale(&(&dl * &xz), c(-1.0));
         let qi = inv(&qzz); let d: Vec<c64> = (0..n).map(|j| I * b.alpha(j)).collect();
-        let qid = col_scale(&qi, &d); let qiz = &qi * &qxz;
+        let qid = col_scale(&qi, &d); let qiz = &qi * &qzx;
         [scale(&(&qxz * &qid), c(-1.0)), &qxx - &(&qxz * &qiz), scale(&(&eye(n) + &row_scale(&d, &qid)), c(-1.0)), scale(&row_scale(&d, &qiz), c(-1.0))]
     }
 }
@@ -256,6 +299,7 @@ pub fn solve_tapped(sc: &Scene, variant: Variant, set: &Settings, field: Option<
     let (top, bottom) = (homogeneous(sc.sup)?, homogeneous(sc.sub)?);
     let bg = finite.then(|| Planar::new(sc, sc.alpha(), true));
 
+    let pictured = field.is_some() || tap.is_some();
     let mut pieces: Vec<Piece> = vec![];
     for (li, l) in sc.layers.iter().enumerate() {
         if l.shapes.is_empty() { pieces.push(Piece { z0: l.z0, h: l.h, body: homogeneous(l.eps)?, src: vec![] }); continue; }
@@ -270,11 +314,13 @@ pub fn solve_tapped(sc: &Scene, variant: Variant, set: &Settings, field: Option<
                 let om = &scale(&(&a + &b), c(h / 2.0)) + &scale(&(&(&b * &a) - &(&a * &b)), c(3f64.sqrt() * h * h / 12.0));
                 let m1 = pb.generator(l, s(1.0));
                 // A step must not amplify round-off, so stiff steps are halved.
-                let halve = ((h * (n as f64 * PI / pb.basis.width)).log2().ceil() - 2.0).max(0.0) as i32; let parts = 1usize << halve;
+                // How fast fields grow follows from the matrix itself: in a metal it can be far more than in the waves outside.
+                let size = |m: &CMat| { let (mut r, mut c0) = (vec![0.0; n], vec![0.0; n]); for j in 0..n { for i in 0..n { let v = m[(i, j)].norm(); r[i] += v; c0[j] += v; } } let top = |v: &[f64]| v.iter().cloned().fold(0.0, f64::max); (top(&r) * top(&c0)).sqrt() };
+                let q = split(&om); let growth = (size(&q[1]) * size(&q[2])).sqrt() + size(&q[0]).max(size(&q[3]));
+                let halve = (growth.log2().ceil() - 2.0).clamp(0.0, 9.0) as i32; let parts = 1usize << halve;
                 let t = split(&expm(&scale(&om, c(1.0 / parts as f64))));
-                for k in 0..parts {
-                    pieces.push(Piece { z0: zi + h * k as f64 / parts as f64, h: h / parts as f64, src: vec![], body: std::rc::Rc::new(Body::Step { t: t.clone(), m: Some(if k == 0 { m0.clone() } else { m1.clone() }), m1: Some(m1.clone()) }) });
-                }
+                let body = if halve == 0 { Body::Step { t, m: Some(m0), m1: Some(m1.clone()) } } else { Body::Block(Block::new(&t, halve as usize, pictured.then(|| [m0, m1.clone()]))) };
+                pieces.push(Piece { z0: zi, h, src: vec![], body: std::rc::Rc::new(body) });
                 m0 = m1;
             }
             continue;
@@ -301,7 +347,7 @@ pub fn solve_tapped(sc: &Scene, variant: Variant, set: &Settings, field: Option<
     // Upward pass.
     let half = |b: &Body| -> CMat { let Body::Modal(m) = b else { unreachable!() }; &m.v * &m.winv };
     let mut y = half(&bottom); let mut y0 = vec![ZERO; n];
-    enum Up { Modal { r: CMat, r0: Vec<c64>, g: CMat }, Step(CMat) }
+    enum Up { Modal { r: CMat, r0: Vec<c64>, g: CMat }, Step(CMat), /** u at the bottom from u at the top. */ Block(CMat) }
     let mut ups = Vec::with_capacity(pieces.len());
     for p in pieces.iter().rev() {
         match &*p.body {
@@ -321,6 +367,7 @@ pub fn solve_tapped(sc: &Scene, variant: Variant, set: &Settings, field: Option<
                 y0 = (0..n).map(|i| vt[i] - a[i] - b[i] - d[i]).collect();
                 ups.push(Up::Modal { r, r0, g });
             }
+            Body::Block(b) => { let down = solve(&(&y - &b.ends[3]), &b.ends[2]); y = &b.ends[0] + &(&b.ends[1] * &down); ups.push(Up::Block(down)); }
             Body::Step { t, .. } => { y = solve(&(&t[3] - &(&y * &t[1])), &(&(&y * &t[0]) - &t[2])); ups.push(Up::Step(y.clone())); }
         }
     }
@@ -351,6 +398,11 @@ pub fn solve_tapped(sc: &Scene, variant: Variant, set: &Settings, field: Option<
                 let (da, db) = (d(g, &u, &v), d(g1, &u1, &v1)); let a = std::mem::replace(&mut u, u1);
                 Solved { z0: p.z0, h: p.h, body: p.body.clone(), src: vec![], a, b: u.clone(), da, db }
             }
+            (Body::Block(b), Up::Block(down)) => {
+                let below = mul_vec(&down, &u); let points = b.inside(&u, &below); let parts = points.len() - 1; u = below;
+                for (k, w) in points.windows(2).enumerate() { let h = p.h / parts as f64; solved.push(Solved { z0: p.z0 + h * k as f64, h, body: p.body.clone(), src: vec![], a: w[0].0.clone(), b: w[1].0.clone(), da: w[0].1.clone(), db: w[1].1.clone() }); }
+                continue;
+            }
             _ => unreachable!(),
         };
         solved.push(s);
@@ -369,7 +421,7 @@ pub fn solve_tapped(sc: &Scene, variant: Variant, set: &Settings, field: Option<
         match &*s.body {
             Body::Modal(m) => { let (mut a, mut b) = modal(m, &|i| (s.a[i] * (I * m.g[i] * t).exp(), s.b[i] * (I * m.g[i] * (s.h - t)).exp()));
                 for (k, us, _) in &s.src { let e = (I * k * t).exp(); axpy(&mut a, e, us); axpy(&mut b, I * k * e, us); } (a, b) }
-            Body::Step { .. } => { let (h, x) = (s.h, t / s.h); let (x2, x3) = (x * x, x * x * x);
+            Body::Step { .. } | Body::Block(_) => { let (h, x) = (s.h, t / s.h); let (x2, x3) = (x * x, x * x * x);
                 let w = [2.0 * x3 - 3.0 * x2 + 1.0, -2.0 * x3 + 3.0 * x2, h * (x3 - 2.0 * x2 + x), h * (x3 - x2)]; let d = [(6.0 * x2 - 6.0 * x) / h, (6.0 * x - 6.0 * x2) / h, 3.0 * x2 - 4.0 * x + 1.0, 3.0 * x2 - 2.0 * x];
                 let f = |w: [f64; 4]| (0..n).map(|i| s.a[i] * w[0] + s.b[i] * w[1] + s.da[i] * w[2] + s.db[i] * w[3]).collect::<Vec<_>>(); (f(w), f(d)) }
         }

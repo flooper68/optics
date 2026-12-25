@@ -107,9 +107,15 @@ pub fn scattering(sc: &Scene, bg: &Planar, margin: f64, f: &dyn Fn(f64, f64) -> 
     side(x0, x1, &|v| (v, z1), 0.0, 1.0);
     let mut cuts = vec![z0]; for l in &sc.layers { for z in [l.z0, l.z0 + l.h] { if z > z0 + 1e-9 && z < z1 - 1e-9 && cuts.last().is_none_or(|c| z > c + 1e-9) { cuts.push(z); } } } cuts.push(z1);
     for w in cuts.windows(2) { side(w[0], w[1], &|v| (x0, v), -1.0, 0.0); side(w[0], w[1], &|v| (x1, v), 1.0, 0.0); }
+    gather(sc, bg, pts.into_iter().map(|p| (p, f(p.0, p.1))))
+}
+/// Position, weight and direction (x, z) of one contribution to the energy flow.
+pub type Flow = (f64, f64, f64, f64, f64);
+/// The same as `scattering` from any set of points that together catch the flow around the objects: a closed line, or a ring with a smooth weight.
+pub fn gather(sc: &Scene, bg: &Planar, points: impl Iterator<Item = (Flow, Sample)>) -> Result<Scattering, String> {
     let (mut fs, mut ft, mut fb) = (0.0, 0.0, 0.0);
-    let samples: Vec<(f64, f64, c64, c64, c64, f64, f64)> = pts.iter().map(|&(x, z, w, nx, nz)| {
-        let p = sc.p(sc.eps_background(z)); let (u, ux, uz) = f(x, z); let dn = ux * nx + uz * nz;
+    let samples: Vec<(f64, f64, c64, c64, c64, f64, f64)> = points.map(|((x, z, w, nx, nz), (u, ux, uz))| {
+        let p = sc.p(sc.eps_background(z)); let dn = ux * nx + uz * nz;
         let (b, bx, bz) = bg.sample(x, z); let (tot, td) = (u + b, dn + bx * nx + bz * nz);
         fs += w * (u.conj() * p * dn).im; ft += w * (tot.conj() * p * td).im; fb += w * (b.conj() * p * (bx * nx + bz * nz)).im;
         (x, z, u, dn, p * w, nx, nz)

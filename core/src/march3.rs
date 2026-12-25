@@ -36,11 +36,18 @@ fn sloped(b: &Basis, sc: &Scene, l: &Layer, s: f64) -> Result<(CMat, Lift), Stri
             let (bx, by) = (cx + (px - cx) / g, q.y + (py - q.y) / g); let (lo, hi) = ((s - step).max(0.0), (s + step).min(1.0)); let gz = (q.gauge(bx, by, hi) - q.gauge(bx, by, lo)) / ((hi - lo) * l.h); let h = 1e-5 * sc.px; let along = (q.gauge(bx + nx * h, by + ny * h, s) - q.gauge(bx - nx * h, by - ny * h, s)) / (2.0 * h); best = (far, if gz.is_finite() && along.abs() > 1e-9 { gz / along } else { 0.0 }); } } }
         let f = 1.0 / (1.0 + best.1 * best.1).sqrt(); [nx * f, ny * f, best.1 * f] };
     let list = sampled_many(b, &cut, 5, &|x, y| { let v = normal(x, y); vec![v[0] * v[0], v[1] * v[1], v[0] * v[1], v[0] * v[2], v[1] * v[2]] }); let pr = |a: &CMat| scale(&(&(&d * a) + &(a * &d)), c(0.5)); let one = eye(n);
-    let (xx, yy, zz) = (&e - &pr(&list[0]), &e - &pr(&list[1]), &e - &pr(&(&(&one - &list[0]) - &list[1]))); let (xy, xz, yz) = (scale(&pr(&list[2]), -ONE), scale(&pr(&list[3]), -ONE), scale(&pr(&list[4]), -ONE)); let z = inv(&zz); let (zx, zy) = (&z * &xz, &z * &yz); let (sx, sy) = (&xz * &z, &yz * &z); let (rx, ry) = (&sx * &xz, &sy * &yz); let rxy = &sx * &yz; let ryx = &sy * &xz; let (kx, ky) = (&b.kx, &b.ky);
+    let (xx, yy, zz) = (&e - &pr(&list[0]), &e - &pr(&list[1]), &e - &pr(&(&(&one - &list[0]) - &list[1]))); let (xy, xz, yz) = (scale(&pr(&list[2]), -ONE), scale(&pr(&list[3]), -ONE), scale(&pr(&list[4]), -ONE));
+    let mut q = [[xx, xy.clone(), xz.clone()], [xy, yy, yz.clone()], [xz, yz, zz]];
+    if cut.metal() { // For metals each rule acts between two projections, T [[ε]] T + P [[1/ε]]⁻¹ P. A material that absorbs then stays one after the sums are cut off; products with [[N²]] can create energy.
+        let ei = inv(&rec); let zz = &(&one - &list[0]) - &list[1]; let p = [[&list[0], &list[2], &list[3]], [&list[2], &list[1], &list[4]], [&list[3], &list[4], &zz]]; let t: [[CMat; 3]; 3] = std::array::from_fn(|i| std::array::from_fn(|j| if i == j { &one - p[i][j] } else { scale(p[i][j], -ONE) }));
+        let (te, pe): (Vec<Vec<CMat>>, Vec<Vec<CMat>>) = (0..3).map(|i| (0..3).map(|k| (&t[i][k] * &e, p[i][k] * &ei)).unzip()).unzip();
+        q = std::array::from_fn(|i| std::array::from_fn(|j| (0..3).fold(Mat::zeros(n, n), |s, k| &(&s + &(&te[i][k] * &t[k][j])) + &(&pe[i][k] * p[k][j]))));
+    }
+    let [[xx, xy, xz], [yx, yy, yz], [zx, zy, zz]] = q; let z = inv(&zz); let (sx, sy) = (&xz * &z, &yz * &z); let (rx, ry) = (&sx * &zx, &sy * &zy); let rxy = &sx * &zy; let ryx = &sy * &zx; let (zx, zy) = (&z * &zx, &z * &zy); let (kx, ky) = (&b.kx, &b.ky);
     // Unknowns: Ex, Ey, Hx, Hy, after Ez has been eliminated.
     let m = Mat::from_fn(4 * n, 4 * n, |i, j| { let (r, s) = (i % n, j % n); let one = if r == s { 1.0 } else { 0.0 }; let (z, zx, zy, sx, sy) = (z[(r, s)], zx[(r, s)], zy[(r, s)], sx[(r, s)], sy[(r, s)]);
         I * match (i / n, j / n) { (0, 0) => -zx * kx[r], (0, 1) => -zy * kx[r], (0, 2) => z * (kx[r] * ky[s]), (0, _) => c(one) - z * (kx[r] * kx[s]), (1, 0) => -zx * ky[r], (1, 1) => -zy * ky[r], (1, 2) => z * (ky[r] * ky[s]) - one, (1, _) => -z * (ky[r] * kx[s]),
-            (2, 0) => c(-one * kx[r] * ky[r]) - xy[(s, r)] + ryx[(r, s)], (2, 1) => c(one * kx[r] * kx[r]) - yy[(r, s)] + ry[(r, s)], (2, 2) => -sy * ky[s], (2, _) => sy * kx[s], (_, 0) => c(-one * ky[r] * ky[r]) + xx[(r, s)] - rx[(r, s)], (_, 1) => c(one * kx[r] * ky[r]) + xy[(r, s)] - rxy[(r, s)], (_, 2) => sx * ky[s], _ => -sx * kx[s] } });
+            (2, 0) => c(-one * kx[r] * ky[r]) - yx[(r, s)] + ryx[(r, s)], (2, 1) => c(one * kx[r] * kx[r]) - yy[(r, s)] + ry[(r, s)], (2, 2) => -sy * ky[s], (2, _) => sy * kx[s], (_, 0) => c(-one * ky[r] * ky[r]) + xx[(r, s)] - rx[(r, s)], (_, 1) => c(one * kx[r] * ky[r]) + xy[(r, s)] - rxy[(r, s)], (_, 2) => sx * ky[s], _ => -sx * kx[s] } });
     Ok((m, Lift { z, side: Some((zx, zy)) }))
 }
 

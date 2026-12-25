@@ -30,7 +30,14 @@ pub fn multipole(sc: &Scene, rq: Option<&FieldRequest>) -> Result<Outcome, Strin
         cy.push(Cyl { x: s.x, z: l.z0 + l.h / 2.0, r: l.h / 2.0, m: s.eps.sqrt(), t: vec![], inn: vec![] });
     } }
     for i in 0..cy.len() { for j in 0..i { if (cy[i].x - cy[j].x).hypot(cy[i].z - cy[j].z) < cy[i].r + cy[j].r - 1e-9 { return Err("Circles overlap. The multipole series needs separate cylinders.".into()); } } }
-    let rm = cy.iter().map(|c| c.r).fold(0.0, f64::max) * n0; let nm = (rm + 4.0 * rm.cbrt() + 8.0).ceil() as usize; let w = 2 * nm + 1;
+    let rm = cy.iter().map(|c| c.r).fold(0.0, f64::max) * n0; let mut nm = (rm + 4.0 * rm.cbrt() + 8.0).ceil() as usize; let mut notes = vec![];
+    // Cylinders that nearly touch see image charges close to their surfaces. The orders then fall off only as exp(−nμ), where sinh μ = f / r and f is the distance of the image charges from the middle plane. The larger cylinder has the smaller μ.
+    let mut need = nm; let mut near = f64::MAX; for i in 0..cy.len() { for j in 0..i { let d = (cy[i].x - cy[j].x).hypot(cy[i].z - cy[j].z); near = near.min(d); let (a, b) = (cy[i].r, cy[j].r); let sum = ((d * d - a * a - b * b) / (2.0 * a * b)).max(1.0).acosh(); let mu = (a * b * sum.sinh() / (d * a.max(b))).asinh(); need = need.max((7.0 / mu.max(0.01)).ceil() as usize); } }
+    if need > nm { // Hankel functions of high order overflow, first at the smallest wire, and the matrix is dense.
+        let least = cy.iter().map(|c| c.r).fold(f64::MAX, f64::min); let fits = |n: usize| cy.len() * (2 * n + 1) <= 3000 && hankel(2 * n, c(n0 * near))[2 * n].norm() < 1e290 && hankel(n + 1, c(n0 * least))[n + 1].norm() < 1e270; let from = nm; nm = need; while nm > from && !fits(nm) { nm -= 1; }
+        // For glass and alike, half the length leaves only about a thousandth. In a metal the gap can resonate, and then every missing order may count.
+        if 2 * nm < need || nm < need && cy.iter().any(|q| (q.m * q.m).re < 0.0) { notes.push(format!("The cylinders almost touch. The series stops at order {nm}, and about {need} would be needed. The result may not have settled, above all for metals. Compare it with boundary elements.")); } }
+    let w = 2 * nm + 1;
     let sgn = |v: &[c64], n: i64| if n >= 0 { v[n as usize] } else { v[-n as usize] * if n % 2 == 0 { 1.0 } else { -1.0 } };
     for cyl in cy.iter_mut() {
         let (a, b) = (c(n0 * cyl.r), cyl.m * cyl.r); let (ja, ha, jb) = (bessel_j(nm + 1, a), hankel(nm + 1, a), bessel_j(nm + 1, b));
@@ -46,23 +53,26 @@ pub fn multipole(sc: &Scene, rq: Option<&FieldRequest>) -> Result<Outcome, Strin
     // Angles are measured from +x towards +z; the incident direction is (sinθ, cosθ).
     let pi0 = PI / 2.0 - th;
     let (mut a, mut b) = (eye(nc * w), vec![ZERO; nc * w]);
+    // The unknowns are the waves at the surface of each cylinder, so that all entries stay of similar size.
+    let edge: Vec<Vec<c64>> = cy.iter().map(|q| hankel(nm, c(n0 * q.r))).collect(); // Inverse without the square of the length, which overflows.
+    let shrink: Vec<Vec<c64>> = edge.iter().map(|v| v.iter().map(|h| { let l = h.norm(); (h / l).conj() / l }).collect()).collect();
     for i in 0..nc {
         let ph = cis(n0 * (cy[i].x * th.sin() + cy[i].z * th.cos()));
         for n in -(nm as i64)..=nm as i64 {
-            let tn = cy[i].t[n.unsigned_abs() as usize]; b[idx(i, n)] = tn * ph * cis(n as f64 * (PI / 2.0 - pi0));
+            let tn = cy[i].t[n.unsigned_abs() as usize]; b[idx(i, n)] = tn * edge[i][n.unsigned_abs() as usize] * ph * cis(n as f64 * (PI / 2.0 - pi0));
         }
         for j in 0..nc { if i != j {
             let (dx, dz) = (cy[i].x - cy[j].x, cy[i].z - cy[j].z); let h = hankel(2 * nm, c(n0 * dx.hypot(dz))); let f = dz.atan2(dx);
-            for n in -(nm as i64)..=nm as i64 { for m in -(nm as i64)..=nm as i64 { a[(idx(i, n), idx(j, m))] = -cy[i].t[n.unsigned_abs() as usize] * sgn(&h, m - n) * cis((m - n) as f64 * f); } }
+            for n in -(nm as i64)..=nm as i64 { for m in -(nm as i64)..=nm as i64 { a[(idx(i, n), idx(j, m))] = -(cy[i].t[n.unsigned_abs() as usize] * edge[i][n.unsigned_abs() as usize]) * (sgn(&h, m - n) * shrink[j][m.unsigned_abs() as usize]) * cis((m - n) as f64 * f); } }
         } }
     }
-    let co = to_vec(&a.partial_piv_lu().solve(&col(&b)));
+    let mut co = to_vec(&a.partial_piv_lu().solve(&col(&b))); for i in 0..nc { for n in -(nm as i64)..=nm as i64 { co[idx(i, n)] *= shrink[i][n.unsigned_abs() as usize]; } }
     let scat = |x: f64, z: f64| { let mut s = ZERO; for i in 0..nc { let (dx, dz) = (x - cy[i].x, z - cy[i].z); let r = dx.hypot(dz).max(cy[i].r * 0.999); let h = hankel(nm, c(n0 * r)); let f = dz.atan2(dx);
         for n in -(nm as i64)..=nm as i64 { s += co[idx(i, n)] * sgn(&h, n) * cis(n as f64 * f); } } s };
     let inside = |x: f64, z: f64| cy.iter().enumerate().find(|(_, q)| (x - q.x).hypot(z - q.z) < q.r).map(|(i, q)| {
         let (dx, dz) = (x - q.x, z - q.z); let j = bessel_j(nm, q.m * dx.hypot(dz)); let f = dz.atan2(dx);
         (-(nm as i64)..=nm as i64).map(|n| { let k = n.unsigned_abs() as usize; let t = q.t[k]; if t.norm() < 1e-290 { ZERO } else { co[idx(i, n)] / t * q.inn[k] * sgn(&j, n) * cis(n as f64 * f) } }).sum::<c64>() });
-    finish(sc, &bg, nc * w, rq, vec![], &scat, &inside)
+    finish(sc, &bg, nc * w, rq, notes, &scat, &inside)
 }
 
 struct Elem { x: f64, z: f64, tx: f64, tz: f64, len: f64 }

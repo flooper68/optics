@@ -20,7 +20,7 @@ fn solve_scene(scene: &SceneInput, q: &Request) -> Result<Outcome, String> {
     let bad = |v: Option<f64>| v.is_some_and(|v| !v.is_finite());
     if bad(o.reflected) || bad(o.transmitted) || o.scattering.as_ref().is_some_and(|s| !s.scattering.is_finite()) { return Err("The calculation became numerically unstable. Reduce the harmonics or increase the slices.".into()); }
     if sc.kind.solid() && sc.absorbs_nothing() && o.balance.is_some_and(|b| b.abs() > 0.02) && !o.notes.iter().any(|n| n.contains("balanced")) { o.notes.push(format!("Power is not balanced yet: R + T = {:.3}. Increase the resolution or the harmonics.", 1.0 - o.balance.unwrap())); }
-    let warn = "Energy is not conserved"; if o.balance.is_some_and(|b| b < -0.02) && !o.notes.iter().any(|n| n.starts_with(warn) || n.contains("balanced yet")) { o.notes.push(format!("{warn}: R + T = {:.3}. Do not trust this result.", 1.0 - o.balance.unwrap())); }
+    let warn = "Energy is not conserved"; if o.balance.is_some_and(|b| b < -0.02) && !o.notes.iter().any(|n| n.starts_with(warn) || n.contains("balanced yet")) { o.notes.push({ let sum = 1.0 - o.balance.unwrap(); format!("{warn}: R + T = {}. Do not trust this result.", if sum < 1000.0 { format!("{sum:.3}") } else { format!("{sum:.0e}") }) }); }
     Ok(o)
 }
 
