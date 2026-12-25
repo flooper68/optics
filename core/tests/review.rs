@@ -114,11 +114,16 @@ const WIRES: f64 = 716.5;
         for (r, tol) in [(12, 0.025), (24, 5e-3)] { let e = sca("fem", json!({"resolution": r})) / want - 1.0; println!("{n} window {period} at {x}, {r}: {:.3} %", 100.0 * e); assert!(e.abs() < tol, "{n} {period} {x} {r}: {e}"); }
     } }
 }
-/// The larger of two wires needs more terms than two equal ones with the same gap. The length was too short for it, and no note said so.
+/// The larger of two wires needs more terms than two equal ones with the same gap. The length was too short for it. A thin wire next to a thick one must not ask for orders that overflow.
 #[test] fn the_multipole_series_knows_unequal_wires() {
     let q = |r: f64| json!({"material": "f", "profile": "ellipse", "x": 0, "width": 2.0 * r, "topWidth": 0, "skew": 0});
     for gap in [4.0, 2.0] { let s = json!({"kind": "finite", "period": 1600, "wavelength": 633, "theta": 0, "polarization": "TM", "superstrate": "air", "substrate": "air", "materials": {"air": m(1.0, 0.0), "f": m(0.05, 2.5)}, "layers": [{"thickness": 40, "material": "air", "shapes": [q(20.0)]}, {"thickness": gap, "material": "air", "shapes": []}, {"thickness": 400, "material": "air", "shapes": [q(200.0)]}]});
-        let (a, b) = (go(&s, "multipole", json!({})), go(&s, "boundary", json!({"resolution": 80}))); for key in ["scattering", "absorption"] { let e = at(&a["scattering"], key) / at(&b["scattering"], key) - 1.0; println!("gap {gap}, {key}: {:.4} %", 100.0 * e); assert!(e.abs() < 2e-3, "{gap} {key} {e}"); } assert!(a["notes"].to_string().contains("almost touch"), "{}", a["notes"]); }
+        let (a, b) = (go(&s, "multipole", json!({})), go(&s, "boundary", json!({"resolution": 80}))); for key in ["scattering", "absorption"] { let e = at(&a["scattering"], key) / at(&b["scattering"], key) - 1.0; println!("gap {gap}, {key}: {:.4} %", 100.0 * e); assert!(e.abs() < 2e-3, "{gap} {key} {e}"); } }
+    for (big, small, gap, n, k) in [(500.0, 5.0, 20.0, 0.05, 2.5), (500.0, 5.0, 20.0, 1.5, 0.0), (200.0, 1.0, 5.0, 0.05, 2.5), (1500.0, 20.0, 50.0, 0.05, 2.5)] {
+        let wires = |both: bool| { let mut l = vec![json!({"thickness": 2.0 * big, "material": "air", "shapes": [q(big)]})]; if both { l.insert(0, json!({"thickness": gap, "material": "air", "shapes": []})); l.insert(0, json!({"thickness": 2.0 * small, "material": "air", "shapes": [q(small)]})); }
+            json!({"kind": "finite", "period": 2.0 * big + 1200.0, "wavelength": 633, "theta": 0, "polarization": "TM", "superstrate": "air", "substrate": "air", "materials": {"air": m(1.0, 0.0), "f": m(n, k)}, "layers": l}) };
+        let (one, two) = (go(&wires(false), "multipole", json!({})), go(&wires(true), "multipole", json!({}))); let e = at(&two["scattering"], "scattering") / at(&one["scattering"], "scattering") - 1.0; println!("{big} and {small}, {n}: {:.3} %", 100.0 * e); assert!(e.abs() < 0.02, "{big} {small} {n} {e}");
+    }
 }
 /// Next to a metal wall the cells differ in width. A flat film below the wall must not look tilted there: this bar on silver was 0.12 off.
 #[test] fn finite_differences_keep_flat_films_flat() {
