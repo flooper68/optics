@@ -2,6 +2,7 @@
 import Lab from '../../layouts/Lab.astro';
 import Paper from '../../components/Paper.astro';
 import WorkbenchEmbed from '../../components/WorkbenchEmbed.astro';
+import Lecture from '../../components/Lecture.astro';
 import '../../styles/optics-foundations.css';
 import MathEquation from '../../components/MathEquation.astro';
 import { Tex } from '../../components/ui/Tex';
@@ -11,6 +12,8 @@ import Cite from '../../components/Cite.astro';
 <Paper id="kats-2013-nanometre-coatings" read="Read the paper">Films of germanium between 7 and 25 nm on gold, their measured colours, and the share of light that the film keeps.</Paper>
 <p class="optics-intro">A soap film needs about a hundred nanometres to show a colour, because its two echoes must be half a wave apart. This film is ten times thinner. It is only 7 to 25 nm of germanium on gold, and still it turns the gold pink, violet or blue. The trick is that both materials absorb light.</p>
 <WorkbenchEmbed experiment="germanium-coating" />
+
+<Lecture id="germanium-coating" />
 <section class="optics-method ui-flow optics-lecture" aria-labelledby="germanium-lecture"><h2 id="germanium-lecture">Interference without room for a wave</h2>
 <p>Usually a dark film on a mirror needs a quarter of a wavelength. For red light in germanium that is <Tex tex={String.raw`670/(4\cdot4.6)=36`}/> nm. Here 15 nm are enough. The film is too thin for the wave to gain that much phase on its way. The missing phase comes from the surfaces.</p>
 <p>At the surface of a clear material the echo is exactly in step or exactly out of step. At the surface of an absorbing one it can have any phase in between. Gold at these colours is not a perfect mirror, and germanium absorbs strongly. So both surfaces add some phase, and the film needs to add only the rest.</p>

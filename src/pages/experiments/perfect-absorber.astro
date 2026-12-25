@@ -2,6 +2,7 @@
 import Lab from '../../layouts/Lab.astro';
 import Paper from '../../components/Paper.astro';
 import WorkbenchEmbed from '../../components/WorkbenchEmbed.astro';
+import Lecture from '../../components/Lecture.astro';
 import '../../styles/optics-foundations.css';
 import MathEquation from '../../components/MathEquation.astro';
 import { Tex } from '../../components/ui/Tex';
@@ -11,13 +12,15 @@ import Cite from '../../components/Cite.astro';
 <Paper id="tittl-2014-perfect-absorbers" read="Read the paper">Gold discs above a gold mirror with all sizes, the dark colour, and how little it depends on the angle.</Paper>
 <p class="optics-intro">Gold reflects 98% of infrared light. Put small gold discs above it, with a gap of 30 nm, and at one colour almost nothing comes back. There is more gold than before, and it is black. An early surface of this kind for the near infrared came from the same group <Cite id="liu-2010-perfect-absorber" />.</p>
 <WorkbenchEmbed experiment="perfect-absorber" />
+
+<Lecture id="perfect-absorber" />
 <section class="optics-method ui-flow optics-lecture" aria-labelledby="absorber-lecture"><h2 id="absorber-lecture">Two echoes of equal strength</h2>
 <p>The discs are 320 nm wide and 20 nm high and stand 600 nm apart. A film of magnesium fluoride, 30 nm thick, holds them above a gold mirror. The mirror is so thick that nothing gets through. So light can only come back or turn into heat.</p>
 <p>Light sets the electrons of a disc in motion. They swing from one edge to the other. In the mirror below, electrons swing the opposite way. Between the two runs a loop of current, and the light is caught in the gap. This happens only at one colour, where the light fits under the disc.</p>
 <p>The caught light leaks out again, and it meets the light that the mirror sends straight back. The two are half a wave apart, so they weaken each other. They cancel completely when they are equally strong. For that, the trap must lose as much light to heat as it leaks out.</p>
 <h3>The gap sets the balance</h3>
 <p>A small gap leaks little and heats much. A large gap leaks much. Between them lies the point where both are equal:</p>
-<table><thead><tr><th>Gap</th><th>Darkest colour</th><th>Left there</th></tr></thead><tbody><tr><td>20 nm</td><td>1652 nm</td><td>6%</td></tr><tr><td>30 nm</td><td>1503 nm</td><td>0.5%</td></tr><tr><td>40 nm</td><td>1430 nm</td><td>5%</td></tr><tr><td>60 nm</td><td>about 1360 nm</td><td>about 27%</td></tr></tbody></table>
+<table><thead><tr><th>Gap</th><th>Darkest colour</th><th>Left there</th></tr></thead><tbody><tr><td>20 nm</td><td>1652 nm</td><td>6%</td></tr><tr><td>30 nm</td><td>1503 nm</td><td>0.2%</td></tr><tr><td>40 nm</td><td>1430 nm</td><td>5%</td></tr><tr><td>60 nm</td><td>about 1360 nm</td><td>about 27%</td></tr></tbody></table>
 <p>The gap changes the colour as well. A tight gap slows the light down more, so a longer wavelength fits under the same disc.</p>
 <h3>The width sets the colour</h3>
 <p>Discs of 280 nm are dark at 1353 nm, discs of 320 nm at 1503 nm, and discs of 340 nm near 1580 nm. In all three cases less than 1% is left. So one gap works for many colours.</p>
@@ -35,9 +38,9 @@ import Cite from '../../components/Cite.astro';
 </section>
 
 <section class="optics-method ui-flow"><h2 id="absorber-model">Calculation and evidence</h2>
-<table><thead><tr><th>Quantity</th><th>Paper</th><th>Here</th></tr></thead><tbody><tr><td>Darkest colour</td><td>1480 nm, measured and calculated</td><td>1503 nm</td></tr><tr><td>Left there</td><td>about 2%, measured</td><td>0.5%</td></tr></tbody></table>
+<table><thead><tr><th>Quantity</th><th>Paper</th><th>Here</th></tr></thead><tbody><tr><td>Darkest colour</td><td>1480 nm, measured and calculated</td><td>1503 nm</td></tr><tr><td>Left there</td><td>about 2%, measured</td><td>0.2%</td></tr></tbody></table>
 <p>Our dip lies 1.6% higher. The paper calculates with discs of 320 nm, and the ones that were made are 330 nm wide. We use 320 nm, gold from the same table, and glass and film with the indices of the paper.</p>
-<p><strong>How sure the numbers are.</strong> Round metal edges are hard for every method. With finite elements the reflection at 1500 nm is 11% on a coarse mesh of 8 elements for each wavelength, 0.7% with 10 and 0.5% with 14. The finer meshes place the dip at 1503 nm. The Fourier method with a normal vector is not settled here: with 5 to 8 harmonics its dip jumps between 1454 and 1521 nm. Each time only 1% to 3% of the light is left. So two methods agree that the surface goes dark near 1500 nm, but only the finite elements give the place to a few nanometres. The editor starts with 10 elements and 6 harmonics.</p>
+<p><strong>How sure the numbers are.</strong> Round metal edges are hard for every method. With finite elements the reflection at 1500 nm is 11% on a coarse mesh of 8 elements for each wavelength, 0.7% with 10 and 0.5% with 14. At 1503 nm, the last two give 0.2% and 0.15%. The coarse mesh places the dip at 1525 nm, the finer meshes at 1503 nm. The Fourier method with a normal vector is not settled here: with 5 to 8 harmonics its dip jumps between 1454 and 1521 nm. Each time only 1% to 3% of the light is left. So two methods agree that the surface goes dark near 1500 nm, but only the finite elements give the place to a few nanometres. The editor starts with 10 elements and 6 harmonics.</p>
 <p><strong>What is left out.</strong> The discs are perfect cylinders of the same size. Real ones differ from each other, and the paper names this as the reason for its wider dip. The thin layer that glues the gold to the film is not in the model.</p>
 </section>
 </Lab>

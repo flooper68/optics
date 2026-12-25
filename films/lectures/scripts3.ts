@@ -181,4 +181,82 @@ export const PAPERS: Lecture[] = [
     ['Fan and Joannopoulos followed the light in time, and watched it fade. We calculate each colour by itself. Still, each of our lines is less than 1 percent away from theirs. And the light stays almost equally long.', 'Printed and calculated values.'],
     ['Only the smallest holes do not fit. With 60 nanometres, they found about 800 swings, and we find 2700. Such a tiny hole, and such a long stay, are hard to calculate. We do not know where the difference comes from.', 'The two values.'],
     ['So a film can be a window, or a trap. It is the same silicon. The holes decide.', 'Film with light inside.', { hold: 0.7 }] ] } ] },
+{ id: 'butterfly-wing', title: 'The blue of a butterfly', question: 'A blue wing without blue dye', chapters: [
+  { title: 'Blue without dye', beats: [
+    ['This is a Morpho butterfly. Its wing shines bright blue, but there is no blue dye in it. The blue comes from a shape that is too small to see.', 'Butterfly, drawn; the wing shines.'],
+    ['The wing is covered with scales, and on each scale stand thin walls. Every wall carries 16 small shelves, one to the left, one to the right, and so on. One shelf is only 62 nanometres thick. A hair is about a thousand times thicker.', 'Zoom from the wing to one wall; shelves appear.'] ] },
+  { title: 'Echoes in step', beats: [
+    ['One shelf alone sends back very little light. So look at two shelves on the same side. The light that goes to the lower one has a longer way, down and up again.', 'Two shelves with two rays.'],
+    ['For light, this extra way is as long as 483 nanometres of air. That is one whole wave of blue. So the blue echoes swing together, and add up. The echoes of red light do not.', 'Two waves leave: blue in step, red not.'],
+    ['Now we count. With 2 shelves on the wall, 13 percent of this blue comes back. With 4 shelves, 32 percent. With 8, it is 54. And with all 16, it is 61.', 'Shelves are added; calculated curve.'] ] },
+  { title: 'Blue from many sides', beats: [
+    ['A mirror shines in one direction only. But this wing is blue from many sides. The reason is a small shift. The shelves on the right sit half a step lower than the shelves on the left.', 'One wall; the shift is marked.'],
+    ['Straight back, the echo from the left swings up while the echo from the right swings down. They cancel. But to the side, one of the two has a longer way. There, they swing together.', 'Two waves straight back, then to the side.'],
+    ['We can test this. Put all shelves at the same height, and 60 percent goes straight back. With the real shift, it is only 6. And 50 percent goes out to the left and to the right.', 'Calculated light above both walls.'] ] },
+  { title: 'A drop of alcohol', beats: [
+    ['Now fill the gaps with alcohol. Blue dye would stay blue. But to light, the shelves and the alcohol are almost alike. So every echo gets weaker.', 'Gaps fill with alcohol.'],
+    ['Light is also slower in alcohol, so the step counts as longer. The blue goes out. What is left is a weaker peak, and it is green.', 'Calculated curves, dry and wet.'] ] },
+  { title: 'Is it right?', beats: [
+    ['Boris Gralak, Gérard Tayeb and Stefan Enoch calculated this wing in 2001. For light that swings along the walls, their peak is 58 percent, at 478 nanometres. Ours is 58 percent, at 477.', 'Paper and calculation.'],
+    ['A real wing is less tidy. Its walls are pointed at the top, for example. With seven shorter shelves at the top, only 14 percent of this blue comes back. So our 58 percent is for a perfect wall. And real walls differ in height. This spreads the two directions into a wide glow. We leave it out.', 'Wall with a pointed top; its curve.'],
+    ['So this blue is not in the material. It is in the distances. Change them, and the colour changes too.', 'Wall and blue light.', { hold: 0.7 }] ] } ] },
+{ id: 'germanium-coating', title: 'Colour from a very thin film', question: 'Fifteen nanometres that turn gold blue', chapters: [
+  { title: 'Too thin for a colour', beats: [
+    ['This is gold. Now we put germanium on it, a film of only a few nanometres. And the gold changes its colour. Every added nanometre gives a new one.', 'Gold patch; its calculated colour changes with the thickness.'],
+    ['A soap film shows colours too. But it needs about a hundred nanometres for that. This film has 15. It should be too thin for a colour. So how does it work?', 'Both films drawn to one scale.'] ] },
+  { title: 'The missing delay', beats: [
+    ['A film has two surfaces, so there are two echoes. When one swings up while the other swings down, they weaken each other. For this, the second echo must come half a wave late.', 'Film with two echoes; two waves.'],
+    ['In a clear film, all of this delay comes from the way, down and back. For red light in germanium, this takes 36 nanometres. But our film has only 15. So more than half of the delay is missing.', 'Bar of the delay.'],
+    ['The rest comes from the surfaces. A clear surface sends its echo back exactly in step, or exactly against it. But germanium and gold also swallow light. Such a surface can give its echo any delay in between.', 'Two arrows for the echoes; the bar fills.'] ] },
+  { title: 'Light that stays', beats: [
+    ['So for one colour, the two echoes weaken each other. For this film, it is red. Red is missing in the light that comes back, and that is why the gold looks blue.', 'Calculated curves of gold and film; colour patch.'],
+    ['And where is the red light now? 14 percent of it comes back. 4 percent is lost in the gold. And 82 percent stays in the germanium, in a film that is 45 times thinner than the wave. There, it turns into heat.', 'Calculated shares.'],
+    ['Without the swallowing, this would not work. If the germanium were clear, 70 percent would come back.', 'Calculated curve of clear germanium.'] ] },
+  { title: 'One nanometre more', beats: [
+    ['Now change the thickness. With 7 nanometres, green is the darkest colour. With 15, it is red. With 20, it is already past what we can see. Every added nanometre moves the dark colour by about 19 nanometres. And one nanometre is only a few layers of atoms.', 'Calculated curve moves with the thickness.'],
+    ['Tilt a soap film, and its colour changes. But germanium bends the light steeply down. So the way inside stays almost the same. Even at 40 degrees, the same colour is dark.', 'Tilted ray; calculated curves.'] ] },
+  { title: 'Is it right?', beats: [
+    ['Mikhail Kats and three colleagues made these films, and measured them, in 2013. Here are their darkest colours, and here are ours. On average, one nanometre does the same in both. But ours lie 20 to 46 nanometres too far to the red.', 'Measured and calculated points.'],
+    ['We use the numbers that they measured for the two materials. But even their gold without a film sends back less light than these numbers say. So the real layers were a little different from ours.', 'Gold: measured and from its numbers.'],
+    ['So a film does not need room for a wave. If its materials swallow light, the surfaces bring the missing delay.', 'Film and its colours.', { hold: 0.7 }] ] } ] },
+{ id: 'perfect-absorber', title: 'Gold that swallows light', question: 'More gold, and less light comes back', chapters: [
+  { title: 'A mirror goes dark', beats: [
+    ['Gold is a very good mirror for infrared light. 98 percent comes back. Now we add even more gold, small discs just above the mirror. And at one colour, almost nothing comes back.', 'Gold mirror, then discs; rays.'],
+    ['Each disc is 320 nanometres wide, but only 20 thick. It lies on a clear film of 30 nanometres. Below that is the mirror, and no light gets through it. So where does the light go?', 'Side view with sizes.'] ] },
+  { title: 'A trap under the disc', beats: [
+    ['Light pushes the electrons in the disc from one edge to the other. In the mirror below, electrons run the opposite way. Together, this makes a loop of current.', 'Side view, electrons in motion.'],
+    ['Inside this loop, the light is caught. Here it is, calculated, in the thin gap between disc and mirror. But this works only for one colour. At another colour, the gap stays almost empty.', 'Solved field on and off the dark colour.'],
+    ['Half a wave has to fit under the disc. The thin gap slows the light, so this wave is much shorter than in air. A wider disc catches a longer wave. With 280 nanometres, the darkest colour is at 1353. With 320, it is at 1503. And with 340, near 1580.', 'Solved curves for three widths.'] ] },
+  { title: 'Two equal echoes', beats: [
+    ['The caught light leaks out again. On its way, it meets the light that the mirror sends straight back. One swings up while the other swings down. If both are equally strong, nothing is left.', 'Two waves and their sum.'],
+    ['When are they equally strong? The trap must turn as much light into heat as it leaks out. Too much leak, and the light from the trap is too strong. Too little, and it is too weak.', 'Balance of heat and leak.'],
+    ['The gap sets this balance. With 20 nanometres, too little leaks out, and 6 percent is left. With 40, too much leaks out, and 5 percent is left. With 30, it fits. Then only 0.2 percent is left.', 'Solved values against the gap.'] ] },
+  { title: 'From every direction', beats: [
+    ['Many dark coatings are made of clear layers, and they change their colour when you tilt them. But here, each disc has its own trap. And the trap does not care where the light comes from.', 'Tilted light on layers and on discs.'],
+    ['At 20 degrees, 1 percent is left. At 40 degrees, it is still only 1 to 4 percent.', 'Solved values against the angle.'] ] },
+  { title: 'Is it right?', beats: [
+    ['Andreas Tittl and colleagues built such a surface in 2014. Their darkest colour is at 1480 nanometres, with about 2 percent left. Ours is at 1503, with only 0.2 percent left.', 'Paper and calculation.'],
+    ['We calculated this in two ways, and round metal edges are hard for both. The first way cuts space into small pieces. With finer pieces, the dark colour settles at one place. The second way builds the light from waves. There, the dark colour jumps between 1454 and 1521. So we trust the first.', 'Places of both methods on one line.'],
+    ['So a mirror can turn dark without any black paint. It only needs a second echo, just as strong as the first. The light ends as heat in the gold.', 'Discs and mirror.', { hold: 0.7 }] ] } ] },
+{ id: 'micropillar-cavity', title: 'A pillar that holds light', question: 'A small room that makes a lamp faster', chapters: [
+  { title: 'A slow lamp', beats: [
+    ['Inside this block sits a tiny crystal. Give it energy, and it sends out one single piece of light, a photon. But it takes its time. And the photon can go in any direction.', 'Crystal in a block; photons leave to all sides.'],
+    ['Can we make it faster, and tell the light where to go? In 1998, Jean-Michel Gérard and colleagues put such crystals into pillars, about one thousandth of a millimetre wide.', 'The pillar grows around the crystal.'] ] },
+  { title: 'A room for light', beats: [
+    ['The pillar is a stack of two materials, layer on layer. Each layer is a quarter of a wave thick. Then all the echoes add up, and the stack is a mirror.', 'Layers with echoes.'],
+    ['One layer in the middle is thicker, one whole wave. There is a mirror above it, and a mirror below it. So the light stays in between. Here it is, calculated.', 'Solved light in the pillar.'],
+    ['The light cannot leave to the side either. The pillar guides it, like a glass fibre. And because the upper mirror has fewer layers, most of the light leaves at the top.', 'Side walls; light leaves at the top.'] ] },
+  { title: 'Long stay, small room', beats: [
+    ['Two numbers say how good this room is. The first is how long the light stays. In our pillar, it swings about 800 times, until a third of it is left.', 'Calculated decay.'],
+    ['The second is how small the room is. In a small room, the light of one photon is packed more tightly. So it pulls harder at the crystal.', 'Large and small room.'],
+    ['Edward Purcell put the two together in 1946. The longer the stay, and the smaller the room, the faster a crystal gives its light.', 'Stay divided by room.'] ] },
+  { title: 'The rough wall', beats: [
+    ['But the real pillar held its light for only about 320 swings, not 800. The thesis from this group names the reason. The pillar was cut out of a block, and its wall is rough. There, light is scattered out.', 'Calculated and measured stay; rough wall.'],
+    ['In a narrow pillar, this gets worse, because more of the light runs along the wall. With thinner upper mirrors, the wide pillar held light for 130 swings. The narrow one managed only 70.', 'Solved light across two pillars.'],
+    ['So a smaller room helps less than it should. This one is less than half as large. But the light also leaves almost twice as early. So a crystal in it gets 7 times faster, and not 12.', 'Trade between room and stay.'] ] },
+  { title: 'Is it right?', beats: [
+    ['With the measured stay, our pillar should make a crystal 26 times faster. The printed number is 32. Most of the difference is the room. Theirs has a size of 5, and ours has 5.8.', 'Printed and calculated.'],
+    ['The thesis does not print how thick the layers are. We chose them, so that one pillar has the measured colour.', 'Line of one pillar.'],
+    ['Both speeds are for a crystal in exactly the right place, with exactly the right colour. In the real pillars, the crystals became 3 to 5 times faster.', 'Ideal and real crystal.'],
+    ['The crystal alone does not decide how fast its light comes. The room around it decides too.', 'Pillar with light.', { hold: 0.7 }] ] } ] },
 ];
