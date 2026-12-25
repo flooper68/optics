@@ -41,7 +41,7 @@ Each of these pages opens with the paper and its authors, then the editor, then 
 
 Sixteen pages about [measurements](https://optics.flooper.me/measurements/) show what an instrument would read from a structure: polarization, ellipsometry, detectors, resolution and fits.
 
-The next papers, and how a first run compares with them, are in [docs/replications.md](docs/replications.md). All twenty-eight experiments start at [optics.flooper.me](https://optics.flooper.me/#experiments).
+The next papers, and how a first run compares with them, are in [docs/replications.md](docs/replications.md). All thirty-two experiments start at [optics.flooper.me](https://optics.flooper.me/#experiments).
 
 ## Learn more
 

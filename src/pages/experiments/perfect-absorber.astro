@@ -9,7 +9,7 @@ import Cite from '../../components/Cite.astro';
 ---
 <Lab title="Gold That Swallows Light" currentPage="Gold That Swallows Light" description="Small gold discs 30 nm above a gold mirror. At one colour the mirror goes dark, from every direction."><header class="optics-page-heading"><h1>Gold That Swallows Light</h1></header>
 <Paper id="tittl-2014-perfect-absorbers" read="Read the paper">Gold discs above a gold mirror with all sizes, the dark colour, and how little it depends on the angle.</Paper>
-<p class="optics-intro">Gold reflects 98% of infrared light. Put small gold discs above it, with a gap of 30 nm, and at one colour almost nothing comes back. There is more gold than before, and it is black. The first surface of this kind for the near infrared came from the same group <Cite id="liu-2010-perfect-absorber" />.</p>
+<p class="optics-intro">Gold reflects 98% of infrared light. Put small gold discs above it, with a gap of 30 nm, and at one colour almost nothing comes back. There is more gold than before, and it is black. An early surface of this kind for the near infrared came from the same group <Cite id="liu-2010-perfect-absorber" />.</p>
 <WorkbenchEmbed experiment="perfect-absorber" />
 <section class="optics-method ui-flow optics-lecture" aria-labelledby="absorber-lecture"><h2 id="absorber-lecture">Two echoes of equal strength</h2>
 <p>The discs are 320 nm wide and 20 nm high and stand 600 nm apart. A film of magnesium fluoride, 30 nm thick, holds them above a gold mirror. The mirror is so thick that nothing gets through. So light can only come back or turn into heat.</p>
@@ -22,7 +22,7 @@ import Cite from '../../components/Cite.astro';
 <h3>The width sets the colour</h3>
 <p>Discs of 280 nm are dark at 1353 nm, discs of 320 nm at 1503 nm, and discs of 340 nm near 1580 nm. In all three cases less than 1% is left. So one gap works for many colours.</p>
 <h3>The same from every direction</h3>
-<p>A dark coating made of layers changes its colour when you tilt it. Here every disc has its own trap, and the trap does not know where the light comes from. At 1500 nm, 1% is left at 20°. At 40° it is 1% for one polarization and 4% for the other. The paper measured less than 10% over the whole range of 36° to both sides. That was its main result.</p>
+<p>A dark coating made of thicker, clear layers changes its colour when you tilt it. Here every disc has its own trap, and the trap does not know where the light comes from. At 1500 nm, 1% is left at 20°. At 40° it is 1% for one polarization and 4% for the other. The paper measured less than 10% over the whole range of 36° to both sides, and explains it with the impedance of the surface.</p>
 <details class="ui-disclosure optics-derivation"><summary>Derivation</summary><div>
 <p>A trap with the frequency <Tex tex={String.raw`\omega_0`}/> leaks at the rate <Tex tex={String.raw`\gamma_r`}/> and heats at the rate <Tex tex={String.raw`\gamma_a`}/>. In front of a mirror that lets nothing pass, the amplitude that comes back is</p>
 <MathEquation label="One trap in front of a mirror" tex={String.raw`r=-1+\frac{2\gamma_r}{\gamma_r+\gamma_a-i(\omega-\omega_0)}`}/>
@@ -30,14 +30,14 @@ import Cite from '../../components/Cite.astro';
 </div></details>
 <h3>Three things to try</h3>
 <p><strong>Take the discs away.</strong> The example without discs reflects 98%.</p>
-<p><strong>Lift the discs.</strong> In the third example the gap is 150 nm. The discs are the same, and three quarters of the light come back.</p>
+<p><strong>Lift the discs.</strong> In the third example the gap is 150 nm. The discs are the same, and four fifths of the light come back.</p>
 <p><strong>Widen the gap a little.</strong> In the first example change the film from 30 to 40 nm. The dip moves to shorter waves and is no longer black.</p>
 </section>
 
 <section class="optics-method ui-flow"><h2 id="absorber-model">Calculation and evidence</h2>
 <table><thead><tr><th>Quantity</th><th>Paper</th><th>Here</th></tr></thead><tbody><tr><td>Darkest colour</td><td>1480 nm, measured and calculated</td><td>1503 nm</td></tr><tr><td>Left there</td><td>about 2%, measured</td><td>0.5%</td></tr></tbody></table>
 <p>Our dip lies 1.6% higher. The paper calculates with discs of 320 nm, and the ones that were made are 330 nm wide. We use 320 nm, gold from the same table, and glass and film with the indices of the paper.</p>
-<p><strong>How sure the numbers are.</strong> Round metal edges are hard for every method. With finite elements the reflection at 1500 nm is 11% on a coarse mesh of 8 elements for each wavelength, 0.7% with 10 and 0.5% with 14. The finer meshes place the dip at 1503 nm. The Fourier method with a normal vector is not settled here: with 5 to 8 harmonics its dip jumps between 1454 and 1521 nm. It is 1% to 3% deep each time. So two methods agree that the surface goes dark near 1500 nm, but only the finite elements give the place to a few nanometres. The editor starts with 10 elements and 6 harmonics.</p>
+<p><strong>How sure the numbers are.</strong> Round metal edges are hard for every method. With finite elements the reflection at 1500 nm is 11% on a coarse mesh of 8 elements for each wavelength, 0.7% with 10 and 0.5% with 14. The finer meshes place the dip at 1503 nm. The Fourier method with a normal vector is not settled here: with 5 to 8 harmonics its dip jumps between 1454 and 1521 nm. Each time only 1% to 3% of the light is left. So two methods agree that the surface goes dark near 1500 nm, but only the finite elements give the place to a few nanometres. The editor starts with 10 elements and 6 harmonics.</p>
 <p><strong>What is left out.</strong> The discs are perfect cylinders of the same size. Real ones differ from each other, and the paper names this as the reason for its wider dip. The thin layer that glues the gold to the film is not in the model.</p>
 </section>
 </Lab>

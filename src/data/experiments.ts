@@ -18,7 +18,7 @@ export const experimentGroups: { id: string; title: string; detail: string; expe
     { id: 'trapped-light', title: 'Light That Cannot Leave', detail: 'A film with holes from which light should leak, and at one angle does not.', spec: 'Hsu et al., Nature 2013', symbol: '◦ ⇄ ◦' },
     { id: 'guided-resonance', title: 'How Long a Film Holds Light', detail: 'Small holes keep light in a silicon film for longer, and one simple formula gives the whole curve.', spec: 'Fan & Joannopoulos, PRB 2002', symbol: '◦ ⟳ ◦' },
     { id: 'crystal-slab', title: 'Photonic Crystal Slab', detail: 'Light trapped in a film with holes, and the narrow resonance that it leaves in the reflection.', spec: 'Guided resonance · Fano line', symbol: '◦ ◦ ◦' },
-    { id: 'micropillar-cavity', title: 'A Pillar That Holds Light', detail: 'A pillar one micrometre wide that makes a light source inside it up to 26 times faster.', spec: 'Gérard, Moreau et al., 1998 to 2002', symbol: '▯ ⟳' },
+    { id: 'micropillar-cavity', title: 'A Pillar That Holds Light', detail: 'A pillar one micrometre wide that holds light and makes a light source inside it faster.', spec: 'Gérard, Moreau et al., 1998 to 2002', symbol: '▯ ⟳' },
     { id: 'magnetic-sphere', title: 'A Magnetic Sphere of Silicon', detail: 'A tiny ball without iron that answers to the magnetic field of light.', spec: 'García-Etxarri et al., 2011', symbol: '◯ H' },
   ] },
   { id: 'devices', title: 'Devices', detail: 'Whole devices from papers, with the numbers they print.', experiments: [
