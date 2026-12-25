@@ -28,7 +28,7 @@ const sources = ['beutel-2024-treams', 'bohren-1998-small-particles', 'waterman-
     <p><Tex tex={String.raw`d`} /> is the distance between the centres, and <Tex tex={String.raw`\varphi_{ij}`} /> is the direction from wire j to wire i. This gives one system of equations for all strengths together. Spheres work in the same way, with one more index.</p>
   </Fragment>
   <Fragment slot="exact">
-    <p>For one wire there is nothing to set. For several wires with narrow gaps the number of rings must grow: the closer the wires, the finer the field in the gap. For two silver wires of 200 nm that are 1 nm apart, the old choice of our program was 3 % off. It now takes the gap into account and says so when less than half of the needed rings fit.</p>
+    <p>For one wire there is nothing to set. For several wires with narrow gaps the number of rings must grow: the closer the wires, the finer the field in the gap. For two silver wires of 200 nm that are 1 nm apart, the old choice of our program was 3 % off. It now takes the gap into account and says so when it had to cut the series too short. Metals that resonate in the gap need even more rings, so check them with boundary elements.</p>
   </Fragment>
   <Fragment slot="cost">
     <p>One wire takes a few milliseconds, most of it for starting up. With many objects the time grows with the third power of their number.</p>
