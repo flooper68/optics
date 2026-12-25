@@ -35,8 +35,8 @@ const unit = alone ? 'of the scattered or the absorbed light, whichever is large
   {!own && <p class="ui-caption">{name(method)} is the reference here, so it has no error of its own.</p>}
   {own && method === self && <p class="ui-caption">The reference is {name(self)} itself with finer settings.</p>}
   {all.check && <p class="ui-caption">Dashed line: two different methods with fine settings, {name(self)} and {name(c.check!.method)}, agree to {errorText(all.check)}. Errors below it only show how a line settles.</p>}
-  <details class="ui-disclosure"><summary>All numbers</summary><div class="ui-table-region table" tabindex="0" role="region" aria-label="All measured points"><table><thead><tr><th scope="col">Method</th><th scope="col">Setting</th><th scope="col">Error</th><th scope="col">Time</th></tr></thead><tbody>
-    {[...rows].sort((a, b) => best(a) - best(b)).flatMap(r => r.points.map((p, k) => <tr class:list={[k === 0 && 'first']}>{k === 0 && <th scope="rowgroup" rowspan={r.points.length}><a href={pageHref(r.method)}>{name(r.method)}</a>{r.method === self && ' (reference)'}</th>}<td>{p.setting === null ? '–' : setting(p, r.method).replace(' with ', '')}{p.coarsened && ' (lowered by the program)'}</td><td>{errorText(p.error)}</td><td>{timeText(p.ms)}</td></tr>))}
+  <details class="ui-disclosure"><summary>All numbers</summary><div class="ui-table-region table" tabindex="0" role="region" aria-label="All measured points"><table><thead><tr><th scope="col">Setting</th><th scope="col">Error</th><th scope="col">Time</th></tr></thead><tbody>
+    {[...rows].sort((a, b) => best(a) - best(b)).map(r => <><tr class="of-method"><th scope="rowgroup" colspan="3"><a href={pageHref(r.method)}>{name(r.method)}</a>{r.method === self && ' (reference)'}</th></tr>{r.points.map(p => <tr><td>{p.setting === null ? '–' : setting(p, r.method).replace(' with ', '')}{p.coarsened && ' (lowered by the program)'}</td><td>{errorText(p.error)}</td><td>{timeText(p.ms)}</td></tr>)}</>)}
   </tbody></table><p class="ui-caption">Processor time in WebAssembly on one thread of an {measured.computer.split(',')[0]}. The reference is {getMethod(c.reference.method)!.name.toLowerCase().startsWith('multi') ? 'the multipole series' : name(c.reference.method)} with fine settings.</p></div></details>
 </figure>
 <style>
@@ -57,5 +57,5 @@ const unit = alone ? 'of the scattered or the absorbed light, whichever is large
   .dot.right:hover::after { left: auto; right: 1.4rem; }
   .name { z-index: 3; margin-left: .75rem; translate: 0 -50%; padding: .1rem .2rem; background: color-mix(in srgb, var(--color-bg-secondary) 80%, transparent); } .name.left { translate: calc(-100% - 1.5rem) -50%; } .name.own { color: var(--color-accent); font-weight: 600; }
   @media (max-width: 560px) { .x.odd { display: none; } }
-  .table { overflow-x: auto; } table { border-collapse: collapse; min-width: 30rem; } td, th { padding: .4rem 1.25rem .4rem 0; border-bottom: 1px solid var(--color-border); text-align: left; font-size: .875rem; font-variant-numeric: tabular-nums; } td a { color: var(--color-accent); text-decoration: underline; }
+  .table { border: 0; border-radius: 0; } table { border-collapse: collapse; } .of-method th { padding-top: 1rem; font-weight: 600; } .of-method a { color: var(--color-accent); text-decoration: underline; } td, th { padding: .4rem 1.25rem .4rem 0; border-bottom: 1px solid var(--color-border); text-align: left; font-size: .875rem; font-variant-numeric: tabular-nums; }
 </style>

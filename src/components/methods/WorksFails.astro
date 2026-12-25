@@ -40,7 +40,7 @@ const wide = f && (f.x1 - f.x0) > 2.5 * (f.z1 - f.z0), whole = s.kind === 'cross
 </div>
 <style>
   .mp-pair { max-width: 60rem; display: grid; gap: var(--space-4); } .mp-pair > * { margin: 0; min-width: 0; }
-  .table { overflow-x: auto; } table { border-collapse: collapse; width: 100%; min-width: 34rem; } th, td { padding: .65rem 1.25rem .65rem 0; border-bottom: 1px solid var(--color-border); text-align: left; vertical-align: top; line-height: 1.4; font-variant-numeric: tabular-nums; } thead th { font-size: .875rem; color: var(--color-text-secondary); font-weight: 500; } tbody th { font-weight: 600; }
+  .table { border: 0; border-radius: 0; } table { border-collapse: collapse; width: 100%; min-width: 34rem; } th, td { padding: .65rem 1.25rem .65rem 0; border-bottom: 1px solid var(--color-border); text-align: left; vertical-align: top; line-height: 1.4; font-variant-numeric: tabular-nums; } thead th { font-size: .875rem; color: var(--color-text-secondary); font-weight: 500; } tbody th { font-weight: 600; }
   small { display: block; font-size: .8125rem; font-weight: 400; color: var(--color-text-secondary); } tbody th small { margin-left: 1.4rem; }
   .mark { display: inline-block; width: 1.1rem; font-weight: 700; } .good { color: var(--color-accent-green); } .bad { color: var(--color-accent-red); }
   .pictures { display: grid; grid-template-columns: repeat(3, minmax(0, 13rem)); gap: var(--space-4); } .pictures.wide { grid-template-columns: 1fr; } figure { margin: 0; min-width: 0; }
