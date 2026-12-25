@@ -30,6 +30,10 @@ describe('general solver: the rules', () => {
     const a = conclude([['li', 0.5], ['fem', 0.6], ['fdfd', 0.601]].map(([method, R]) => ({ method, state: 'settled', rungs: [0, 1, 2].map(() => ({ settings: {}, outcome: fake(R), ms: 1, spread: 0 })) })), s, 0.01, 1);
     expect([a.best, a.second].sort()).toEqual(['fdfd', 'fem']);
   });
+  test('the only settled method leads, even if two others happen to be closer to each other', () => {
+    const at = (method, state, list) => ({ method, state, rungs: list.map(R => ({ settings: {}, outcome: fake(R), ms: 1, spread: null })) }), a = conclude([at('li', 'settled', [0.5, 0.5, 0.5]), at('fem', 'time', [0.7, 0.6]), at('fdfd', 'time', [0.9, 0.601])], s, 0.01, 1);
+    expect(a.best).toBe('li'); expect(a.second).toBe('fem'); expect(a.state).toBe('alone'); expect(line(a, 'R').error).toBeCloseTo(0.2, 9);
+  });
   test('methods with the same main error never confirm each other', async () => {
     const a = await ask({ li: () => 0.5, adaptive: () => 0.5 }); expect(a.state).toBe('alone'); expect(a.second).toBeNull();
   });
