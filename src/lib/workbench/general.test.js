@@ -49,6 +49,13 @@ describe('general solver: the rules', () => {
     const same = async m => { await new Promise(r => setTimeout(r)); if (!['li', 'fem'].includes(m)) throw new Error('Cannot'); return { outcome: { ...fake(0.5), unknowns: 200, notes: m === 'fem' ? ['The grid was coarsened 1.4 times to limit memory and time.'] : [] }, ms: 1 }; };
     const a = await solveGenerally(s, 0.01, 20000, same, () => {}); expect(a.state).toBe('open'); expect(a.ladders.filter(l => l.state === 'settled')).toEqual([]); for (const l of a.ladders.filter(l => l.rungs.length)) { expect(l.rungs.length).toBe(1); expect(l.state).toBe('top'); } expect(a.ladders.find(l => l.method === 'fem').reason).toContain('too large');
   });
+  test('a grid held at its size limit does not settle, even if its margins still grow', async () => {
+    const at = {}, held = async m => { await new Promise(r => setTimeout(r)); if (m !== 'fdfd') throw new Error('Cannot'); const i = at[m] = (at[m] ?? -1) + 1; return { outcome: { ...fake(i ? 0.114 + 0.0001 * i : 0.3, i ? ['The grid was coarsened to 2.8 nm per cell to stay within memory limits.'] : []), unknowns: 64000 + 2000 * i }, ms: 1 }; };
+    const a = await solveGenerally(s, 0.01, 20000, held, () => {}), l = a.ladders.find(v => v.method === 'fdfd'); expect(l.rungs.length).toBe(2); expect(l.state).toBe('top'); expect(l.reason).toContain('too large'); expect(a.state).toBe('open');
+  });
+  test('short waves on rods: the limited grid alone states no small error', async () => {
+    const q = { ...example('rods'), wavelength: 102 }, a = await solveGenerally(q, 0.01, 60000, async (m, v) => { await new Promise(r => setTimeout(r)); if (m !== 'fdfd') throw new Error('Left out'); return run(q, m, v); }, () => {}); expect(a.state).toBe('open');
+  }, 100000);
   test('it stops at the time limit and says so', async () => {
     const slow = async (m, q, signal) => { await new Promise((r, no) => { const t = setTimeout(r, 40); signal.addEventListener('abort', () => { clearTimeout(t); no(new Error('stop')); }); }); return { outcome: fake(Math.random()), ms: 40 }; };
     const start = performance.now(), a = await solveGenerally(s, 1e-9, 300, slow, () => {}); expect(performance.now() - start).toBeLessThan(5000); expect(a.state).toBe('open'); expect(a.ladders.some(l => l.state === 'time')).toBe(true);

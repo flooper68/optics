@@ -19,7 +19,9 @@ function verdict(a: Answer, goal: number, alone: boolean): string {
   if (a.state === 'exact') return `${first} has no grid or series to refine here.${second && a.apart !== null ? a.ladders.find(l => l.method === a.second)?.state === 'settled' ? ` ${second} comes within ${share(a.apart)} of it.` : ` ${second} was still moving when it was compared, ${share(a.apart)} away.` : ''}`;
   if (a.state === 'confirmed') return `Confirmed: ${first} and ${second} work in different ways, and they agree within ${share(a.apart!)}.`;
   if (a.state === 'alone') return a.apart !== null ? `${first} settled. ${second} is ${share(a.apart)} away, but it was still moving, so this is not a full check.` : `${first} settled, but no second method could check it. The error is only what is left of its own movement.`;
-  return a.second && a.apart !== null ? `Not settled: the error is still larger than ${share(goal)}. The two best methods are ${share(a.apart)} apart. Allow more time, or accept a larger error.` : 'Not settled yet. Allow more time, or accept a larger error.';
+  // More time helps only a method that ran out of it.
+  const advice = a.ladders.some(l => l.state === 'time' || l.state === 'climbing') ? 'Allow more time, or accept a larger error.' : 'More time does not help here, because every method reached its finest settings. Accept a larger error.';
+  return a.second && a.apart !== null ? `Not settled: the error is still larger than ${share(goal)}. The two best methods are ${share(a.apart)} apart. ${advice}` : `Not settled yet. ${advice}`;
 }
 export function General({ doc, height, onUse }: { doc: Doc; height: number; onUse: (runs: Run[], reference: string) => void }) {
   const s = doc.structure, alone = isAlone(s.kind), key = JSON.stringify(toScene(s)), bad = problems(s)[0], list = bad ? [] : candidates(s);

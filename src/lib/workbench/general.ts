@@ -45,7 +45,7 @@ export type Answer = { ladders: Ladder[]; best: string; second: string | null; /
 const BROKEN = /^(Energy|R \+ T exceeds|The solver stopped|The amplitudes had not settled)/;
 /** The core kept its grid at the largest size it allows, whatever the settings ask for. */
 const LIMITED = /coarsened|enlarged|raised to|was limited/;
-const broken = (o: Outcome) => o.notes.some(n => BROKEN.test(n));
+const broken = (o: Outcome) => o.notes.some(n => BROKEN.test(n)), limited = (o: Outcome) => o.notes.some(n => LIMITED.test(n));
 /**
  * How far two results are apart. For a repeating structure it is the largest difference in any share of the light.
  * For an object on its own every cross section is measured against the whole extinction: a tiny absorption has its own error in the answer.
@@ -95,15 +95,16 @@ export async function solveGenerally(s: Structure, goal: number, time: number, s
     for (const [i, settings] of steps.entries()) {
       // The next rung takes longer than the last one by at least as much as the last one did.
       const [a, b] = l.rungs.slice(-2).map(r => r.ms), guess = b === undefined ? a ?? 0 : b * Math.max(1.5, Math.min(8, b / Math.max(a, 1))); if (i && spent() + guess > time) { l.state = 'time'; break; }
-      try { const r = await solve(id, settings, stop.signal), before = l.rungs.at(-1)?.outcome.unknowns;
+      try { const r = await solve(id, settings, stop.signal), before = l.rungs.at(-1)?.outcome, same = !!before?.unknowns && !!r.outcome.unknowns && r.outcome.unknowns <= before.unknowns;
         // Rounding and size limits can turn finer settings into the same calculation. Its result agrees with itself and proves nothing.
-        if (before && r.outcome.unknowns && r.outcome.unknowns <= before) { if (r.outcome.notes.some(n => LIMITED.test(n))) { l.state = 'top'; l.reason = 'a finer grid would be too large'; break; } continue; }
+        // At the size limit the count can still creep up, because the margins grow while the cells do not get smaller. So only the first limited rung counts.
+        if (before && limited(r.outcome) && (same || limited(before))) { l.state = 'top'; l.reason = 'a finer grid would be too large'; break; } if (same) continue;
         l.rungs.push({ settings, outcome: r.outcome, ms: r.ms, spread: null }); last(l).spread = spread(l.rungs.map(v => v.outcome), s); }
       catch (e) { if (stop.signal.aborted) { l.state = halted(); break; } l.state = l.rungs.length ? 'top' : 'failed'; l.reason = (e as Error).message; break; }
       if (single(m, s) ? !broken(last(l).outcome) : SAFETY * (last(l).spread ?? Infinity) <= goal) { l.state = 'settled'; break; }
       tell(); if (stop.signal.aborted) { l.state = halted(); break; }
     }
-    if (l.state === 'climbing') l.state = 'top'; tell(); if (done()) end(); // No need to finish a third method.
+    if (l.state === 'climbing') { l.state = 'top'; l.reason = 'these are its finest settings'; } tell(); if (done()) end(); // No need to finish a third method.
   };
   /** The best method left, of a group that is not on a ladder that works. */
   const next = () => { const busy = new Set(ladders.filter(l => l.state === 'climbing' || l.state === 'settled').map(l => groupOf(l.method))), i = waiting.findIndex(id => !busy.has(groupOf(id))); return i < 0 ? undefined : waiting.splice(i, 1)[0]; };
