@@ -1,5 +1,5 @@
 /** From the orders of a structure to what an instrument reads, in stages that stay apart. */
-import type { Order } from '../workbench/model';
+import type { Order, Structure } from '../workbench/model';
 import { collect } from './collection';
 import { abs2, arg, c, conj, mul, type C } from './complex';
 import type { Jones, Mueller, Stokes } from './polarization';
@@ -24,6 +24,8 @@ export function stages(x: number[], all: (number | null)[], caught: (number | nu
   return { sample: all, caught, expected, readings, error, coarse: wide && gap > m.width / 2, cut };
 }
 
+/** The same structure in light whose field lies in the plane of incidence, or across it. */
+export const polarized = (s: Structure, way: 'p' | 's'): Structure => ({ ...s, polarization: way === 'p' ? 'TM' : 'TE', psi: way === 'p' ? 0 : 90, circular: undefined, beam: undefined });
 /** Output of one order for p light and for s light, side by side: [p from p, p from s, s from p, s from s]. */
 export function jonesOfOrder(p: Order | undefined, s: Order | undefined, side: Measurement['side']): Jones | null {
   const a = side === 'reflected' ? p?.er : p?.et, b = side === 'reflected' ? s?.er : s?.et; return a && b ? [c(a[0], a[1]), c(b[0], b[1]), c(a[2], a[3]), c(b[2], b[3])] : null;
