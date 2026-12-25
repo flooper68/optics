@@ -31,8 +31,8 @@ pub fn multipole(sc: &Scene, rq: Option<&FieldRequest>) -> Result<Outcome, Strin
     } }
     for i in 0..cy.len() { for j in 0..i { if (cy[i].x - cy[j].x).hypot(cy[i].z - cy[j].z) < cy[i].r + cy[j].r - 1e-9 { return Err("Circles overlap. The multipole series needs separate cylinders.".into()); } } }
     let rm = cy.iter().map(|c| c.r).fold(0.0, f64::max) * n0; let mut nm = (rm + 4.0 * rm.cbrt() + 8.0).ceil() as usize; let mut notes = vec![];
-    // Cylinders that nearly touch see image charges close to their surfaces. The orders then fall off only as exp(−nμ), with cosh μ from the gap.
-    let mut need = nm; let mut near = f64::MAX; for i in 0..cy.len() { for j in 0..i { let d = (cy[i].x - cy[j].x).hypot(cy[i].z - cy[j].z); near = near.min(d); let (a, b) = (cy[i].r, cy[j].r); let mu = ((d * d - a * a - b * b) / (2.0 * a * b)).max(1.0).acosh() / 2.0; need = need.max((7.0 / mu.max(0.01)).ceil() as usize); } }
+    // Cylinders that nearly touch see image charges close to their surfaces. The orders then fall off only as exp(−nμ), where sinh μ = f / r and f is the distance of the image charges from the middle plane. The larger cylinder has the smaller μ.
+    let mut need = nm; let mut near = f64::MAX; for i in 0..cy.len() { for j in 0..i { let d = (cy[i].x - cy[j].x).hypot(cy[i].z - cy[j].z); near = near.min(d); let (a, b) = (cy[i].r, cy[j].r); let sum = ((d * d - a * a - b * b) / (2.0 * a * b)).max(1.0).acosh(); let mu = (a * b * sum.sinh() / (d * a.max(b))).asinh(); need = need.max((7.0 / mu.max(0.01)).ceil() as usize); } }
     if need > nm { // Hankel functions of high order overflow, and the matrix is dense.
         let fits = |n: usize| cy.len() * (2 * n + 1) <= 3000 && hankel(2 * n, c(n0 * near))[2 * n].norm() < 1e290; let from = nm; nm = need; while nm > from && !fits(nm) { nm -= 1; }
         if nm < need { notes.push(format!("The cylinders almost touch. The series stops at order {nm}, and about {need} would be needed. For metals the result can be far off. Compare it with boundary elements.")); } }

@@ -37,7 +37,7 @@ impl Grid {
         let probe = |a: f64, b: f64| f(x + 2.0 * a * w[(a > 0.0) as usize], z + b * self.hz); let share = |a: f64| 2.0 * w[(a > 0.0) as usize] / (w[0] + w[1]); let e0 = probe(0.0, 0.0);
         if [(-0.49, -0.49), (0.0, -0.49), (0.49, -0.49), (-0.49, 0.0), (0.49, 0.0), (-0.49, 0.49), (0.0, 0.49), (0.49, 0.49)].iter().all(|p| probe(p.0, p.1) == e0) { return (e0, e0.inv(), 1.0); }
         let n = 8; let (mut e, mut p, mut gx, mut gz) = (ZERO, ZERO, ZERO, ZERO);
-        for a in 0..n { for b in 0..n { let (u, v) = ((a as f64 + 0.5) / n as f64 - 0.5, (b as f64 + 0.5) / n as f64 - 0.5); let q = probe(u, v); let (q, i) = (q * share(u), q.inv() * share(u)); e += q; p += i; gx += q * u; gz += q * v; } }
+        for a in 0..n { for b in 0..n { let (u, v) = ((a as f64 + 0.5) / n as f64 - 0.5, (b as f64 + 0.5) / n as f64 - 0.5); let q = probe(u, v); let s = share(u); e += q * s; p += q.inv() * s; /* Each half counts the same here, so a flat interface has no slope sideways even when the halves differ in width. */ gx += q * u; gz += q * s * v; } }
         let m = 1.0 / (n * n) as f64; let (gx, gz) = (gx.norm_sqr() / (w[0] + w[1]).powi(2), gz.norm_sqr() / (self.hz * self.hz)); (e * m, p * m, if gx + gz > 0.0 { gx / (gx + gz) } else { 1.0 })
     }
     /// Stretch factors at cell centres and edges of an absorbing layer.
