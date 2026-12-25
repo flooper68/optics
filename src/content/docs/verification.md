@@ -120,6 +120,8 @@ Circular cylinders are compared with an exact multipole series. Finite elements 
 
 The [Answer tab](/docs/workbench/#the-answer-tab) states an error, and that error was tested too. For 32 structures whose answer is known from a series or from much finer settings, 103 of 104 stated values lay within their error. The last one was 3 % outside: 0.00024 off, with an error of 0.00023. The solver did not use the method that gave the known answer for cylinders, spheres and sine gratings.
 
+It cannot settle everything. With one minute and an error of 2 % it settled 26 of the 32 published examples: in 20 a second method confirmed the first, and 6 need no refining. The other six are three films with very sharp resonances, the gold discs, and two whole devices that are too large to be treated as one object. For these it says that the result has not settled, or that it has none.
+
 ## The Fit tab
 
 - A film's thickness and index, and the width and height of grating ridges, come back from made-up spectra with noise, within the stated errors.
