@@ -19,7 +19,7 @@ function verdict(a: Answer, goal: number, alone: boolean): string {
   if (a.state === 'exact') return `${first} has no grid or series to refine here.${second && a.apart !== null ? a.ladders.find(l => l.method === a.second)?.state === 'settled' ? ` ${second} comes within ${share(a.apart)} of it.` : ` ${second} was still moving when it was compared, ${share(a.apart)} away.` : ''}`;
   if (a.state === 'confirmed') return `Confirmed: ${first} and ${second} work in different ways, and they agree within ${share(a.apart!)}.`;
   if (a.state === 'alone') return a.apart !== null ? `${first} settled. ${second} is ${share(a.apart)} away, but it was still moving, so this is not a full check.` : `${first} settled, but no second method could check it. The error is only what is left of its own movement.`;
-  return a.second && a.apart !== null ? `Not settled within ${share(goal)}. The two best methods are ${share(a.apart)} apart. Allow more time, or accept a larger error.` : 'Not settled yet. Allow more time, or accept a larger error.';
+  return a.second && a.apart !== null ? `Not settled: the error is still larger than ${share(goal)}. The two best methods are ${share(a.apart)} apart. Allow more time, or accept a larger error.` : 'Not settled yet. Allow more time, or accept a larger error.';
 }
 export function General({ doc, height, onUse }: { doc: Doc; height: number; onUse: (runs: Run[], reference: string) => void }) {
   const s = doc.structure, alone = isAlone(s.kind), key = JSON.stringify(toScene(s)), bad = problems(s)[0], list = bad ? [] : candidates(s);
