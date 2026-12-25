@@ -42,8 +42,8 @@ describe('solids', () => {
 
 describe('methods in three dimensions', () => {
   test('settings stay inside what the memory of a browser allows', () => { for (const kind of ['crossed', 'body']) for (const m of methodsFor(kind)) if (m.uses.includes('harmonics')) expect(settingsFor(m, kind, { harmonics: 60 }).harmonics).toBeLessThanOrEqual(10); expect(most(getMethod('chandezon'), 'crossed', 'harmonics')).toBe(6); expect(getMethod('eme', 'crossed').uses).toContain('harmonics'); expect(getMethod('eme', 'grating').uses).toEqual(getMethod('eme').uses); });
-  // FDTD needs several seconds here; the core has its own test for it.
-  for (const e of EXAMPLES.filter(v => isSolid(v.structure.kind) && v.id !== 'vcsel')) test(`${e.title}: its methods run and can give a field in space`, () => {
+  // FDTD needs several seconds here; the core has its own test for it. The laser and the micropillar are for the Modes panel: as objects in a beam they are too large, and the core says so.
+  for (const e of EXAMPLES.filter(v => isSolid(v.structure.kind) && !['vcsel', 'pillar'].includes(v.id))) test(`${e.title}: its methods run and can give a field in space`, () => {
     const s = e.structure; for (const m of s.kind === 'body' ? e.runs.map(id => getMethod(id, s.kind)) : methodsFor(s.kind)) { if (m.slow || blocker(m, s)) continue; const o = run(s, m.id, m.uses.includes('harmonics') ? { harmonics: 3, slices: 4 } : { resolution: 6 }); expect(o.error).toBeUndefined(); expect(Number.isFinite(pick(o.ok, s.kind === 'body' ? 'sca' : 'T'))).toBe(true); }
     const used = fillers(s, e.runs.map(method => ({ method, slot: 0, settings: {} }))); expect(used.length).toBeGreaterThan(0); const r = volumeRequest(s, used, SOLID, used[0].method); expect(r.method).toBe(used[0].method); expect(r.average).toBeUndefined();
   }, 240000);
