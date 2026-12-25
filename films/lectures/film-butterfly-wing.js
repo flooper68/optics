@@ -8,8 +8,8 @@ const butterfly = (x, y, s, open, shine) => { for (const e of [-1, 1]) at(x, y, 
 const tiles = ([x, y, w, h], now) => clip(() => g.roundRect(x, y, w, h, 14), () => { box(x, y, w, h, '#0c2a66'); const a = 62, b = 74; for (let j = -1; j < h / b + 1; j++) for (let i = -1; i < w / a + 1; i++) { const X = x + (i + (j % 2 ? 0.5 : 0)) * a, Y = y + j * b, s = 0.5 + 0.5 * Math.sin(i * 1.7 + j * 2.3 + now * 0.9); g.beginPath(); g.roundRect(X + 2, Y, a - 4, b + 26, [4, 4, 20, 20]); g.fillStyle = mix('#1c56cc', '#57b8ff', s); g.fill(); g.strokeStyle = '#0a2050'; g.lineWidth = 2.5; g.stroke(); } });
 const pc = { lo: 0, hi: 0.8, ticks: [0, 0.2, 0.4, 0.6, 0.8], show: v => `${Math.round(v * 100)} %`, label: 'Light that comes back' };
 const band = (R, q, y = R[1] + R[3] + 4) => { for (let i = 0; i < 120; i++) { const w = lerp(400, 640, i / 119); box(q.x(w), y, R[2] / 119 + 1, 8, spectral(w)); } };
-/** Light that comes back from a wall, put together from the calculated waves. */
-const goingUp = (list, [x, y, w, h], nm, turn, gain) => { const K = TAU / 488; heat((u, v) => { const X = (u - 0.5) * w * nm, Z = (1 - v) * h * nm; let s = 0; for (const o of list) { const p = K * (o.k * X + Math.sqrt(1 - o.k * o.k) * Z) - TAU * turn; s += o.a[0] * Math.cos(p) - o.a[1] * Math.sin(p); } return clamp(gain * s, -1, 1); }, [x, y, w, h], 240); };
+/** Light that comes back from a wall, put together from the calculated waves. The square of a value is its share of the power, so a tilted wave has a stronger field. The solver has the first shelf on the right, the film on the left. */
+const goingUp = (list, [x, y, w, h], nm, turn, gain) => { const K = TAU / 488; heat((u, v) => { const X = (u - 0.5) * w * nm, Z = (1 - v) * h * nm; let s = 0; for (const o of list) { const up = Math.sqrt(1 - o.k * o.k), p = K * (up * Z - o.k * X) - TAU * turn; s += (o.a[0] * Math.cos(p) - o.a[1] * Math.sin(p)) / Math.sqrt(up); } return clamp(gain * s, -1, 1); }, [x, y, w, h], 240); };
 FILMS['butterfly-wing'] = [
   // 1 Blue without dye
   c => {

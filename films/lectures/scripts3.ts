@@ -230,12 +230,12 @@ export const PAPERS: Lecture[] = [
   { title: 'Two equal echoes', beats: [
     ['The caught light leaks out again. On its way, it meets the light that the mirror sends straight back. One swings up while the other swings down. If both are equally strong, nothing is left.', 'Two waves and their sum.'],
     ['When are they equally strong? The trap must turn as much light into heat as it leaks out. Too much leak, and the light from the trap is too strong. Too little, and it is too weak.', 'Balance of heat and leak.'],
-    ['The gap sets this balance. With 20 nanometres, too little leaks out, and 6 percent is left. With 40, too much leaks out, and 5 percent is left. With 30, it fits. Then it is half a percent.', 'Solved values against the gap.'] ] },
+    ['The gap sets this balance. With 20 nanometres, too little leaks out, and 6 percent is left. With 40, too much leaks out, and 5 percent is left. With 30, it fits. Then only 0.2 percent is left.', 'Solved values against the gap.'] ] },
   { title: 'From every direction', beats: [
     ['Many dark coatings are made of clear layers, and they change their colour when you tilt them. But here, each disc has its own trap. And the trap does not care where the light comes from.', 'Tilted light on layers and on discs.'],
     ['At 20 degrees, 1 percent is left. At 40 degrees, it is still only 1 to 4 percent.', 'Solved values against the angle.'] ] },
   { title: 'Is it right?', beats: [
-    ['Andreas Tittl and colleagues built such a surface in 2014. Their darkest colour is at 1480 nanometres, with about 2 percent left. Ours is at 1503, with half a percent left.', 'Paper and calculation.'],
+    ['Andreas Tittl and colleagues built such a surface in 2014. Their darkest colour is at 1480 nanometres, with about 2 percent left. Ours is at 1503, with only 0.2 percent left.', 'Paper and calculation.'],
     ['We calculated this in two ways, and round metal edges are hard for both. The first way cuts space into small pieces. With finer pieces, the dark colour settles at one place. The second way builds the light from waves. There, the dark colour jumps between 1454 and 1521. So we trust the first.', 'Places of both methods on one line.'],
     ['So a mirror can turn dark without any black paint. It only needs a second echo, just as strong as the first. The light ends as heat in the gold.', 'Discs and mirror.', { hold: 0.7 }] ] } ] },
 { id: 'micropillar-cavity', title: 'A pillar that holds light', question: 'A small room that makes a lamp faster', chapters: [

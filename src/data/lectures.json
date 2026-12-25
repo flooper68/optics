@@ -1346,7 +1346,7 @@
  "perfect-absorber": {
   "title": "Gold that swallows light",
   "question": "More gold, and less light comes back",
-  "seconds": 188.63,
+  "seconds": 194.53,
   "chapters": [
    {
     "title": "A mirror goes dark",
@@ -1383,7 +1383,7 @@
       "say": "When are they equally strong? The trap must turn as much light into heat as it leaks out. Too much leak, and the light from the trap is too strong. Too little, and it is too weak."
      },
      {
-      "say": "The gap sets this balance. With 20 nanometres, too little leaks out, and 6 percent is left. With 40, too much leaks out, and 5 percent is left. With 30, it fits. Then it is half a percent."
+      "say": "The gap sets this balance. With 20 nanometres, too little leaks out, and 6 percent is left. With 40, too much leaks out, and 5 percent is left. With 30, it fits. Then only 0.2 percent is left."
      }
     ]
    },
@@ -1402,7 +1402,7 @@
     "title": "Is it right?",
     "beats": [
      {
-      "say": "Andreas Tittl and colleagues built such a surface in 2014. Their darkest colour is at 1480 nanometres, with about 2 percent left. Ours is at 1503, with half a percent left."
+      "say": "Andreas Tittl and colleagues built such a surface in 2014. Their darkest colour is at 1480 nanometres, with about 2 percent left. Ours is at 1503, with only 0.2 percent left."
      },
      {
       "say": "We calculated this in two ways, and round metal edges are hard for both. The first way cuts space into small pieces. With finer pieces, the dark colour settles at one place. The second way builds the light from waves. There, the dark colour jumps between 1454 and 1521. So we trust the first."
