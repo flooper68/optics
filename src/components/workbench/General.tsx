@@ -10,7 +10,7 @@ import { Pick } from './controls';
 import { shortName } from './results';
 
 const GOALS = [[0.03, '3 %'], [0.01, '1 %'], [0.003, '0.3 %'], [0.001, '0.1 %'], [0.0001, '0.01 %']] as const, TIMES = [[15, '15 seconds'], [60, '1 minute'], [300, '5 minutes']] as const;
-const STATE: Record<Ladder['state'], string> = { climbing: 'Calculating…', settled: 'Settled', top: 'Did not settle', time: 'Out of time', failed: 'Failed' };
+const STATE: Record<Ladder['state'], string> = { climbing: 'Calculating…', settled: 'Settled', top: 'Did not settle', time: 'Out of time', spare: 'Not needed any more', failed: 'Failed' };
 const setting = (l: Ladder) => { const m = getMethod(l.method), s = l.rungs.at(-1)?.settings; return m && s ? m.uses.slice(0, 2).map(k => `${k} ${s[k]}`).join(', ') || 'none needed' : '–'; };
 function verdict(a: Answer, goal: number, alone: boolean): string {
   const share = (v: number) => alone ? `${gap(100 * v)} %` : gap(v), first = shortName(a.best), second = a.second && shortName(a.second);
@@ -37,6 +37,7 @@ export function General({ doc, height, onUse }: { doc: Doc; height: number; onUs
     {!ladders.length && !busy ? <p className="wb-empty">You say how exact the result must be. The solver picks methods for this structure, makes them finer until nothing moves, and lets a second method check the first.{list.length > 1 ? ` It would start with ${shortName(list[0])} and ${shortName(list.find(m => m !== list[0])!)}.` : ''}</p> : <>
       {answer && <p className="wb-verdict" role="status">{busy ? 'So far: ' : ''}{verdict(answer, ran.goal, alone)}</p>}
       {answer && main && <div className="wb-scroll"><table className="wb-t"><thead><tr><th scope="col">Result</th><th scope="col">Value</th><th scope="col">Error</th></tr></thead><tbody>{main.map(row)}{rest.map(row)}</tbody></table></div>}
+      {answer?.lossy && <p>The substrate absorbs. How much light is left in it depends on the depth, so only the reflected light has one answer.</p>}
       <div className="wb-scroll"><table className="wb-t"><thead><tr><th scope="col">Method</th><th scope="col">Steps</th><th scope="col">Last settings</th><th scope="col">Still moves by</th><th scope="col">State</th></tr></thead><tbody>{ladders.map(l => { const q = l.rungs.at(-1)?.spread; return <tr key={l.method}><th scope="row">{shortName(l.method)}</th><td>{l.rungs.length}</td><td>{setting(l)}</td><td>{q === null || q === undefined ? '–' : !Number.isFinite(q) ? 'energy is not kept' : alone ? `${gap(100 * q)} %` : gap(q)}</td><td>{busy && l.state === 'climbing' ? STATE.climbing : STATE[l.state]}{l.reason ? `: ${l.reason}` : ''}</td></tr>; })}</tbody></table></div>
       {series.length > 0 && <LineChart title="Each step on the way" xLabel="Time of the step (ms)" yLabel={alone ? `Scattering cross section (${crossUnit(s.kind)})` : 'Total reflection'} series={series} xLog markers height={Math.max(170, height - 120)} />}</>}</div>;
 }
