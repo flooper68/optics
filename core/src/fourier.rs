@@ -88,7 +88,33 @@ struct Op { p: CMat, pinv: CMat, a: CMat, diagonal: Option<(Vec<c64>, c64)> }
 struct Modes { w: CMat, winv: CMat, v: CMat, g: Vec<c64> }
 /// Particular solution driven by the background: Σ (U, V) exp(iσ z), z from the layer top.
 type Source = Vec<(c64, Vec<c64>, Vec<c64>)>;
-enum Body { Modal(Modes), Step { t: [CMat; 4], m: Option<[CMat; 4]>, m1: Option<[CMat; 4]> } }
+enum Body { Modal(Modes), Step { t: [CMat; 4], m: Option<[CMat; 4]>, m1: Option<[CMat; 4]> }, Block(Block) }
+/// One stiff step, joined from equal parts by doubling. `ends` gives v at the top and the bottom from u at the top and the bottom.
+/// The rest is kept only for pictures of the field: u in the middle of ever smaller parts, `ends` of the smallest one, and the equations at the top and the bottom.
+struct Block { ends: [CMat; 4], middle: Vec<[CMat; 2]>, part: Option<[CMat; 4]>, law: Option<[[CMat; 4]; 2]> }
+impl Block {
+    fn new(t: &[CMat; 4], doublings: usize, law: Option<[[CMat; 4]; 2]>) -> Self {
+        let b = inv(&t[1]); let d = &t[3] * &b; let mut p = [scale(&(&b * &t[0]), c(-1.0)), b, &t[2] - &(&d * &t[0]), d]; let (mut middle, mut part) = (vec![], None);
+        for k in 0..doublings {
+            // Both halves need the same v where they meet, which gives u there.
+            let x = inv(&(&p[3] - &p[0])); let (from_top, from_bottom) = (scale(&(&x * &p[2]), c(-1.0)), &x * &p[1]);
+            let next = [&p[0] + &(&p[1] * &from_top), &p[1] * &from_bottom, &p[2] * &from_top, &p[3] + &(&p[2] * &from_bottom)];
+            if law.is_some() && doublings - k <= 3 { if part.is_none() { part = Some(p); } middle.push([from_top, from_bottom]); }
+            p = next;
+        }
+        middle.reverse(); Block { ends: p, middle, part, law }
+    }
+    /// u, v and their derivatives at the borders of the parts, from u at both ends.
+    fn inside(&self, top: &[c64], bottom: &[c64]) -> Vec<(Vec<c64>, Vec<c64>)> {
+        let Some(law) = &self.law else { return vec![(top.to_vec(), vec![]), (bottom.to_vec(), vec![])] };
+        let sum = |a: &CMat, u: &[c64], b: &CMat, v: &[c64]| { let mut o = mul_vec(a, u); axpy(&mut o, ONE, &mul_vec(b, v)); o };
+        let mut us = vec![top.to_vec(), bottom.to_vec()];
+        for [a, b] in &self.middle { let mut next = vec![us[0].clone()]; for w in us.windows(2) { next.push(sum(a, &w[0], b, &w[1])); next.push(w[1].clone()); } us = next; }
+        let (p, last) = (self.part.as_ref().unwrap_or(&self.ends), us.len() - 1);
+        (0..=last).map(|i| { let v = if i < last { sum(&p[0], &us[i], &p[1], &us[i + 1]) } else { sum(&p[2], &us[i - 1], &p[3], &us[i]) }; let t = i as f64 / last as f64;
+            let (a, b) = (sum(&law[0][0], &us[i], &law[0][1], &v), sum(&law[1][0], &us[i], &law[1][1], &v)); (us[i].clone(), a.iter().zip(&b).map(|(a, b)| a * (1.0 - t) + b * t).collect()) }).collect()
+    }
+}
 struct Piece { z0: f64, h: f64, body: std::rc::Rc<Body>, src: Source }
 /// Solved piece.
 struct Solved { z0: f64, h: f64, body: std::rc::Rc<Body>, src: Source, a: Vec<c64>, b: Vec<c64>, da: Vec<c64>, db: Vec<c64> }
@@ -273,6 +299,7 @@ pub fn solve_tapped(sc: &Scene, variant: Variant, set: &Settings, field: Option<
     let (top, bottom) = (homogeneous(sc.sup)?, homogeneous(sc.sub)?);
     let bg = finite.then(|| Planar::new(sc, sc.alpha(), true));
 
+    let pictured = field.is_some() || tap.is_some();
     let mut pieces: Vec<Piece> = vec![];
     for (li, l) in sc.layers.iter().enumerate() {
         if l.shapes.is_empty() { pieces.push(Piece { z0: l.z0, h: l.h, body: homogeneous(l.eps)?, src: vec![] }); continue; }
@@ -292,9 +319,8 @@ pub fn solve_tapped(sc: &Scene, variant: Variant, set: &Settings, field: Option<
                 let q = split(&om); let growth = (size(&q[1]) * size(&q[2])).sqrt() + size(&q[0]).max(size(&q[3]));
                 let halve = (growth.log2().ceil() - 2.0).clamp(0.0, 9.0) as i32; let parts = 1usize << halve;
                 let t = split(&expm(&scale(&om, c(1.0 / parts as f64))));
-                for k in 0..parts {
-                    pieces.push(Piece { z0: zi + h * k as f64 / parts as f64, h: h / parts as f64, src: vec![], body: std::rc::Rc::new(Body::Step { t: t.clone(), m: Some(if k == 0 { m0.clone() } else { m1.clone() }), m1: Some(m1.clone()) }) });
-                }
+                let body = if halve == 0 { Body::Step { t, m: Some(m0), m1: Some(m1.clone()) } } else { Body::Block(Block::new(&t, halve as usize, pictured.then(|| [m0, m1.clone()]))) };
+                pieces.push(Piece { z0: zi, h, src: vec![], body: std::rc::Rc::new(body) });
                 m0 = m1;
             }
             continue;
@@ -321,7 +347,7 @@ pub fn solve_tapped(sc: &Scene, variant: Variant, set: &Settings, field: Option<
     // Upward pass.
     let half = |b: &Body| -> CMat { let Body::Modal(m) = b else { unreachable!() }; &m.v * &m.winv };
     let mut y = half(&bottom); let mut y0 = vec![ZERO; n];
-    enum Up { Modal { r: CMat, r0: Vec<c64>, g: CMat }, Step(CMat) }
+    enum Up { Modal { r: CMat, r0: Vec<c64>, g: CMat }, Step(CMat), /** u at the bottom from u at the top. */ Block(CMat) }
     let mut ups = Vec::with_capacity(pieces.len());
     for p in pieces.iter().rev() {
         match &*p.body {
@@ -341,6 +367,7 @@ pub fn solve_tapped(sc: &Scene, variant: Variant, set: &Settings, field: Option<
                 y0 = (0..n).map(|i| vt[i] - a[i] - b[i] - d[i]).collect();
                 ups.push(Up::Modal { r, r0, g });
             }
+            Body::Block(b) => { let down = solve(&(&y - &b.ends[3]), &b.ends[2]); y = &b.ends[0] + &(&b.ends[1] * &down); ups.push(Up::Block(down)); }
             Body::Step { t, .. } => { y = solve(&(&t[3] - &(&y * &t[1])), &(&(&y * &t[0]) - &t[2])); ups.push(Up::Step(y.clone())); }
         }
     }
@@ -371,6 +398,11 @@ pub fn solve_tapped(sc: &Scene, variant: Variant, set: &Settings, field: Option<
                 let (da, db) = (d(g, &u, &v), d(g1, &u1, &v1)); let a = std::mem::replace(&mut u, u1);
                 Solved { z0: p.z0, h: p.h, body: p.body.clone(), src: vec![], a, b: u.clone(), da, db }
             }
+            (Body::Block(b), Up::Block(down)) => {
+                let below = mul_vec(&down, &u); let points = b.inside(&u, &below); let parts = points.len() - 1; u = below;
+                for (k, w) in points.windows(2).enumerate() { let h = p.h / parts as f64; solved.push(Solved { z0: p.z0 + h * k as f64, h, body: p.body.clone(), src: vec![], a: w[0].0.clone(), b: w[1].0.clone(), da: w[0].1.clone(), db: w[1].1.clone() }); }
+                continue;
+            }
             _ => unreachable!(),
         };
         solved.push(s);
@@ -389,7 +421,7 @@ pub fn solve_tapped(sc: &Scene, variant: Variant, set: &Settings, field: Option<
         match &*s.body {
             Body::Modal(m) => { let (mut a, mut b) = modal(m, &|i| (s.a[i] * (I * m.g[i] * t).exp(), s.b[i] * (I * m.g[i] * (s.h - t)).exp()));
                 for (k, us, _) in &s.src { let e = (I * k * t).exp(); axpy(&mut a, e, us); axpy(&mut b, I * k * e, us); } (a, b) }
-            Body::Step { .. } => { let (h, x) = (s.h, t / s.h); let (x2, x3) = (x * x, x * x * x);
+            Body::Step { .. } | Body::Block(_) => { let (h, x) = (s.h, t / s.h); let (x2, x3) = (x * x, x * x * x);
                 let w = [2.0 * x3 - 3.0 * x2 + 1.0, -2.0 * x3 + 3.0 * x2, h * (x3 - 2.0 * x2 + x), h * (x3 - x2)]; let d = [(6.0 * x2 - 6.0 * x) / h, (6.0 * x - 6.0 * x2) / h, 3.0 * x2 - 4.0 * x + 1.0, 3.0 * x2 - 2.0 * x];
                 let f = |w: [f64; 4]| (0..n).map(|i| s.a[i] * w[0] + s.b[i] * w[1] + s.da[i] * w[2] + s.db[i] * w[3]).collect::<Vec<_>>(); (f(w), f(d)) }
         }

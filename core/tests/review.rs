@@ -75,6 +75,13 @@ fn block(kind: &str, period: f64, wavelength: f64, height: f64, film: &str, shap
         for h in [8, 12, 16] { let o = go(&s, "differential", json!({"harmonics": h, "slices": 60})); let e = (at(&o, "reflected") - at(&want, "reflected")).abs(); println!("{profile} {n}+{k}i, {h} harmonics: {e:.4}, R + T = {:.4}", at(&o, "reflected") + at(&o, "transmitted")); assert!(e < tol, "{profile} {n} {h}: {e}"); assert!(at(&o, "balance") > -1e-3, "{}", at(&o, "balance")); }
     } }
 }
+/// Stiff steps are joined without keeping their parts. The field inside them has to stay the one that finite elements find.
+#[test] fn the_differential_method_knows_the_field_in_a_metal() {
+    let mut b = bar(0.0, 800.0, 0.0, 0.0); b["profile"] = json!("sine"); let mut s = scene("grating", "TM", 800.0, 120.0, b, m(1.2, 7.0), m(1.2, 7.0)); s["theta"] = json!(20.0);
+    let field = |method: &str, settings: Value| { let (j, d) = run(&json!({"scene": s, "method": method, "settings": settings, "field": {"nx": 40, "nz": 60, "above": 300, "below": 20}}).to_string()); ok(j); d };
+    let (a, b) = (field("differential", json!({"harmonics": 14, "slices": 60})), field("fem", json!({"resolution": 14}))); let (mut gap, mut all) = (0.0, 0.0);
+    for (p, q) in a.iter().zip(&b) { let (p, q) = (*p as f64, *q as f64); if p.is_finite() && q.is_finite() { gap += (p - q).powi(2); all += q * q; } } let e = f64::sqrt(gap / all); println!("field differs by {e:.4}"); assert!(e < 0.03, "{e}");
+}
 /// Two silver wires that almost touch need many more terms than their size suggests. With the old choice the scattering at 1 nm was 3 % too low. Boundary elements rise to 716.45 with 110 pieces per wavelength and are still rising.
 #[test] fn the_multipole_series_reaches_into_a_narrow_gap() {
     let wires = |gap: f64| { let q = |x: f64| { let mut b = bar(x, 200.0, 0.0, 0.0); b["profile"] = json!("ellipse"); b }; let mut s = scene("finite", "TM", 1200.0, 200.0, q(-100.0 - gap / 2.0), m(0.06, 4.2), m(1.0, 0.0)); s["wavelength"] = json!(633); s["layers"][0]["shapes"] = json!([q(-100.0 - gap / 2.0), q(100.0 + gap / 2.0)]); s };
