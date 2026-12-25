@@ -3,7 +3,7 @@ use crate::{math::*, outcome::*, scene::*};
 use faer::{prelude::*, sparse::{SparseColMat, Triplet}};
 use std::f64::consts::PI;
 
-struct Grid { nx: usize, nz: usize, h: f64, hz: f64, x0: f64, z0: f64, npml: usize, side: usize, notes: Vec<String> }
+struct Grid { nx: usize, nz: usize, h: f64, hz: f64, x0: f64, z0: f64, npml: usize, side: usize, notes: Vec<String>, /** Positions of the vertical lines when they are not evenly spaced; `h` is then their mean distance. */ lines: Option<Vec<f64>> }
 fn grid(sc: &Scene, set: &Settings, limit: f64, least: usize) -> Grid {
     // Metals only need the skin depth resolved, which the averaged cells handle to second order.
     let n = sc.max_index().min(4.0); let mut h = 2.0 * PI / (n * set.resolution.max(6.0)); let pad = set.padding.max(0.15) * 2.0 * PI; let finite = sc.kind == Kind::Finite; let mut notes = vec![];
@@ -14,18 +14,31 @@ fn grid(sc: &Scene, set: &Settings, limit: f64, least: usize) -> Grid {
     // Whole cells across the structure when it is thick enough.
     let k = (sc.height / hx).round().max(1.0); let hz = if sc.height > 0.0 { let v = sc.height / k; if (v / hx - 1.0).abs() < 0.3 { v } else { hx } } else { hx };
     let pads = (pad / hz).ceil() as usize; let nz = (sc.height / hz).round() as usize + 2 * (pads + np);
-    Grid { nx: nx + 2 * side, nz, h: hx, hz, x0: -sc.px / 2.0 - side as f64 * hx, z0: -((pads + np) as f64) * hz, npml: np, side, notes }
+    Grid { nx: nx + 2 * side, nz, h: hx, hz, x0: -sc.px / 2.0 - side as f64 * hx, z0: -((pads + np) as f64) * hz, npml: np, side, notes, lines: None }
 }
 impl Grid {
-    fn x(&self, i: f64) -> f64 { self.x0 + i * self.h }
+    fn x(&self, i: f64) -> f64 { match &self.lines { None => self.x0 + i * self.h, Some(l) => { let k = (i.max(0.0) as usize).min(self.nx - 1); l[k] + (i - k as f64) * (l[k + 1] - l[k]) } } }
+    /// Width of cell i, which repeats with the period.
+    fn w(&self, i: usize) -> f64 { self.lines.as_ref().map_or(self.h, |l| { let i = i % self.nx; l[i + 1] - l[i] }) }
+    /// Distance between the centres of the cells on both sides of line i.
+    fn e(&self, i: usize) -> f64 { (self.w(i + self.nx - 1) + self.w(i)) / 2.0 }
+    /// Lets lines pass through every wall of a metal that is upright from top to bottom. The mean over a cell that a metal shares with a dielectric can come close to zero,
+    /// and such a cell resonates although nothing in the structure does.
+    fn follow_metal(mut self, sc: &Scene) -> Grid {
+        let finite = sc.kind == Kind::Finite; let mut fixed = vec![]; for l in sc.layers.iter().filter(|l| !l.shapes.is_empty() && l.shapes.iter().map(|q| q.eps).chain([l.eps]).any(|e| e.re < 0.0)) { let upright = Layer { shapes: l.shapes.iter().filter(|q| q.vertical()).cloned().collect(), ..l.clone() }; let c = upright.cut(0.5, sc.px, !finite); fixed.extend(&c.x[1..c.x.len() - 1]); }
+        if fixed.is_empty() { return self; } fixed.extend([-sc.px / 2.0, sc.px / 2.0]); let mid = crate::tensor::ruler(fixed, &|_| self.h * (1.0 + 1e-9)); let n = mid.len() - 1; self.h = sc.px / n as f64; let (s, h) = (self.side, self.h); self.nx = n + 2 * s; self.x0 = -sc.px / 2.0 - s as f64 * h;
+        self.lines = Some((0..s).map(|i| self.x0 + i as f64 * h).chain(mid).chain((1..=s).map(|i| sc.px / 2.0 + i as f64 * h)).collect()); self
+    }
     fn z(&self, j: f64) -> f64 { self.z0 + j * self.hz }
     /// Mean ε, mean 1/ε and the direction of the interface normal in a cell centred on (x, z).
-    fn average(&self, x: f64, z: f64, f: &dyn Fn(f64, f64) -> c64) -> (c64, c64, f64) {
-        let probe = |a: f64, b: f64| f(x + a * self.h, z + b * self.hz); let e0 = probe(0.0, 0.0);
+    fn average(&self, x: f64, z: f64, f: &dyn Fn(f64, f64) -> c64) -> (c64, c64, f64) { self.average_in(x, [self.h / 2.0; 2], z, f) }
+    /// The same for a cell that reaches `w` to the left and right of x.
+    fn average_in(&self, x: f64, w: [f64; 2], z: f64, f: &dyn Fn(f64, f64) -> c64) -> (c64, c64, f64) {
+        let probe = |a: f64, b: f64| f(x + 2.0 * a * w[(a > 0.0) as usize], z + b * self.hz); let share = |a: f64| 2.0 * w[(a > 0.0) as usize] / (w[0] + w[1]); let e0 = probe(0.0, 0.0);
         if [(-0.49, -0.49), (0.0, -0.49), (0.49, -0.49), (-0.49, 0.0), (0.49, 0.0), (-0.49, 0.49), (0.0, 0.49), (0.49, 0.49)].iter().all(|p| probe(p.0, p.1) == e0) { return (e0, e0.inv(), 1.0); }
         let n = 8; let (mut e, mut p, mut gx, mut gz) = (ZERO, ZERO, ZERO, ZERO);
-        for a in 0..n { for b in 0..n { let (u, v) = ((a as f64 + 0.5) / n as f64 - 0.5, (b as f64 + 0.5) / n as f64 - 0.5); let q = probe(u, v); e += q; p += q.inv(); gx += q * u; gz += q * v; } }
-        let w = 1.0 / (n * n) as f64; let (gx, gz) = (gx.norm_sqr() / (self.h * self.h), gz.norm_sqr() / (self.hz * self.hz)); (e * w, p * w, if gx + gz > 0.0 { gx / (gx + gz) } else { 1.0 })
+        for a in 0..n { for b in 0..n { let (u, v) = ((a as f64 + 0.5) / n as f64 - 0.5, (b as f64 + 0.5) / n as f64 - 0.5); let q = probe(u, v); let (q, i) = (q * share(u), q.inv() * share(u)); e += q; p += i; gx += q * u; gz += q * v; } }
+        let m = 1.0 / (n * n) as f64; let (gx, gz) = (gx.norm_sqr() / (w[0] + w[1]).powi(2), gz.norm_sqr() / (self.hz * self.hz)); (e * m, p * m, if gx + gz > 0.0 { gx / (gx + gz) } else { 1.0 })
     }
     /// Stretch factors at cell centres and edges of an absorbing layer.
     fn stretch(&self, n: usize, np: usize, h: f64) -> (Vec<c64>, Vec<c64>) {
@@ -38,9 +51,9 @@ struct Coef { px: Vec<c64>, pz: Vec<c64>, q: Vec<c64> }
 fn coefficients(sc: &Scene, g: &Grid, f: &dyn Fn(f64, f64) -> c64) -> Coef {
     let (nx, nz) = (g.nx, g.nz); let te = sc.pol == Pol::TE; let mut k = Coef { px: vec![ONE; nx * nz], pz: vec![ONE; nx * (nz + 1)], q: vec![ONE; nx * nz] };
     for j in 0..nz { for i in 0..nx {
-        if te { k.q[j * nx + i] = g.average(g.x(i as f64 + 0.5), g.z(j as f64 + 0.5), f).0; continue; }
-        let (e, p, n2) = g.average(g.x(i as f64), g.z(j as f64 + 0.5), f); k.px[j * nx + i] = p * (1.0 - n2) + n2 / e;
-        let (e, p, n2) = g.average(g.x(i as f64 + 0.5), g.z(j as f64), f); k.pz[j * nx + i] = p * n2 + (1.0 - n2) / e;
+        let own = [g.w(i) / 2.0; 2]; if te { k.q[j * nx + i] = g.average_in(g.x(i as f64 + 0.5), own, g.z(j as f64 + 0.5), f).0; continue; }
+        let (e, p, n2) = g.average_in(g.x(i as f64), [g.w(i + nx - 1) / 2.0, own[0]], g.z(j as f64 + 0.5), f); k.px[j * nx + i] = p * (1.0 - n2) + n2 / e;
+        let (e, p, n2) = g.average_in(g.x(i as f64 + 0.5), own, g.z(j as f64), f); k.pz[j * nx + i] = p * n2 + (1.0 - n2) / e;
     } }
     if !te { for i in 0..nx { k.pz[nz * nx + i] = k.pz[(nz - 1) * nx + i]; } } k
 }
@@ -54,17 +67,17 @@ fn column(sc: &Scene, g: &Grid, eps: &dyn Fn(f64) -> c64, src: usize) -> Vec<c64
     for j in (0..n).rev() { let x = if j + 1 < n { u[j] * b[j + 1] } else { ZERO }; b[j] = (b[j] - x) / d[j]; } b
 }
 /// Project a row of samples on the diffraction orders.
-fn project(sc: &Scene, g: &Grid, row: &[c64], m: i32) -> c64 { let a = sc.alpha() + 2.0 * PI / sc.px * m as f64; row.iter().enumerate().map(|(i, v)| v * cis(-a * g.x(i as f64 + 0.5))).sum::<c64>() / row.len() as f64 }
+fn project(sc: &Scene, g: &Grid, row: &[c64], m: i32) -> c64 { let a = sc.alpha() + 2.0 * PI / sc.px * m as f64; row.iter().enumerate().map(|(i, v)| v * cis(-a * g.x(i as f64 + 0.5)) * (g.w(i) / g.h)).sum::<c64>() / row.len() as f64 }
 fn order_range(sc: &Scene) -> i32 { ((sc.sup.sqrt().re.max(sc.sub.norm().sqrt().min(6.0)) + sc.alpha().abs()) * sc.px / (2.0 * PI)).ceil() as i32 + 1 }
 /// Power that enters an absorbing substrate: the heat in its first rows and the flux below them.
 fn entering(sc: &Scene, g: &Grid, u: &[c64], last: usize) -> f64 {
     let nx = g.nx; let first = ((sc.height - g.z0) / g.hz).round() as usize; let (p, ph, te) = (sc.p(sc.sub), cis(sc.alpha() * sc.px), sc.pol == Pol::TE); let mut sum = 0.0;
     for i in 0..nx {
-        for j in first..=last { let v = u[j * nx + i]; if te { sum += sc.sub.im * v.norm_sqr() * g.hz; } else {
-            let l = if i > 0 { u[j * nx + i - 1] } else { u[j * nx + nx - 1] * ph.conj() }; let w = if j == first { 0.5 } else { 1.0 }; sum -= p.im * (((v - l) / g.h).norm_sqr() + w * ((v - u[(j - 1) * nx + i]) / g.hz).norm_sqr()) * g.hz; } }
-        let (a, b) = (u[last * nx + i], u[(last + 1) * nx + i]); sum += (a.conj() * p * (b - a) / g.hz).im;
+        for j in first..=last { let v = u[j * nx + i]; if te { sum += sc.sub.im * v.norm_sqr() * g.hz * g.w(i); } else {
+            let l = if i > 0 { u[j * nx + i - 1] } else { u[j * nx + nx - 1] * ph.conj() }; let w = if j == first { 0.5 } else { 1.0 }; sum -= p.im * (((v - l) / g.e(i)).norm_sqr() * g.e(i) + w * ((v - u[(j - 1) * nx + i]) / g.hz).norm_sqr() * g.w(i)) * g.hz; } }
+        let (a, b) = (u[last * nx + i], u[(last + 1) * nx + i]); sum += (a.conj() * p * (b - a) / g.hz).im * g.w(i);
     }
-    sum * g.h / (sc.px * (sc.p(sc.sup) * wave_sqrt(sc.sup - sc.alpha().powi(2))).re)
+    sum / (sc.px * (sc.p(sc.sup) * wave_sqrt(sc.sup - sc.alpha().powi(2))).re)
 }
 fn finish_periodic(sc: &Scene, g: &Grid, u: &[c64], inc: &[c64], js: usize, amp: c64) -> Outcome {
     let nx = g.nx; let jt = ((sc.height - g.z0) / g.hz).round() as usize + 2; let jr = js + 2; let mx = order_range(sc); let a0 = sc.alpha();
@@ -75,16 +88,17 @@ fn finish_periodic(sc: &Scene, g: &Grid, u: &[c64], inc: &[c64], js: usize, amp:
     let mut o = grating_orders(sc, &r, &t, -mx); if sc.sub.im > 1e-9 { o.enter(entering(sc, g, u, jt) / amp.norm_sqr()); } o.unknowns = nx * g.nz; o.notes = g.notes.iter().cloned().chain(o.notes).collect(); o
 }
 fn interpolate(g: &Grid, u: &[c64], x: f64, z: f64, bloch: Option<c64>) -> c64 {
-    let (a, b) = ((x - g.x0) / g.h - 0.5, (z - g.z0) / g.hz - 0.5); let (i, j) = (a.floor(), b.floor().clamp(0.0, g.nz as f64 - 2.0)); let (f, t) = (a - i, b - j);
+    let across = match &g.lines { None => (x - g.x0) / g.h - 0.5, Some(l) => { let k = (l.partition_point(|v| *v <= x).max(1) - 1).min(g.nx - 1); let d = x - g.x(k as f64 + 0.5); k as f64 + d / g.e(if d < 0.0 { k } else { k + 1 }) } };
+    let (a, b) = (across, (z - g.z0) / g.hz - 0.5); let (i, j) = (a.floor(), b.floor().clamp(0.0, g.nz as f64 - 2.0)); let (f, t) = (a - i, b - j);
     let at = |i: i64, j: usize| { let n = g.nx as i64; let m = i.rem_euclid(n); let v = u[j * g.nx + m as usize]; match bloch { Some(p) if m != i => if i >= n { v * p } else { v * p.conj() }, None if m != i => ZERO, _ => v } };
     let (i, j) = (i as i64, j as usize); (at(i, j) * (1.0 - f) + at(i + 1, j) * f) * (1.0 - t) + (at(i, j + 1) * (1.0 - f) + at(i + 1, j + 1) * f) * t
 }
 
 pub fn frequency_domain(sc: &Scene, set: &Settings, rq: Option<&FieldRequest>) -> Result<Outcome, String> {
     if sc.kind == Kind::Crossed { return Err("This finite-difference solver covers x–z cross-sections.".into()); }
-    let finite = sc.kind == Kind::Finite; let g = grid(sc, set, 70_000.0, 12); let (nx, nz) = (g.nx, g.nz); let k = coefficients(sc, &g, &|x, z| sc.eps_at(x, z));
+    let finite = sc.kind == Kind::Finite; let g = grid(sc, set, 70_000.0, 12).follow_metal(sc); let (nx, nz) = (g.nx, g.nz); let k = coefficients(sc, &g, &|x, z| sc.eps_at(x, z));
     if finite { let b = sc.bounds().ok_or("Add at least one shape: a uniform stack does not scatter.")?; if b.0 <= -sc.px / 2.0 + 4.0 * g.h || b.1 >= sc.px / 2.0 - 4.0 * g.h { return Err("The shapes reach the edge of the window. Widen the window.".into()); } }
-    let (zc, ze) = g.stretch(nz, g.npml, g.hz); let (xc, xe) = g.stretch(nx, g.side, g.h); let a0 = sc.alpha(); let ph = cis(a0 * sc.px); let js = g.npml + 1; let (hx2, hz2) = (g.h * g.h, g.hz * g.hz);
+    let (zc, ze) = g.stretch(nz, g.npml, g.hz); let (mut xc, mut xe) = g.stretch(nx, g.side, g.h); for (i, v) in xc.iter_mut().enumerate() { *v *= g.w(i) / g.h; } for (i, v) in xe.iter_mut().enumerate() { *v *= g.e(i) / g.h; } let a0 = sc.alpha(); let ph = cis(a0 * sc.px); let js = g.npml + 1; let (hx2, hz2) = (g.h * g.h, g.hz * g.hz);
     let amp0 = column(sc, &g, &|_| sc.sup, js); let zero = |v: &[c64]| { let j = js + 3; v[j] * (-I * wave_sqrt(sc.sup - a0 * a0) * g.z(j as f64 + 0.5)).exp() }; let amp = zero(&amp0);
     let bg = if finite { column(sc, &g, &|z| sc.eps_background(z), js).iter().map(|v| v / amp).collect() } else { vec![] };
     let apply = |k: &Coef, f: &mut dyn FnMut(usize, usize, c64)| for j in 0..nz { for i in 0..nx { let c0 = j * nx + i;
@@ -95,7 +109,7 @@ pub fn frequency_domain(sc: &Scene, set: &Settings, rq: Option<&FieldRequest>) -
     let mut tr = Vec::with_capacity(5 * nx * nz); apply(&k, &mut |i, j, v| tr.push(Triplet::new(i, j, v))); let mut b = vec![ZERO; nx * nz];
     if finite { let kb = coefficients(sc, &g, &|_, z| sc.eps_background(z)); let d = Coef { px: k.px.iter().zip(&kb.px).map(|(a, b)| b - a).collect(), pz: k.pz.iter().zip(&kb.pz).map(|(a, b)| b - a).collect(), q: k.q.iter().zip(&kb.q).map(|(a, b)| b - a).collect() };
         let ub: Vec<c64> = (0..nx * nz).map(|c| bg[c / nx] * cis(a0 * g.x((c % nx) as f64 + 0.5))).collect(); apply(&d, &mut |i, j, v| if v != ZERO { b[i] += v * ub[j]; }); }
-    else { for i in 0..nx { b[js * nx + i] = cis(a0 * g.x(i as f64 + 0.5)); } }
+    else { for i in 0..nx { b[js * nx + i] = cis(a0 * g.x(i as f64 + 0.5)) * xc[i]; } }
     let a = SparseColMat::<usize, c64>::try_new_from_triplets(nx * nz, nx * nz, &tr).map_err(|e| format!("{e:?}"))?; let mut u = to_vec(&a.sp_lu().map_err(|e| format!("The finite-difference system could not be factorized ({e:?})."))?.solve(&col(&b)));
     if u.iter().any(|v| !v.re.is_finite()) { return Err("The finite-difference system is singular.".into()); }
     let mut o = if finite {
@@ -107,9 +121,9 @@ pub fn frequency_domain(sc: &Scene, set: &Settings, rq: Option<&FieldRequest>) -
         let mut o = finish_periodic(sc, &g, &u, &amp0, js, amp); for v in u.iter_mut() { *v /= amp; }
         // Joule heating between the interfaces.
         let mut ab = 0.0; let (ja, jb) = (g.npml, ((sc.height - g.z0) / g.hz).round() as usize);
-        for j in ja..jb { for i in 0..nx { let c0 = j * nx + i; if sc.pol == Pol::TE { ab += k.q[c0].im * u[c0].norm_sqr(); } else {
-            let l = if i > 0 { u[c0 - 1] } else { u[j * nx + nx - 1] * ph.conj() }; ab -= k.px[c0].im * ((u[c0] - l) / g.h).norm_sqr(); let w = if j + 1 == jb { 0.5 } else { 1.0 }; ab -= w * k.pz[c0 + nx].im * ((u[c0 + nx] - u[c0]) / g.hz).norm_sqr(); } } }
-        o.absorbed = Some(ab * g.h * g.hz / (sc.px * (sc.p(sc.sup) * wave_sqrt(sc.sup - a0 * a0)).re)); o };
+        for j in ja..jb { for i in 0..nx { let c0 = j * nx + i; if sc.pol == Pol::TE { ab += k.q[c0].im * u[c0].norm_sqr() * g.w(i); } else {
+            let l = if i > 0 { u[c0 - 1] } else { u[j * nx + nx - 1] * ph.conj() }; ab -= k.px[c0].im * ((u[c0] - l) / g.e(i)).norm_sqr() * g.e(i); let w = if j + 1 == jb { 0.5 } else { 1.0 }; ab -= w * k.pz[c0 + nx].im * ((u[c0 + nx] - u[c0]) / g.hz).norm_sqr() * g.w(i); } } }
+        o.absorbed = Some(ab * g.hz / (sc.px * (sc.p(sc.sup) * wave_sqrt(sc.sup - a0 * a0)).re)); o };
     o.unknowns = nx * nz; if let Some(rq) = rq { o.field = Some(field_map(sc, rq, sc.px, |z, xs, buf| for (b, x) in buf.iter_mut().zip(xs) { *b = if z > g.z(g.npml as f64) && z < g.z((nz - g.npml) as f64) { interpolate(&g, &u, *x, z, (!finite).then_some(ph)) } else { c(f64::NAN) }; })); } Ok(o)
 }
 

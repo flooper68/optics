@@ -63,3 +63,28 @@ fn block(kind: &str, period: f64, wavelength: f64, height: f64, film: &str, shap
     let s = json!({"kind": "grating", "period": 200, "wavelength": 600, "theta": 0, "polarization": "TE", "superstrate": "a", "substrate": "a", "materials": {"a": m(1.0, 0.0), "h": m(2.3, 0.0), "l": m(1.45, 0.0), "m": {"kind": "tabulated-nk", "samples": table}}, "layers": l});
     let v = ok(run_cavity(&json!({"scene": s, "order": 1, "from": 590, "to": 610, "count": 1}).to_string())); let q = v["modes"][0]["q"].as_f64().unwrap(); assert!((q - 2334.0).abs() < 1.0, "{q}");
 }
+/// A cell shared by a metal and a dielectric can average to almost zero and then resonates by itself. Before the grid followed the walls, these errors reached 0.04.
+#[test] fn finite_differences_follow_metal_walls() {
+    for w in [500.0, 505.0, 515.0, 530.0, 540.0] { let s = scene("grating", "TM", 1000.0, 400.0, bar(0.0, w, w, 0.0), m(0.22, 6.71), m(0.22, 6.71)); let want = go(&s, "adaptive", json!({"harmonics": 25}));
+        for r in [20, 28] { let o = go(&s, "fdfd", json!({"resolution": r})); let e = (at(&o, "reflected") - at(&want, "reflected")).abs(); println!("width {w}, {r} cells: {e:.4}"); assert!(e < 0.012, "{w} {r} {} {}", at(&o, "reflected"), at(&want, "reflected")); } }
+}
+/// Rods and waves of metal in TM. Steps that were too long for the fast fields in a metal let round-off grow without limit: silver rods with 8 harmonics gave R + T = 10⁵.
+#[test] fn the_differential_method_stays_stable_on_metals() {
+    for (n, k) in [(0.06, 4.2), (1.2, 7.0), (4.2, 21.5)] { for (profile, height, width, sub, tol) in [("ellipse", 400.0, 600.0, m(1.0, 0.0), 0.14), ("sine", 120.0, 800.0, m(n, k), 0.05)] {
+        let mut b = bar(0.0, width, 0.0, 0.0); b["profile"] = json!(profile); let mut s = scene("grating", "TM", 800.0, height, b, m(n, k), sub); s["theta"] = json!(20.0); let want = go(&s, "fem", json!({"resolution": 14}));
+        for h in [8, 12, 16] { let o = go(&s, "differential", json!({"harmonics": h, "slices": 60})); let e = (at(&o, "reflected") - at(&want, "reflected")).abs(); println!("{profile} {n}+{k}i, {h} harmonics: {e:.4}, R + T = {:.4}", at(&o, "reflected") + at(&o, "transmitted")); assert!(e < tol, "{profile} {n} {h}: {e}"); assert!(at(&o, "balance") > -1e-3, "{}", at(&o, "balance")); }
+    } }
+}
+/// Two silver wires that almost touch need many more terms than their size suggests. With the old choice the scattering at 1 nm was 3 % too low. Boundary elements rise to 716.45 with 110 pieces per wavelength and are still rising.
+#[test] fn the_multipole_series_reaches_into_a_narrow_gap() {
+    let wires = |gap: f64| { let q = |x: f64| { let mut b = bar(x, 200.0, 0.0, 0.0); b["profile"] = json!("ellipse"); b }; let mut s = scene("finite", "TM", 1200.0, 200.0, q(-100.0 - gap / 2.0), m(0.06, 4.2), m(1.0, 0.0)); s["wavelength"] = json!(633); s["layers"][0]["shapes"] = json!([q(-100.0 - gap / 2.0), q(100.0 + gap / 2.0)]); s };
+    let o = go(&wires(1.0), "multipole", json!({})); let v = o["scattering"]["scattering"].as_f64().unwrap(); println!("{v}"); assert!((v / WIRES - 1.0).abs() < 2e-3, "{v}");
+    let o = go(&wires(0.05), "multipole", json!({})); assert!(o["notes"].to_string().contains("almost touch"), "{}", o["notes"]);
+}
+const WIRES: f64 = 716.5;
+/// A pattern may be moved inside its cell without any effect. One coupling matrix was mirrored, which only works for a shape in the middle: for aluminium the orders changed by 0.17, and 1 % more light came out than went in.
+#[test] fn a_moved_cone_is_the_same_cone() {
+    for (n, k, tol) in [(2.0, 0.0, 2e-4), (1.2, 7.0, 6e-3)] { let run = |x: f64, y: f64| { let mut b = bar(x, 380.0, 120.0, 0.0); for (key, v) in [("y", json!(y)), ("depth", json!(260)), ("topDepth", json!(90)), ("plan", json!("ellipse"))] { b[key] = v; }
+        let mut s = scene("crossed", "TM", 700.0, 200.0, b, m(n, k), m(1.5, 0.0)); for (key, v) in [("theta", 25), ("phi", 30), ("psi", 20)] { s[key] = json!(v); } go(&s, "differential", json!({"harmonics": 2, "slices": 12})) };
+        let (a, b) = (run(0.0, 0.0), run(90.0, 60.0)); for (p, q) in a["orders"].as_array().unwrap().iter().zip(b["orders"].as_array().unwrap()) { for key in ["r", "t"] { assert!((at(p, key) - at(q, key)).abs() < tol, "{n} {p} {q}"); } } assert!(at(&b, "reflected") + at(&b, "transmitted") < 1.0 + 1e-3); }
+}

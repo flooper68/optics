@@ -105,7 +105,8 @@ pub fn bessel_j(nmax: usize, z: c64) -> Vec<c64> {
     j[m] = c(1e-280);
     for k in (1..=m).rev() {
         j[k - 1] = z.inv() * (2.0 * k as f64) * j[k] - j[k + 1];
-        if j[k - 1].norm() > 1e200 { for v in j[k - 1..].iter_mut() { *v *= 1e-250; } }
+        // The largest part, not the length: the square of a length overflows here.
+        if j[k - 1].re.abs().max(j[k - 1].im.abs()) > 1e100 { for v in j[k - 1..].iter_mut() { *v *= 1e-250; } }
     }
     // exp(∓iz) = J0 + 2 Σ (∓i)^k J_k; the sign with the larger magnitude avoids cancellation.
     let s = if z.im >= 0.0 { -I } else { I };

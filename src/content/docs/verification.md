@@ -104,6 +104,14 @@ For 3D objects, the tests also compare:
 
 Circular cylinders are compared with an exact multipole series. Finite elements stay within 0.3 % of it. FDFD in TM on a metal cylinder is still 6 % off at the tested grid.
 
+FDFD lets its grid lines pass through every upright metal wall. A cell that a metal shares with air can average to a permittivity near zero and then resonate by itself. Before this rule, the reflection of deep metal gratings in TM was up to 0.04 off when a wall fell inside a cell. A test now holds five bar widths within 0.012 of the adaptive Fourier method, and they lie within 0.001.
+
+Three more errors were found by comparing methods on shapes that no published table covers:
+
+- The differential method in TM on round metal rods took steps that were too long for the fast fields inside a metal, and R + T could reach 10⁵ and far more. The steps now follow the equations themselves. For metals the field across a wall and the field along it are now kept strictly apart, so that cutting off the sum cannot create energy. A test holds rods and waves of three metals to a finite element result. The method still converges slowly on them: silver rods are 0.02 to 0.07 off.
+- The 3D differential method gave a different answer when a cone was moved inside its cell, because one coupling was mirrored. For aluminium, single orders changed by up to 0.18. Now they change by less than 0.002, and for glass by less than 0.0001. A test repeats this.
+- The multipole series for cylinders chose its length from their size alone. For two silver wires 1 nm apart the scattering was 3 % too low. The length now follows from the gap as well, and boundary elements agree within 0.05 %. When the wires almost touch and the series would be too long, a note says so.
+
 ## Analytic checks
 
 - Fresnel reflection, the Brewster angle, total internal reflection and boundary continuity.
