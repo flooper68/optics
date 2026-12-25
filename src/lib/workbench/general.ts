@@ -43,6 +43,8 @@ export type Line = { id: string; label: string; value: number; /** Null while to
 export type Answer = { ladders: Ladder[]; best: string; second: string | null; /** Largest difference between the two ladders. */ apart: number | null; state: 'exact' | 'confirmed' | 'alone' | 'open'; outcome: Outcome; lines: Line[]; /** The substrate absorbs, so only reflection has a value that all methods share. */ lossy: boolean; ms: number };
 /** Warnings of the core that make a result worthless as a rung. */
 const BROKEN = /^(Energy|R \+ T exceeds|The solver stopped|The amplitudes had not settled)/;
+/** The core kept its grid at the largest size it allows, whatever the settings ask for. */
+const LIMITED = /coarsened|enlarged|raised to|was limited/;
 const broken = (o: Outcome) => o.notes.some(n => BROKEN.test(n));
 /**
  * How far two results are apart. For a repeating structure it is the largest difference in any share of the light.
@@ -59,7 +61,7 @@ export function spread(list: Outcome[], s: Structure): number | null {
 /** One calculation is all there is: the method has no setting that matters for this structure. */
 const single = (m: Method, s: Structure) => !m.uses.length || isFlat(s) && m.id !== 'fem';
 /** Nothing is cut off. Several spheres or cylinders couple through a series that has to end somewhere, so they do not count. */
-const exact = (m: Method, s: Structure) => single(m, s) && (m.id !== 'multipole' || new Set(s.layers.flatMap((l, i) => l.shapes.map(q => `${i} ${q.x} ${q.y ?? 0}`))).size < 2);
+const exact = (m: Method, s: Structure) => single(m, s) && (m.id !== 'multipole' || new Set(s.layers.flatMap((l, i) => l.shapes.map(q => `${i} ${q.x} ${q.y ?? 0} ${((q.bottom ?? 0) + (q.height ?? l.thickness) / 2).toFixed(3)}`))).size < 2);
 const last = (l: Ladder) => l.rungs.at(-1)!;
 const loose = (l: Ladder) => l.state === 'settled' && last(l).spread === null ? 0 : last(l)?.spread ?? Infinity;
 
@@ -93,7 +95,10 @@ export async function solveGenerally(s: Structure, goal: number, time: number, s
     for (const [i, settings] of steps.entries()) {
       // The next rung takes longer than the last one by at least as much as the last one did.
       const [a, b] = l.rungs.slice(-2).map(r => r.ms), guess = b === undefined ? a ?? 0 : b * Math.max(1.5, Math.min(8, b / Math.max(a, 1))); if (i && spent() + guess > time) { l.state = 'time'; break; }
-      try { const r = await solve(id, settings, stop.signal); l.rungs.push({ settings, outcome: r.outcome, ms: r.ms, spread: null }); last(l).spread = spread(l.rungs.map(v => v.outcome), s); }
+      try { const r = await solve(id, settings, stop.signal), before = l.rungs.at(-1)?.outcome.unknowns;
+        // Rounding and size limits can turn finer settings into the same calculation. Its result agrees with itself and proves nothing.
+        if (before && r.outcome.unknowns && r.outcome.unknowns <= before) { if (r.outcome.notes.some(n => LIMITED.test(n))) { l.state = 'top'; l.reason = 'a finer grid would be too large'; break; } continue; }
+        l.rungs.push({ settings, outcome: r.outcome, ms: r.ms, spread: null }); last(l).spread = spread(l.rungs.map(v => v.outcome), s); }
       catch (e) { if (stop.signal.aborted) { l.state = halted(); break; } l.state = l.rungs.length ? 'top' : 'failed'; l.reason = (e as Error).message; break; }
       if (single(m, s) ? !broken(last(l).outcome) : SAFETY * (last(l).spread ?? Infinity) <= goal) { l.state = 'settled'; break; }
       tell(); if (stop.signal.aborted) { l.state = halted(); break; }

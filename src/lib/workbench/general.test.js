@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { initSync, solve as core } from '../../wasm/optics_core.js';
 import { candidates, conclude, groupOf, ladder, solveGenerally, spread, traits } from './general';
 import { getMethod } from './methods';
-import { pick, toScene } from './model';
+import { layer, pick, shape, toScene } from './model';
 import { EXAMPLES } from './published';
 
 initSync({ module: readFileSync(new URL('../../wasm/optics_core_bg.wasm', import.meta.url)) });
@@ -14,7 +14,7 @@ const line = (a, id) => a.lines.find(l => l.id === id);
 
 /** A pretend method: total reflection as a function of the rung. */
 const s = example('rods'), sample = run(s, 'li', ladder(getMethod('li', s.kind), s)[0]).outcome, fake = (R, notes = []) => ({ ...sample, reflected: R, transmitted: 1 - R, notes });
-const pretend = table => { const at = {}; return async method => { await new Promise(r => setTimeout(r)); const f = table[method]; if (!f) throw new Error('Cannot'); at[method] = (at[method] ?? -1) + 1; const v = f(at[method]); return { outcome: typeof v === 'number' ? fake(v) : v, ms: 1 }; }; };
+const pretend = table => { const at = {}; return async method => { await new Promise(r => setTimeout(r)); const f = table[method]; if (!f) throw new Error('Cannot'); at[method] = (at[method] ?? -1) + 1; const v = f(at[method]); return { outcome: { ...(typeof v === 'number' ? fake(v) : v), unknowns: 100 * (at[method] + 1) }, ms: 1 }; }; };
 // The orders of the sample stay the same, so only the totals of the pretend results differ.
 const ask = (table, goal = 0.01, time = 20000) => solveGenerally(s, goal, time, pretend(table), () => {});
 
@@ -41,6 +41,10 @@ describe('general solver: the rules', () => {
   test('with one result there is no error to state yet', async () => {
     const a = conclude([{ method: 'li', state: 'climbing', rungs: [{ settings: {}, outcome: fake(0.5), ms: 1, spread: null }] }], s, 0.01, 1); expect(line(a, 'R').error).toBeNull(); expect(a.state).toBe('open');
   });
+  test('the same calculation three times is not a settled method', async () => {
+    const same = async m => { await new Promise(r => setTimeout(r)); if (!['li', 'fem'].includes(m)) throw new Error('Cannot'); return { outcome: { ...fake(0.5), unknowns: 200, notes: m === 'fem' ? ['The grid was coarsened 1.4 times to limit memory and time.'] : [] }, ms: 1 }; };
+    const a = await solveGenerally(s, 0.01, 20000, same, () => {}); expect(a.state).toBe('open'); expect(a.ladders.filter(l => l.state === 'settled')).toEqual([]); for (const l of a.ladders.filter(l => l.rungs.length)) { expect(l.rungs.length).toBe(1); expect(l.state).toBe('top'); } expect(a.ladders.find(l => l.method === 'fem').reason).toContain('too large');
+  });
   test('it stops at the time limit and says so', async () => {
     const slow = async (m, q, signal) => { await new Promise((r, no) => { const t = setTimeout(r, 40); signal.addEventListener('abort', () => { clearTimeout(t); no(new Error('stop')); }); }); return { outcome: fake(Math.random()), ms: 40 }; };
     const start = performance.now(), a = await solveGenerally(s, 1e-9, 300, slow, () => {}); expect(performance.now() - start).toBeLessThan(5000); expect(a.state).toBe('open'); expect(a.ladders.some(l => l.state === 'time')).toBe(true);
@@ -63,5 +67,13 @@ describe('general solver: the true value lies within the error', () => {
   test('above an absorbing metal only reflection is stated, because the light inside it depends on the depth', async () => { const s = example('sine'), a = await check(s, run(s, 'chandezon', ladder(getMethod('chandezon', s.kind), s).at(-1)).outcome, ['R'], 0.02, ['chandezon']); expect(a.lossy).toBe(true); expect(a.lines.every(l => l.id === 'R' || l.id.startsWith('r:'))).toBe(true); }, LONG);
   test('a silver grating, checked against 50 harmonics and fine slices', async () => { const s = example('silver'), q = ladder(getMethod('differential', s.kind), s).find(v => v.harmonics === 50); await check(s, run(s, 'differential', q).outcome, ['R'], 0.003); }, LONG);
   test('flat layers are exact, and the elements agree', async () => { const s = example('germanium'), a = await solveGenerally(s, 0.01, 60000, real(s), () => {}); expect(a.state).toBe('exact'); expect(line(a, 'R').error).toBe(0); expect(a.apart).toBeLessThan(0.01); }, LONG);
-  test('two close spheres are not called exact, because their series is cut off', async () => { const s = example('dimer'), a = await solveGenerally(s, 0.02, 60000, real(s, ['aperiodic', 'fem', 'volume', 'fdfd']), () => {}); expect(a.state).toBe('confirmed'); expect(line(a, 'sca').error).toBeGreaterThan(0); }, LONG);
+  test('grid modes that round several settings to one grid do not settle on it', async () => {
+    const s = example('checker'); Object.assign(s, { period: 1000, periodY: 1000, wavelength: 1100, theta: 0, layers: [layer(500, s.superstrate, [[-250, -250], [250, 250]].map(([x, y]) => shape('hi', 300, { x, y, depth: 300, topDepth: 300 })))], materials: [...s.materials, { id: 'hi', name: 'Hi', color: '#888', model: { kind: 'constant', n: 3.4, k: 0 } }] });
+    const a = await solveGenerally(s, 0.01, 60000, real(s, ['fem', 'fdfd', 'normal', 'differential', 'adaptive']), () => {}), eme = a.ladders.find(l => l.method === 'eme'); const sizes = eme.rungs.map(r => r.outcome.unknowns); expect(new Set(sizes).size).toBe(sizes.length); expect(a.state).not.toBe('confirmed'); expect(eme.state).not.toBe('settled');
+  }, LONG);
+  test('two spheres above each other share no centre, so they are not exact either', async () => {
+    const s = example('dimer'), q = s.layers[0].shapes[0]; s.layers = [{ ...s.layers[0], thickness: 165, shapes: [{ ...q, x: 0, y: 0, height: 80, bottom: 0 }, { ...q, id: 'up', x: 0, y: 0, height: 80, bottom: 85 }] }];
+    const a = await solveGenerally(s, 0.01, 60000, real(s, ['boundary', 'aperiodic', 'fem', 'volume', 'fdfd']), () => {}); expect(a.state).toBe('alone'); expect(line(a, 'ext').error).toBeNull();
+  }, LONG);
+  test('two close spheres are not called exact, because their series is cut off', async () => { const s = example('dimer'), a = await solveGenerally(s, 0.02, 60000, real(s, ['aperiodic', 'fem', 'volume', 'fdfd']), () => {}); expect(a.state).not.toBe('exact'); expect(a.second).toBe('boundary'); expect(line(a, 'sca').error).toBeGreaterThan(0); }, LONG);
 });
