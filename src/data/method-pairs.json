@@ -5,30 +5,35 @@
     {
      "error": 0.0003,
      "ms": 0.22,
-     "warning": null
+     "warning": null,
+     "lowered": null
     },
     {
      "error": 0.000019,
-     "ms": 5.4,
-     "warning": null
+     "ms": 4.8,
+     "warning": null,
+     "lowered": null
     }
    ],
    "fails": [
     {
      "error": 0.15,
-     "ms": 0.63,
-     "warning": null
+     "ms": 0.61,
+     "warning": null,
+     "lowered": null
     },
     {
      "error": 0.15,
-     "ms": 19,
-     "warning": null
+     "ms": 17,
+     "warning": null,
+     "lowered": null
     }
    ],
    "instead": {
     "error": 0.00058,
-    "ms": 14,
-    "warning": null
+    "ms": 13,
+    "warning": null,
+    "lowered": null
    },
    "frame": {
     "x0": -400,
@@ -43,31 +48,36 @@
    "works": [
     {
      "error": 0.011,
-     "ms": 0.91,
-     "warning": null
+     "ms": 0.87,
+     "warning": null,
+     "lowered": null
     },
     {
      "error": 0.00064,
-     "ms": 20,
-     "warning": null
+     "ms": 14,
+     "warning": null,
+     "lowered": null
     }
    ],
    "fails": [
     {
      "error": 0.67,
-     "ms": 0.95,
-     "warning": null
+     "ms": 0.91,
+     "warning": null,
+     "lowered": null
     },
     {
      "error": 0.072,
-     "ms": 15,
-     "warning": null
+     "ms": 13,
+     "warning": null,
+     "lowered": null
     }
    ],
    "instead": {
     "error": 0.0066,
-    "ms": 0.97,
-    "warning": null
+    "ms": 0.91,
+    "warning": null,
+    "lowered": null
    },
    "frame": {
     "x0": -499.99999999999994,
@@ -82,13 +92,15 @@
    "works": [
     {
      "error": 0.018,
-     "ms": 1.3,
-     "warning": null
+     "ms": 2,
+     "warning": null,
+     "lowered": null
     },
     {
      "error": 0.002,
-     "ms": 7.9,
-     "warning": null
+     "ms": 9.7,
+     "warning": null,
+     "lowered": null
     }
    ],
    "fails": [
@@ -101,8 +113,9 @@
    ],
    "instead": {
     "error": 0.0011,
-    "ms": 140,
-    "warning": null
+    "ms": 170,
+    "warning": null,
+    "lowered": null
    },
    "frame": {
     "x0": -400,
@@ -117,31 +130,36 @@
    "works": [
     {
      "error": 0.046,
-     "ms": 0.25,
-     "warning": null
+     "ms": 0.24,
+     "warning": null,
+     "lowered": null
     },
     {
      "error": 0.017,
      "ms": 1.5,
-     "warning": null
+     "warning": null,
+     "lowered": null
     }
    ],
    "fails": [
     {
      "error": 0.75,
-     "ms": 0.24,
-     "warning": null
+     "ms": 0.23,
+     "warning": null,
+     "lowered": null
     },
     {
      "error": 0.23,
-     "ms": 1.5,
-     "warning": null
+     "ms": 1.3,
+     "warning": null,
+     "lowered": null
     }
    ],
    "instead": {
     "error": 0.0000033,
-    "ms": 15,
-    "warning": null
+    "ms": 13,
+    "warning": null,
+    "lowered": null
    },
    "frame": {
     "x0": -499.99999999999994,
@@ -157,30 +175,35 @@
     {
      "error": 0.00006,
      "ms": 0.011,
-     "warning": null
+     "warning": null,
+     "lowered": null
     },
     {
      "error": 0.00006,
      "ms": 0.011,
-     "warning": null
+     "warning": null,
+     "lowered": null
     }
    ],
    "fails": [
     {
      "error": 0.2,
      "ms": 0.011,
-     "warning": null
+     "warning": null,
+     "lowered": null
     },
     {
      "error": 0.2,
-     "ms": 0.011,
-     "warning": null
+     "ms": 0.012,
+     "warning": null,
+     "lowered": null
     }
    ],
    "instead": {
     "error": 0.000017,
-    "ms": 0.51,
-    "warning": null
+    "ms": 0.54,
+    "warning": null,
+    "lowered": null
    },
    "frame": {
     "x0": -350,
@@ -195,31 +218,36 @@
    "works": [
     {
      "error": 0.002,
-     "ms": 0.31,
-     "warning": null
+     "ms": 0.32,
+     "warning": null,
+     "lowered": null
     },
     {
      "error": 0.002,
-     "ms": 3,
-     "warning": null
+     "ms": 3.2,
+     "warning": null,
+     "lowered": null
     }
    ],
    "fails": [
     {
      "error": 0.082,
-     "ms": 0.31,
-     "warning": null
+     "ms": 0.32,
+     "warning": null,
+     "lowered": null
     },
     {
      "error": 0.079,
-     "ms": 3,
-     "warning": null
+     "ms": 3.1,
+     "warning": null,
+     "lowered": null
     }
    ],
    "instead": {
     "error": 0.00021,
-    "ms": 0.51,
-    "warning": null
+    "ms": 0.52,
+    "warning": null,
+    "lowered": null
    },
    "frame": {
     "x0": -1000,
@@ -235,30 +263,35 @@
     {
      "error": 0.0003,
      "ms": 0.96,
-     "warning": null
+     "warning": null,
+     "lowered": null
     },
     {
      "error": 0.000019,
-     "ms": 76,
-     "warning": null
+     "ms": 73,
+     "warning": null,
+     "lowered": null
     }
    ],
    "fails": [
     {
      "error": 0.15,
      "ms": 2.1,
-     "warning": null
+     "warning": null,
+     "lowered": null
     },
     {
      "error": 0.15,
-     "ms": 130,
-     "warning": null
+     "ms": 120,
+     "warning": null,
+     "lowered": null
     }
    ],
    "instead": {
     "error": 0.00058,
     "ms": 12,
-    "warning": null
+    "warning": null,
+    "lowered": null
    },
    "frame": {
     "x0": -400,
@@ -273,31 +306,36 @@
    "works": [
     {
      "error": 0.000017,
-     "ms": 90,
-     "warning": null
+     "ms": 73,
+     "warning": null,
+     "lowered": null
     },
     {
      "error": 0.000014,
-     "ms": 3400,
-     "warning": null
+     "ms": 3000,
+     "warning": null,
+     "lowered": null
     }
    ],
    "fails": [
     {
      "error": 0.24,
-     "ms": 81,
-     "warning": null
+     "ms": 79,
+     "warning": null,
+     "lowered": null
     },
     {
      "error": 0.035,
-     "ms": 3300,
-     "warning": null
+     "ms": 3100,
+     "warning": null,
+     "lowered": null
     }
    ],
    "instead": {
     "error": 0.0024,
-    "ms": 330,
-    "warning": null
+    "ms": 340,
+    "warning": null,
+    "lowered": null
    },
    "frame": {
     "x0": -150,
@@ -312,31 +350,36 @@
    "works": [
     {
      "error": 0.000029,
-     "ms": 44,
-     "warning": null
+     "ms": 45,
+     "warning": null,
+     "lowered": null
     },
     {
      "error": 0.000048,
-     "ms": 290,
-     "warning": null
+     "ms": 270,
+     "warning": null,
+     "lowered": null
     }
    ],
    "fails": [
     {
      "error": 0.019,
-     "ms": 52,
-     "warning": null
+     "ms": 51,
+     "warning": null,
+     "lowered": null
     },
     {
      "error": 0.07,
-     "ms": 360,
-     "warning": null
+     "ms": 330,
+     "warning": null,
+     "lowered": null
     }
    ],
    "instead": {
     "error": 0.0002,
-    "ms": 32,
-    "warning": null
+    "ms": 33,
+    "warning": null,
+    "lowered": null
    },
    "frame": {
     "x0": -400,
@@ -351,31 +394,36 @@
    "works": [
     {
      "error": 0.028,
-     "ms": 66,
-     "warning": null
+     "ms": 63,
+     "warning": null,
+     "lowered": null
     },
     {
      "error": 0.0098,
      "ms": 1100,
-     "warning": null
+     "warning": null,
+     "lowered": null
     }
    ],
    "fails": [
     {
      "error": 0.5,
-     "ms": 78,
-     "warning": null
+     "ms": 61,
+     "warning": null,
+     "lowered": null
     },
     {
      "error": 0.1,
-     "ms": 1300,
-     "warning": null
+     "ms": 1100,
+     "warning": null,
+     "lowered": null
     }
    ],
    "instead": {
     "error": 0.00036,
-    "ms": 920,
-    "warning": null
+    "ms": 880,
+    "warning": null,
+    "lowered": null
    },
    "frame": {
     "x0": -350,
@@ -391,30 +439,35 @@
     {
      "error": 0.052,
      "ms": 14,
-     "warning": null
+     "warning": null,
+     "lowered": null
     },
     {
-     "error": 0.0073,
-     "ms": 80,
-     "warning": null
+     "error": 0.014,
+     "ms": 28,
+     "warning": null,
+     "lowered": null
     }
    ],
    "fails": [
     {
      "error": 0.11,
-     "ms": 70,
-     "warning": null
+     "ms": 65,
+     "warning": null,
+     "lowered": null
     },
     {
-     "error": 0.056,
-     "ms": 600,
-     "warning": null
+     "error": 0.13,
+     "ms": 440,
+     "warning": null,
+     "lowered": null
     }
    ],
    "instead": {
     "error": 0.00036,
-    "ms": 930,
-    "warning": null
+    "ms": 950,
+    "warning": null,
+    "lowered": null
    },
    "frame": {
     "x0": -350,
@@ -429,13 +482,15 @@
    "works": [
     {
      "error": 0.000015,
-     "ms": 2.7,
-     "warning": null
+     "ms": 2.9,
+     "warning": null,
+     "lowered": null
     },
     {
      "error": 0.000015,
-     "ms": 2.7,
-     "warning": null
+     "ms": 2.6,
+     "warning": null,
+     "lowered": null
     }
    ],
    "fails": [
@@ -448,8 +503,9 @@
    ],
    "instead": {
     "error": 0.01,
-    "ms": 690,
-    "warning": null
+    "ms": 670,
+    "warning": null,
+    "lowered": null
    },
    "frame": {
     "x0": -350,
@@ -464,31 +520,36 @@
    "works": [
     {
      "error": 0.0012,
-     "ms": 270,
-     "warning": null
+     "ms": 310,
+     "warning": null,
+     "lowered": null
     },
     {
      "error": 0.00021,
-     "ms": 830,
-     "warning": null
+     "ms": 910,
+     "warning": null,
+     "lowered": null
     }
    ],
    "fails": [
     {
      "error": 0.022,
      "ms": 230,
-     "warning": null
+     "warning": null,
+     "lowered": null
     },
     {
      "error": 0.01,
-     "ms": 680,
-     "warning": null
+     "ms": 720,
+     "warning": null,
+     "lowered": null
     }
    ],
    "instead": {
     "error": 0.0053,
-    "ms": 300,
-    "warning": null
+    "ms": 310,
+    "warning": null,
+    "lowered": null
    },
    "frame": {
     "x0": -350,
@@ -503,31 +564,36 @@
    "works": [
     {
      "error": 0.00012,
-     "ms": 27,
-     "warning": null
+     "ms": 29,
+     "warning": null,
+     "lowered": null
     },
     {
      "error": 0.00013,
      "ms": 140,
-     "warning": null
+     "warning": null,
+     "lowered": null
     }
    ],
    "fails": [
     {
      "error": 0.0006,
-     "ms": 29,
-     "warning": null
+     "ms": 27,
+     "warning": null,
+     "lowered": null
     },
     {
      "error": 7.5,
-     "ms": 150,
-     "warning": "Energy is not conserved: R + T = 12.650. Do not trust this result."
+     "ms": 140,
+     "warning": "Energy is not conserved: R + T = 12.650. Do not trust this result.",
+     "lowered": null
     }
    ],
    "instead": {
     "error": 0.0013,
-    "ms": 3100,
-    "warning": null
+    "ms": 2800,
+    "warning": null,
+    "lowered": null
    },
    "frame": {
     "x0": -200,
@@ -542,31 +608,36 @@
    "works": [
     {
      "error": 0.0077,
-     "ms": 2.1,
-     "warning": null
+     "ms": 2,
+     "warning": null,
+     "lowered": null
     },
     {
      "error": 0.0025,
-     "ms": 6.5,
-     "warning": null
+     "ms": 6.3,
+     "warning": null,
+     "lowered": null
     }
    ],
    "fails": [
     {
      "error": 0.011,
-     "ms": 750,
-     "warning": null
+     "ms": 680,
+     "warning": null,
+     "lowered": null
     },
     {
      "error": 0.0012,
-     "ms": 2300,
-     "warning": null
+     "ms": 2000,
+     "warning": null,
+     "lowered": null
     }
    ],
    "instead": {
     "error": 0.00017,
     "ms": 17,
-    "warning": null
+    "warning": null,
+    "lowered": null
    },
    "frame": {
     "x0": -10000,
@@ -581,31 +652,36 @@
    "works": [
     {
      "error": 0.012,
-     "ms": 63,
-     "warning": null
+     "ms": 62,
+     "warning": null,
+     "lowered": null
     },
     {
      "error": 0.0053,
-     "ms": 140,
-     "warning": null
+     "ms": 130,
+     "warning": null,
+     "lowered": null
     }
    ],
    "fails": [
     {
      "error": 0.027,
-     "ms": 730,
-     "warning": null
+     "ms": 660,
+     "warning": null,
+     "lowered": null
     },
     {
      "error": 0.019,
-     "ms": 3200,
-     "warning": null
+     "ms": 2600,
+     "warning": null,
+     "lowered": null
     }
    ],
    "instead": {
     "error": 0.00052,
-    "ms": 25,
-    "warning": null
+    "ms": 20,
+    "warning": null,
+    "lowered": null
    },
    "frame": {
     "x0": -350,
@@ -620,31 +696,36 @@
    "works": [
     {
      "error": 0.012,
-     "ms": 67,
-     "warning": null
+     "ms": 61,
+     "warning": null,
+     "lowered": null
     },
     {
-     "error": 0.00042,
-     "ms": 330,
-     "warning": null
+     "error": 0.0082,
+     "ms": 120,
+     "warning": null,
+     "lowered": null
     }
    ],
    "fails": [
     {
      "error": 0.12,
-     "ms": 790,
-     "warning": null
+     "ms": 800,
+     "warning": null,
+     "lowered": null
     },
     {
-     "error": 0.074,
-     "ms": 2900,
-     "warning": null
+     "error": 0.11,
+     "ms": 2400,
+     "warning": null,
+     "lowered": null
     }
    ],
    "instead": {
     "error": 0.00036,
-    "ms": 860,
-    "warning": null
+    "ms": 880,
+    "warning": null,
+    "lowered": null
    },
    "frame": {
     "x0": -350,

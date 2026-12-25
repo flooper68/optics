@@ -30,7 +30,7 @@ const sources = ['demesy-2013-fem-chapter', 'jin-2014-fem-electromagnetics', 're
     <p>Halving the triangles divides the error of a smooth field by about 8 for the field itself, and by more for the diffraction orders. Our curves for the glass rods fall that fast. For a single object the clearance and the absorbing layer have to improve as well, or their error remains.</p>
   </Fragment>
   <Fragment slot="cost">
-    <p>In a cross-section the time grows a little faster than the area. In 3D it grows much faster than the volume, because the system can no longer be solved directly.</p>
+    <p>In a cross-section the time grows clearly faster than the area: in the example below, a period 20 times as wide takes more than 300 times as long. In 3D the program solves the system step by step. The time then grows roughly with the volume, and faster when the light resonates and more steps are needed.</p>
   </Fragment>
   <Fragment slot="fails">
     <p>Here the method does not give a wrong answer. It becomes the wrong tool. Only the period of the grating changes.</p>

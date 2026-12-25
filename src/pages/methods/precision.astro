@@ -20,14 +20,14 @@ const starts = [{ title: 'FDFD, glass rods', values: data.ladder.points.map(p =>
 
   <section class="optics-method ui-flow optics-lecture" aria-labelledby="errors"><h2 id="errors">Four kinds of error</h2>
     <p>“The result is wrong” can mean four different things. Each needs a different cure.</p>
-    <table><thead><tr><th>Error</th><th>Where it comes from</th><th>Do finer settings help?</th></tr></thead><tbody>
-      <tr><td><strong>Settings</strong></td><td>Too few harmonics, slices or cells, or an open edge that sends light back.</td><td>Yes, if you refine the right setting.</td></tr>
-      <tr><td><strong>Rounding</strong></td><td>The computer keeps 16 digits. Some calculations subtract huge numbers from each other and lose most of them.</td><td>No. They make it worse.</td></tr>
-      <tr><td><strong>Model</strong></td><td>Physics was left out, such as reflection in beam propagation.</td><td>No.</td></tr>
-      <tr><td><strong>Input</strong></td><td>The real structure has another width, angle or index than the one you typed.</td><td>No.</td></tr>
+    <table><thead><tr><th scope="col">Error</th><th scope="col">Where it comes from</th><th scope="col">Do finer settings help?</th></tr></thead><tbody>
+      <tr><th scope="row">Settings</th><td>Too few harmonics, slices or cells, or an open edge that sends light back.</td><td>Yes, if you refine the right setting.</td></tr>
+      <tr><th scope="row">Rounding</th><td>The computer keeps 16 digits. Some calculations subtract huge numbers from each other and lose most of them.</td><td>No. They make it worse.</td></tr>
+      <tr><th scope="row">Model</th><td>Physics was left out, such as reflection in beam propagation.</td><td>No.</td></tr>
+      <tr><th scope="row">Input</th><td>The real structure has another width, angle or index than the one you typed.</td><td>No.</td></tr>
     </tbody></table>
     <p>The last one is often the largest. We changed the inputs of the glass rods from the <a href="/methods/fourier-li/#fails">page about Li’s rules</a> by very little. The transmitted light, 49.7 %, moved by this much:</p>
-    <table><thead><tr><th>Change</th><th>Transmitted light</th></tr></thead><tbody><tr><td>Index 1.41 instead of 1.40</td><td>+11.9 points</td></tr><tr><td>Rods 606 nm wide instead of 600 nm</td><td>+6.2 points</td></tr><tr><td>Light at 0.1° more</td><td>+3.4 points</td></tr><tr><td>Rods 404 nm high instead of 400 nm</td><td>+2.5 points</td></tr></tbody></table>
+    <table><thead><tr><th scope="col">Change</th><th scope="col">Transmitted light</th></tr></thead><tbody><tr><td>Index 1.41 instead of 1.40</td><td>+11.9 points</td></tr><tr><td>Rods 606 nm wide instead of 600 nm</td><td>+6.2 points</td></tr><tr><td>Light at 0.1° more</td><td>+3.4 points</td></tr><tr><td>Rods 404 nm high instead of 400 nm</td><td>+2.5 points</td></tr></tbody></table>
     <p>If you know the index only to 0.01, a calculation with an error of 0.001 % is no better than one with 1 %. So do this first: change each input by as much as you are unsure about it. That tells you which precision is worth working for.</p>
   </section>
 
@@ -50,20 +50,20 @@ const starts = [{ title: 'FDFD, glass rods', values: data.ladder.points.map(p =>
   <section class="optics-method ui-flow optics-lecture" aria-labelledby="traps"><h2 id="traps">Four traps</h2><p>In each of these cases something looks reassuring, and the result is still wrong. The dashed line is what you see while you work. The red line is the real error, which you normally do not know.</p></section>
   <div class="traps">
     <section aria-labelledby="t1"><h3 id="t1">1. “It has settled”</h3><TrapChart id="staircase" /><p>More harmonics change the result by less and less. After 32 the last step is only 0.003 %. The real error stays at 15 %.</p><p>The round rods were cut into 4 slices, and nobody touched that setting. The method has found the exact answer for a staircase.</p><p><strong>What helps:</strong> refine every setting together, not one by one.</p></section>
-    <section aria-labelledby="t2"><h3 id="t2">2. “The energy adds up”</h3><TrapChart id="energy" /><p>All reflected and transmitted light together gives 1, exact to 14 digits. But with 8 harmonics a third of the light is in the wrong place.</p><p>For a material without absorption, a Fourier method keeps the energy at any number of harmonics. The sum is built into the equations. It says nothing about how the light is shared out.</p><p><strong>What helps:</strong> treat the sum as an alarm. If it is wrong, the result is wrong. If it is right, you know nothing yet.</p></section>
+    <section aria-labelledby="t2"><h3 id="t2">2. “The energy adds up”</h3><TrapChart id="energy" /><p>All reflected and transmitted light together gives 1, exact to 14 digits. But with 8 harmonics a third of the light is in the wrong place.</p><p>For a material without absorption, a Fourier method with layer modes keeps the energy at any number of harmonics. The sum is built into the equations. It says nothing about how the light is shared out.</p><p><strong>What helps:</strong> treat the sum as an alarm. If it is wrong, the result is wrong. If it is right, you know nothing yet.</p></section>
     <section aria-labelledby="t3"><h3 id="t3">3. “Two methods agree”</h3><TrapChart id="twins" /><p>Li’s rules and the matrix exponential agree in 12 digits. Both are 15 % off.</p><p>They are two ways to solve the same equations, with the same slices and the same harmonics. So they make the same mistake.</p><p><strong>What helps:</strong> compare methods that share as little as possible, such as a Fourier method and finite elements.</p></section>
-    <section aria-labelledby="t4"><h3 id="t4">4. “Finer is always better”</h3><TrapChart id="deep" /><p>For this deep surface the C method is best with 16 to 20 harmonics. With 40, more light comes out than went in.</p><p>Beyond 20, the finest waves become so small between crest and valley that rounding destroys them. The first steps are misleading too: with 8 harmonics the result is far worse than with 6.</p><p><strong>What helps:</strong> look at a whole series, never at a single fine result. Use the calm part. Here the energy sum does raise the alarm.</p></section>
+    <section aria-labelledby="t4"><h3 id="t4">4. “Finer is always better”</h3><TrapChart id="deep" /><p>For this deep surface the C method is best with 16 to 20 harmonics. With 40, more light comes out than went in.</p><p>Beyond 20, the waves that the method adds up become so alike that rounding errors take over. The first steps are misleading too: with 8 harmonics the result is far worse than with 6.</p><p><strong>What helps:</strong> look at a whole series, never at a single fine result. Use the calm part. Here the energy sum does raise the alarm.</p></section>
   </div>
 
   <section class="optics-method ui-flow" aria-labelledby="checks"><h2 id="checks">What each check finds, and what it misses</h2>
-    <table><thead><tr><th>Check</th><th>Finds</th><th>Misses</th></tr></thead><tbody>
-      <tr><td><strong>Refine one setting</strong></td><td>Whether this setting is fine enough</td><td>Errors from all the others</td></tr>
-      <tr><td><strong>Refine all settings together</strong></td><td>Nearly all errors from settings</td><td>Missing physics, wrong input, mistakes in the program</td></tr>
-      <tr><td><strong>Add up the energy</strong></td><td>Rounding, unstable steps, a solver that stopped too early</td><td>Light that is in the wrong order</td></tr>
-      <tr><td><strong>A method of another kind</strong></td><td>Staircases, wrong rules, missing physics, mistakes in one program</td><td>Wrong input, because both get the same</td></tr>
-      <tr><td><strong>A case with a known answer</strong></td><td>Mistakes in the program, wrong units or signs</td><td>Problems that only your structure has</td></tr>
-      <tr><td><strong>Move or mirror the structure</strong></td><td>Effects of the grid and of the edges. The physics must not change.</td><td>Errors that move along with the structure</td></tr>
-      <tr><td><strong>Change the inputs a little</strong></td><td>Whether more precision is worth anything</td><td>All numerical errors</td></tr>
+    <table><thead><tr><th scope="col">Check</th><th scope="col">Finds</th><th scope="col">Misses</th></tr></thead><tbody>
+      <tr><th scope="row">Refine one setting</th><td>Whether this setting is fine enough</td><td>Errors from all the others</td></tr>
+      <tr><th scope="row">Refine all settings together</th><td>Nearly all errors from settings</td><td>Missing physics, wrong input, mistakes in the program</td></tr>
+      <tr><th scope="row">Add up the energy</th><td>Rounding, unstable steps, a solver that stopped too early</td><td>Light that is in the wrong order</td></tr>
+      <tr><th scope="row">A method of another kind</th><td>Staircases, wrong rules, missing physics, mistakes in one program</td><td>Wrong input, because both get the same</td></tr>
+      <tr><th scope="row">A case with a known answer</th><td>Mistakes in the program, wrong units or signs</td><td>Problems that only your structure has</td></tr>
+      <tr><th scope="row">Move or mirror the structure</th><td>Effects of the grid and of the edges. The physics must not change.</td><td>Errors that move along with the structure</td></tr>
+      <tr><th scope="row">Change the inputs a little</th><td>Whether more precision is worth anything</td><td>All numerical errors</td></tr>
     </tbody></table>
     <p>We use all of these for the program itself. The results are on the page about <a href="/docs/verification/">verification</a>.</p>
   </section>

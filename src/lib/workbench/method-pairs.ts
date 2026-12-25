@@ -17,7 +17,7 @@ export type Pair = {
   verdict?: string;
 };
 /** What one calculation gave: its error and time, or why the method declined the structure. */
-export type PairRun = { error: number; ms: number; warning: string | null } | { refused: string };
+export type PairRun = { error: number; ms: number; warning: string | null; /** What the program says when it lowered the setting to save memory. The pairs avoid such settings. */ lowered: string | null } | { refused: string };
 export type Side = { title: string; structure: Structure; reference: { method: string; settings: Partial<Settings> } };
 const example = (id: string, extra: Partial<Structure> = {}): Structure => ({ ...structuredClone(EXAMPLES.find(e => e.id === id)!.structure), ...extra });
 const glass = constant('glass', 'Glass, n = 1.5', 1.5), silver = constant('ag', 'Silver, 0.06 + 4.2i', 0.06, 4.2, 6);
@@ -58,7 +58,7 @@ export const PAIRS: Pair[] = [
     works: { title: 'Glass wire', structure: one('glass'), reference: exact }, fails: { title: 'Silver wire', structure: one('ag'), reference: exact } },
   { method: 'fem', ...cells(8, 12), verdict: 'Right, but slow', change: 'the period', instead: { method: 'li', settings: { harmonics: 45 } },
     works: { title: 'Glass bars, period 1 µm', structure: wide(1000), reference: { method: 'li', settings: { harmonics: 60 } } }, fails: { title: 'Glass bars, period 20 µm', structure: wide(20000), reference: { method: 'li', settings: { harmonics: 110 } } } },
-  { method: 'fdfd', ...cells(14, 40), change: 'the material', instead: { method: 'boundary', settings: { resolution: 18 } },
+  { method: 'fdfd', ...cells(14, 28), change: 'the material', instead: { method: 'boundary', settings: { resolution: 18 } },
     works: { title: 'Glass wire', structure: one('glass'), reference: exact }, fails: { title: 'Silver wire', structure: one('ag'), reference: exact } },
   { method: 'fdtd', ...cells(13, 20), change: 'the material', instead: { method: 'fem', settings: { resolution: 14 } },
     works: { title: 'Glass bars', structure: rows('Glass bars', { layers: [layer(250, 'air', [shape('glass', 350)])] }), reference: fem(40) }, fails: { title: 'Silver bars', structure: rows('Silver bars', { materials: [air, glass, silver], layers: [layer(250, 'air', [shape('ag', 350)])] }), reference: fem(34) } },
@@ -68,7 +68,7 @@ export const PAIRS: Pair[] = [
     works: { title: 'Round silver wire', structure: metalWire(true), reference: { method: 'boundary', settings: { resolution: 110 } } }, fails: { title: 'Square silver wire', structure: metalWire(false), reference: fem(30) } },
   { method: 'boundary', ...cells(12, 30), change: 'the outline of the wire', instead: { method: 'fem', settings: { resolution: 18 } },
     works: { title: 'Round silver wire', structure: metalWire(true), reference: exact }, fails: { title: 'Square silver wire', structure: metalWire(false), reference: fem(30) } },
-  { method: 'volume', ...cells(12, 24), change: 'the material', instead: { method: 'boundary', settings: { resolution: 18 } },
+  { method: 'volume', ...cells(12, 16), change: 'the material', instead: { method: 'boundary', settings: { resolution: 18 } },
     works: { title: 'Glass wire', structure: one('glass'), reference: exact }, fails: { title: 'Silver wire', structure: one('ag'), reference: exact } },
   { method: 'effective', settings: [{}, {}], labels: ['As it runs', 'As it runs'], change: 'the period', instead: { method: 'li', settings: { harmonics: 12 } },
     works: { title: 'Glass ridges, period 100 nm', structure: rows('Fine glass ridges', { period: 100, layers: [layer(250, 'air', [shape('glass', 50)])] }), reference: { method: 'li', settings: { harmonics: 30 } } }, fails: { title: 'Glass ridges, period 700 nm', structure: rows('Coarse glass ridges', { layers: [layer(250, 'air', [shape('glass', 350)])] }), reference: { method: 'li', settings: { harmonics: 40 } } } },

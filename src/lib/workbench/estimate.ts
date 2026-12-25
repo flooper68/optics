@@ -6,6 +6,8 @@ export type Estimate =
   | { kind: 'swings'; error: number }
   /** The last step is as large as the one before, so nothing can be said about the rest. */
   | { kind: 'moves' }
+  /** The last two results are equal, for example because they were rounded. The error is the step before. */
+  | { kind: 'equal'; error: number }
   /** Three equal results. */
   | { kind: 'still' };
 /** Safety factor for three grids. */
@@ -14,5 +16,5 @@ export function estimate([coarse, medium, fine]: [number, number, number], ratio
   if (!(ratio > 1)) throw new Error('The refinement ratio must be above 1.');
   const a = medium - coarse, b = fine - medium; if (a === 0 && b === 0) return { kind: 'still' }; if (Math.abs(b) >= Math.abs(a)) return { kind: 'moves' };
   if (a * b < 0) return { kind: 'swings', error: Math.max(coarse, medium, fine) - Math.min(coarse, medium, fine) };
-  if (b === 0) return { kind: 'swings', error: Math.abs(a) }; const order = Math.log(a / b) / Math.log(ratio), rest = b / (ratio ** order - 1); return { kind: 'settles', order, limit: fine + rest, error: THREE_GRIDS * Math.abs(rest) };
+  if (b === 0) return { kind: 'equal', error: Math.abs(a) }; const order = Math.log(a / b) / Math.log(ratio), rest = b / (ratio ** order - 1); return { kind: 'settles', order, limit: fine + rest, error: THREE_GRIDS * Math.abs(rest) };
 }

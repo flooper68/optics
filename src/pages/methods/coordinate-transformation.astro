@@ -37,8 +37,8 @@ const sources = ['chandezon-1980-coordinate'];
   </Fragment>
   <Fragment slot="reason">
     <h3>The reason</h3>
-    <p>The waves that fade change by an enormous factor between the crest and the valley of the surface. The finest ones shrink by roughly <Tex tex={String.raw`e^{-2\pi Mh/\Lambda}`} />, where <Tex tex={String.raw`M`} /> is the number of harmonics, <Tex tex={String.raw`h`} /> the height and <Tex tex={String.raw`\Lambda`} /> the period. For the high wave with 40 harmonics this is far smaller than the 16 digits that a computer keeps.</p>
-    <p>The waves are then different on paper, but almost the same list of numbers in the computer. The solution becomes a sum of huge parts that should cancel and do not. The result is nonsense: more light comes out than went in.</p>
+    <p>The waves that fade change by an enormous factor between the crest and the valley of the surface. With more harmonics and a higher surface, the lists of numbers that describe these waves become more and more alike. Each rounding error is then multiplied by a larger number. A computer keeps 16 digits. For the high wave with 20 harmonics enough of them are left. With 40, none are.</p>
+    <p>The waves are still different on paper, but almost the same list of numbers in the computer. The solution becomes a sum of huge parts that should cancel and do not. The result is nonsense: more light comes out than went in.</p>
     <p>So this is the opposite of the usual rule. Here, more effort makes the answer worse. For the high wave, 20 harmonics are good (0.06 %) and 40 are useless.</p>
     <p><strong>How to notice it:</strong> the program warns when the energy does not add up. Always look at a series of settings. A good series settles first. If it later starts to move again, use the calm part.</p>
   </Fragment>

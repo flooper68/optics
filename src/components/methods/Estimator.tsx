@@ -16,6 +16,7 @@ export default function Estimator({ starts }: { starts: Start[] }) {
       {!e && <Notice tone="warning">Enter three numbers and a factor above 1.</Notice>}
       {e?.kind === 'settles' && <><MetricList items={[{ label: 'Runs towards', value: show(e.limit) }, { label: 'Error of the fine result', value: `± ${show(Number(e.error.toPrecision(2)))}` }, { label: 'Observed order', value: e.order.toFixed(1) }]} />{(e.order < 0.8 || e.order > 6) && <Notice tone="warning">An order of {e.order.toFixed(1)} is unusual. Add a fourth, finer result before you trust the estimate.</Notice>}</>}
       {e?.kind === 'swings' && <Notice tone="warning">The result swings from side to side. There is no order to work with. Use the whole width of the swing as the error: ± {show(e.error)}.</Notice>}
+      {e?.kind === 'equal' && <Notice tone="warning">The last two results are equal, so there is no order to work with. Enter more digits. Until then, use the step before as the error: ± {show(e.error)}.</Notice>}
       {e?.kind === 'moves' && <Notice tone="danger">The last step is not smaller than the one before. The result has not begun to settle, so no error can be given. Refine further.</Notice>}
       {e?.kind === 'still' && <Notice>Three equal results. Check that the setting really changed the calculation. If it did, the result has settled for this setting.</Notice>}
     </div>

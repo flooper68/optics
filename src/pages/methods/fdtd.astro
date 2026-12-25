@@ -7,7 +7,7 @@ const sources = ['berenger-1994-pml', 'oskooi-2010-meep', 'taflove-1980-fdtd-pen
 ---
 <MethodPage id="fdtd" sources={sources}>
   <Fragment slot="lead">
-    Send a flash of light onto the structure and follow it in tiny steps of time. It is the most natural picture of light in this list, and the slowest way to an answer for one colour.
+    Send a flash of light onto the structure and follow it in tiny steps of time. It is the most natural picture of light in this list, and one of the slowest ways to an answer for one colour.
   </Fragment>
   <Fragment slot="idea">
     <p>A changing electric field makes a magnetic field, and a changing magnetic field makes an electric field. On a grid this is a simple game. Update all magnetic values from the electric neighbours. Then update all electric values from the magnetic neighbours. Repeat a few thousand times.</p>
@@ -39,7 +39,7 @@ const sources = ['berenger-1994-pml', 'oskooi-2010-meep', 'taflove-1980-fdtd-pen
   </Fragment>
   <Fragment slot="reason">
     <h3>The reason</h3>
-    <p>Inside silver, light fades within about 24 nm. A grid that has enough cells for the wave in air has only two or three for this skin. The field across the wall also drops by a factor of 18 from one cell to the next, at a place that the grid knows only to within a cell.</p>
+    <p>Inside silver, light fades within about 24 nm. Even with cells of 12 nm, only two fit into this skin. The field across the wall also drops by a factor of 18 from one cell to the next, at a place that the grid knows only to within a cell.</p>
     <p>Finer cells help, but the price is high. Twice the detail costs eight times the time in a cross-section. From 13 to 20 cells per wavelength the error falls only from 2.7 % to 1.9 %, while the time grows from 0.7 to 3 s. Finite elements put fine cells into the skin only, and reach 0.05 % in 0.03 s.</p>
     <p><strong>When to use it anyway:</strong> when you want to see the pulse itself, when many wavelengths are needed at once in materials without strong dispersion, or when the 3D structure is too large for any method that solves a system of equations.</p>
   </Fragment>

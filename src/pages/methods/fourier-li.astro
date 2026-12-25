@@ -44,7 +44,7 @@ const sources = ['li-1996-fourier-factorization', 'li-1996-recursive-matrix', 'l
   <Fragment slot="reason">
     <h3>The reason</h3>
     <p>The round rod is cut into slices with upright walls, here into four. The exact answer for this staircase is not the answer for the rod. More harmonics bring the result closer to the staircase, so the error stays at 15 % whatever you do.</p>
-    <p>More slices do help. With 16 the error is 0.7 %, and with 64 about 0.01 %. Each slice costs a full search for layer modes, though. The <a href="/methods/differential/">differential method</a> knows the slope of the wall and needs no staircase.</p>
+    <p>More slices do help. With 16 the error is 0.7 %, and with 64 about 0.04 %. Each slice costs a full search for layer modes, though. The <a href="/methods/differential/">differential method</a> knows the slope of the wall and needs no staircase.</p>
     <p>For metal in TM light the staircase is far worse. The field gathers at the corner of every step, and finer steps only bring more corners. On silver rods of the same size, 60 slices and 60 harmonics still leave 2.6 %. There, use <a href="/methods/finite-elements/">finite elements</a>.</p>
     <p><strong>How to notice it:</strong> double the slices, not the harmonics. If the result moves, the staircase was still visible.</p>
   </Fragment>

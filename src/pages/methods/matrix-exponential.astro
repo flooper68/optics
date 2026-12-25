@@ -7,7 +7,7 @@ const sources = ['li-1996-recursive-matrix', 'park-2026-mode-free-rcwa'];
 ---
 <MethodPage id="exponential" sources={sources}>
   <Fragment slot="lead">
-    The same equations as with Li’s rules, solved without layer modes. The method is a second opinion: if two very different calculations agree in twelve digits, the numbers can be trusted.
+    The same equations as with Li’s rules, solved without layer modes. It is a second opinion on one step. If both agree in twelve digits, the layer modes were found and joined correctly. That says nothing about the slices or the harmonics.
   </Fragment>
   <Fragment slot="idea">
     <p><a href="/methods/fourier-li/">Li’s method</a> first looks for the patterns of light that pass a layer unchanged, the modes. That search is the slowest and most delicate step. When two modes are almost alike, it can fail.</p>
@@ -16,13 +16,13 @@ const sources = ['li-1996-recursive-matrix', 'park-2026-mode-free-rcwa'];
   <Fragment slot="derivation">
     <p>Inside a slice with upright walls the matrix <Tex tex={String.raw`M`} /> does not depend on depth. The solution can be written down at once:</p>
     <MathEquation label="Solution inside one slice" tex={String.raw`\begin{pmatrix}u\\ v\end{pmatrix}_{\!\text{bottom}}=e^{Mh}\begin{pmatrix}u\\ v\end{pmatrix}_{\!\text{top}},\qquad M=\begin{pmatrix}0&P^{-1}\\-A&0\end{pmatrix}`} />
-    <p>Here <Tex tex={String.raw`P^{-1}=[\![1/\varepsilon]\!]^{-1}`} /> and <Tex tex={String.raw`A=1-K[\![\varepsilon]\!]^{-1}K`} /> for TM light, exactly as with Li’s rules. The exponential of a matrix is defined by its series. The series converges fast when the matrix is small, so the step is halved until it is, and the result is squared back:</p>
+    <p>Here <Tex tex={String.raw`P^{-1}=[\![1/\varepsilon]\!]^{-1}`} /> and <Tex tex={String.raw`A=1-K[\![\varepsilon]\!]^{-1}K`} /> for TM light, exactly as with Li’s rules. The exponential of a matrix is defined by its series. The series converges fast when the matrix is small, so the step is halved until it is, and the result is squared back. In place of the series, the program uses a ratio of two polynomials that matches it to a high order:</p>
     <MathEquation label="Scaling and squaring" tex={String.raw`e^{Mh}=\left(e^{Mh/2^{s}}\right)^{2^{s}},\qquad e^{X}=1+X+\frac{X^2}{2}+\frac{X^3}{6}+\dots`} />
     <h3>Joining the steps</h3>
     <p>Waves that fade in one direction grow in the other. If the whole layer were done in one go, the growing waves would drown the rest. The program therefore splits a thick layer into steps in which no wave grows by much, and carries only the ratio <Tex tex={String.raw`v=Yu`} /> from step to step. With the four blocks <Tex tex={String.raw`T_{11},T_{12},T_{21},T_{22}`} /> of the exponential:</p>
     <MathEquation label="Ratio of the fields one step higher" tex={String.raw`Y_{\text{top}}=\bigl(T_{22}-Y_{\text{bottom}}T_{12}\bigr)^{-1}\bigl(Y_{\text{bottom}}T_{11}-T_{21}\bigr)`} />
     <h3>3D patterns</h3>
-    <p>For rectangles, the 3D version uses the same rules as Li’s method. For all other outlines it uses the <a href="/methods/fourier-normal-vector/">normal vector</a>. The program goes from thin to thick by doubling the reflection and transmission of a thin sheet. The idea follows a recent paper on calculating layers without their modes <Cite id="park-2026-mode-free-rcwa" />.</p>
+    <p>For rectangles, the 3D version uses the same rules as Li’s method. For all other outlines it uses the <a href="/methods/fourier-normal-vector/">normal vector</a>. The program sums the series for the cosine and the sine of the layer matrix for a small thickness, and reaches the full step with the formulas for the double angle. Then it carries the ratio of the fields upward, as above. The idea follows a recent paper on calculating layers without their modes <Cite id="park-2026-mode-free-rcwa" />.</p>
   </Fragment>
   <Fragment slot="exact">
     <p>The rules for refining are those of Li’s method, because the equations are the same.</p>

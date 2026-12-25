@@ -25,7 +25,7 @@ const pictures = [{ file: 'wrong', title: `${own}${one ? '' : `, ${setting}`}`, 
 const wide = f && (f.x1 - f.x0) > 2.5 * (f.z1 - f.z0), whole = s.kind === 'crossed' ? 'Ex' : s.polarization === 'TM' ? 'magnetic field' : 'electric field';
 ---
 <div class="mp-pair">
-  <div class="table"><table>
+  <div class="ui-table-region table" tabindex="0" role="region" aria-label="Where it works and where it fails"><table>
     <thead><tr><th scope="col">Only {p.change} changes</th>{(one ? ['Error'] : p.labels).map(l => <th scope="col">{l}</th>)}<th scope="col">With {other.short}</th></tr></thead>
     <tbody>
       <tr><th scope="row"><span class="mark good" aria-hidden="true">✓</span> {p.works.title}<small>It works</small></th>{cells(d.works).map(r => <td>{text(r)}<small>{time(r)}</small></td>)}<td>–</td></tr>

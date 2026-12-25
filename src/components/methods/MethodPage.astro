@@ -24,7 +24,7 @@ const single = isAlone(PAIRS.find(v => v.method === id)!.works.structure.kind);
   <section class="optics-method ui-flow optics-lecture" aria-labelledby="idea"><h2 id="idea">The idea</h2><slot name="idea" /></section>
   <section class="optics-method ui-flow optics-lecture" aria-labelledby="derivation"><h2 id="derivation">Where the equations come from</h2><slot name="derivation" /></section>
   <section class="optics-method ui-flow" aria-labelledby="exact"><h2 id="exact">What has to grow to make it exact</h2>
-    <table><thead><tr><th>Refine</th><th>What it stands for</th><th>If you forget it</th></tr></thead><tbody>{p.grow.map(g => <tr><td><strong>{g.what}</strong></td><td>{g.why}</td><td>{g.without}</td></tr>)}</tbody></table>
+    <table><thead><tr><th scope="col">Refine</th><th scope="col">What it stands for</th><th scope="col">If you forget it</th></tr></thead><tbody>{p.grow.map(g => <tr><th scope="row">{g.what}</th><td>{g.why}</td><td>{g.without}</td></tr>)}</tbody></table>
     <slot name="exact" />
     <p><a href="/methods/precision/">How to know that a result is good enough</a> shows how to test this.</p></section>
   <section class="optics-method ui-flow" aria-labelledby="cost"><h2 id="cost">Speed and size</h2><p>{p.cost}</p><p><strong>Limit in this program:</strong> {p.cap}</p><slot name="cost" /></section>

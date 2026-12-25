@@ -17,7 +17,7 @@ const asCase = (s: Side) => ({ id: s.title, structure: s.structure }) as unknown
 function run(side: Side, method: string, settings: Partial<Settings>, best: ReturnType<typeof solveCase>['out']): PairRun {
   try {
     const a = solveCase(core.solve, asCase(side), method, settings, clock); let ms = a.ms; for (let k = 0, sum = 0; ms < 1500 && (k < 4 || sum < 60 && k < 200); k++, sum += ms) ms = Math.min(ms, solveCase(core.solve, asCase(side), method, settings, clock).ms);
-    return { error: Number(difference(a.out, best).toPrecision(2)), ms: Number(ms.toPrecision(2)), warning: a.out.notes.find(n => /not conserved|not balanced|almost touch/i.test(n)) ?? null };
+    return { error: Number(difference(a.out, best).toPrecision(2)), ms: Number(ms.toPrecision(2)), warning: a.out.notes.find(n => /not conserved|not balanced|almost touch/i.test(n)) ?? null, lowered: a.out.notes.find(n => /enlarged|coarsened|raised/i.test(n)) ?? null };
   } catch (e) { return { refused: (e as Error).message.replace(/^.*?: /, '') }; }
 }
 function field(structure: Structure, method: string, settings: Partial<Settings>): { info: FieldInfo; data: Float32Array } | null {
@@ -42,6 +42,6 @@ for (const p of PAIRS.filter((p: Pair) => !wanted.length || wanted.includes(p.me
     const r = size(right.data), known = r.filter(Number.isFinite).sort((a, b) => a - b), top = known[Math.floor(0.995 * known.length)]; if (known.length < r.length) console.log(`  ${r.length - known.length} of ${r.length} points of the right field are undefined`); frame = { x0: right.info.x0, x1: right.info.x1, z0: right.info.z0, z1: right.info.z1, top: Number(top.toPrecision(2)) }; await draw(`${p.method}-right`, right.info, r, top, RAMPS.light.abs);
     if (wrong && wrong.data.length === right.data.length) { await draw(`${p.method}-wrong`, wrong.info, size(wrong.data), top, RAMPS.light.abs); const gap = size(wrong.data.map((v, i) => v - right.data[i])); await draw(`${p.method}-gap`, wrong.info, gap, top, ERROR_RAMP); const sum = (v: number[]) => v.reduce((s, x, i) => Number.isFinite(r[i]) ? s + x * x : s, 0), ratio = Math.sqrt(sum(gap) / sum(r)); apart = Number.isFinite(ratio) ? Number(ratio.toPrecision(2)) : null; }
   }
-  const say = (v: PairRun) => 'refused' in v ? `refused: ${v.refused}` : `${v.error} (${v.ms} ms)${v.warning ? ` “${v.warning}”` : ''}`; console.log(`${p.method}\n  works   ${works.map(say).join(' → ')}\n  fails   ${fails.map(say).join(' → ')}\n  instead ${p.instead.method} ${say(instead)}; fields differ by ${apart}`);
+  const say = (v: PairRun) => 'refused' in v ? `refused: ${v.refused}` : `${v.error} (${v.ms} ms)${v.warning ? ` “${v.warning}”` : ''}${v.lowered ? ` LOWERED “${v.lowered}”` : ''}`; console.log(`${p.method}\n  works   ${works.map(say).join(' → ')}\n  fails   ${fails.map(say).join(' → ')}\n  instead ${p.instead.method} ${say(instead)}; fields differ by ${apart}`);
   const old = stored(); old.pairs[p.method] = { works, fails, instead, frame, apart }; old.computer = `${cpus()[0].model}, one thread, WebAssembly`; writeFileSync(file, `${JSON.stringify(old, null, 1)}\n`);
 }

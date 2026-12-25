@@ -16,13 +16,13 @@ const sources = ['richmond-1965-dielectric-cylinder', 'vico-2016-truncated-kerne
   <Fragment slot="derivation">
     <p>Write the material as the surroundings plus a difference: <Tex tex={String.raw`\varepsilon(r)=\varepsilon_0+\Delta\varepsilon(r)`} />. The difference acts as a source of light in an otherwise uniform space. For TE light in a cross-section, with lengths measured so that the wave number in vacuum is 1:</p>
     <MathEquation label="Volume integral equation" tex={String.raw`E(r)=E_0(r)+\int\frac i4H_0^{(1)}\!\bigl(k|r-r'|\bigr)\,\Delta\varepsilon(r')\,E(r')\,dA'`} />
-    <p><Tex tex={String.raw`E_0`} /> is the light without the object. Take <Tex tex={String.raw`E`} /> as constant in each cell:</p>
+    <p><Tex tex={String.raw`E_0`} /> is the light without the object. The factor with <Tex tex={String.raw`H_0^{(1)}`} /> is the field of a small source, a ring that runs outward. Take <Tex tex={String.raw`E`} /> as constant in each cell:</p>
     <MathEquation label="System of equations for the cells" tex={String.raw`E_i-\sum_jA_{ij}\,\Delta\varepsilon_j\,E_j=E_{0,i},\qquad A_{ij}=\int_{\text{cell }j}\frac i4H_0^{(1)}\!\bigl(k|r_i-r'|\bigr)\,dA'`} />
     <h3>When the field has a direction</h3>
     <p>For TM light and in 3D, a cell also feels its own charges. They sit on its surface and weaken the field inside. For a small round cell this gives the factor <Tex tex={String.raw`1/2`} /> in a cross-section and <Tex tex={String.raw`1/3`} /> in 3D:</p>
     <MathEquation label="Field inside a small cell from its own charges" tex={String.raw`E_{\text{own}}\approx-\frac{\Delta\varepsilon}{2\varepsilon_0}\,E\ \text{(long cells)},\qquad E_{\text{own}}\approx-\frac{\Delta\varepsilon}{3\varepsilon_0}\,E\ \text{(cubes)}`} />
     <h3>Why 3D is fast</h3>
-    <p>On a regular grid of cubes, the effect of one cube on another depends only on the distance between them. The large sum is then a convolution, and a fast Fourier transform does it in almost no time. The equations are solved step by step, and the full matrix is never written down. To keep the copies made by the Fourier transform away from the object, the reach of <Tex tex={String.raw`G`} /> is cut off beyond the object <Cite id="vico-2016-truncated-kernels" />.</p>
+    <p>On a regular grid of cubes, the effect of one cube on another depends only on the distance between them. The large sum is then a convolution, and a fast Fourier transform does it in almost no time. A paper of 2016 is about such fast convolutions <Cite id="vico-2016-truncated-kernels" />. The equations are solved step by step, and the full matrix is never written down. To keep the copies made by the Fourier transform away from the object, each cube reaches only as far as the object does.</p>
   </Fragment>
   <Fragment slot="exact">
     <p>Only the cells have to shrink. The error comes from two things: the rough outline, and the field that is taken as constant within a cell. Yurkin and co-workers studied how the error of such methods depends on the cell size and on the shape of the object <Cite id="yurkin-2006-dda-convergence" />.</p>
@@ -39,7 +39,7 @@ const sources = ['richmond-1965-dielectric-cylinder', 'vico-2016-truncated-kerne
     <p>On top of that, the light in silver fades within 24 nm. A cell with a constant field cannot show the fading unless it is much smaller. And the steps of the rough outline collect charges at their corners, just as real metal corners would.</p>
     <p>This holds for TM light, where the field crosses the surface. In TE light it runs along the wire, no charges appear, and silver is much easier.</p>
     <p>In glass, <Tex tex={String.raw`\Delta\varepsilon=1.25`} />. The charges weaken the field only a little, and the field inside is smooth.</p>
-    <p>So the silver wire is not solved even with cells of about 6 nm. The scattering is then right to 0.75 %, but the absorption is 42 nm where 6.3 nm is right. Boundary elements describe the true outline and skip the inside. They reach 0.04 % in less time.</p>
+    <p>So the silver wire is not solved even with the smallest cells that the program allows here, about 9 nm. The absorption is then still 42 nm where 6.3 nm is right. Boundary elements describe the true outline and skip the inside. They reach 0.04 % in less time.</p>
     <p><strong>A rule of thumb:</strong> use this method for materials with a refractive index below about 2 and little absorption.</p>
   </Fragment>
   <Fragment slot="history">

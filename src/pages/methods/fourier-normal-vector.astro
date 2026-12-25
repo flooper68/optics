@@ -11,7 +11,7 @@ const sources = ['li-1997-crossed-gratings', 'schuster-2007-normal-vector'];
   </Fragment>
   <Fragment slot="idea">
     <p><a href="/methods/fourier-li/">Li’s rules</a> need to know which part of the field jumps. On a square post this is simple: the walls follow the axes. On a round post the wall turns, and the part of the field that jumps turns with it.</p>
-    <p>So the method draws a field of arrows over the whole cell. On the outline each arrow points straight out of the wall. In between, the arrows turn smoothly. The electric field is split at every point into the part along the arrow and the rest.</p>
+    <p>So the method draws a field of arrows over the whole cell. On the outline each arrow points straight out of the wall. Everywhere else it takes the direction of the nearest wall. The electric field is split at every point into the part along the arrow and the rest.</p>
   </Fragment>
   <Fragment slot="derivation">
     <p>Let <Tex tex={String.raw`N`} /> be the unit arrow, normal to the wall. The electric field splits into a normal part <Tex tex={String.raw`E_N = N\,(N\cdot E)`} /> and a part along the wall. The material turns <Tex tex={String.raw`E`} /> into the displacement <Tex tex={String.raw`D=\varepsilon E`} />. Each part gets its own rule, as derived for <a href="/methods/fourier-li/#derivation">Li’s rules</a>:</p>
@@ -40,6 +40,6 @@ const sources = ['li-1997-crossed-gratings', 'schuster-2007-normal-vector'];
     <p><strong>How to notice it:</strong> raise the harmonics one by one. For glass discs the change is invisible. For metal the result still moves by several percent.</p>
   </Fragment>
   <Fragment slot="history">
-    <p>Li’s corrected formulation for crossed gratings handles walls along the axes <Cite id="li-1997-crossed-gratings" />. The normal-vector method for general outlines was published in 2007 <Cite id="schuster-2007-normal-vector" />.</p>
+    <p>Li’s corrected formulation for crossed gratings handles walls along the axes <Cite id="li-1997-crossed-gratings" />. The normal-vector method for crossed gratings was published in 2007 <Cite id="schuster-2007-normal-vector" />.</p>
   </Fragment>
 </MethodPage>
