@@ -1,0 +1,47 @@
+---
+import Lab from '../../layouts/Lab.astro';
+import Paper from '../../components/Paper.astro';
+import WorkbenchEmbed from '../../components/WorkbenchEmbed.astro';
+import '../../styles/optics-foundations.css';
+import MathEquation from '../../components/MathEquation.astro';
+import { Tex } from '../../components/ui/Tex';
+---
+<Lab title="The Blue of a Butterfly" currentPage="The Blue of a Butterfly" description="The wing of Morpho rhetenor has no blue dye. Thin lamellae on its scales reflect blue light and send it to both sides."><header class="optics-page-heading"><h1>The Blue of a Butterfly</h1></header>
+<Paper id="gralak-2001-morpho" read="Read the paper">The scale of the wing with all its sizes, the reflection curves for both polarizations, and the light that leaves to the sides.</Paper>
+<p class="optics-intro">The butterfly Morpho rhetenor shines in bright blue, but there is no blue dye in its wing. The colour comes from a pattern too small to see. Each scale of the wing carries thin walls, and each wall carries 16 lamellae, like shelves on both sides. This page calculates what they do with light.</p>
+<WorkbenchEmbed experiment="butterfly-wing" />
+<section class="optics-method ui-flow optics-lecture" aria-labelledby="butterfly-lecture"><h2 id="butterfly-lecture">Shelves that add up blue</h2>
+<p>The walls, called ridges in the editor, stand 746 nm apart and are 60 nm thick. A lamella is 62 nm thick and reaches 308 nm to one side. The next one, 41.5 nm lower, reaches to the other side. All of it is chitin, the material of insect shells, with <Tex tex={String.raw`n=1.56+0.06i`}/>. The imaginary part means that chitin also absorbs some light. Below the walls lies a thin membrane.</p>
+<h3>Why blue?</h3>
+<p>One lamella reflects only a little light. The lamellae on one side of a wall lie one above the other, and their echoes add up when each step down and up makes one whole wavelength. One step is 62 nm of chitin and 145 nm of air, and the light passes it twice:</p>
+<MathEquation label="Step from one lamella to the next on the same side" tex={String.raw`2\,(62\cdot1.56+145)\,\text{nm}=483\,\text{nm}`}/>
+<p>483 nm is blue. The full calculation puts the highest reflection at 477 nm for an electric field along the walls, and at 443 nm for a field across them. Then 58% and 69% of the light come back.</p>
+<p>More lamellae make the colour stronger. For unpolarized light at 470 nm:</p>
+<table><thead><tr><th>Lamellae</th><th>Reflected</th><th>Transmitted</th></tr></thead><tbody><tr><td>2</td><td>13%</td><td>58%</td></tr><tr><td>4</td><td>32%</td><td>36%</td></tr><tr><td>8</td><td>54%</td><td>12%</td></tr><tr><td>16</td><td>61%</td><td>2%</td></tr></tbody></table>
+<h3>Why does the wing shine to the sides?</h3>
+<p>The left and the right lamellae do not lie at the same height. They are shifted by half a step. So when the echoes of the left side swing up, those of the right side swing down. Straight back they cancel. To the sides they do not, because one of them has a longer way.</p>
+<p>We can test this. In the second row, both sides have the same height, which no butterfly has:</p>
+<table><thead><tr><th>At 488 nm, mean of both polarizations</th><th>Straight back</th><th>To both sides, ±41°</th></tr></thead><tbody><tr><td>Lamellae shifted, as in the wing</td><td>6%</td><td>50%</td></tr><tr><td>Lamellae at the same height</td><td>60%</td><td>6%</td></tr></tbody></table>
+<p>So the shift turns a mirror into a surface that can be seen as blue from many directions. The paper finds the same: most of the light at 488 nm leaves in the first orders to the left and right.</p>
+<h3>A drop of alcohol takes the blue away</h3>
+<p>The paper also fills the gaps with alcohol, <Tex tex={String.raw`n=1.38`}/>. Now chitin and its surroundings are more alike, and each echo is weaker. The step gets longer too. At 488 nm only 1.4% comes back, and almost all light that passes goes straight on, as the paper says. The other two thirds are absorbed in the chitin. A weaker peak of 25% appears at 548 nm. That is green.</p>
+<details class="ui-disclosure optics-derivation"><summary>Derivation</summary><div>
+<p>Call the height between two lamellae on the same side <Tex tex={String.raw`h`}/>. Light that comes straight down and leaves at the angle <Tex tex={String.raw`\theta`}/> has the phase <Tex tex={String.raw`k\,z\,(1+\cos\theta)`}/> for a lamella at the depth <Tex tex={String.raw`z`}/>, if we use a mean index of 1. The echoes of one side add up when</p>
+<MathEquation label="One side adds up" tex={String.raw`h\,(1+\cos\theta)=\lambda`}/>
+<p>The other side lies <Tex tex={String.raw`h/2`}/> lower, so its light is half a wavelength late. Its middle also lies 308 nm to the side, not far from half the period of 746 nm. This adds a phase close to <Tex tex={String.raw`\pi m`}/> in the order <Tex tex={String.raw`m`}/>. Together, about:</p>
+<MathEquation label="Both sides together" tex={String.raw`1+e^{i\pi}e^{i\pi m}=1-(-1)^m`}/>
+<p>This is 0 for <Tex tex={String.raw`m=0`}/> and 2 for <Tex tex={String.raw`m=\pm1`}/>. The real lamellae are wide and overlap at the wall, so a little light is left straight back.</p>
+</div></details>
+<h3>Three things to try</h3>
+<p><strong>See the two sides.</strong> The third example opens the map of the orders at 488 nm. Two strong spots lie at ±41°, and the one in the middle is weak.</p>
+<p><strong>Let it dry.</strong> The fourth example is wet. Change the index of the liquid from 1.38 back to 1, and the blue returns.</p>
+<p><strong>Make the top pointed.</strong> On real scales the upper lamellae are shorter. The fifth example has seven that grow. At 478 nm it reflects 14% instead of 58%.</p>
+</section>
+
+<section class="optics-method ui-flow"><h2 id="butterfly-model">Calculation and evidence</h2>
+<table><thead><tr><th>Quantity</th><th>Paper</th><th>Here</th></tr></thead><tbody><tr><td>Highest reflection, field along the walls</td><td>0.585 at 478 nm</td><td>0.583 at 477 nm</td></tr><tr><td>Highest reflection, field across the walls</td><td>0.69 at 445 nm</td><td>0.691 at 443 nm</td></tr><tr><td>488 nm in air</td><td>mainly the orders ±1 reflected</td><td>50% in the orders ±1, 6% in order 0</td></tr><tr><td>488 nm in alcohol</td><td>almost all transmitted light in order 0</td><td>30% in order 0, 3% beside it</td></tr></tbody></table>
+<p>The values of the paper are read from its figure 6. The paper calls a field along the walls TM. The editor calls it TE.</p>
+<p><strong>How sure the numbers are.</strong> Three methods agree: Fourier modes give 0.689 at 445 nm, grid modes 0.688 and finite elements 0.689. From 10 to 20 harmonics the reflection changes by less than 0.0005.</p>
+<p><strong>What is left out.</strong> The walls of a real scale do not all have the same height or distance, and they lean. This blurs the two directions into a wide glow. The index of chitin is the same for all colours here, as in the paper. In a real scale, blue light is absorbed more than red.</p>
+</section>
+</Lab>

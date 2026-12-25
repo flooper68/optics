@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { answer, contrast, image, overtone } from './nearfield';
-import { averagedPlate, invent, misfit, oxide, planck, plate, powers, precision, ringing, solutions, solveFilm, stored, widthOf, yieldFrom } from './examples';
-import { film } from './ellipsometry';
+import { SCAN, averagedPlate, fitScan, readout, invent, misfit, oxide, planck, plate, powers, precision, ringing, solutions, solveFilm, stored, widthOf, yieldFrom } from './examples';
+import { angles, film } from './ellipsometry';
 import { perThz } from './quantities';
 import { smooth } from './signal';
 const tip = { radius: 30, half: 300, swing: 30 }, peak = (f, a, b, n = 20000) => { let best = a; for (let i = 0; i <= n; i++) { const x = a + (b - a) * i / n; if (f(x) > f(best)) best = x; } return best; };
@@ -35,3 +35,13 @@ describe('inference', () => {
   test('the oxide shifts Δ by the amount in the literature', () => { const a = oxide([632.8], 0.001, 1.457), b = oxide([632.8], 1, 1.457); expect((a[1] - b[1]) / 10).toBeGreaterThan(0.25); expect((a[1] - b[1]) / 10).toBeLessThan(0.35); });
 });
 test('two lifetimes give the yield', () => { const kr = 0.03, kn = 0.02; expect(yieldFrom(1 / (kr + kn), 1 / (1.4 * kr + kn), 1.4)).toBeCloseTo(0.6, 12); });
+
+test('a real scan of an oxide film: what each fit finds, as on the page', () => {
+  expect(SCAN.angles).toHaveLength(31);
+  const [one, two, tilt, silicon] = ['one', 'two', 'tilt', 'silicon'].map(k => fitScan(k));
+  expect(one.values[0]).toBeCloseTo(122.2, 1); expect(two.values[0]).toBeCloseTo(122, 1); expect(two.values[1]).toBeCloseTo(1.459, 3); expect(two.error[0]).toBeCloseTo(0.13, 2);
+  expect(tilt.values[0]).toBeCloseTo(125, 1); expect(tilt.left / two.left).toBeGreaterThan(0.6); expect(tilt.left / two.left).toBeLessThan(0.7); expect(tilt.values[1]).toBeCloseTo(1.44, 2); expect(tilt.values[2]).toBeCloseTo(0.74, 1);
+  expect(silicon.values[0]).toBeCloseTo(135.9, 1); expect(silicon.values[1]).toBeCloseTo(1.372, 3); expect(silicon.values[2]).toBeCloseTo(3.14, 1); expect(silicon.left / two.left).toBeCloseTo(0.27, 2);
+  for (const [start, at, times] of [[60, 77.6, 3.85], [300, 392, 5.57]]) { const f = fitScan('two', start); expect(f.values[0]).toBeCloseTo(at, 0); expect(f.left / two.left).toBeCloseTo(times, 1); }
+});
+test('the readout of the instrument is the same as Ψ and Δ', () => { const f = film(632.8, 70, [{ n: 1.46, k: 0, thickness: 122 }], { n: 3.882, k: 0.019 }), { psi, delta } = angles(f), r = Math.PI / 180, [x, y] = readout(70, 122, 1.46); expect(x).toBeCloseTo(-Math.sin(2 * psi * r) * Math.cos(delta * r), 10); expect(y).toBeCloseTo(Math.sin(2 * psi * r) * Math.sin(delta * r), 10); });

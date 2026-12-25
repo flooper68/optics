@@ -1,11 +1,12 @@
 ---
 import MeasurementPage from '../../components/MeasurementPage.astro';
 import { Inference } from '../../components/measure/Inference';
+import { RealFilm } from '../../components/measure/RealFilm';
 import Cite from '../../components/Cite.astro';
 import MathEquation from '../../components/MathEquation.astro';
 import { Tex } from '../../components/ui/Tex';
 ---
-<MeasurementPage slug="inference" sources={['hammerschmidt-2017-bayesian-scatterometry', 'mccrackin-1963-ellipsometry-thin-films', 'garcia-caurel-2013-ellipsometry']}>
+<MeasurementPage slug="inference" sources={['hammerschmidt-2017-bayesian-scatterometry', 'mccrackin-1963-ellipsometry-thin-films', 'garcia-caurel-2013-ellipsometry', 'chiappisi-ellipsometry-data']}>
 <Fragment slot="lead">Most instruments do not measure what you want to know. They measure light, and a model turns the light into a thickness. The model can be wrong in ways that the numbers do not show.</Fragment>
 <Fragment slot="figure"><Inference client:visible /></Fragment>
 <h2>One reading, several answers</h2>
@@ -20,7 +21,14 @@ import { Tex } from '../../components/ui/Tex';
 <h2>A wrong model with a small error</h2>
 <p>Go back to 100 nm, choose nine colours, take the index as known and set it to 1.5 instead of 1.457. The fit gives 90.7 nm and claims an error of ± 0.01 nm. The result is wrong by almost a thousand times its error. The only warning is the misfit, which is far too large.</p>
 <p>With one colour and two unknowns there is no such warning. Two readings fix two unknowns, and any model that can reach them fits. Always keep more readings than unknowns, and look at what the fit leaves over. A solver that is too coarse is a wrong model as well, and <Cite id="hammerschmidt-2017-bayesian-scatterometry" narrative /> show that it can make the error look smaller.</p>
+<h2>The same with a real film</h2>
+<p>So far all readings were made up. These are not. They come from an oxide film on silicon, measured in red light at 31 angles <Cite id="chiappisi-ellipsometry-data" />. The file is called “130 nm”.</p>
+<div class="ms-inset"><RealFilm client:visible /></div>
+<p>With thickness and index free, the fit gives 122.0 nm and an index of 1.459. For fused silica at this colour 1.457 is expected, so the result makes sense. The angles also settle the question of the other dips: near 78 nm and 392 nm the misfit is four to six times as large.</p>
+<p>But look at what is left over. The two curves are smooth, and noise is not. Something is missing in the model. One candidate is a small error of the angle. If the fit may change it, it chooses 0.7°, and the film becomes 125.0 nm thick with an index of 1.44. The misfit drops by a third, but what is left is still smooth. So this is not the whole answer.</p>
+<p>Now let the fit change the index of silicon instead. The misfit drops to about a quarter, the best of all four. It is also the worst answer: 135.9 nm of a film with the index 1.372, on silicon with the index 3.14. Silicon has 3.88. The fit used a number that we know to repair something that we do not know.</p>
+<p>So the thickness is 122 nm with an error of about 3 nm, not of 0.13 nm. The small number holds only if the model is right, and the curves say that it is not quite.</p>
 <h2>Before you believe a fit</h2>
-<ul><li>Start from many different values and see whether they all end in the same place.</li><li>Compare the misfit with what the noise explains.</li><li>Look at the correlations.</li><li>Repeat the calculation with a finer grid or another method.</li><li>Measure something that was not used in the fit, and predict it.</li></ul>
-<Fragment slot="limits"><p>All readings on this page are made up. Silicon has the same index at every colour in this example, which is not true for the real material. The noise is the same for both angles and has no slow drift. Methods that map all likely answers, instead of one best answer with an error, are only mentioned in the source above.</p></Fragment>
+<ul><li>Start from many different values and see whether they all end in the same place.</li><li>Compare the misfit with what the noise explains.</li><li>Look at what is left over. Noise jumps up and down, and a wrong model leaves a smooth curve.</li><li>Look at the correlations.</li><li>Repeat the calculation with a finer grid or another method.</li><li>Measure something that was not used in the fit, and predict it.</li></ul>
+<Fragment slot="limits"><p>The readings in the first figure are made up. Silicon has the same index at every colour in this example, which is not true for the real material. The noise is the same for both angles and has no slow drift. Methods that map all likely answers, instead of one best answer with an error, are only mentioned in the source above.</p></Fragment>
 </MeasurementPage>

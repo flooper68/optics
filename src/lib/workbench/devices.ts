@@ -49,3 +49,14 @@ export async function edge(holds: (w: number) => Promise<boolean>, start: number
 export function peak(points: [number, number][]): { at: number; value: number } {
   const i = Math.min(points.length - 2, Math.max(1, points.reduce((b, p, k) => p[1] > points[b][1] ? k : b, 0))), [[, a], [x, b], [z, c]] = [points[i - 1], points[i], points[i + 1]], u = (a - c) / (2 * (a - 2 * b + c)); return { at: x + u * (z - x), value: b - (a - c) * u / 4 };
 }
+
+const steady = (s: Structure, id: string) => { const m = s.materials.find(v => v.id === id)?.model; if (m?.kind !== 'constant') throw new Error('The volume of a mode needs materials with a fixed index.'); return m.n; };
+/** Volume of a mode in units of (λ/n)³, n being the index where the light is strongest: the energy over the whole device divided by its highest density. The picture must reach over the device. `index` gives the index of a material. */
+export function modeVolume(s: Structure, r: ModeReply, index: (material: string) => number = id => steady(s, id)): number {
+  const f = r.field, m = r.modes[0]; if (!f || !m) return NaN; const dr = f.radius / f.nr, dz = f.height / f.nz; let sum = 0, most = 0, n = 1, from = 0, at = 0;
+  for (let i = 0; i < f.nz; i++) { const z = (i + 0.5) * dz; while (at < s.layers.length - 1 && z > from + s.layers[at].thickness) from += s.layers[at++].thickness; const l = s.layers[at], q = l.shapes[0], [inner, outer] = [index(q?.material ?? l.material), index(l.material)];
+    for (let j = 0; j < f.nr; j++) { const x = (j + 0.5) * dr, v = q && x < q.width / 2 ? inner : outer, u = v * v * f.values[i * f.nr + j]; sum += u * 2 * Math.PI * x * dr * dz; if (u > most) { most = u; n = v; } } }
+  return sum / most / (m.wavelength / n) ** 3;
+}
+/** How much faster a source at the brightest point emits into the mode than it would in the bulk, if its line is narrow and its direction fits. */
+export const purcell = (q: number, volume: number) => 3 * q / (4 * Math.PI ** 2 * volume);

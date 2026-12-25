@@ -1,0 +1,45 @@
+---
+import Lab from '../../layouts/Lab.astro';
+import Paper from '../../components/Paper.astro';
+import WorkbenchEmbed from '../../components/WorkbenchEmbed.astro';
+import '../../styles/optics-foundations.css';
+import MathEquation from '../../components/MathEquation.astro';
+import { Tex } from '../../components/ui/Tex';
+import Cite from '../../components/Cite.astro';
+---
+<Lab title="A Pillar That Holds Light" currentPage="A Pillar That Holds Light" description="A pillar of thin layers, one micrometre wide, holds light in its middle and makes a light source inside it faster."><header class="optics-page-heading"><h1>A Pillar That Holds Light</h1></header>
+<Paper id="moreau-2002-single-photons" relation="This page rebuilds pillars from" read="Read the thesis">The layers of the pillars, how well pillars of different width hold light, and how much faster a light source works in them.</Paper>
+<p class="optics-intro">A tiny crystal that emits single photons is slow, and it sends its light everywhere. Put it into a pillar with a mirror above and below, and it gets faster and shines along the pillar. The first experiment of this kind was done by Jean-Michel Gérard and co-authors <Cite id="gerard-1998-micropillars" />. The thesis of Emmanuel Moreau, from the same group, describes such pillars and used them to make single photons.</p>
+<WorkbenchEmbed experiment="micropillar-cavity" />
+<section class="optics-method ui-flow optics-lecture" aria-labelledby="pillar-lecture"><h2 id="pillar-lecture">A small room for light</h2>
+<p>The pillar is a stack of gallium arsenide and aluminium arsenide with the indices 3.495 and 2.95. Each layer is a quarter of a wavelength thick, so all echoes add up and the stack is a mirror. In the middle lies one layer that is a whole wavelength thick. There the light stays. Below it are 25 pairs of layers, above it 15 or 9, so the light leaves mostly at the top.</p>
+<p>The light cannot leave through the side either. The pillar has a higher index than air and guides the light like a glass fibre.</p>
+<h3>Two numbers decide</h3>
+<p>The quality <Tex tex={String.raw`Q`}/> says how long the light stays. Divided by 6.28, it is the number of swings until a third of the energy is left. The volume <Tex tex={String.raw`V`}/> says how small the room is. A source in the middle, at the right colour, emits into this room faster than into plain gallium arsenide by</p>
+<MathEquation label="Purcell factor" tex={String.raw`F=\frac{3}{4\pi^2}\,\frac{Q}{V}\left(\frac{\lambda}{n}\right)^3`}/>
+<p>So a good source needs a small room with good walls. The table gives both for some pillars. The volume is in units of <Tex tex={String.raw`(\lambda/n)^3`}/>, about 0.022 µm³:</p>
+<table><thead><tr><th>Width</th><th>Pairs above</th><th><Tex tex={String.raw`Q`}/>, smooth walls, here</th><th><Tex tex={String.raw`Q`}/>, measured</th><th>Volume, here</th><th><Tex tex={String.raw`F`}/> with the measured <Tex tex={String.raw`Q`}/></th></tr></thead><tbody><tr><td>1.5 µm</td><td>15</td><td>5380</td><td>3150</td><td>11.9</td><td>20</td></tr><tr><td>1.0 µm</td><td>15</td><td>5040</td><td>about 2000</td><td>5.8</td><td>26</td></tr><tr><td>1.5 µm</td><td>9</td><td>818</td><td>800</td><td>11.2</td><td>5</td></tr><tr><td>0.9 µm</td><td>9</td><td>882</td><td>450</td><td>5.0</td><td>7</td></tr></tbody></table>
+<h3>Why the real pillars are worse</h3>
+<p>For the wide pillar with 9 pairs, calculation and measurement agree. There almost all light leaves through the thin upper mirror, as planned. The pillar of 1 µm with 15 pairs holds light less than half as long as it should. Its mirror is better, so a small leak elsewhere counts more. The thesis names it: the etched wall is rough, and it scatters light out of the pillar. Our walls are perfectly smooth.</p>
+<p>The losses add up. For the pillar of 1 µm, the wall alone would limit the quality to</p>
+<MathEquation label="Quality of the rough wall alone" tex={String.raw`\frac{1}{Q_\text{wall}}=\frac{1}{2000}-\frac{1}{5040}\quad\Rightarrow\quad Q_\text{wall}\approx3300`}/>
+<p>In narrower pillars more of the light runs along the wall, and it gets worse. This is why the smallest pillar is not the best one.</p>
+<details class="ui-disclosure optics-derivation"><summary>Derivation</summary><div>
+<p>The volume is the energy in the whole pillar, divided by the density at the brightest point:</p>
+<MathEquation label="Volume of the mode" tex={String.raw`V=\frac{\int n^2|E|^2\,dV}{\max\left(n^2|E|^2\right)}`}/>
+<p>A source couples to the light with the strength of the field that one photon has. The energy of one photon is fixed, so the smaller the volume, the stronger the field. The line of the pillar is <Tex tex={String.raw`\omega/Q`}/> wide, and at its centre the density of states is higher by the factor <Tex tex={String.raw`Q`}/>. The product of both, divided by the same product for plain material, is <Tex tex={String.raw`F`}/>. It holds for a source at the brightest point, turned along the field, with a line much narrower than that of the pillar.</p>
+</div></details>
+<h3>Three things to try</h3>
+<p><strong>See the light in the pillar.</strong> Open the first example and calculate the mode. The brightest spot lies in the middle layer, on the axis.</p>
+<p><strong>Make it wider.</strong> The third example is 1.5 µm wide. Its line moves to a longer wavelength, because the light is squeezed less.</p>
+<p><strong>Take pairs away.</strong> The second example has only 9 pairs above and is 0.9 µm wide. The light leaves six times faster, and more of it leaves at the top.</p>
+</section>
+
+<section class="optics-method ui-flow"><h2 id="pillar-model">Calculation and evidence</h2>
+<table><thead><tr><th>Pillar of 1 µm, 15 pairs above</th><th>Printed</th><th>Here</th></tr></thead><tbody><tr><td>Volume of the mode</td><td>5 <Tex tex={String.raw`(\lambda/n)^3`}/></td><td>5.8 <Tex tex={String.raw`(\lambda/n)^3`}/></td></tr><tr><td><Tex tex={String.raw`F`}/> for a quality of 2000</td><td>32</td><td>26</td></tr><tr><td>Quality of an endlessly wide pillar</td><td>5000, and 1000 with 9 pairs</td><td>5872, and 831 with 9 pairs</td></tr></tbody></table>
+<p>The measured qualities are read by eye from figure 5.1 of the thesis. It quotes the volume and the 32 from the paper of 1998, which we could not read.</p>
+<p><strong>What had to be chosen.</strong> The thesis prints the indices, the number of pairs and the rule of a quarter wave, but not the thickness in nanometres. We set it so that the line of the pillar of 0.9 µm lies close to 1.263 eV, where it was measured. It comes out at 1.265 eV. Quality and volume depend on this choice only a little: with layers 3% thinner, the quality of the pillar of 1 µm rises by 2% to 3% and its volume by 9%.</p>
+<p><strong>How sure the numbers are.</strong> The mode finder solves each layer exactly along the pillar and uses polynomials across it. For the pillar of 1 µm, the quality is 5085 with degree 7, 5048 with degree 9 and 5041 with degree 11. The volume is 5.8 with degree 7 and 5.7 with degree 9. The editor uses a quicker setting, so its last digits differ from this page.</p>
+<p><strong>What is left out.</strong> The materials do not absorb, the walls are smooth and upright, and the indices do not change with the colour. A measured source is never exactly in the middle. The thesis reports that its sources became three to five times faster, less than <Tex tex={String.raw`F`}/>.</p>
+</section>
+</Lab>

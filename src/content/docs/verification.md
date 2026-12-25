@@ -62,6 +62,10 @@ These figures need many calculations each. The tests are in `src/lib/workbench/d
 | Same bars: more than 99%, and more than 99.9% | Same, example 1 | 1.33–1.80 and 1.40–1.67 µm | 1.33–1.80 and 1.41–1.68 µm |
 | Film with holes: line at 10° and 50° | [Hsu et al.](/references/#ref-hsu-2013-trapped-light), read from figure 3 | 615 and 789.5 nm | 615.2 and 791.1 nm |
 | Same: wave number of the trapped light | Same, read from figure 1(d) | 0.27 · 2π/a | 0.273 · 2π/a |
+| Butterfly scale: highest reflection, electric field along the ridges and across them | [Gralak et al.](/references/#ref-gralak-2001-morpho), figure 6, read from the plot | 0.585 at 478 nm, 0.69 at 445 nm | 0.583 at 477 nm, 0.691 at 443 nm |
+| 15 nm of germanium on gold at 670 nm: reflected, lost in gold, lost in germanium | [Kats et al.](/references/#ref-kats-2013-nanometre-coatings), text | about 15%, about 4%, over 80% | 14.0%, 4.1%, 81.9% |
+| Micropillar of 1 µm: volume of the mode | [Moreau](/references/#ref-moreau-2002-single-photons), chapter 5 | 5 (λ/n)³ | 5.8 (λ/n)³ |
+| Gold discs above gold: darkest colour | [Tittl et al.](/references/#ref-tittl-2014-perfect-absorbers), figure 2 | 1480 nm, about 2% left | 1503 nm, 0.5% left |
 | Silicon film with round holes: two lines in tilted light | [Fan and Joannopoulos](/references/#ref-fan-2002-guided-resonances), figure 9 | 0.3076 and 0.3601 a/λ | 0.3102 and 0.3633 a/λ |
 | Same: half their widths | Same | 4.19 and 0.72 · 10⁻⁴ | 4.36 and 0.78 · 10⁻⁴ |
 | Same: quality of the lowest line, light straight on | Same, section III E | 213 | 204 |
@@ -69,7 +73,7 @@ These figures need many calculations each. The tests are in `src/lib/workbench/d
 | Tiny holes in silver: two peaks of the light that passes | [Martín-Moreno et al.](/references/#ref-martin-moreno-2001-hole-arrays), figure 3(a) | 781.5 and 788 nm | 790 and 816 nm. The paper simplifies the silver, see below. |
 | Fins of a flat lens: most light that changes its handedness | [Capasso et al.](/references/#ref-capasso-2021-metalens-patent), for all three designs | up to 95% | 94, 94 and 87% at the three design wavelengths |
 
-Twelve things were not printed, or not clearly, and had to be worked out:
+Sixteen things were not printed, or not clearly, and had to be worked out:
 
 - **The oxide layer of the laser.** Its place is given only in words. Position 2 of the [layer list](/references/#ref-camfr-vcsel-tutorial) fits. The cavity thickness, 136.49 nm, comes from a position printed elsewhere, because the listed value gives a wavelength 0.3 nm shorter.
 - **The spectrum of the solar cell.** The paper says AM1.5. Its program reads the spectrum of direct sunlight, and only that one fits. With whole-sky light the first current is 32.8 mA/cm².
@@ -79,6 +83,10 @@ Twelve things were not printed, or not clearly, and had to be worked out:
 - **The pile of silicon rods.** Only the abstract of the [paper](/references/#ref-lin-1998-woodpile) could be read. The sizes and the measured curves come from the patent of the same group. The index 3.6 is used at all wavelengths.
 - **The oxide below the thin grating.** Example 1 does not print its thickness. 0.83 µm fits all four edges, and from 0.75 to 0.9 µm no edge moves by more than 0.02 µm.
 - **The angles of the film with holes.** The paper does not say in which medium they are measured. Only angles in air give its wavelengths.
+- **The index of germanium and gold.** The authors measured both, but print them only as curves. They are read from the figure by colour, every 25 nm.
+- **The layers of the micropillar.** The thesis prints the indices and the number of pairs. The thickness is chosen so that the line of the pillar 0.9 µm wide lies where it was measured.
+- **The walls of the micropillar.** Here they are smooth, so a pillar 1 µm wide with 15 pairs has a quality of 5040. The real one has about 2000.
+- **The size of the gold discs.** The paper calculates with 320 nm and made discs of 330 nm. Here 320 nm are used, and the dip lies 1.6% higher than printed.
 - **The smallest holes in the silicon film.** For holes of a tenth of the spacing the paper gives a quality of about 5000. Here it is about 17,000, and two methods agree on it. The paper does not describe its grid, so the reason is open.
 - **The index of the silicon sphere.** The caption prints 3.5 and the text √12 ≈ 3.5. The drawn curve fits √12.
 - **The silver around the tiny holes.** The paper uses a simplified rule for the surface of the metal and an older table for silver. Here the field inside the silver is calculated, with the table by Johnson and Christy. The peaks lie 9 and 28 nm higher and pass more light. Holes of 240 nm have their peaks close to where the paper has them for 280 nm.

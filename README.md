@@ -25,6 +25,10 @@ Each of these pages opens with the paper and its authors, then the editor, then 
 | [A thin grating as a mirror](https://optics.flooper.me/experiments/broadband-grating/) | Mateus et al., [Ultrabroadband Mirror Using Low-Index Cladded Subwavelength Grating](https://doi.org/10.1109/LPT.2003.821258), 2004, with the numbers of [the patent](https://patents.google.com/patent/US7304781) |
 | [Light that cannot leave](https://optics.flooper.me/experiments/trapped-light/) | Hsu et al., [Observation of trapped light within the radiation continuum](https://doi.org/10.1038/nature12289), 2013 |
 | [A mirror that cools itself](https://optics.flooper.me/experiments/cooling-mirror/) | Raman et al., [Passive radiative cooling below ambient air temperature under direct sunlight](https://doi.org/10.1038/nature13883), 2014 |
+| [The blue of a butterfly](https://optics.flooper.me/experiments/butterfly-wing/) | Gralak, Tayeb and Enoch, [Morpho butterflies wings color modeled with lamellar grating theory](https://doi.org/10.1364/OE.9.000567), 2001 |
+| [Colour from a very thin film](https://optics.flooper.me/experiments/germanium-coating/) | Kats, Blanchard, Genevet and Capasso, [Nanometre optical coatings](https://doi.org/10.1038/nmat3443), 2013 |
+| [Gold that swallows light](https://optics.flooper.me/experiments/perfect-absorber/) | Tittl et al., [Plasmonic perfect absorbers](https://doi.org/10.1021/nn504708t), 2014 |
+| [A pillar that holds light](https://optics.flooper.me/experiments/micropillar-cavity/) | Moreau, [thesis on a source of single photons](https://theses.hal.science/tel-00006244), 2002, after Gérard et al., [1998](https://doi.org/10.1103/PhysRevLett.81.1110) |
 | [How long a film holds light](https://optics.flooper.me/experiments/guided-resonance/) | Fan and Joannopoulos, [Analysis of guided resonances in photonic crystal slabs](https://doi.org/10.1103/PhysRevB.65.235112), 2002 |
 | [Light through tiny holes](https://optics.flooper.me/experiments/tiny-holes/) | Martín-Moreno et al., [Theory of extraordinary optical transmission through subwavelength hole arrays](https://doi.org/10.1103/PhysRevLett.86.1114), 2001 |
 | [A magnetic sphere of silicon](https://optics.flooper.me/experiments/magnetic-sphere/) | García-Etxarri et al., [Strong magnetic response of submicron Silicon particles in the infrared](https://doi.org/10.1364/OE.19.004815), 2011 |
@@ -37,7 +41,7 @@ Each of these pages opens with the paper and its authors, then the editor, then 
 
 Sixteen pages about [measurements](https://optics.flooper.me/measurements/) show what an instrument would read from a structure: polarization, ellipsometry, detectors, resolution and fits.
 
-The next papers, and how a first run compares with them, are in [docs/replications.md](docs/replications.md). All twenty-eight experiments start at [optics.flooper.me](https://optics.flooper.me/#experiments).
+The next papers, and how a first run compares with them, are in [docs/replications.md](docs/replications.md). All thirty-two experiments start at [optics.flooper.me](https://optics.flooper.me/#experiments).
 
 ## Learn more
 
