@@ -1,0 +1,48 @@
+---
+import MethodPage from '../../components/methods/MethodPage.astro';
+import MathEquation from '../../components/MathEquation.astro';
+import Cite from '../../components/Cite.astro';
+import { Tex } from '../../components/ui/Tex';
+const sources = ['richmond-1965-dielectric-cylinder', 'vico-2016-truncated-kernels', 'yurkin-2006-dda-convergence'];
+---
+<MethodPage id="volume" sources={sources}>
+  <Fragment slot="lead">
+    Build the object from small cubes. The light shakes the charges in each cube, and each cube sends out light of its own. Find out how they all shake together.
+  </Fragment>
+  <Fragment slot="idea">
+    <p>Glass scatters light because the electric field moves its charges a little. A small piece of glass acts like a tiny antenna, called a dipole.</p>
+    <p>Cut the object into cells and treat each cell as such an antenna. Every antenna feels the incoming light plus the light from all the others. That gives one equation per cell. Only the object has cells. The space around it does not appear at all.</p>
+  </Fragment>
+  <Fragment slot="derivation">
+    <p>Write the material as the surroundings plus a difference: <Tex tex={String.raw`\varepsilon(r)=\varepsilon_0+\Delta\varepsilon(r)`} />. The difference acts as a source of light in an otherwise uniform space. For TE light in a cross-section, with lengths measured so that the wave number in vacuum is 1:</p>
+    <MathEquation label="Volume integral equation" tex={String.raw`E(r)=E_0(r)+\int\frac i4H_0^{(1)}\!\bigl(k|r-r'|\bigr)\,\Delta\varepsilon(r')\,E(r')\,dA'`} />
+    <p><Tex tex={String.raw`E_0`} /> is the light without the object. The factor with <Tex tex={String.raw`H_0^{(1)}`} /> is the field of a small source, a ring that runs outward. Take <Tex tex={String.raw`E`} /> as constant in each cell:</p>
+    <MathEquation label="System of equations for the cells" tex={String.raw`E_i-\sum_jA_{ij}\,\Delta\varepsilon_j\,E_j=E_{0,i},\qquad A_{ij}=\int_{\text{cell }j}\frac i4H_0^{(1)}\!\bigl(k|r_i-r'|\bigr)\,dA'`} />
+    <h3>When the field has a direction</h3>
+    <p>For TM light and in 3D, a cell also feels its own charges. They sit on its surface and weaken the field inside. For a small round cell this gives the factor <Tex tex={String.raw`1/2`} /> in a cross-section and <Tex tex={String.raw`1/3`} /> in 3D:</p>
+    <MathEquation label="Field inside a small cell from its own charges" tex={String.raw`E_{\text{own}}\approx-\frac{\Delta\varepsilon}{2\varepsilon_0}\,E\ \text{(long cells)},\qquad E_{\text{own}}\approx-\frac{\Delta\varepsilon}{3\varepsilon_0}\,E\ \text{(cubes)}`} />
+    <h3>Why 3D is fast</h3>
+    <p>On a regular grid of cubes, the effect of one cube on another depends only on the distance between them. The large sum is then a convolution, and a fast Fourier transform does it in almost no time. A paper of 2016 is about such fast convolutions <Cite id="vico-2016-truncated-kernels" />. The equations are solved step by step, and the full matrix is never written down. To keep the copies made by the Fourier transform away from the object, each cube reaches only as far as the object does.</p>
+  </Fragment>
+  <Fragment slot="exact">
+    <p>Only the cells have to shrink. The error comes from two things: the rough outline, and the field that is taken as constant within a cell. Yurkin and co-workers studied how the error of such methods depends on the cell size and on the shape of the object <Cite id="yurkin-2006-dda-convergence" />.</p>
+  </Fragment>
+  <Fragment slot="cost">
+    <p>For the glass sphere in the chart, 15 cells per wavelength give 0.14 % in half a second. Finite elements need several seconds for the same.</p>
+  </Fragment>
+  <Fragment slot="fails">
+    <p>The same round wire, once made of glass and once of silver.</p>
+  </Fragment>
+  <Fragment slot="reason">
+    <h3>The reason</h3>
+    <p>A cell of silver has <Tex tex={String.raw`\Delta\varepsilon=-18.6`} />. Its own charges almost cancel the field that drives them, so the field inside is a small difference of large numbers. A small error of the outline or of the cell average then changes the result a lot.</p>
+    <p>On top of that, the light in silver fades within 24 nm. A cell with a constant field cannot show the fading unless it is much smaller. And the steps of the rough outline collect charges at their corners, just as real metal corners would.</p>
+    <p>This holds for TM light, where the field crosses the surface. In TE light it runs along the wire, no charges appear, and silver is much easier.</p>
+    <p>In glass, <Tex tex={String.raw`\Delta\varepsilon=1.25`} />. The charges weaken the field only a little, and the field inside is smooth.</p>
+    <p>So the silver wire is not solved even with the smallest cells that the program allows here, about 9 nm. The absorption is then still 42 nm where 6.3 nm is right. Boundary elements describe the true outline and skip the inside. They reach 0.04 % in less time.</p>
+    <p><strong>A rule of thumb:</strong> use this method for materials with a refractive index below about 2 and little absorption.</p>
+  </Fragment>
+  <Fragment slot="history">
+    <p>Richmond published the version for long cylinders of any cross-section in 1965 <Cite id="richmond-1965-dielectric-cylinder" />. In 3D it is known as the discrete dipole approximation.</p>
+  </Fragment>
+</MethodPage>

@@ -23,8 +23,10 @@ const ask = (f, request) => { const v = JSON.parse(f(JSON.stringify(request))); 
 const run = (s, r) => { const o = solve(JSON.stringify(runInput(s, r))), v = JSON.parse(o.json); o.free(); if (v.error) throw new Error(v.error); return v.ok; };
 const all = Object.entries(EXPERIMENTS).flatMap(([page, make]) => make().examples.map(e => ({ page, e }))), find = (page, id) => all.find(v => v.page === page && v.e.id === id).e;
 
+/** The pages about methods show on purpose where a method is wrong or declines. method-pages.test.js checks them. */
+const aboutMethods = page => page.startsWith('method-') || page === 'precision';
 test('every page opens with examples that are valid, distinct and survive saving', () => {
-  expect(Object.keys(EXPERIMENTS)).toHaveLength(38);
+  expect(Object.keys(EXPERIMENTS).filter(p => !aboutMethods(p))).toHaveLength(38);
   for (const [page, make] of Object.entries(EXPERIMENTS)) { const ids = make().examples.map(e => e.id); expect(ids.length, page).toBeGreaterThan(1); expect(new Set(ids).size).toBe(ids.length); }
   for (const { page, e } of all) { const at = `${page}/${e.id}`; expect(problems(e.doc.structure), at).toEqual([]); expect(parseDoc(JSON.stringify(e.doc)), at).toEqual(e.doc); if (e.sweep) { expect(sweepPoints(e.sweep).length, at).toBeGreaterThan(15); expect(sweepProblem(e.sweep, parameters(e.doc.structure).find(p => p.id === e.sweep.param)), at).toBeNull(); } }
 });
@@ -36,7 +38,7 @@ const devices = ['vcsel', 'micropillar-cavity', 'dipoles', 'grating-mirror', 'cr
     for (const v of exact) expect(v, `${page}/${e.id}`).toBeCloseTo(exact[0], 2);
   }
 };
-test('every method an example starts with can solve it, and the exact ones agree', () => agree(all.filter(v => ![...devices, ...papers].includes(v.page))), 400000);
+test('every method an example starts with can solve it, and the exact ones agree', () => agree(all.filter(v => ![...devices, ...papers].includes(v.page) && !aboutMethods(v.page))), 400000);
 test('the same for whole devices', () => agree(all.filter(v => devices.includes(v.page) && !v.e.id.startsWith('t-') && !(v.page === 'micropillar-cavity' || ['vcsel', 'narrow'].includes(v.e.id)))), 400000);
 for (const page of papers) test(`and for ${page}`, () => agree(all.filter(v => v.page === page)), 400000);
 test('every template is on the page of templates, and other pages use them unchanged', () => { expect(EXPERIMENTS.templates().examples.map(e => e.id)).toEqual(TEMPLATES.map(t => t.id)); for (const { e } of all.filter(v => v.e.id.startsWith('t-'))) expect(e.doc.structure).toEqual(TEMPLATES.find(t => t.id === e.id).structure); });

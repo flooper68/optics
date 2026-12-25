@@ -1,0 +1,47 @@
+---
+import MethodPage from '../../components/methods/MethodPage.astro';
+import MathEquation from '../../components/MathEquation.astro';
+import Cite from '../../components/Cite.astro';
+import { Tex } from '../../components/ui/Tex';
+const sources = ['berenger-1994-pml', 'edee-2018-polynomial-modal', 'silberstein-2001-aperiodic'];
+---
+<MethodPage id="aperiodic" sources={sources}>
+  <Fragment slot="lead">
+    Fourier methods need a structure that repeats. This one places a single object in a wide window, and at its sides it puts layers that swallow the light. The neighbours are still there in the mathematics, but no light reaches them.
+  </Fragment>
+  <Fragment slot="idea">
+    <p>A sum of regular waves always repeats. Use it for one wire, and the calculation treats an endless row of wires. If the light from one wire can never reach the next, though, the row and the single wire look the same.</p>
+    <p>So each side of the window gets an absorbing layer. The layer is made by a trick: the coordinate itself becomes a complex number there. A wave that enters fades away, and nothing comes back from the border of the layer.</p>
+  </Fragment>
+  <Fragment slot="derivation">
+    <p>In the layers at the sides, the coordinate is stretched by a complex factor that starts at 1 and grows with the depth <Tex tex={String.raw`t`} /> into the layer:</p>
+    <MathEquation label="Complex stretch in the absorbing layer" tex={String.raw`s(x)=1+\sigma\,t^2,\qquad \sigma\propto 1+i,\qquad \partial_x\to\frac1s\,\partial_x`} />
+    <p>A wave <Tex tex={String.raw`e^{ikx}`} /> becomes <Tex tex={String.raw`e^{ik\int s\,dx}`} />. The imaginary part of <Tex tex={String.raw`s`} /> makes it fade, and the real part makes waves fade faster that hug the object. Because the stretch starts from 1 without a step, almost nothing is reflected where it begins.</p>
+    <p>The equations of a slice are then the same as in the <a href="/methods/fourier-adaptive/#derivation">adaptive method</a>, with the complex <Tex tex={String.raw`s`} /> in the place of the real stretch.</p>
+    <h3>Only the scattered light</h3>
+    <p>The incoming plane wave must not be swallowed. So the program splits the field in two: <Tex tex={String.raw`u=u_0+u_s`} />. The first part, <Tex tex={String.raw`u_0`} />, is the light without the object, reflections at flat layers included. It is known exactly. Only the scattered part <Tex tex={String.raw`u_s`} /> is calculated, and it is driven by the difference that the object makes:</p>
+    <MathEquation label="Equation for the scattered light" tex={String.raw`\mathcal L\,u_s=-(\mathcal L-\mathcal L_0)\,u_0`} />
+    <p><Tex tex={String.raw`\mathcal L`} /> is the wave equation with the object, <Tex tex={String.raw`\mathcal L_0`} /> the one without it.</p>
+    <h3>3D objects</h3>
+    <p>In 3D, waves would need far too many terms. The program uses polynomials that are joined at the walls instead <Cite id="edee-2018-polynomial-modal" />. They suit blocks and upright cylinders. In our checks a glass cube came out within 1 % and a silicon disc within 4 %. Cones and domes were up to 14 % off, and metals far more.</p>
+  </Fragment>
+  <Fragment slot="exact">
+    <p>Three things have to grow, and they pull against each other. A wider window needs more harmonics for the same detail. If you widen the window alone, the result gets worse.</p>
+  </Fragment>
+  <Fragment slot="cost">
+    <p>A window of ten wavelengths needs about ten times the harmonics of a grating with a period of one wavelength. That is the price for having no neighbours.</p>
+  </Fragment>
+  <Fragment slot="fails">
+    <p>The same round wire, once made of glass and once of silver.</p>
+  </Fragment>
+  <Fragment slot="reason">
+    <h3>The reason</h3>
+    <p>Three weak points of Fourier methods meet in the silver wire. Its round outline is cut into a staircase. At each corner of the steps, the field in the metal piles up. And the harmonics are spread over the whole window, most of which is empty air, so few of them are left for the thin skin of the metal.</p>
+    <p>The glass wire has the same staircase and the same window. But the light passes through glass gently, and the steps are small compared with the wave. So the error is 2.8 % and falls to 1 %. For the silver wire, 20 harmonics even give a negative absorption, which is impossible: a clear sign that something is wrong.</p>
+    <p><a href="/methods/boundary-elements/">Boundary elements</a> put all their effort on the outline and none into the air. They reach 0.04 % for the silver wire.</p>
+    <p><strong>When to use it:</strong> for glass or semiconductor objects with upright walls that stand on a layer. Boundary elements and the multipole series cannot do the layer.</p>
+  </Fragment>
+  <Fragment slot="history">
+    <p>The use of grating theories for single structures in integrated optics was published in 2001 <Cite id="silberstein-2001-aperiodic" />. Absorbing layers of this kind go back to Berenger’s perfectly matched layer of 1994 <Cite id="berenger-1994-pml" />.</p>
+  </Fragment>
+</MethodPage>

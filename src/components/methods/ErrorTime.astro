@@ -1,0 +1,61 @@
+---
+import { CASES, type CaseId, type Point } from '../../lib/workbench/measured-methods';
+import { getMethod } from '../../lib/workbench/methods';
+import { pageHref } from '../../data/method-pages';
+import measured from '../../data/method-measurements.json';
+import { errorText, timeText, timeTick } from './format';
+/** Error against calculation time on one structure, both on logarithmic scales. One method in colour, the others in grey. The numbers come from scripts/measure-methods.ts. */
+interface Props { id: CaseId; method: string }
+const { id, method } = Astro.props, c = CASES.find(v => v.id === id)!, all = (measured.cases as unknown as Record<CaseId, { check: number | null; rows: { method: string; points: Point[] }[] }>)[id];
+const alone = c.structure.kind === 'finite' || c.structure.kind === 'body', name = (m: string) => getMethod(m)!.short;
+// The reference itself has no error. Points whose setting the program lowered mostly repeat the one before, so the chart shows one only if there is no other.
+const measuredRows = all.rows.map(r => ({ ...r, points: r.points.filter(p => p.error > 0) })).filter(r => r.points.length), rows = measuredRows.map(r => { const free = r.points.filter(p => !p.coarsened); return { ...r, points: free.length ? free : r.points.slice(0, 1) }; }), own = rows.find(r => r.method === method);
+const self = c.reference.method, best = (r: (typeof rows)[number]) => Math.min(...r.points.map(p => p.error)), others = rows.filter(r => r !== own);
+// Two methods to compare with: the most precise one, and the fastest one that gets below 1 %.
+const quick = [...others].filter(r => best(r) < 0.01 && r.method !== self).sort((a, b) => Math.min(...a.points.filter(p => p.error < 0.01).map(p => p.ms)) - Math.min(...b.points.filter(p => p.error < 0.01).map(p => p.ms)))[0], sharp = [...others].sort((a, b) => best(a) - best(b)).find(r => r !== quick && r.method !== self);
+const beside = [quick, sharp].filter(Boolean) as typeof rows, shown = [...others, ...(own ? [own] : [])], pts = shown.flatMap(r => r.points);
+const lo = Math.floor(Math.log10(Math.max(1e-7, Math.min(...pts.map(p => p.error), all.check ?? 1)))), hi = Math.ceil(Math.log10(Math.max(...pts.map(p => p.error)))), t0 = Math.floor(Math.log10(Math.min(...pts.map(p => p.ms)))), t1 = Math.ceil(Math.log10(Math.max(...pts.map(p => p.ms))));
+const X = (ms: number) => 100 * (Math.log10(ms) - t0) / (t1 - t0), Y = (e: number) => 100 * (hi - Math.log10(Math.max(e, 10 ** lo))) / (hi - lo), range = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+const labelled = [...(own ? [own] : []), ...beside].map(r => { const p = r.points.at(-1)!; return { r, x: X(p.ms), y: Y(p.error) }; }).sort((a, b) => a.y - b.y); labelled.forEach((l, i) => { if (i && l.y - labelled[i - 1].y < 7 && Math.abs(l.x - labelled[i - 1].x) < 30) l.y = labelled[i - 1].y + 7; });
+const setting = (p: Point, m: string) => p.setting === null ? '' : ` with ${p.setting} ${getMethod(m, c.structure.kind)!.uses[0] === 'harmonics' ? 'harmonics' : 'cells per wavelength'}`;
+const unit = alone ? 'of the scattered or the absorbed light, whichever is larger, as a share of both together' : 'of the worst diffraction order, as a share of the incident light';
+---
+<figure class="ui-figure mp-chart">
+  <figcaption><strong>{c.title}</strong><span class="ui-caption">Error {unit}, against calculation time. Left and low is better. The dots of one line are the same method with finer and finer settings.</span></figcaption>
+  <div class="plot">
+    <div class="field">
+      {range(lo, hi).map(k => <><i class="grid across" style={`top:${Y(10 ** k)}%`} /><span class="y" style={`top:${Y(10 ** k)}%`}>{errorText(10 ** k)}</span></>)}
+      {range(t0, t1).map(k => <><i class="grid down" style={`left:${X(10 ** k)}%`} /><span class:list={['x', t1 - t0 > 4 && (k - t0) % 2 === 1 && 'odd']} style={`left:${X(10 ** k)}%`}>{timeTick(10 ** k)}</span></>)}
+      {all.check && <i class="floor" style={`top:${Y(all.check)}%`} />}
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">{shown.map(r => <polyline class:list={[r === own ? 'own' : beside.includes(r) ? 'beside' : 'far']} points={r.points.map(p => `${X(p.ms)},${Y(p.error)}`).join(' ')} vector-effect="non-scaling-stroke" />)}</svg>
+      {shown.flatMap(r => r.points.map(p => <span class:list={['dot', r === own ? 'own' : beside.includes(r) ? 'beside' : 'far', { right: X(p.ms) > 60 }]} style={`left:${X(p.ms)}%;top:${Y(p.error)}%`} data-tip={`${name(r.method)}${setting(p, r.method)}: ${errorText(p.error)}, ${timeText(p.ms)}${p.coarsened ? ', setting lowered by the program' : ''}`} />))}
+      {labelled.map(l => <span class:list={['name', l.r === own && 'own', l.x > 78 && 'left']} style={`left:${l.x}%;top:${l.y}%`}>{name(l.r.method)}</span>)}
+    </div>
+  </div>
+  {!own && method === self && <p class="ui-caption">{name(method)} is the reference here, so it has no error of its own.</p>}
+  {own && method === self && <p class="ui-caption">The reference is {name(self)} itself with finer settings.</p>}
+  {all.check && <p class="ui-caption">Dashed line: two different methods with fine settings, {name(self)} and {name(c.check!.method)}, agree to {errorText(all.check)}. Errors below it only show how a line settles.</p>}
+  <details class="ui-disclosure"><summary>All numbers</summary><div class="ui-table-region table" tabindex="0" role="region" aria-label="All measured points"><table><thead><tr><th scope="col">Setting</th><th scope="col">Error</th><th scope="col">Time</th></tr></thead>
+    {[...measuredRows].sort((a, b) => best(a) - best(b)).map(r => <tbody><tr class="of-method"><th scope="rowgroup" colspan="3"><a href={pageHref(r.method)}>{name(r.method)}</a>{r.method === self && ' (reference)'}</th></tr>{r.points.map(p => <tr><td>{p.setting === null ? '–' : setting(p, r.method).replace(' with ', '')}{p.coarsened && ' (lowered by the program)'}</td><td>{errorText(p.error)}</td><td>{timeText(p.ms)}</td></tr>)}</tbody>)}
+  </table><p class="ui-caption">Processor time in WebAssembly on one thread of an {measured.computer.split(',')[0]}. The reference is {getMethod(c.reference.method)!.name.toLowerCase().startsWith('multi') ? 'the multipole series' : name(c.reference.method)} with fine settings.</p></div></details>
+</figure>
+<style>
+  .mp-chart { max-width: 46rem; }
+  figcaption { display: grid; gap: var(--space-1); }
+  .plot { padding: var(--space-4) 1rem 2rem 4.25rem; }
+  .field { position: relative; height: clamp(15rem, 42vw, 21rem); }
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  polyline { fill: none; stroke: var(--color-text-muted); stroke-width: 1; opacity: .3; }
+  polyline.beside { stroke-width: 1.5; opacity: .85; } polyline.own { stroke: var(--color-accent); stroke-width: 2; opacity: 1; }
+  .grid { position: absolute; background: var(--color-border); opacity: .55; } .across { left: 0; right: 0; height: 1px; } .down { top: 0; bottom: 0; width: 1px; }
+  .x, .y, .name { position: absolute; font-size: .8125rem; line-height: 1; white-space: nowrap; color: var(--color-text-secondary); }
+  .y { right: 100%; margin-right: .5rem; translate: 0 -50%; } .x { top: 100%; margin-top: .5rem; translate: -50% 0; }
+  .floor { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--color-text-muted); }
+  .dot { position: absolute; width: 20px; height: 20px; translate: -50% -50%; } .dot::before { content: ''; position: absolute; inset: 7px; border-radius: 50%; background: var(--color-text-muted); opacity: .45; }
+  .dot.beside::before { opacity: 1; } .dot.own { z-index: 2; } .dot.own::before { inset: 5.5px; background: var(--color-accent); opacity: 1; box-shadow: 0 0 0 2px var(--color-bg-secondary); }
+  .dot:hover { z-index: 4; } .dot:hover::after { content: attr(data-tip); position: absolute; left: 1.4rem; bottom: .6rem; padding: .4rem .6rem; border: 1px solid var(--color-border); border-radius: var(--radius-control); background: var(--color-bg-primary); color: var(--color-text-primary); font-size: .8125rem; line-height: 1.35; width: max-content; max-width: 15rem; pointer-events: none; }
+  .dot.right:hover::after { left: auto; right: 1.4rem; }
+  .name { z-index: 3; margin-left: .75rem; translate: 0 -50%; padding: .1rem .2rem; background: color-mix(in srgb, var(--color-bg-secondary) 80%, transparent); } .name.left { translate: calc(-100% - 1.5rem) -50%; } .name.own { color: var(--color-accent); font-weight: 600; }
+  @media (max-width: 560px) { .x.odd { display: none; } }
+  .table { border: 0; border-radius: 0; } table { border-collapse: collapse; } .of-method th { padding-top: 1rem; font-weight: 600; } .of-method a { color: var(--color-accent); text-decoration: underline; } td, th { padding: .4rem 1.25rem .4rem 0; border-bottom: 1px solid var(--color-border); text-align: left; font-size: .875rem; font-variant-numeric: tabular-nums; }
+</style>

@@ -37,7 +37,7 @@ The **Coherence** tab, used by [Coherence in periodic multilayers](/experiments/
 
 ## Methods
 
-Every editor can run one structure through several methods. [How each method works](/docs/workbench-methods/) has a short film for each one.
+Every editor can run one structure through several methods. [How each method works](/methods/) has a page for each one, with a film and a case where it fails.
 
 | Kind of structure | Methods |
 | --- | --- |

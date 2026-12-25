@@ -71,7 +71,7 @@ Four methods calculate the same glass rods, and one of them disagrees.
 3. Choose **Difference** to see only the disagreement.
 4. Click the name of a method and change its **Resolution** or its number of waves.
 
-A result deserves more trust when methods that work differently agree. [How each method works](/docs/workbench-methods/) explains all of them.
+A result deserves more trust when methods that work differently agree. [How precise is a result?](/methods/precision/) shows how to estimate the error and four traps to avoid. [How each method works](/methods/) explains all of them.
 
 ## 5. Can I trust the number?
 
@@ -156,5 +156,5 @@ The current counts one electron for each absorbed photon, so it is the best poss
 ## Where to go next
 
 - [Use the workbench](/docs/workbench/) describes every panel and every key.
-- [How each method works](/docs/workbench-methods/) has a short lecture for each of the 17 methods.
+- [How each method works](/methods/) has a page for each of the 17 methods, with a film, the derivation and a case where it fails.
 - [Choose an experiment](/docs/choose/) leads to finished examples with their physics.

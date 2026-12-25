@@ -1,0 +1,21 @@
+---
+import { CASES, type CaseId, type Point } from '../../lib/workbench/measured-methods';
+import { getMethod } from '../../lib/workbench/methods';
+import { METHOD_PAGES } from '../../data/method-pages';
+import measured from '../../data/method-measurements.json';
+import { errorText, timeText } from './format';
+/** Time until each method gets below 1 % error on six structures. The stronger the colour, the longer it takes. Numbers come from scripts/measure-methods.ts. */
+const all = measured.cases as unknown as Record<CaseId, { rows: { method: string; points: Point[] }[] }>, short: Record<CaseId, string> = { metal: 'Deep metal grating', rods: 'Round glass rods', sine: 'Metal wave', pyramid: 'Glass pyramids', cylinder: 'Single cylinder', sphere: 'Glass sphere' };
+const cases = (['metal', 'rods', 'sine', 'pyramid', 'cylinder', 'sphere'] as CaseId[]).filter(c => all[c] && CASES.some(v => v.id === c));
+const cell = (m: string, c: CaseId) => { const row = all[c].rows.find(r => r.method === m); if (!row) return null; const i = row.points.findIndex((p, k) => p.error < 0.01 && row.points.slice(k).every(q => q.error < 0.01)); return i < 0 ? { best: Math.min(...row.points.map(p => p.error)) } : { ms: row.points[i].ms }; };
+const depth = (ms: number) => Math.round(Math.max(0, Math.min(1, (Math.log10(ms) + 1) / 5)) * 42), rows = METHOD_PAGES.filter(p => cases.some(c => cell(p.id, c)));
+---
+<div class="ui-table-region times" tabindex="0" role="region" aria-label="Time to reach one percent error"><table>
+  <thead><tr><th scope="col">Method</th>{cases.map(c => <th scope="col">{short[c]}</th>)}</tr></thead>
+  <tbody>{rows.map(p => <tr><th scope="row"><a href={`/methods/${p.slug}/#cost`}>{getMethod(p.id)!.short}</a></th>{cases.map(c => { const v = cell(p.id, c); return !v ? <td class="none">–</td> : 'ms' in v ? <td style={`--depth:${depth(v.ms!)}%`} class="time">{timeText(v.ms!)}</td> : <td class="far">not reached<small>{v.best! < 0.01 ? 'not steadily' : v.best! < 0.0105 ? 'just above 1 %' : `best ${errorText(v.best!)}`}</small></td>; })}</tr>)}</tbody>
+</table></div>
+<p class="ui-caption">Time until the error is below 1 % and stays there with finer settings. The stronger the colour, the longer it takes. A dash means that the method cannot do this structure or was not measured on it. Processor time in WebAssembly on one thread of an {measured.computer.split(',')[0]}.</p>
+<style>
+  .times { overflow-x: auto; } table { border-collapse: separate; border-spacing: 2px; min-width: 46rem; } th { text-align: left; font-size: .875rem; font-weight: 600; padding: .4rem .75rem .4rem 0; vertical-align: middle; } thead th { color: var(--color-text-secondary); font-weight: 500; padding-left: .6rem; } thead th:first-child { padding-left: 0; } tbody th a { color: var(--color-accent); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+  td { padding: .4rem .6rem; font-size: .875rem; font-variant-numeric: tabular-nums; border-radius: 4px; white-space: nowrap; line-height: 1.3; } .time { background: color-mix(in srgb, var(--color-accent) var(--depth), var(--color-bg-secondary)); } .none { color: var(--color-text-muted); } .far { color: var(--color-text-secondary); } small { display: block; font-size: .75rem; }
+</style>

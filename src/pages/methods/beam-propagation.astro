@@ -1,0 +1,45 @@
+---
+import MethodPage from '../../components/methods/MethodPage.astro';
+import MathEquation from '../../components/MathEquation.astro';
+import Cite from '../../components/Cite.astro';
+import { Tex } from '../../components/ui/Tex';
+const sources = ['feit-1978-graded-index-fibers', 'goodman-2017-fourier-optics', 'hadley-1992-wide-angle-bpm'];
+---
+<MethodPage id="beam" sources={sources}>
+  <Fragment slot="lead">
+    Follow the light forward, slice by slice, and never look back. The method is fast and gives beautiful pictures of light in long structures, but it leaves out part of the physics.
+  </Fragment>
+  <Fragment slot="idea">
+    <p>In a long glass fibre, the light runs almost straight ahead. Very little is reflected. Then there is no need to solve for all places at once: start at the entrance and march forward.</p>
+    <p>Each step does two things in turn. First the wave spreads a little, as if the space were empty. Then each part of the wave is delayed according to the material in front of it. Spread, delay, spread, delay, until the end.</p>
+  </Fragment>
+  <Fragment slot="derivation">
+    <p>Take one number for the field, <Tex tex={String.raw`\psi`} />, and forget its direction. The wave equation can be split into light that goes forward and light that goes back:</p>
+    <MathEquation label="Forward half of the wave equation" tex={String.raw`\partial_z\psi=i\sqrt{\partial_x^2+n^2}\;\psi`} />
+    <p>This step is exact only if <Tex tex={String.raw`n`} /> does not depend on <Tex tex={String.raw`z`} />. Dropping the other half means: no reflection.</p>
+    <p>The square root mixes two effects. The method separates them, with the mean index <Tex tex={String.raw`\bar n`} /> of the slice:</p>
+    <MathEquation label="Spreading and delay treated separately" tex={String.raw`\sqrt{\partial_x^2+n^2}\approx\sqrt{\partial_x^2+\bar n^2}+(n-\bar n)`} />
+    <p>The first part is simple for plane waves, and the second is simple at each point. So the program goes back and forth between the two pictures. One step of length <Tex tex={String.raw`h`} /> is</p>
+    <MathEquation label="One step: half spreading, delay, half spreading" tex={String.raw`\psi(z+h)=e^{\frac{ih}{2}\sqrt{\partial_x^2+\bar n^2}}\;e^{\,ih(n-\bar n)}\;e^{\frac{ih}{2}\sqrt{\partial_x^2+\bar n^2}}\;\psi(z)`} />
+    <p>Placing the delay in the middle makes the error of the splitting fall with the square of the step.</p>
+  </Fragment>
+  <Fragment slot="exact">
+    <p>Fine steps and many harmonics solve the simplified equation exactly. They do not bring back what was left out. The error that remains belongs to the model.</p>
+  </Fragment>
+  <Fragment slot="cost">
+    <p>In 3D it is by far the fastest method for long objects, because each step needs only a few Fourier transforms.</p>
+  </Fragment>
+  <Fragment slot="fails">
+    <p>Ridges with an index of 1.05, and the same ridges with 1.5. Everything else is the same.</p>
+  </Fragment>
+  <Fragment slot="reason">
+    <h3>The reason</h3>
+    <p>Three things are missing, and all three grow with the contrast.</p>
+    <ul><li><strong>Reflection.</strong> At a flat border from air to <Tex tex={String.raw`n=1.05`} />, 0.06 % of the light turns back. At <Tex tex={String.raw`n=1.5`} /> it is 4 % at each side.</li><li><strong>The splitting.</strong> The square root was replaced by a sum. The mistake grows with <Tex tex={String.raw`n-\bar n`} /> times the steepness of the light. Strong contrast makes both large.</li><li><strong>The direction of the field.</strong> TE and TM light see the walls differently. The method has only one kind of light.</li></ul>
+    <p>So the error starts at 0.2 % for the weak ridges and is 8 % for the strong ones. Four times the harmonics change almost nothing: 8.2 % becomes 7.9 %. In the series alone this looks like good convergence. The method converges nicely, to the wrong answer.</p>
+    <p><strong>How to notice it:</strong> no refinement within the method can show it. Only a comparison with a full method can.</p>
+  </Fragment>
+  <Fragment slot="history">
+    <p>Feit and Fleck used the method for light in graded-index fibres in 1978 <Cite id="feit-1978-graded-index-fibers" />. Later versions replaced the square root by better formulas, so that steeper light is treated correctly <Cite id="hadley-1992-wide-angle-bpm" />. Goodman’s textbook explains how a field is split into plane waves <Cite id="goodman-2017-fourier-optics" />.</p>
+  </Fragment>
+</MethodPage>

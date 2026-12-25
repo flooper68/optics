@@ -1,0 +1,47 @@
+---
+import MethodPage from '../../components/methods/MethodPage.astro';
+import MathEquation from '../../components/MathEquation.astro';
+import Cite from '../../components/Cite.astro';
+import { Tex } from '../../components/ui/Tex';
+const sources = ['edee-2018-polynomial-modal', 'li-1996-recursive-matrix'];
+---
+<MethodPage id="eme" sources={sources}>
+  <Fragment slot="lead">
+    Treat each layer as a set of light guides. Find the patterns that travel through it unchanged, but find them on a simple grid instead of with waves. Then join the layers.
+  </Fragment>
+  <Fragment slot="idea">
+    <p>In a layer with upright walls, light moves along the depth as in a bundle of guides. Each guide pattern, called a mode, keeps its shape and has its own speed. Every method with layer modes uses this idea. The difference lies in how the modes are drawn.</p>
+    <p><a href="/methods/fourier-li/">Li’s method</a> draws them with regular waves and then needs careful rules for products. Here, each mode is a list of values at points across the period. A product at a point is just a product of two numbers, so the whole question of rules disappears.</p>
+  </Fragment>
+  <Fragment slot="derivation">
+    <p>Put <Tex tex={String.raw`n`} /> points across the period, a distance <Tex tex={String.raw`\Delta`} /> apart. For the field component <Tex tex={String.raw`u`} /> the layer equation is</p>
+    <MathEquation label="Mode equation of a layer" tex={String.raw`\varepsilon\,p\,u+\frac{d}{dx}\!\left(p\,\frac{du}{dx}\right)=q^2\,p\,u,\qquad p=\begin{cases}1&\text{TE}\\1/\varepsilon&\text{TM}\end{cases}`} />
+    <p>Differences between neighbours replace the derivatives, and the last point is tied to the first by the phase of the tilted light:</p>
+    <MathEquation label="Mode equation at the point i" tex={String.raw`\frac{p_{i+\frac12}(u_{i+1}-u_i)-p_{i-\frac12}(u_i-u_{i-1})}{\Delta^2}+(\varepsilon p)_i\,u_i=q^2\,p_i\,u_i`} />
+    <p>The eigenvalue <Tex tex={String.raw`q^2`} /> gives the speed of the mode along the depth. In a layer of thickness <Tex tex={String.raw`h`} /> the mode gains the factor <Tex tex={String.raw`e^{iqh}`} />.</p>
+    <h3>Averages at the walls</h3>
+    <p>A wall rarely falls exactly between two points. At the points the program uses the mean of <Tex tex={String.raw`1/\varepsilon`} /> over the cell, and between the points one over the mean of <Tex tex={String.raw`\varepsilon`} />. The first suits the field across a wall and the second the field along it. Together they keep the error at second order. For TE light only <Tex tex={String.raw`\varepsilon`} /> is averaged, at the points.</p>
+    <p>The layers are joined exactly as with <a href="/methods/fourier-li/#derivation">Li’s rules</a>, with the ratio of the fields carried from the bottom to the top.</p>
+  </Fragment>
+  <Fragment slot="exact">
+    <p>The points and, for sloped walls, the slices have to grow. The error falls with the square of the distance between the points: slowly, but steadily.</p>
+  </Fragment>
+  <Fragment slot="cost">
+    <p>The matrices are as large as the number of points, and all modes are calculated. A wide period with a fine grid becomes slow. In 3D the points would be far too many, so the program uses polynomials that are joined at the walls.</p>
+  </Fragment>
+  <Fragment slot="fails">
+    <p>The same deep metal grating as on the page about <a href="/methods/fourier-laurent/">Laurent’s rule</a>, and again only the direction of the field changes. This time it is the other direction that fails.</p>
+  </Fragment>
+  <Fragment slot="reason">
+    <h3>The reason</h3>
+    <p>The slot between the metal bars is about half a wavelength wide. When the field points along the walls, a mode fits into the slot only if it is at least that wide. So this slot sits right at the edge, called the cut-off. For the mode that just fits,</p>
+    <MathEquation label="Speed of a mode near the cut-off" tex={String.raw`q^2=1-\left(\frac{\lambda}{2w}\right)^2\approx0.16,\qquad \delta q=\frac{\delta(q^2)}{2q}`} />
+    <p>where <Tex tex={String.raw`w`} /> is the effective width of the slot. An error of <Tex tex={String.raw`q^2`} /> is divided by <Tex tex={String.raw`2q`} />. That is 0.8 here, but 2.1 for the main mode when the field points across the walls. So the same error counts 2.6 times as much. The mode then runs through the deep slot at the wrong speed and arrives with the wrong phase.</p>
+    <p>Here this mode is the only one that carries light through the slot. When the field points across the walls, most of the light travels in a mode that has no cut-off, and the grid changes its <Tex tex={String.raw`q^2`} /> only half as much. That is why resonances and cut-offs are hard for every method, and why the same grid gives 4.6 % in one case and 75 % in the other.</p>
+    <p>The <a href="/methods/fourier-adaptive/">adaptive method</a> finds <Tex tex={String.raw`q^2`} /> so precisely that nothing is left to amplify. It reaches 0.0003 %.</p>
+    <p><strong>How to notice it:</strong> change the wavelength by one percent. If the result changes a lot, the structure is sensitive, and you need more digits than usual.</p>
+  </Fragment>
+  <Fragment slot="history">
+    <p>The way to join layers without growing waves follows the algorithms that Li compared <Cite id="li-1996-recursive-matrix" />. For 3D patterns the program uses joined polynomials <Cite id="edee-2018-polynomial-modal" />.</p>
+  </Fragment>
+</MethodPage>

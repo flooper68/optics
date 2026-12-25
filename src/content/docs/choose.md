@@ -54,4 +54,4 @@ Every experiment page contains the full editor of the workbench, set up for its 
 
 ## When none of them fits
 
-Nonlinear materials, gain and pulses are not covered. [Modelling methods](/methods/) compares the usual methods for them, with their costs and limits.
+Nonlinear materials, gain and pulses are not covered. [Methods in research](/methods/background/) compares the usual methods for them, with their costs and limits.

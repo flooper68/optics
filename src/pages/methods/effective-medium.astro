@@ -1,0 +1,42 @@
+---
+import MethodPage from '../../components/methods/MethodPage.astro';
+import MathEquation from '../../components/MathEquation.astro';
+import Cite from '../../components/Cite.astro';
+import { Tex } from '../../components/ui/Tex';
+const sources = ['li-1996-fourier-factorization'];
+---
+<MethodPage id="effective" sources={sources}>
+  <Fragment slot="lead">
+    If a pattern is much finer than the light, the light cannot see it. It then acts like a smooth film with an average index. This gives an answer in no time, and it is never exact.
+  </Fragment>
+  <Fragment slot="idea">
+    <p>Look at a fine net from far away and it looks grey. The threads and the holes blur into one tone. Light does the same with ridges that are far narrower than its wave.</p>
+    <p>But which grey? The answer depends on the direction of the electric field. Along the ridges, light feels mostly the material with the higher index. Across the ridges, it feels the gaps much more. So the film has two indices, although neither of its materials does. This is called form birefringence.</p>
+  </Fragment>
+  <Fragment slot="derivation">
+    <p>Take ridges with <Tex tex={String.raw`\varepsilon_1`} /> that fill a share <Tex tex={String.raw`f`} /> of the period, and gaps with <Tex tex={String.raw`\varepsilon_2`} />. The period is so small that the field hardly changes across it.</p>
+    <p><strong>Field along the ridges.</strong> <Tex tex={String.raw`E`} /> is the same in ridge and gap, because the part along a wall is continuous. The displacement <Tex tex={String.raw`D=\varepsilon E`} /> is averaged:</p>
+    <MathEquation label="Effective material along the ridges" tex={String.raw`\varepsilon_\parallel=\frac{\langle D\rangle}{E}=f\varepsilon_1+(1-f)\varepsilon_2`} />
+    <p><strong>Field across the ridges.</strong> Now <Tex tex={String.raw`D`} /> is the same in both, because the part across a wall is continuous for <Tex tex={String.raw`D`} />. The field <Tex tex={String.raw`E=D/\varepsilon`} /> is averaged:</p>
+    <MathEquation label="Effective material across the ridges" tex={String.raw`\frac1{\varepsilon_\perp}=\frac{\langle E\rangle}{D}=\frac f{\varepsilon_1}+\frac{1-f}{\varepsilon_2}`} />
+    <p>For glass with <Tex tex={String.raw`n=1.5`} /> that fills half of the space, this gives <Tex tex={String.raw`n_\parallel=1.27`} /> and <Tex tex={String.raw`n_\perp=1.18`} />.</p>
+    <h3>The link to Fourier methods</h3>
+    <p>Li’s two rules use the average of <Tex tex={String.raw`\varepsilon`} /> and one over the average of <Tex tex={String.raw`1/\varepsilon`} /> <Cite id="li-1996-fourier-factorization" />. With zero harmonics nothing else is left of them. So effective medium is <a href="/methods/fourier-li/">Li’s method</a> with a single wave, and that is how our program calculates it.</p>
+  </Fragment>
+  <Fragment slot="exact">
+    <p>Every other method on this site has something to refine. Here there is nothing. The next term of the theory grows with the square of period over wavelength, and the formulas above leave it out. Only a finer structure brings them closer to the truth.</p>
+  </Fragment>
+  <Fragment slot="cost">
+    <p>It is a stack of flat films with 2 × 2 matrices.</p>
+  </Fragment>
+  <Fragment slot="fails">
+    <p>The same glass ridges at two sizes. In both cases, half of the space is filled.</p>
+  </Fragment>
+  <Fragment slot="reason">
+    <h3>The reason</h3>
+    <p>With a period of 100 nm, the wave of 633 nm covers more than six periods. All ridges under one crest of the wave feel the same field, and the average is fair. The error is 0.006 %.</p>
+    <p>With a period of 700 nm, a ridge can sit under a crest and the next gap under a valley. Now the ridges send light into new directions, the diffraction orders. A smooth film has none. The model sends all light straight on, and in the worst direction it is wrong by one fifth of all the light.</p>
+    <p><strong>The rule of thumb:</strong> no diffraction order can exist in any of the materials if the period is smaller than the wavelength divided by the sum of the highest index and the index above times the sine of the angle. That is the least that you need. For an error below 1 %, make it several times smaller.</p>
+    <p><strong>How to notice it:</strong> switch on Li’s method with 5 harmonics next to it. It takes a millisecond.</p>
+  </Fragment>
+</MethodPage>

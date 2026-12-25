@@ -4,6 +4,7 @@ import { noteFor, sources } from '../data/sources';
 import { topics } from '../data/sources/topics';
 import { sourceIdOfPaper } from '../data/optics-atlas';
 import { methods } from '../data/optics-methods';
+import { METHOD_PAGES } from '../data/method-pages';
 import { experiments, experimentHref } from '../data/experiments';
 import { thesisGuide, thesisPageHref } from '../data/rcwa-thesis-guide';
 import { accessLabel, anchorFor, formatAuthors, venueLabel, yearLabel, type Source } from '../lib/references';
@@ -15,12 +16,14 @@ const files: SourceFiles = Object.fromEntries(Object.entries(raw).map(([path, te
 const uses = new Map<string, { label: string; href: string }[]>();
 const add = (id: string, label: string, href: string) => uses.set(id, [...(uses.get(id) ?? []).filter(use => use.href !== href), { label, href }]);
 for (const experiment of experiments) for (const use of scanPage(`src/pages/experiments/${experiment.id}.astro`, files, sources).uses) add(use.source, experiment.title, experimentHref(experiment.id));
-for (const use of scanPage('src/pages/methods.astro', files, sources).uses) add(use.source, 'Method histories', '/methods/#foundations');
+for (const use of scanPage('src/pages/methods/background.astro', files, sources).uses) add(use.source, 'Method histories', '/methods/background/#foundations');
+// The frame of these pages holds the whole editor, whose sources are listed under the workbench. So only what a page cites itself counts.
+for (const page of [...METHOD_PAGES, { slug: 'precision', title: 'How precise is a result?' }]) { const path = `src/pages/methods/${page.slug}.astro`; for (const use of scanPage(path, { [path]: files[path] }, sources).uses) add(use.source, page.title, `/methods/${page.slug}/`); }
 for (const use of scanPage('src/pages/workbench.astro', files, sources).uses) add(use.source, 'Workbench', '/workbench/');
 // only what the landing page cites itself: its pictures use the experiments' solvers, which are listed under the experiments
 const landing = 'src/pages/index.astro';
 for (const use of scanPage(landing, { [landing]: files[landing] }, sources).uses) add(use.source, 'Landing page', '/');
-for (const method of methods) for (const id of [...method.papers.map(paper => sourceIdOfPaper(paper.id)), ...(method.foundations ?? [])]) add(id, method.name, `/methods/#${method.id}`);
+for (const method of methods) for (const id of [...method.papers.map(paper => sourceIdOfPaper(paper.id)), ...(method.foundations ?? [])]) add(id, method.name, `/methods/background/#${method.id}`);
 
 const byId = new Map(sources.map(source => [source.id, source]));
 const groups = topics.map(topic => ({ ...topic, entries: topic.sources.map(id => byId.get(id)!).sort((a, b) => (a.year ?? 9999) - (b.year ?? 9999)) }));

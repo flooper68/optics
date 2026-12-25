@@ -1,0 +1,45 @@
+---
+import MethodPage from '../../components/methods/MethodPage.astro';
+import MathEquation from '../../components/MathEquation.astro';
+import Cite from '../../components/Cite.astro';
+import { Tex } from '../../components/ui/Tex';
+const sources = ['li-1997-crossed-gratings', 'schuster-2007-normal-vector'];
+---
+<MethodPage id="normal" sources={sources}>
+  <Fragment slot="lead">
+    For patterns with round or slanted outlines. At each point the method asks which way the nearest wall faces. Then it uses the right rule for the field across the wall and the right rule for the field along it.
+  </Fragment>
+  <Fragment slot="idea">
+    <p><a href="/methods/fourier-li/">Li’s rules</a> need to know which part of the field jumps. On a square post this is simple: the walls follow the axes. On a round post the wall turns, and the part of the field that jumps turns with it.</p>
+    <p>So the method draws a field of arrows over the whole cell. On the outline each arrow points straight out of the wall. Everywhere else it takes the direction of the nearest wall. The electric field is split at every point into the part along the arrow and the rest.</p>
+  </Fragment>
+  <Fragment slot="derivation">
+    <p>Let <Tex tex={String.raw`N`} /> be the unit arrow, normal to the wall. The electric field splits into a normal part <Tex tex={String.raw`E_N = N\,(N\cdot E)`} /> and a part along the wall. The material turns <Tex tex={String.raw`E`} /> into the displacement <Tex tex={String.raw`D=\varepsilon E`} />. Each part gets its own rule, as derived for <a href="/methods/fourier-li/#derivation">Li’s rules</a>:</p>
+    <MathEquation label="Displacement field with a separate rule for each direction" tex={String.raw`D = [\![\varepsilon]\!]\,(E-E_N) + [\![1/\varepsilon]\!]^{-1}E_N = \Bigl([\![\varepsilon]\!]-\Delta\,[\![N N^{T}]\!]\Bigr)E,\qquad \Delta=[\![\varepsilon]\!]-[\![1/\varepsilon]\!]^{-1}`} />
+    <p><Tex tex={String.raw`N N^T`} /> is the same for an arrow and its opposite. So it does not matter whether an arrow points into the post or out of it.</p>
+    <p>The product of <Tex tex={String.raw`\Delta`} /> and <Tex tex={String.raw`[\![NN^T]\!]`} /> depends on the order of the two matrices once the sums are cut off. The program takes the mean of both orders. A material that does not absorb then stays free of absorption in the calculation as well.</p>
+    <h3>The two equations of a layer</h3>
+    <p>With the electric and magnetic components in the plane, <Tex tex={String.raw`e=(E_x,E_y)`} /> and <Tex tex={String.raw`h=(H_x,H_y)`} />, Maxwell’s equations become</p>
+    <MathEquation label="First-order system of a patterned layer" tex={String.raw`\partial_z e=iP\,h,\qquad \partial_z h=iQ\,e,\qquad \partial_z^2 e=-PQ\,e`} />
+    <p>The matrix <Tex tex={String.raw`Q`} /> contains the rule above, and <Tex tex={String.raw`P`} /> contains <Tex tex={String.raw`[\![\varepsilon]\!]^{-1}`} />, because <Tex tex={String.raw`E_z`} /> runs along every upright wall. The eigenvectors of <Tex tex={String.raw`PQ`} /> are the layer modes. They are joined from layer to layer as in every modal method.</p>
+  </Fragment>
+  <Fragment slot="exact">
+    <p>For upright posts the harmonics are the only setting. For cones and domes the slices have to grow as well.</p>
+  </Fragment>
+  <Fragment slot="cost">
+    <p>With <Tex tex={String.raw`M`} /> harmonics per axis a layer has <Tex tex={String.raw`2(2M+1)^2`} /> unknowns: 162 for 4 harmonics and 722 for 9. In our measurement the pyramid took 0.8 s with 4 harmonics and 15 s with 7.</p>
+  </Fragment>
+  <Fragment slot="fails">
+    <p>Both arrays have the same discs, the same period and the same light. Only the material changes.</p>
+  </Fragment>
+  <Fragment slot="reason">
+    <h3>The reason</h3>
+    <p>In glass, the light spreads over the whole disc, and few waves describe it well. In silver, it hardly gets inside. It gathers in a thin skin and at the rim of the disc, where the outline is sharpest. To draw a skin of about 20 nm with waves in a cell of 300 nm, many harmonics are needed, and in 3D each step up is expensive.</p>
+    <p>The arrows also have a weak spot. Around a closed outline they turn through a full circle, so somewhere inside the disc there must be a point without a direction. In glass this does no harm. In metal it adds a little more detail that the waves have to follow.</p>
+    <p>With 8 harmonics the error falls from 24 % to 3.5 %, but the calculation takes 3 s. Finite elements put small cells exactly where the skin is. They reach 0.24 % in 0.33 s.</p>
+    <p><strong>How to notice it:</strong> raise the harmonics one by one. For glass discs the change is invisible. For metal the result still moves by several percent.</p>
+  </Fragment>
+  <Fragment slot="history">
+    <p>Li’s corrected formulation for crossed gratings handles walls along the axes <Cite id="li-1997-crossed-gratings" />. The normal-vector method for crossed gratings was published in 2007 <Cite id="schuster-2007-normal-vector" />.</p>
+  </Fragment>
+</MethodPage>

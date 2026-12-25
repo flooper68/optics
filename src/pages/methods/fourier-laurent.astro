@@ -1,0 +1,44 @@
+---
+import MethodPage from '../../components/methods/MethodPage.astro';
+import MathEquation from '../../components/MathEquation.astro';
+import Cite from '../../components/Cite.astro';
+import { Tex } from '../../components/ui/Tex';
+const sources = ['granet-1996-tm-lamellar', 'lalanne-1996-tm-convergence', 'li-1996-fourier-factorization', 'moharam-1981-rcwa'];
+---
+<MethodPage id="laurent" sources={sources}>
+  <Fragment slot="lead">
+    The first and simplest way to put a grating into waves. It works well when the electric field points along the walls. When it points across them, it converges so slowly that the result cannot be trusted. That makes it the best teacher.
+  </Fragment>
+  <Fragment slot="idea">
+    <p>The structure and the light are both written as sums of regular waves, exactly as with <a href="/methods/fourier-li/">Li’s rules</a>. The equations need the product of two such sums, for example the material times the field.</p>
+    <p>Laurent’s rule is ordinary multiplication: multiply every wave of one sum by every wave of the other and collect the results. With endless sums this is always right. With sums that stop after a few terms it is right only when the two factors do not jump at the same place.</p>
+  </Fragment>
+  <Fragment slot="derivation">
+    <p>Write the product of two functions as <Tex tex={String.raw`h(x)=f(x)\,g(x)`} />. The waves of the product follow from the waves of the factors:</p>
+    <MathEquation label="Laurent’s rule, complete and cut off" tex={String.raw`h_m=\sum_{n=-\infty}^{\infty} f_{m-n}\,g_n\quad\longrightarrow\quad h_m^{(M)}=\sum_{n=-M}^{M} f_{m-n}\,g_n`} />
+    <p>The cut drops the fine waves of <Tex tex={String.raw`g`} />. If <Tex tex={String.raw`g`} /> is smooth at the wall, they are tiny. If <Tex tex={String.raw`g`} /> jumps there, they fade only like <Tex tex={String.raw`1/n`} />. The error of the product then stays at the wall, and more waves only make its zone narrower <Cite id="li-1996-fourier-factorization" />.</p>
+    <h3>Where this hits the light</h3>
+    <p>For TM light, one product in the equations is <Tex tex={String.raw`\partial_z u=\varepsilon v`} />, where <Tex tex={String.raw`u`} /> is the magnetic field and <Tex tex={String.raw`v`} /> is the electric field across the wall. Both <Tex tex={String.raw`\varepsilon`} /> and <Tex tex={String.raw`v`} /> jump at the wall, but <Tex tex={String.raw`\partial_z u`} /> does not. Laurent’s rule uses the plain matrix here, and Li’s rule uses the inverse of the matrix of <Tex tex={String.raw`1/\varepsilon`} />:</p>
+    <MathEquation label="The one place where the two methods differ" tex={String.raw`\frac{d^2u}{dz^2}=-\,\underbrace{[\![\varepsilon]\!]}_{\text{Laurent}}\left(1-K[\![\varepsilon]\!]^{-1}K\right)u\qquad\text{instead of}\qquad \underbrace{[\![1/\varepsilon]\!]^{-1}}_{\text{Li}}`} />
+    <p>That is the whole difference. For TE light the field runs along the walls and is smooth there, so both rules give the same equations. The rest of the calculation, with layer modes and the step from slice to slice, is the same as on the page about <a href="/methods/fourier-li/#derivation">Li’s rules</a>.</p>
+  </Fragment>
+  <Fragment slot="exact">
+    <p>The answer does become exact with endless harmonics, but very slowly. In our chart of the metal grating the error even goes up and down: 7.9 % with 3 harmonics, 60 % with 18, and 9 % with 36.</p>
+  </Fragment>
+  <Fragment slot="cost">
+    <p>There is no time to be won. The two rules cost the same, and Li’s rule is the better choice in almost every case.</p>
+  </Fragment>
+  <Fragment slot="fails">
+    <p>The same metal grating is lit twice. Only the direction of the electric field changes.</p>
+  </Fragment>
+  <Fragment slot="reason">
+    <h3>The reason</h3>
+    <p>Along the wall, the electric field is smooth and only the material jumps. One jump is harmless. Across the wall, the field in the metal is weaker by the factor <Tex tex={String.raw`\varepsilon`} />, so both jump, in opposite directions. The product should pass the wall smoothly, but the cut-off sum gives it false ripples. The program then calculates with a wall that behaves like a wrong material.</p>
+    <p>In metal this is at its worst. <Tex tex={String.raw`\varepsilon`} /> is negative there, so the cut-off sum of <Tex tex={String.raw`\varepsilon`} /> passes through zero near the wall. Such a place can act like a small resonance that does not exist. That explains why the result jumps instead of creeping towards the answer.</p>
+    <p>Li’s rule solves for the smooth product instead of building it from two broken parts. With the same 15 harmonics and in the same time, its error is 0.66 %.</p>
+    <p><strong>How to notice it:</strong> compare neighbouring settings, such as 15, 16 and 17 harmonics. If the result jumps, do not trust any of them. The energy sum does not warn you: for materials without absorption it stays at 1 even when the orders are wrong.</p>
+  </Fragment>
+  <Fragment slot="history">
+    <p>Moharam and Gaylord’s coupled-wave analysis of 1981 gave the method its common name <Cite id="moharam-1981-rcwa" />. The slow convergence in TM light was removed in 1996 by two groups <Cite id="lalanne-1996-tm-convergence" /> <Cite id="granet-1996-tm-lamellar" />, and Li’s rules explained it <Cite id="li-1996-fourier-factorization" />.</p>
+  </Fragment>
+</MethodPage>

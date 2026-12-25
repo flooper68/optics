@@ -462,6 +462,18 @@ export const opticsSources: Source[] = [
     reading: 'Crossref and arXiv bibliographic records only', checked: '2026-12-23',
   },
   {
+    id: 'nasa-grid-convergence', authors: ['NASA Glenn Research Center'], citeAs: 'NASA',
+    title: 'Examining Spatial (Grid) Convergence', kind: 'documentation', year: 2021,
+    venue: 'NPARC Alliance CFD Verification and Validation, tutorial', url: 'https://www.grc.nasa.gov/www/wind/valid/tutorial/spatconv.html', access: 'open',
+    reading: 'Order of convergence, Richardson extrapolation, grid convergence index and its safety factors', checked: '2026-12-25',
+  },
+  {
+    id: 'roache-1994-grid-refinement', authors: ['P. J. Roache'],
+    title: 'Perspective: A Method for Uniform Reporting of Grid Refinement Studies', kind: 'article', year: 1994,
+    venue: 'Journal of Fluids Engineering 116(3), 405–413', doi: '10.1115/1.2910291', url: 'https://doi.org/10.1115/1.2910291', access: 'library record',
+    reading: 'Bibliographic record only', checked: '2026-12-25',
+  },
+  {
     id: 'yurkin-2006-dda-convergence', authors: ['Maxim A. Yurkin', 'Valeri P. Maltsev', 'Alfons G. Hoekstra'],
     title: 'Convergence of the discrete dipole approximation. I. Theoretical analysis', kind: 'article', year: 2006,
     venue: 'Journal of the Optical Society of America A 23(10), 2578–2591; arXiv:0704.0033', doi: '10.1364/JOSAA.23.002578', url: 'https://doi.org/10.1364/JOSAA.23.002578', access: 'open',

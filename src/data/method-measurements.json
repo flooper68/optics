@@ -1,0 +1,1936 @@
+{
+ "cases": {
+  "cylinder": {
+   "check": null,
+   "rows": [
+    {
+     "method": "multipole",
+     "points": [
+      {
+       "setting": null,
+       "error": 0,
+       "ms": 4,
+       "unknowns": 31,
+       "coarsened": false
+      }
+     ]
+    },
+    {
+     "method": "boundary",
+     "points": [
+      {
+       "setting": 8,
+       "error": 0.00854,
+       "ms": 180,
+       "unknowns": 56,
+       "coarsened": false
+      },
+      {
+       "setting": 12,
+       "error": 0.00414,
+       "ms": 200,
+       "unknowns": 80,
+       "coarsened": false
+      },
+      {
+       "setting": 18,
+       "error": 0.00183,
+       "ms": 280,
+       "unknowns": 120,
+       "coarsened": false
+      },
+      {
+       "setting": 26,
+       "error": 0.000846,
+       "ms": 450,
+       "unknowns": 176,
+       "coarsened": false
+      },
+      {
+       "setting": 38,
+       "error": 0.000398,
+       "ms": 720,
+       "unknowns": 256,
+       "coarsened": false
+      }
+     ]
+    },
+    {
+     "method": "volume",
+     "points": [
+      {
+       "setting": 8,
+       "error": 0.0467,
+       "ms": 31,
+       "unknowns": 32,
+       "coarsened": false
+      },
+      {
+       "setting": 12,
+       "error": 0.00423,
+       "ms": 61,
+       "unknowns": 69,
+       "coarsened": false
+      },
+      {
+       "setting": 16,
+       "error": 0.000616,
+       "ms": 110,
+       "unknowns": 120,
+       "coarsened": false
+      },
+      {
+       "setting": 22,
+       "error": 0.0042,
+       "ms": 210,
+       "unknowns": 216,
+       "coarsened": false
+      },
+      {
+       "setting": 30,
+       "error": 0.000186,
+       "ms": 460,
+       "unknowns": 392,
+       "coarsened": false
+      }
+     ]
+    },
+    {
+     "method": "aperiodic",
+     "points": [
+      {
+       "setting": 10,
+       "error": 0.00594,
+       "ms": 25,
+       "unknowns": 21,
+       "coarsened": false
+      },
+      {
+       "setting": 15,
+       "error": 0.00168,
+       "ms": 32,
+       "unknowns": 31,
+       "coarsened": false
+      },
+      {
+       "setting": 20,
+       "error": 0.000916,
+       "ms": 55,
+       "unknowns": 41,
+       "coarsened": false
+      },
+      {
+       "setting": 30,
+       "error": 0.000807,
+       "ms": 140,
+       "unknowns": 61,
+       "coarsened": false
+      },
+      {
+       "setting": 40,
+       "error": 0.000848,
+       "ms": 330,
+       "unknowns": 81,
+       "coarsened": false
+      },
+      {
+       "setting": 55,
+       "error": 0.000787,
+       "ms": 710,
+       "unknowns": 111,
+       "coarsened": false
+      }
+     ]
+    },
+    {
+     "method": "fem",
+     "points": [
+      {
+       "setting": 8,
+       "error": 0.0191,
+       "ms": 21,
+       "unknowns": 1011,
+       "coarsened": false
+      },
+      {
+       "setting": 12,
+       "error": 0.00379,
+       "ms": 36,
+       "unknowns": 1881,
+       "coarsened": false
+      },
+      {
+       "setting": 18,
+       "error": 0.000596,
+       "ms": 82,
+       "unknowns": 4089,
+       "coarsened": false
+      },
+      {
+       "setting": 26,
+       "error": 0.000149,
+       "ms": 200,
+       "unknowns": 8291,
+       "coarsened": false
+      },
+      {
+       "setting": 38,
+       "error": 0.0000349,
+       "ms": 540,
+       "unknowns": 17249,
+       "coarsened": false
+      }
+     ]
+    },
+    {
+     "method": "fdfd",
+     "points": [
+      {
+       "setting": 10,
+       "error": 0.0522,
+       "ms": 9.6,
+       "unknowns": 2115,
+       "coarsened": false
+      },
+      {
+       "setting": 14,
+       "error": 0.0261,
+       "ms": 14,
+       "unknowns": 3024,
+       "coarsened": false
+      },
+      {
+       "setting": 20,
+       "error": 0.0138,
+       "ms": 23,
+       "unknowns": 4556,
+       "coarsened": false
+      },
+      {
+       "setting": 28,
+       "error": 0.00705,
+       "ms": 37,
+       "unknowns": 8832,
+       "coarsened": false
+      },
+      {
+       "setting": 40,
+       "error": 0.00352,
+       "ms": 95,
+       "unknowns": 18626,
+       "coarsened": false
+      },
+      {
+       "setting": 56,
+       "error": 0.00184,
+       "ms": 230,
+       "unknowns": 35712,
+       "coarsened": false
+      }
+     ]
+    }
+   ]
+  },
+  "metal": {
+   "check": 0.000056,
+   "rows": [
+    {
+     "method": "li",
+     "points": [
+      {
+       "setting": 3,
+       "error": 0.208,
+       "ms": 0.046,
+       "unknowns": 7,
+       "coarsened": false
+      },
+      {
+       "setting": 5,
+       "error": 0.0685,
+       "ms": 0.093,
+       "unknowns": 11,
+       "coarsened": false
+      },
+      {
+       "setting": 8,
+       "error": 0.0101,
+       "ms": 0.22,
+       "unknowns": 17,
+       "coarsened": false
+      },
+      {
+       "setting": 12,
+       "error": 0.00886,
+       "ms": 0.52,
+       "unknowns": 25,
+       "coarsened": false
+      },
+      {
+       "setting": 18,
+       "error": 0.00555,
+       "ms": 1.4,
+       "unknowns": 37,
+       "coarsened": false
+      },
+      {
+       "setting": 26,
+       "error": 0.00304,
+       "ms": 3.6,
+       "unknowns": 53,
+       "coarsened": false
+      },
+      {
+       "setting": 36,
+       "error": 0.00203,
+       "ms": 9,
+       "unknowns": 73,
+       "coarsened": false
+      }
+     ]
+    },
+    {
+     "method": "laurent",
+     "points": [
+      {
+       "setting": 3,
+       "error": 0.0785,
+       "ms": 0.047,
+       "unknowns": 7,
+       "coarsened": false
+      },
+      {
+       "setting": 5,
+       "error": 0.741,
+       "ms": 0.093,
+       "unknowns": 11,
+       "coarsened": false
+      },
+      {
+       "setting": 8,
+       "error": 0.157,
+       "ms": 0.22,
+       "unknowns": 17,
+       "coarsened": false
+      },
+      {
+       "setting": 12,
+       "error": 0.467,
+       "ms": 0.53,
+       "unknowns": 25,
+       "coarsened": false
+      },
+      {
+       "setting": 18,
+       "error": 0.602,
+       "ms": 1.4,
+       "unknowns": 37,
+       "coarsened": false
+      },
+      {
+       "setting": 26,
+       "error": 0.197,
+       "ms": 3.6,
+       "unknowns": 53,
+       "coarsened": false
+      },
+      {
+       "setting": 36,
+       "error": 0.0905,
+       "ms": 8.4,
+       "unknowns": 73,
+       "coarsened": false
+      }
+     ]
+    },
+    {
+     "method": "adaptive",
+     "points": [
+      {
+       "setting": 3,
+       "error": 0.0382,
+       "ms": 0.29,
+       "unknowns": 7,
+       "coarsened": false
+      },
+      {
+       "setting": 5,
+       "error": 0.0199,
+       "ms": 0.84,
+       "unknowns": 11,
+       "coarsened": false
+      },
+      {
+       "setting": 8,
+       "error": 0.00146,
+       "ms": 2.6,
+       "unknowns": 17,
+       "coarsened": false
+      },
+      {
+       "setting": 12,
+       "error": 0.000121,
+       "ms": 7.4,
+       "unknowns": 25,
+       "coarsened": false
+      },
+      {
+       "setting": 18,
+       "error": 0.0000202,
+       "ms": 23,
+       "unknowns": 37,
+       "coarsened": false
+      },
+      {
+       "setting": 26,
+       "error": 0.000064,
+       "ms": 62,
+       "unknowns": 53,
+       "coarsened": false
+      },
+      {
+       "setting": 36,
+       "error": 0.0000492,
+       "ms": 150,
+       "unknowns": 73,
+       "coarsened": false
+      }
+     ]
+    },
+    {
+     "method": "exponential",
+     "points": [
+      {
+       "setting": 3,
+       "error": 0.208,
+       "ms": 0.19,
+       "unknowns": 7,
+       "coarsened": false
+      },
+      {
+       "setting": 5,
+       "error": 0.0685,
+       "ms": 0.44,
+       "unknowns": 11,
+       "coarsened": false
+      },
+      {
+       "setting": 8,
+       "error": 0.0101,
+       "ms": 1.5,
+       "unknowns": 17,
+       "coarsened": false
+      },
+      {
+       "setting": 12,
+       "error": 0.00886,
+       "ms": 5.4,
+       "unknowns": 25,
+       "coarsened": false
+      },
+      {
+       "setting": 18,
+       "error": 0.00555,
+       "ms": 21,
+       "unknowns": 37,
+       "coarsened": false
+      },
+      {
+       "setting": 26,
+       "error": 0.00304,
+       "ms": 79,
+       "unknowns": 53,
+       "coarsened": false
+      }
+     ]
+    },
+    {
+     "method": "differential",
+     "points": [
+      {
+       "setting": 3,
+       "error": 0.208,
+       "ms": 1,
+       "unknowns": 7,
+       "coarsened": false
+      },
+      {
+       "setting": 5,
+       "error": 0.0685,
+       "ms": 2.8,
+       "unknowns": 11,
+       "coarsened": false
+      },
+      {
+       "setting": 8,
+       "error": 0.0101,
+       "ms": 9.1,
+       "unknowns": 17,
+       "coarsened": false
+      },
+      {
+       "setting": 12,
+       "error": 0.00886,
+       "ms": 29,
+       "unknowns": 25,
+       "coarsened": false
+      },
+      {
+       "setting": 18,
+       "error": 0.00555,
+       "ms": 83,
+       "unknowns": 37,
+       "coarsened": false
+      },
+      {
+       "setting": 26,
+       "error": 0.00304,
+       "ms": 240,
+       "unknowns": 53,
+       "coarsened": false
+      }
+     ]
+    },
+    {
+     "method": "eme",
+     "points": [
+      {
+       "setting": 10,
+       "error": 0.681,
+       "ms": 0.06,
+       "unknowns": 10,
+       "coarsened": false
+      },
+      {
+       "setting": 14,
+       "error": 0.0814,
+       "ms": 0.11,
+       "unknowns": 14,
+       "coarsened": false
+      },
+      {
+       "setting": 20,
+       "error": 0.0458,
+       "ms": 0.24,
+       "unknowns": 20,
+       "coarsened": false
+      },
+      {
+       "setting": 28,
+       "error": 0.0299,
+       "ms": 0.52,
+       "unknowns": 28,
+       "coarsened": false
+      },
+      {
+       "setting": 40,
+       "error": 0.0174,
+       "ms": 1.4,
+       "unknowns": 40,
+       "coarsened": false
+      }
+     ]
+    },
+    {
+     "method": "fem",
+     "points": [
+      {
+       "setting": 8,
+       "error": 0.00149,
+       "ms": 21,
+       "unknowns": 2196,
+       "coarsened": false
+      },
+      {
+       "setting": 12,
+       "error": 0.000776,
+       "ms": 46,
+       "unknowns": 3958,
+       "coarsened": false
+      },
+      {
+       "setting": 18,
+       "error": 0.000147,
+       "ms": 120,
+       "unknowns": 6690,
+       "coarsened": false
+      },
+      {
+       "setting": 26,
+       "error": 0.0000299,
+       "ms": 280,
+       "unknowns": 10162,
+       "coarsened": false
+      },
+      {
+       "setting": 38,
+       "error": 0.0000609,
+       "ms": 780,
+       "unknowns": 16506,
+       "coarsened": false
+      }
+     ]
+    },
+    {
+     "method": "fdfd",
+     "points": [
+      {
+       "setting": 10,
+       "error": 0.013,
+       "ms": 18,
+       "unknowns": 4480,
+       "coarsened": false
+      },
+      {
+       "setting": 14,
+       "error": 0.00758,
+       "ms": 47,
+       "unknowns": 8736,
+       "coarsened": false
+      },
+      {
+       "setting": 20,
+       "error": 0.00402,
+       "ms": 87,
+       "unknowns": 17920,
+       "coarsened": false
+      },
+      {
+       "setting": 28,
+       "error": 0.00213,
+       "ms": 260,
+       "unknowns": 34944,
+       "coarsened": false
+      },
+      {
+       "setting": 40,
+       "error": 0.00118,
+       "ms": 600,
+       "unknowns": 64448,
+       "coarsened": true
+      },
+      {
+       "setting": 56,
+       "error": 0.00107,
+       "ms": 680,
+       "unknowns": 70240,
+       "coarsened": true
+      }
+     ]
+    },
+    {
+     "method": "fdtd",
+     "points": [
+      {
+       "setting": 8,
+       "error": 0.0887,
+       "ms": 340,
+       "unknowns": 3584,
+       "coarsened": false
+      },
+      {
+       "setting": 10,
+       "error": 0.0531,
+       "ms": 560,
+       "unknowns": 5120,
+       "coarsened": false
+      },
+      {
+       "setting": 13,
+       "error": 0.03,
+       "ms": 920,
+       "unknowns": 7904,
+       "coarsened": false
+      },
+      {
+       "setting": 17,
+       "error": 0.0171,
+       "ms": 2000,
+       "unknowns": 12920,
+       "coarsened": false
+      },
+      {
+       "setting": 22,
+       "error": 0.0101,
+       "ms": 4500,
+       "unknowns": 21648,
+       "coarsened": false
+      }
+     ]
+    }
+   ]
+  },
+  "rods": {
+   "check": 0.000051,
+   "rows": [
+    {
+     "method": "li",
+     "points": [
+      {
+       "setting": 3,
+       "error": 0.00817,
+       "ms": 0.64,
+       "unknowns": 7,
+       "coarsened": false
+      },
+      {
+       "setting": 5,
+       "error": 0.00401,
+       "ms": 1.5,
+       "unknowns": 11,
+       "coarsened": false
+      },
+      {
+       "setting": 8,
+       "error": 0.00214,
+       "ms": 4.8,
+       "unknowns": 17,
+       "coarsened": false
+      },
+      {
+       "setting": 12,
+       "error": 0.000935,
+       "ms": 12,
+       "unknowns": 25,
+       "coarsened": false
+      },
+      {
+       "setting": 18,
+       "error": 0.000539,
+       "ms": 27,
+       "unknowns": 37,
+       "coarsened": false
+      },
+      {
+       "setting": 26,
+       "error": 0.000898,
+       "ms": 72,
+       "unknowns": 53,
+       "coarsened": false
+      },
+      {
+       "setting": 36,
+       "error": 0.000869,
+       "ms": 170,
+       "unknowns": 73,
+       "coarsened": false
+      }
+     ]
+    },
+    {
+     "method": "laurent",
+     "points": [
+      {
+       "setting": 3,
+       "error": 0.00597,
+       "ms": 0.61,
+       "unknowns": 7,
+       "coarsened": false
+      },
+      {
+       "setting": 5,
+       "error": 0.00492,
+       "ms": 1.6,
+       "unknowns": 11,
+       "coarsened": false
+      },
+      {
+       "setting": 8,
+       "error": 0.00349,
+       "ms": 4,
+       "unknowns": 17,
+       "coarsened": false
+      },
+      {
+       "setting": 12,
+       "error": 0.00283,
+       "ms": 9.5,
+       "unknowns": 25,
+       "coarsened": false
+      },
+      {
+       "setting": 18,
+       "error": 0.0025,
+       "ms": 27,
+       "unknowns": 37,
+       "coarsened": false
+      },
+      {
+       "setting": 26,
+       "error": 0.00223,
+       "ms": 68,
+       "unknowns": 53,
+       "coarsened": false
+      },
+      {
+       "setting": 36,
+       "error": 0.00183,
+       "ms": 160,
+       "unknowns": 73,
+       "coarsened": false
+      }
+     ]
+    },
+    {
+     "method": "exponential",
+     "points": [
+      {
+       "setting": 3,
+       "error": 0.00817,
+       "ms": 0.92,
+       "unknowns": 7,
+       "coarsened": false
+      },
+      {
+       "setting": 5,
+       "error": 0.00401,
+       "ms": 2.6,
+       "unknowns": 11,
+       "coarsened": false
+      },
+      {
+       "setting": 8,
+       "error": 0.00214,
+       "ms": 9.3,
+       "unknowns": 17,
+       "coarsened": false
+      },
+      {
+       "setting": 12,
+       "error": 0.000935,
+       "ms": 29,
+       "unknowns": 25,
+       "coarsened": false
+      },
+      {
+       "setting": 18,
+       "error": 0.000539,
+       "ms": 97,
+       "unknowns": 37,
+       "coarsened": false
+      },
+      {
+       "setting": 26,
+       "error": 0.000898,
+       "ms": 300,
+       "unknowns": 53,
+       "coarsened": false
+      }
+     ]
+    },
+    {
+     "method": "differential",
+     "points": [
+      {
+       "setting": 3,
+       "error": 0.00116,
+       "ms": 2.6,
+       "unknowns": 7,
+       "coarsened": false
+      },
+      {
+       "setting": 5,
+       "error": 0.000236,
+       "ms": 5.9,
+       "unknowns": 11,
+       "coarsened": false
+      },
+      {
+       "setting": 8,
+       "error": 0.000043,
+       "ms": 18,
+       "unknowns": 17,
+       "coarsened": false
+      },
+      {
+       "setting": 12,
+       "error": 0.000196,
+       "ms": 49,
+       "unknowns": 25,
+       "coarsened": false
+      },
+      {
+       "setting": 18,
+       "error": 0.000608,
+       "ms": 150,
+       "unknowns": 37,
+       "coarsened": false
+      },
+      {
+       "setting": 26,
+       "error": 0.00148,
+       "ms": 460,
+       "unknowns": 53,
+       "coarsened": false
+      }
+     ]
+    },
+    {
+     "method": "eme",
+     "points": [
+      {
+       "setting": 10,
+       "error": 0.101,
+       "ms": 2,
+       "unknowns": 14,
+       "coarsened": false
+      },
+      {
+       "setting": 14,
+       "error": 0.0173,
+       "ms": 4.3,
+       "unknowns": 19,
+       "coarsened": false
+      },
+      {
+       "setting": 20,
+       "error": 0.00442,
+       "ms": 12,
+       "unknowns": 27,
+       "coarsened": false
+      },
+      {
+       "setting": 28,
+       "error": 0.0023,
+       "ms": 25,
+       "unknowns": 38,
+       "coarsened": false
+      },
+      {
+       "setting": 40,
+       "error": 0.00172,
+       "ms": 67,
+       "unknowns": 54,
+       "coarsened": false
+      }
+     ]
+    },
+    {
+     "method": "fem",
+     "points": [
+      {
+       "setting": 8,
+       "error": 0.00377,
+       "ms": 1.5,
+       "unknowns": 304,
+       "coarsened": false
+      },
+      {
+       "setting": 12,
+       "error": 0.00039,
+       "ms": 3.5,
+       "unknowns": 580,
+       "coarsened": false
+      },
+      {
+       "setting": 18,
+       "error": 0.000183,
+       "ms": 12,
+       "unknowns": 1268,
+       "coarsened": false
+      },
+      {
+       "setting": 26,
+       "error": 0.000058,
+       "ms": 23,
+       "unknowns": 2528,
+       "coarsened": false
+      },
+      {
+       "setting": 38,
+       "error": 0.00000341,
+       "ms": 76,
+       "unknowns": 5200,
+       "coarsened": false
+      }
+     ]
+    },
+    {
+     "method": "fdfd",
+     "points": [
+      {
+       "setting": 10,
+       "error": 0.0123,
+       "ms": 2.2,
+       "unknowns": 950,
+       "coarsened": false
+      },
+      {
+       "setting": 14,
+       "error": 0.00174,
+       "ms": 4.1,
+       "unknowns": 1482,
+       "coarsened": false
+      },
+      {
+       "setting": 20,
+       "error": 0.000942,
+       "ms": 11,
+       "unknowns": 2701,
+       "coarsened": false
+      },
+      {
+       "setting": 28,
+       "error": 0.00062,
+       "ms": 29,
+       "unknowns": 4992,
+       "coarsened": false
+      },
+      {
+       "setting": 40,
+       "error": 0.000306,
+       "ms": 45,
+       "unknowns": 10500,
+       "coarsened": false
+      },
+      {
+       "setting": 56,
+       "error": 0.000266,
+       "ms": 120,
+       "unknowns": 20475,
+       "coarsened": false
+      }
+     ]
+    },
+    {
+     "method": "fdtd",
+     "points": [
+      {
+       "setting": 8,
+       "error": 0.0137,
+       "ms": 250,
+       "unknowns": 1005,
+       "coarsened": false
+      },
+      {
+       "setting": 10,
+       "error": 0.00108,
+       "ms": 280,
+       "unknowns": 1406,
+       "coarsened": false
+      },
+      {
+       "setting": 13,
+       "error": 0.0014,
+       "ms": 350,
+       "unknowns": 1872,
+       "coarsened": false
+      },
+      {
+       "setting": 17,
+       "error": 0.000309,
+       "ms": 530,
+       "unknowns": 2816,
+       "coarsened": false
+      },
+      {
+       "setting": 22,
+       "error": 0.000275,
+       "ms": 770,
+       "unknowns": 4141,
+       "coarsened": false
+      }
+     ]
+    }
+   ]
+  },
+  "sphere": {
+   "check": null,
+   "rows": [
+    {
+     "method": "multipole",
+     "points": [
+      {
+       "setting": null,
+       "error": 0,
+       "ms": 2.1,
+       "unknowns": 336,
+       "coarsened": false
+      }
+     ]
+    },
+    {
+     "method": "volume",
+     "points": [
+      {
+       "setting": 6,
+       "error": 0.00841,
+       "ms": 41,
+       "unknowns": 1728,
+       "coarsened": false
+      },
+      {
+       "setting": 8,
+       "error": 0.00447,
+       "ms": 96,
+       "unknowns": 3855,
+       "coarsened": false
+      },
+      {
+       "setting": 11,
+       "error": 0.00249,
+       "ms": 220,
+       "unknowns": 8976,
+       "coarsened": false
+      },
+      {
+       "setting": 15,
+       "error": 0.00136,
+       "ms": 440,
+       "unknowns": 20904,
+       "coarsened": false
+      }
+     ]
+    },
+    {
+     "method": "boundary",
+     "points": [
+      {
+       "setting": 5,
+       "error": 0.0129,
+       "ms": 280,
+       "unknowns": 576,
+       "coarsened": false
+      },
+      {
+       "setting": 8,
+       "error": 0.00217,
+       "ms": 1100,
+       "unknowns": 1296,
+       "coarsened": false
+      },
+      {
+       "setting": 11,
+       "error": 0.00057,
+       "ms": 3800,
+       "unknowns": 2112,
+       "coarsened": true
+      },
+      {
+       "setting": 14,
+       "error": 0.00057,
+       "ms": 3800,
+       "unknowns": 2112,
+       "coarsened": true
+      }
+     ]
+    },
+    {
+     "method": "fem",
+     "points": [
+      {
+       "setting": 8,
+       "error": 0.00137,
+       "ms": 3100,
+       "unknowns": 30492,
+       "coarsened": false
+      },
+      {
+       "setting": 10,
+       "error": 0.000928,
+       "ms": 4800,
+       "unknowns": 56616,
+       "coarsened": false
+      },
+      {
+       "setting": 12,
+       "error": 0.000499,
+       "ms": 8600,
+       "unknowns": 78027,
+       "coarsened": false
+      },
+      {
+       "setting": 15,
+       "error": 0.0003,
+       "ms": 20000,
+       "unknowns": 173040,
+       "coarsened": false
+      }
+     ]
+    },
+    {
+     "method": "fdfd",
+     "points": [
+      {
+       "setting": 8,
+       "error": 0.0396,
+       "ms": 240,
+       "unknowns": 11520,
+       "coarsened": false
+      },
+      {
+       "setting": 11,
+       "error": 0.022,
+       "ms": 620,
+       "unknowns": 30492,
+       "coarsened": false
+      },
+      {
+       "setting": 15,
+       "error": 0.0128,
+       "ms": 1300,
+       "unknowns": 78300,
+       "coarsened": false
+      },
+      {
+       "setting": 20,
+       "error": 0.00789,
+       "ms": 2600,
+       "unknowns": 147852,
+       "coarsened": true
+      }
+     ]
+    },
+    {
+     "method": "fdtd",
+     "points": [
+      {
+       "setting": 8,
+       "error": 0.0332,
+       "ms": 1700,
+       "unknowns": 590646,
+       "coarsened": false
+      },
+      {
+       "setting": 10,
+       "error": 0.0205,
+       "ms": 2800,
+       "unknowns": 896724,
+       "coarsened": false
+      },
+      {
+       "setting": 13,
+       "error": 0.0126,
+       "ms": 6200,
+       "unknowns": 1400568,
+       "coarsened": false
+      },
+      {
+       "setting": 17,
+       "error": 0.00699,
+       "ms": 12000,
+       "unknowns": 2440692,
+       "coarsened": false
+      }
+     ]
+    },
+    {
+     "method": "aperiodic",
+     "points": [
+      {
+       "setting": 7,
+       "error": 0.00585,
+       "ms": 30000,
+       "unknowns": 612,
+       "coarsened": true
+      }
+     ]
+    },
+    {
+     "method": "beam",
+     "points": [
+      {
+       "setting": null,
+       "error": 0.77,
+       "ms": 42,
+       "unknowns": 1600,
+       "coarsened": false
+      }
+     ]
+    }
+   ]
+  },
+  "pyramid": {
+   "check": 0.00013,
+   "rows": [
+    {
+     "method": "normal",
+     "points": [
+      {
+       "setting": 2,
+       "error": 0.00047,
+       "ms": 43,
+       "unknowns": 50,
+       "coarsened": false
+      },
+      {
+       "setting": 3,
+       "error": 0.000364,
+       "ms": 210,
+       "unknowns": 98,
+       "coarsened": false
+      },
+      {
+       "setting": 4,
+       "error": 0.000302,
+       "ms": 820,
+       "unknowns": 162,
+       "coarsened": false
+      },
+      {
+       "setting": 5,
+       "error": 0.000265,
+       "ms": 2600,
+       "unknowns": 242,
+       "coarsened": false
+      },
+      {
+       "setting": 6,
+       "error": 0.00024,
+       "ms": 6600,
+       "unknowns": 338,
+       "coarsened": false
+      },
+      {
+       "setting": 7,
+       "error": 0.000241,
+       "ms": 15000,
+       "unknowns": 450,
+       "coarsened": false
+      }
+     ]
+    },
+    {
+     "method": "li",
+     "points": [
+      {
+       "setting": 2,
+       "error": 0.000431,
+       "ms": 21,
+       "unknowns": 50,
+       "coarsened": false
+      },
+      {
+       "setting": 3,
+       "error": 0.000339,
+       "ms": 160,
+       "unknowns": 98,
+       "coarsened": false
+      },
+      {
+       "setting": 4,
+       "error": 0.000287,
+       "ms": 710,
+       "unknowns": 162,
+       "coarsened": false
+      },
+      {
+       "setting": 5,
+       "error": 0.000254,
+       "ms": 2300,
+       "unknowns": 242,
+       "coarsened": false
+      },
+      {
+       "setting": 6,
+       "error": 0.000232,
+       "ms": 6200,
+       "unknowns": 338,
+       "coarsened": false
+      },
+      {
+       "setting": 7,
+       "error": 0.000237,
+       "ms": 15000,
+       "unknowns": 450,
+       "coarsened": false
+      }
+     ]
+    },
+    {
+     "method": "laurent",
+     "points": [
+      {
+       "setting": 2,
+       "error": 0.000143,
+       "ms": 23,
+       "unknowns": 50,
+       "coarsened": false
+      },
+      {
+       "setting": 3,
+       "error": 0.00016,
+       "ms": 200,
+       "unknowns": 98,
+       "coarsened": false
+      },
+      {
+       "setting": 4,
+       "error": 0.000178,
+       "ms": 830,
+       "unknowns": 162,
+       "coarsened": false
+      },
+      {
+       "setting": 5,
+       "error": 0.00019,
+       "ms": 2700,
+       "unknowns": 242,
+       "coarsened": false
+      },
+      {
+       "setting": 6,
+       "error": 0.000198,
+       "ms": 6900,
+       "unknowns": 338,
+       "coarsened": false
+      },
+      {
+       "setting": 7,
+       "error": 0.000205,
+       "ms": 13000,
+       "unknowns": 450,
+       "coarsened": false
+      }
+     ]
+    },
+    {
+     "method": "exponential",
+     "points": [
+      {
+       "setting": 2,
+       "error": 0.000431,
+       "ms": 17,
+       "unknowns": 50,
+       "coarsened": false
+      },
+      {
+       "setting": 3,
+       "error": 0.000339,
+       "ms": 110,
+       "unknowns": 98,
+       "coarsened": false
+      },
+      {
+       "setting": 4,
+       "error": 0.000287,
+       "ms": 570,
+       "unknowns": 162,
+       "coarsened": false
+      },
+      {
+       "setting": 5,
+       "error": 0.000254,
+       "ms": 2100,
+       "unknowns": 242,
+       "coarsened": false
+      },
+      {
+       "setting": 6,
+       "error": 0.000232,
+       "ms": 5600,
+       "unknowns": 338,
+       "coarsened": false
+      },
+      {
+       "setting": 7,
+       "error": 0.000237,
+       "ms": 13000,
+       "unknowns": 450,
+       "coarsened": false
+      }
+     ]
+    },
+    {
+     "method": "differential",
+     "points": [
+      {
+       "setting": 2,
+       "error": 0.0000622,
+       "ms": 180,
+       "unknowns": 50,
+       "coarsened": false
+      },
+      {
+       "setting": 3,
+       "error": 0.0000264,
+       "ms": 940,
+       "unknowns": 98,
+       "coarsened": false
+      },
+      {
+       "setting": 4,
+       "error": 0.00000886,
+       "ms": 4100,
+       "unknowns": 162,
+       "coarsened": false
+      },
+      {
+       "setting": 5,
+       "error": 0.00000242,
+       "ms": 14000,
+       "unknowns": 242,
+       "coarsened": false
+      }
+     ]
+    },
+    {
+     "method": "chandezon",
+     "points": [
+      {
+       "setting": 2,
+       "error": 0.00128,
+       "ms": 63,
+       "unknowns": 100,
+       "coarsened": false
+      },
+      {
+       "setting": 3,
+       "error": 0.000472,
+       "ms": 210,
+       "unknowns": 196,
+       "coarsened": false
+      },
+      {
+       "setting": 4,
+       "error": 0.000207,
+       "ms": 740,
+       "unknowns": 324,
+       "coarsened": false
+      },
+      {
+       "setting": 5,
+       "error": 0.00011,
+       "ms": 2400,
+       "unknowns": 484,
+       "coarsened": false
+      },
+      {
+       "setting": 6,
+       "error": 0.0000647,
+       "ms": 5600,
+       "unknowns": 676,
+       "coarsened": false
+      }
+     ]
+    },
+    {
+     "method": "adaptive",
+     "points": [
+      {
+       "setting": 5,
+       "error": 0.00086,
+       "ms": 2400,
+       "unknowns": 242,
+       "coarsened": false
+      },
+      {
+       "setting": 6,
+       "error": 0.000495,
+       "ms": 6100,
+       "unknowns": 338,
+       "coarsened": false
+      },
+      {
+       "setting": 7,
+       "error": 0.000294,
+       "ms": 13000,
+       "unknowns": 450,
+       "coarsened": false
+      }
+     ]
+    },
+    {
+     "method": "eme",
+     "points": [
+      {
+       "setting": 2,
+       "error": 0.000564,
+       "ms": 76,
+       "unknowns": 72,
+       "coarsened": false
+      },
+      {
+       "setting": 3,
+       "error": 0.000243,
+       "ms": 700,
+       "unknowns": 162,
+       "coarsened": false
+      },
+      {
+       "setting": 4,
+       "error": 0.000293,
+       "ms": 4000,
+       "unknowns": 288,
+       "coarsened": false
+      },
+      {
+       "setting": 5,
+       "error": 0.000293,
+       "ms": 3700,
+       "unknowns": 288,
+       "coarsened": false
+      },
+      {
+       "setting": 6,
+       "error": 0.000172,
+       "ms": 13000,
+       "unknowns": 450,
+       "coarsened": false
+      }
+     ]
+    },
+    {
+     "method": "fem",
+     "points": [
+      {
+       "setting": 8,
+       "error": 0.00114,
+       "ms": 37,
+       "unknowns": 1338,
+       "coarsened": false
+      },
+      {
+       "setting": 12,
+       "error": 0.0011,
+       "ms": 62,
+       "unknowns": 2172,
+       "coarsened": false
+      },
+      {
+       "setting": 20,
+       "error": 0.000306,
+       "ms": 180,
+       "unknowns": 9192,
+       "coarsened": false
+      },
+      {
+       "setting": 28,
+       "error": 0.000285,
+       "ms": 310,
+       "unknowns": 16587,
+       "coarsened": false
+      },
+      {
+       "setting": 40,
+       "error": 0.000133,
+       "ms": 730,
+       "unknowns": 47484,
+       "coarsened": false
+      }
+     ]
+    },
+    {
+     "method": "fdfd",
+     "points": [
+      {
+       "setting": 8,
+       "error": 0.00106,
+       "ms": 47,
+       "unknowns": 1828,
+       "coarsened": false
+      },
+      {
+       "setting": 11,
+       "error": 0.000604,
+       "ms": 99,
+       "unknowns": 4435,
+       "coarsened": false
+      },
+      {
+       "setting": 15,
+       "error": 0.000409,
+       "ms": 180,
+       "unknowns": 9566,
+       "coarsened": false
+      },
+      {
+       "setting": 20,
+       "error": 0.000212,
+       "ms": 350,
+       "unknowns": 22212,
+       "coarsened": false
+      },
+      {
+       "setting": 28,
+       "error": 0.000125,
+       "ms": 770,
+       "unknowns": 54442,
+       "coarsened": false
+      }
+     ]
+    },
+    {
+     "method": "fdtd",
+     "points": [
+      {
+       "setting": 8,
+       "error": 0.0457,
+       "ms": 140,
+       "unknowns": 29952,
+       "coarsened": false
+      },
+      {
+       "setting": 10,
+       "error": 0.0457,
+       "ms": 250,
+       "unknowns": 45000,
+       "coarsened": false
+      },
+      {
+       "setting": 13,
+       "error": 0.0192,
+       "ms": 610,
+       "unknowns": 81510,
+       "coarsened": false
+      },
+      {
+       "setting": 17,
+       "error": 0.0107,
+       "ms": 1500,
+       "unknowns": 153000,
+       "coarsened": false
+      }
+     ]
+    }
+   ]
+  },
+  "sine": {
+   "check": 0.0000053,
+   "rows": [
+    {
+     "method": "chandezon",
+     "points": [
+      {
+       "setting": 3,
+       "error": 0.000466,
+       "ms": 0.39,
+       "unknowns": 14,
+       "coarsened": false
+      },
+      {
+       "setting": 5,
+       "error": 0.00000168,
+       "ms": 1,
+       "unknowns": 22,
+       "coarsened": false
+      },
+      {
+       "setting": 8,
+       "error": 0.00000163,
+       "ms": 2.7,
+       "unknowns": 34,
+       "coarsened": false
+      },
+      {
+       "setting": 12,
+       "error": 0.00000163,
+       "ms": 7,
+       "unknowns": 50,
+       "coarsened": false
+      },
+      {
+       "setting": 18,
+       "error": 0.00000163,
+       "ms": 17,
+       "unknowns": 74,
+       "coarsened": false
+      },
+      {
+       "setting": 26,
+       "error": 0.000112,
+       "ms": 56,
+       "unknowns": 106,
+       "coarsened": false
+      },
+      {
+       "setting": 36,
+       "error": 0.00068,
+       "ms": 150,
+       "unknowns": 146,
+       "coarsened": false
+      }
+     ]
+    },
+    {
+     "method": "li",
+     "points": [
+      {
+       "setting": 3,
+       "error": 0.347,
+       "ms": 0.66,
+       "unknowns": 7,
+       "coarsened": false
+      },
+      {
+       "setting": 5,
+       "error": 0.329,
+       "ms": 1.6,
+       "unknowns": 11,
+       "coarsened": false
+      },
+      {
+       "setting": 8,
+       "error": 0.277,
+       "ms": 4.4,
+       "unknowns": 17,
+       "coarsened": false
+      },
+      {
+       "setting": 12,
+       "error": 0.229,
+       "ms": 9.8,
+       "unknowns": 25,
+       "coarsened": false
+      },
+      {
+       "setting": 18,
+       "error": 0.118,
+       "ms": 29,
+       "unknowns": 37,
+       "coarsened": false
+      },
+      {
+       "setting": 26,
+       "error": 0.0727,
+       "ms": 96,
+       "unknowns": 53,
+       "coarsened": false
+      },
+      {
+       "setting": 36,
+       "error": 0.0595,
+       "ms": 210,
+       "unknowns": 73,
+       "coarsened": false
+      }
+     ]
+    },
+    {
+     "method": "differential",
+     "points": [
+      {
+       "setting": 3,
+       "error": 0.129,
+       "ms": 3.5,
+       "unknowns": 7,
+       "coarsened": false
+      },
+      {
+       "setting": 5,
+       "error": 0.0671,
+       "ms": 8.6,
+       "unknowns": 11,
+       "coarsened": false
+      },
+      {
+       "setting": 8,
+       "error": 0.0431,
+       "ms": 28,
+       "unknowns": 17,
+       "coarsened": false
+      },
+      {
+       "setting": 12,
+       "error": 0.0142,
+       "ms": 77,
+       "unknowns": 25,
+       "coarsened": false
+      },
+      {
+       "setting": 18,
+       "error": 0.0276,
+       "ms": 240,
+       "unknowns": 37,
+       "coarsened": false
+      },
+      {
+       "setting": 26,
+       "error": 0.0385,
+       "ms": 720,
+       "unknowns": 53,
+       "coarsened": false
+      }
+     ]
+    },
+    {
+     "method": "fem",
+     "points": [
+      {
+       "setting": 8,
+       "error": 0.000384,
+       "ms": 320,
+       "unknowns": 8989,
+       "coarsened": false
+      },
+      {
+       "setting": 12,
+       "error": 0.000214,
+       "ms": 1000,
+       "unknowns": 14911,
+       "coarsened": false
+      },
+      {
+       "setting": 18,
+       "error": 0.000123,
+       "ms": 3200,
+       "unknowns": 24775,
+       "coarsened": false
+      },
+      {
+       "setting": 26,
+       "error": 0.0000148,
+       "ms": 8000,
+       "unknowns": 38305,
+       "coarsened": false
+      },
+      {
+       "setting": 34,
+       "error": 0.0000053,
+       "ms": 15000,
+       "unknowns": 50208,
+       "coarsened": false
+      }
+     ]
+    },
+    {
+     "method": "fdfd",
+     "points": [
+      {
+       "setting": 10,
+       "error": 0.165,
+       "ms": 24,
+       "unknowns": 4505,
+       "coarsened": false
+      },
+      {
+       "setting": 14,
+       "error": 0.179,
+       "ms": 38,
+       "unknowns": 9075,
+       "coarsened": false
+      },
+      {
+       "setting": 20,
+       "error": 0.128,
+       "ms": 110,
+       "unknowns": 18511,
+       "coarsened": false
+      },
+      {
+       "setting": 28,
+       "error": 0.0759,
+       "ms": 290,
+       "unknowns": 35313,
+       "coarsened": false
+      },
+      {
+       "setting": 40,
+       "error": 0.0386,
+       "ms": 830,
+       "unknowns": 65975,
+       "coarsened": true
+      },
+      {
+       "setting": 56,
+       "error": 0.0415,
+       "ms": 880,
+       "unknowns": 65650,
+       "coarsened": true
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "computer": "Apple M2, one thread, WebAssembly"
+}

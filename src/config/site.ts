@@ -3,7 +3,7 @@ const nav: NavItem[] = [
   { label: 'Experiments', href: '/#experiments', match: '/experiments/', wide: false },
   { label: 'Workbench', href: '/workbench/', wide: false },
   { label: 'Measurements', href: '/measurements/', match: '/measurements/', wide: true },
-  { label: 'Methods', href: '/methods/', wide: true },
+  { label: 'Methods', href: '/methods/', match: '/methods/', wide: true },
   { label: 'References', href: '/references/', wide: true },
   { label: 'Docs', href: '/docs/', wide: false },
 ];

@@ -1,0 +1,50 @@
+---
+import Lab from '../../layouts/Lab.astro';
+import References from '../References.astro';
+import { PAIRS } from '../../lib/workbench/method-pairs';
+import { isAlone } from '../../lib/workbench/model';
+import WorkbenchEmbed from '../WorkbenchEmbed.astro';
+import Film from './Film.astro';
+import ErrorTime from './ErrorTime.astro';
+import WorksFails from './WorksFails.astro';
+import { METHOD_PAGES, pageOf } from '../../data/method-pages';
+import '../../styles/optics-foundations.css';
+/** Frame of a page about one workbench method. The page itself supplies the explanation, the derivation, the reason why it fails, and the sources. */
+interface Props { id: string; sources: string[] }
+const { id, sources } = Astro.props, p = pageOf(id), i = METHOD_PAGES.indexOf(p), before = METHOD_PAGES[i - 1], after = METHOD_PAGES[i + 1];
+const facts = [['Works on', p.works], ['Shapes in principle', p.principle], ['Shapes in this program', p.here], ['What stops it', p.stops]];
+const jumps = [['idea', 'The idea'], ['derivation', 'Derivation'], ['exact', 'What makes it exact'], ['cost', 'Speed and size'], ['fails', 'Where it fails'], ['try', 'Try it']];
+const single = isAlone(PAIRS.find(v => v.method === id)!.works.structure.kind);
+---
+<Lab title={p.title} description={`${p.title}: how it works, where the equations come from, what it costs, and a measured case where it fails. ${p.good}`} parent={{ label: 'Methods', href: '/methods/' }}>
+  <header class="optics-page-heading"><h1>{p.title}</h1><p><slot name="lead" /></p></header>
+  <dl class="mp-facts">{facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+  <Film method={id} />
+  <nav class="mp-jumps" aria-label="On this page">{jumps.map(([k, v]) => <a href={`#${k}`}>{v}</a>)}</nav>
+  <section class="optics-method ui-flow optics-lecture" aria-labelledby="idea"><h2 id="idea">The idea</h2><slot name="idea" /></section>
+  <section class="optics-method ui-flow optics-lecture" aria-labelledby="derivation"><h2 id="derivation">Where the equations come from</h2><slot name="derivation" /></section>
+  <section class="optics-method ui-flow" aria-labelledby="exact"><h2 id="exact">What has to grow to make it exact</h2>
+    <table><thead><tr><th scope="col">Refine</th><th scope="col">What it stands for</th><th scope="col">If you forget it</th></tr></thead><tbody>{p.grow.map(g => <tr><th scope="row">{g.what}</th><td>{g.why}</td><td>{g.without}</td></tr>)}</tbody></table>
+    <slot name="exact" />
+    <p><a href="/methods/precision/">How to know that a result is good enough</a> shows how to test this.</p></section>
+  <section class="optics-method ui-flow" aria-labelledby="cost"><h2 id="cost">Speed and size</h2><p>{p.cost}</p><p><strong>Limit in this program:</strong> {p.cap}</p><slot name="cost" /></section>
+  {p.charts.length > 0 && <div class="mp-charts">{p.charts.map(c => <ErrorTime id={c} method={id} />)}</div>}
+  <section class="optics-method ui-flow optics-lecture mp-wide" aria-labelledby="fails"><h2 id="fails">Why it works here and fails there</h2><slot name="fails" /><WorksFails method={id} /><slot name="reason" /></section>
+  <section class="optics-method ui-flow" aria-labelledby="balance"><h2 id="balance">Strengths and weaknesses</h2>
+    <div class="mp-two"><div><h3>Strengths</h3><ul>{p.strengths.map(t => <li>{t}</li>)}</ul></div><div><h3>Weaknesses</h3><ul>{p.weaknesses.map(t => <li>{t}</li>)}</ul></div></div></section>
+  <section class="optics-method ui-flow" id="try" aria-labelledby="try-title"><h2 id="try-title">Try it</h2><p>The editor opens with the two cases from the table. Switch between them, change the settings under <strong>Methods</strong>, and watch the distance from the reference.{single && ' The editor compares scattering and absorption each with its own value. A small absorption that is wrong therefore shows up as a very large distance.'}</p><slot name="try" /></section>
+  <WorkbenchEmbed experiment={`method-${p.slug}`} />
+  {Astro.slots.has('history') && <section class="optics-method ui-flow" aria-labelledby="history"><h2 id="history">Where it comes from</h2><slot name="history" /></section>}
+  <nav class="mp-next" aria-label="Other methods">{before ? <a href={`/methods/${before.slug}/`}><small>Before</small>{before.title}</a> : <a href="/methods/"><small>Overview</small>All methods</a>}{after ? <a href={`/methods/${after.slug}/`}><small>Next</small>{after.title}</a> : <a href="/methods/"><small>Overview</small>All methods</a>}</nav>
+  {sources.length > 0 && <References cited={sources} />}
+</Lab>
+<style>
+  .mp-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: var(--space-4) var(--space-6); max-width: 960px; margin: var(--space-6) 0 0; padding-block: var(--space-4); border-block: 1px solid var(--color-border); }
+  .mp-facts dt { font-size: var(--type-label); color: var(--color-text-secondary); } .mp-facts dd { margin: var(--space-1) 0 0; font-weight: 600; line-height: 1.4; }
+  .mp-jumps { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); margin-top: var(--space-6); } .mp-jumps a { color: var(--color-accent); text-decoration: underline; text-underline-offset: 3px; padding-block: .35rem; }
+  .mp-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr)); gap: var(--space-6); align-items: start; margin-block: var(--space-6); }
+  .mp-wide { max-width: 60rem; } .mp-wide > :global(p), .mp-wide > :global(ul) { max-width: 78ch; }
+  .mp-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--space-4) var(--space-8); } .mp-two h3 { font-size: 1.125rem; font-weight: 600; } .mp-two ul { margin: var(--space-2) 0 0; padding-left: 1.2rem; }
+  h2 { scroll-margin-top: 80px; }
+  .mp-next { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-4); margin-block: var(--space-6); } .mp-next a { color: var(--color-accent); text-decoration: underline; text-underline-offset: 3px; } .mp-next a:last-child { text-align: right; } .mp-next small { display: block; color: var(--color-text-secondary); }
+</style>

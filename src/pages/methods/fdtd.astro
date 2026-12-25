@@ -1,0 +1,49 @@
+---
+import MethodPage from '../../components/methods/MethodPage.astro';
+import MathEquation from '../../components/MathEquation.astro';
+import Cite from '../../components/Cite.astro';
+import { Tex } from '../../components/ui/Tex';
+const sources = ['berenger-1994-pml', 'oskooi-2010-meep', 'taflove-1980-fdtd-penetration', 'yee-1966-fdtd'];
+---
+<MethodPage id="fdtd" sources={sources}>
+  <Fragment slot="lead">
+    Send a flash of light onto the structure and follow it in tiny steps of time. It is the most natural picture of light in this list, and one of the slowest ways to an answer for one colour.
+  </Fragment>
+  <Fragment slot="idea">
+    <p>A changing electric field makes a magnetic field, and a changing magnetic field makes an electric field. On a grid this is a simple game. Update all magnetic values from the electric neighbours. Then update all electric values from the magnetic neighbours. Repeat a few thousand times.</p>
+    <p>A short flash contains many colours. While it passes, the program records the field and picks out one colour from the record. No system of equations is ever solved.</p>
+  </Fragment>
+  <Fragment slot="derivation">
+    <p>In a cross-section with TE light, Maxwell’s equations in time are</p>
+    <MathEquation label="Maxwell’s equations in time" tex={String.raw`\varepsilon\,\partial_tE_y=\partial_zH_x-\partial_xH_z,\qquad \partial_tH_x=\partial_zE_y,\qquad \partial_tH_z=-\partial_xE_y`} />
+    <p>Place <Tex tex={String.raw`E`} /> at the middle of the cells and <Tex tex={String.raw`H`} /> on their borders, and let <Tex tex={String.raw`H`} /> live half a time step later than <Tex tex={String.raw`E`} />. Then every difference is centred on the value that it updates, and the error falls with the square of the step:</p>
+    <MathEquation label="Update of the electric field" tex={String.raw`E_y^{\,n+1}=E_y^{\,n}+\frac{\Delta t}{\varepsilon}\left(\frac{H_x^{\,n+\frac12}\big|_{z+\frac h2}-H_x^{\,n+\frac12}\big|_{z-\frac h2}}{h}-\frac{H_z^{\,n+\frac12}\big|_{x+\frac h2}-H_z^{\,n+\frac12}\big|_{x-\frac h2}}{h}\right)`} />
+    <h3>The time step has a limit</h3>
+    <p>Information moves by one cell per step. If light moves faster than that, the calculation explodes. In two dimensions, with lengths and times measured so that light has speed 1, this means</p>
+    <MathEquation label="Largest stable time step" tex={String.raw`\Delta t\le\frac{1}{\sqrt{1/h_x^2+1/h_z^2}}`} />
+    <p>So smaller cells also need more steps. That is where the extra power in the cost comes from.</p>
+    <h3>Metals</h3>
+    <p>In a metal, <Tex tex={String.raw`\varepsilon`} /> is negative, and the update above would grow without end. A metal has to be described as it really is: as electrons that need time to follow the field. The program adds a current <Tex tex={String.raw`J`} /> with <Tex tex={String.raw`\partial_tJ+\gamma J=\omega_p^2E`} /> and chooses <Tex tex={String.raw`\gamma`} /> and <Tex tex={String.raw`\omega_p`} /> to match the material at your wavelength. At other wavelengths the match is only rough, so a sweep repeats the run.</p>
+    <h3>From the flash to one colour</h3>
+    <MathEquation label="Field at one frequency from the record" tex={String.raw`\hat E(\omega)=\sum_nE^{\,n}e^{\,i\omega n\Delta t}`} />
+    <p>A first run without the structure gives the light that came in. The ratio of the two is the answer.</p>
+  </Fragment>
+  <Fragment slot="exact">
+    <p>Cells, box and time all matter. If the light stays in the structure for a long time, as in a resonator, the run must be long enough for it to leave. The program watches the signal and adds a note if it had to stop early.</p>
+  </Fragment>
+  <Fragment slot="cost">
+    <p>For the deep metal grating it needs more than 4 s to come close to 1 %, where Li’s method needs about a millisecond. In exchange, the memory never grows faster than the volume. That is why very large 3D problems are often solved this way on many processors at once.</p>
+  </Fragment>
+  <Fragment slot="fails">
+    <p>Bars with the same size and the same period, once made of glass and once of silver.</p>
+  </Fragment>
+  <Fragment slot="reason">
+    <h3>The reason</h3>
+    <p>Inside silver, light fades within about 24 nm. Even with cells of 12 nm, only two fit into this skin. The field across the wall also drops by a factor of 18 from one cell to the next, at a place that the grid knows only to within a cell.</p>
+    <p>Finer cells help, but the price is high. Twice the detail costs eight times the time in a cross-section. From 13 to 20 cells per wavelength the error falls only from 2.7 % to 1.9 %, while the time grows from 0.7 to 2.6 s. Finite elements put fine cells into the skin only, and reach 0.05 % in 0.02 s.</p>
+    <p><strong>When to use it anyway:</strong> when you want to see the pulse itself, when many wavelengths are needed at once in materials without strong dispersion, or when the 3D structure is too large for any method that solves a system of equations.</p>
+  </Fragment>
+  <Fragment slot="history">
+    <p>Yee described the grid in 1966 <Cite id="yee-1966-fdtd" />. Taflove applied the method to steady waves and used the name finite-difference time-domain <Cite id="taflove-1980-fdtd-penetration" />. Berenger published his absorbing layer in 1994 <Cite id="berenger-1994-pml" />. Meep is a free program of this kind <Cite id="oskooi-2010-meep" />.</p>
+  </Fragment>
+</MethodPage>

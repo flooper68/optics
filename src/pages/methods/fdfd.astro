@@ -1,0 +1,50 @@
+---
+import MethodPage from '../../components/methods/MethodPage.astro';
+import MathEquation from '../../components/MathEquation.astro';
+import Cite from '../../components/Cite.astro';
+import { Tex } from '../../components/ui/Tex';
+const sources = ['yee-1966-fdtd'];
+---
+<MethodPage id="fdfd" sources={sources}>
+  <Fragment slot="lead">
+    Put a grid of small cells over everything and replace each derivative by the difference between neighbours. It is the shortest way from Maxwell’s equations to a program, and it takes any shape.
+  </Fragment>
+  <Fragment slot="idea">
+    <p>Lay squared paper over the structure. Write one number in each cell: the field there. The wave equation says how the number in a cell is tied to its four neighbours. All cells together give one large system of equations, and its solution is the light at one colour.</p>
+    <p>The grid does not know what a circle is. It only asks each cell how much of it is glass and how much is air. That is why any shape works, and also why round shapes look a little blurred.</p>
+  </Fragment>
+  <Fragment slot="derivation">
+    <p>A second derivative is the difference of two differences:</p>
+    <MathEquation label="Second derivative on a grid with spacing h" tex={String.raw`\frac{\partial^2u}{\partial x^2}\approx\frac{u_{i+1}-2u_i+u_{i-1}}{h^2}`} />
+    <p>With the material, each cell <Tex tex={String.raw`(i,j)`} /> gives one equation with five unknowns. The factor <Tex tex={String.raw`p`} /> (1 for TE, <Tex tex={String.raw`1/\varepsilon`} /> for TM) sits on the borders between the cells:</p>
+    <MathEquation label="Equation of one cell" tex={String.raw`\frac{p_{i+\frac12}(u_{i+1,j}-u_{ij})-p_{i-\frac12}(u_{ij}-u_{i-1,j})}{h^2}+(\text{same in }z)+(\varepsilon p)_{ij}\,u_{ij}=0`} />
+    <h3>How wrong is a grid?</h3>
+    <p>Put a plane wave <Tex tex={String.raw`e^{ikx}`} /> on the grid and ask for its speed. The grid turns <Tex tex={String.raw`k^2`} /> into <Tex tex={String.raw`\frac{4}{h^2}\sin^2\frac{kh}{2}`} />, so the wave number on the grid is slightly too large:</p>
+    <MathEquation label="Error of the wave number on the grid" tex={String.raw`k_{\text{grid}}=\frac2h\arcsin\frac{kh}{2}\approx k\left(1+\frac{(kh)^2}{24}\right)`} />
+    <p>With 10 cells per wavelength this is 1.6 %: the wave falls behind by 6° on every wavelength. With 20 cells it is 0.4 %. The error falls with the square of the cell size.</p>
+    <h3>Cells on an outline</h3>
+    <p>A cell that is cut by a wall gets an average. For the field along the wall the average of <Tex tex={String.raw`\varepsilon`} /> is right, and for the field across the wall the average of <Tex tex={String.raw`1/\varepsilon`} />. The program mixes the two according to the direction of the wall. Upright metal walls are easier: the grid lines are moved onto them.</p>
+    <h3>The open edges</h3>
+    <p>Absorbing layers surround the box. They work by a complex stretch of the coordinate, as on the page about the <a href="/methods/aperiodic-fourier/#derivation">aperiodic method</a>.</p>
+  </Fragment>
+  <Fragment slot="exact">
+    <p>The cells and the box have to grow in detail together. When the error stops falling although the cells get smaller, look at the clearance and the absorbing layer.</p>
+  </Fragment>
+  <Fragment slot="cost">
+    <p>Twice the detail means four times the cells in a cross-section and eight times in 3D. When a structure would need more cells than the limit, the program makes them larger and says so in a note.</p>
+  </Fragment>
+  <Fragment slot="fails">
+    <p>The same round wire, once made of glass and once of silver.</p>
+  </Fragment>
+  <Fragment slot="reason">
+    <h3>The reason</h3>
+    <p>Look at the cells on the outline of the silver wire. Each one holds a bit of air with <Tex tex={String.raw`\varepsilon=1`} /> and a bit of silver with <Tex tex={String.raw`\varepsilon=-17.6`} />. Any average between the two is possible, also values near zero. No such material is there in reality. In the calculation, a cell like this can ring like a tiny resonator of its own.</p>
+    <p>With finer cells the row of mixed cells gets thinner. But it holds more cells, and each one has a new mixture. So the result jumps from grid to grid. The scattering looks acceptable, within 2 to 8 %, but the absorption is far off: 59 nm with 14 cells per wavelength, 22 nm with 20 and 67 nm with 28. The exact value is 6.3 nm. Much finer grids do not fit into the limit of the program here.</p>
+    <p>In glass, every mixture of 1 and 2.25 is a harmless material. There is an error too, but it falls evenly with the square of the cell size: 5.2 % with 14 cells and 1.4 % with 28. It comes from the wave that is a little too slow on the grid. The program reads the absorption from what is missing in the light that passes, and finds 15 nm with 14 cells for a wire that cannot absorb at all. With 28 cells it is 4 nm.</p>
+    <p><a href="/methods/boundary-elements/">Boundary elements</a> have their unknowns on the true outline and mix nothing. They reach 0.04 %.</p>
+    <p><strong>How to notice it:</strong> look at the size of the field on the metal surface. Single bright cells that change place with the resolution are not physics.</p>
+  </Fragment>
+  <Fragment slot="history">
+    <p>Yee’s paper of 1966 replaced Maxwell’s equations by differences on a grid <Cite id="yee-1966-fdtd" />. That method follows time. The version for one frequency uses the same grid and solves for the steady state directly.</p>
+  </Fragment>
+</MethodPage>

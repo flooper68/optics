@@ -1,0 +1,51 @@
+---
+import { existsSync } from 'node:fs';
+import type { Settings } from '../../lib/workbench/model';
+import { PAIRS, type PairRun } from '../../lib/workbench/method-pairs';
+import { getMethod } from '../../lib/workbench/methods';
+import { sections } from '../../lib/workbench/edit';
+import { isAlone } from '../../lib/workbench/model';
+import { pageHref } from '../../data/method-pages';
+import stored from '../../data/method-pairs.json';
+import { errorText, timeText } from './format';
+/** The same structure twice with one thing changed: once it suits the method, once it does not. Below it, the wrong field, the right one and their difference. Numbers and pictures come from scripts/measure-pairs.ts. */
+interface Props { method: string }
+type Frame = { x0: number; x1: number; z0: number; z1: number; top: number };
+const { method } = Astro.props, p = PAIRS.find(v => v.method === method)!, d = (stored.pairs as unknown as Record<string, { works: PairRun[]; fails: PairRun[]; instead: PairRun; frame: Frame | null; apart: number | null }>)[method];
+const own = getMethod(method)!.short, other = getMethod(p.instead.method)!, one = p.labels[0] === p.labels[1], s = p.fails.structure, f = d.frame;
+const text = (r: PairRun) => 'refused' in r ? 'No answer' : errorText(r.error), time = (r: PairRun) => 'refused' in r ? '' : timeText(r.ms);
+const refused = d.fails.find(r => 'refused' in r) as { refused: string } | undefined, warned = [...d.fails].reverse().map(r => 'warning' in r ? r.warning : null).find(Boolean);
+const cells = (r: PairRun[]) => one ? [r[0]] : r;
+let z = 0; const lines = s.layers.flatMap(l => { const top = z; z += l.thickness; return l.shapes.flatMap(q => sections(s, q, l.thickness).flatMap(o => (isAlone(s.kind) ? [0] : [-1, 0, 1]).map(k => o.map(v => `${v[0] + k * s.period},${v[1] + top}`).join(' ')))); });
+const setting = p.labels[p.show ?? 0], same = p.settings[0].slices !== undefined && p.settings[0].slices === p.settings[1].slices ? p.settings[0].slices : null, better = Object.entries(p.instead.settings).map(([k, v]) => k === 'resolution' ? `${v} cells per wavelength` : `${v} ${k}`).join(' and ');
+/** What the errors are measured against. */
+const against = (r: { method: string; settings: Partial<Settings> }) => r.method === 'multipole' ? 'the exact series' : `${getMethod(r.method)!.short} with ${Object.entries(r.settings).map(([k, v]) => k === 'resolution' ? `${v} cells per wavelength` : `${v} ${k}`).join(' and ')}`;
+const refs = [...new Set([against(p.works.reference), against(p.fails.reference)])].join(' for the first case and ');
+const pictures = [{ file: 'wrong', title: `${own}${one ? '' : `, ${setting}`}`, text: 'refused' in d.fails[0] || p.verdict ? '' : 'The wrong field' }, { file: 'right', title: `${other.short}${better ? `, ${better}` : ''}`, text: 'The right field' }, { file: 'gap', title: 'Difference', text: 'Where they disagree' }].filter(v => existsSync(`${process.cwd()}/public/methods/${method}-${v.file}.webp`));
+const wide = f && (f.x1 - f.x0) > 2.5 * (f.z1 - f.z0), whole = s.kind === 'crossed' ? 'Ex' : s.polarization === 'TM' ? 'magnetic field' : 'electric field';
+---
+<div class="mp-pair">
+  <div class="ui-table-region table" tabindex="0" role="region" aria-label="Where it works and where it fails"><table>
+    <thead><tr><th scope="col">Only {p.change} changes</th>{(one ? ['Error'] : p.labels).map(l => <th scope="col">{l}</th>)}<th scope="col">With {other.short}</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><span class="mark good" aria-hidden="true">✓</span> {p.works.title}<small>It works</small></th>{cells(d.works).map(r => <td>{text(r)}<small>{time(r)}</small></td>)}<td>–</td></tr>
+      <tr><th scope="row"><span class="mark bad" aria-hidden="true">✕</span> {p.fails.title}<small>{p.verdict ?? 'It fails'}</small></th>{cells(d.fails).map(r => <td>{text(r)}<small>{time(r)}</small></td>)}<td>{text(d.instead)}<small>{time(d.instead)}</small></td></tr>
+    </tbody>
+  </table></div>
+  <p class="ui-caption">{isAlone(s.kind) ? 'Error of the scattered or the absorbed light, whichever is larger, as a share of both together' : 'Error of the worst diffraction order, as a share of the incident light'}, and the calculation time. The last column is <a href={pageHref(p.instead.method)}>{other.name}</a>{better ? ` with ${better}` : ''}. {same && `Every column of ${own} uses ${same} slices.`} The errors are measured against {refs}{refs.includes(' for the first') ? ' for the second' : ''}. {refused && <>The method declines the second case: “{refused.refused}”</>} {warned && <>The program warned: “{warned}”</>}</p>
+  {f && <div class:list={['pictures', wide && 'wide']}>{pictures.map(v => <figure>
+    <div class="shot" style={`aspect-ratio:${f.x1 - f.x0}/${f.z1 - f.z0}`}><img src={`/methods/${method}-${v.file}.webp`} alt={`${v.title}: size of the ${whole} around ${p.fails.title.toLowerCase()}`} loading="lazy" /><svg viewBox={`${f.x0} ${f.z0} ${f.x1 - f.x0} ${f.z1 - f.z0}`} preserveAspectRatio="none" aria-hidden="true">{lines.map(o => <polygon points={o} vector-effect="non-scaling-stroke" />)}{!isAlone(s.kind) && s.substrate !== s.superstrate && <line x1={f.x0} x2={f.x1} y1={z} y2={z} vector-effect="non-scaling-stroke" />}</svg></div>
+    <figcaption><strong>{v.title}</strong><span class="ui-caption">{v.text}</span></figcaption></figure>)}</div>}
+  {f && <p class="ui-caption">Size of the {whole} for “{p.fails.title}”. All pictures share one scale{pictures.length === 3 ? ', and darker means stronger' : ': darker means stronger'}. Light comes from above.{d.apart !== null && d.apart < 100 && ` On average the wrong field is ${Math.round(100 * d.apart)} % away from the right one.`}</p>}
+</div>
+<style>
+  .mp-pair { max-width: 60rem; display: grid; gap: var(--space-4); } .mp-pair > * { margin: 0; min-width: 0; }
+  .table { border: 0; border-radius: 0; } table { border-collapse: collapse; width: 100%; min-width: 34rem; } th, td { padding: .65rem 1.25rem .65rem 0; border-bottom: 1px solid var(--color-border); text-align: left; vertical-align: top; line-height: 1.4; font-variant-numeric: tabular-nums; } thead th { font-size: .875rem; color: var(--color-text-secondary); font-weight: 500; } tbody th { font-weight: 600; }
+  small { display: block; font-size: .8125rem; font-weight: 400; color: var(--color-text-secondary); } tbody th small { margin-left: 1.4rem; }
+  .mark { display: inline-block; width: 1.1rem; font-weight: 700; } .good { color: var(--color-accent-green); } .bad { color: var(--color-accent-red); }
+  .pictures { display: grid; grid-template-columns: repeat(3, minmax(0, 13rem)); gap: var(--space-4); } .pictures.wide { grid-template-columns: 1fr; } figure { margin: 0; min-width: 0; }
+  .shot { position: relative; overflow: hidden; border-radius: var(--radius-control); border: 1px solid var(--color-border); background: #fff; } img, svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  polygon, line { fill: none; stroke: #0a0a0b; stroke-width: 1; opacity: .55; }
+  figcaption { display: grid; margin-top: var(--space-2); line-height: 1.35; font-size: .9375rem; } a { color: var(--color-accent); text-decoration: underline; }
+  @media (max-width: 560px) { .pictures { gap: var(--space-2); } figcaption { font-size: .8125rem; } }
+</style>

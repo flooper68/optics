@@ -6,6 +6,7 @@ import { topics } from '../src/data/sources/topics';
 import { papers, sameWork, sourceIdOfPaper } from '../src/data/optics-atlas';
 import { methods } from '../src/data/optics-methods';
 import { experiments } from '../src/data/experiments';
+import { METHOD_PAGES } from '../src/data/method-pages';
 import { validateSources } from '../src/lib/references';
 import { scanPage, unknownLinks, type SourceFiles } from '../src/lib/source-usage';
 
@@ -31,7 +32,7 @@ for (const id of known) { const times = listed.filter(other => other === id).len
 for (const [note, id] of Object.entries(sameWork)) if (!known.has(id) || !papers.some(paper => paper.id === note)) problems.push(`optics-atlas.ts: "${note}" does not map to a source`);
 for (const method of methods) for (const id of [...method.papers.map(paper => sourceIdOfPaper(paper.id)), ...(method.foundations ?? [])]) if (!known.has(id)) problems.push(`optics-methods.ts: ${method.id} cites unknown source "${id}"`);
 
-const pages = [...experiments.map(experiment => `src/pages/experiments/${experiment.id}.astro`), 'src/pages/methods.astro', 'src/pages/workbench.astro'];
+const pages = [...experiments.map(experiment => `src/pages/experiments/${experiment.id}.astro`), 'src/pages/methods/background.astro', ...METHOD_PAGES.map(page => `src/pages/methods/${page.slug}.astro`), 'src/pages/methods/precision.astro', 'src/pages/workbench.astro'];
 const used = new Set<string>();
 for (const page of pages) {
   if (!(page in files)) { problems.push(`${page} does not exist`); continue; }

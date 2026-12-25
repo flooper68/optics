@@ -120,7 +120,7 @@ export const papers: Paper[] = [
     question: 'Can integrated sources serve many quantum-communication clients?', approach: 'Uses one optical microcomb chip as seed and phase reference for 20 transmitter chips.', finding: 'Demonstrates sequential pairwise twin-field QKD over wavelength channels and spooled fibre.', limit: 'This is a proof-of-principle communication network, not universal quantum computation or simultaneous service of every pair.', connection: 'Source coherence, phase locking and fabrication reproducibility become system-level constraints.' },
 ];
 
-export const methodHref = (id: string) => `/methods/#${id}`;
+export const methodHref = (id: string) => `/methods/background/#${id}`;
 export const getPaper = (id: string) => papers.find(p => p.id === id)!;
 /** Reading notes whose work already has a source record. Every other note supplies its own record below. */
 export const sameWork: Record<string, string> = {
