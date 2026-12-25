@@ -1,11 +1,9 @@
 import { useMemo, useState } from 'react';
-import { four, ideal, inverse, readings, reads, recover, turning, type Setting } from '../../lib/measurement/polarimeter';
+import { PLANS, ideal, inverse, readings, reads, recover, type Plan } from '../../lib/measurement/polarimeter';
 import { cis, scale } from '../../lib/measurement/complex';
 import { stokesOf } from '../../lib/measurement/polarization';
 import { gauss, random } from '../../lib/measurement/signal';
 import { Charts, Choose, Frame, LineChart, Slide, line, percent, plain, range } from './kit';
-type Plan = 'best' | 'quarter' | 'eight' | 'blind';
-const PLANS: Record<Plan, { name: string; delay: number; set: Setting[] }> = { best: { name: 'Four angles, plate of 132°', delay: 132, set: four }, quarter: { name: 'Four angles, quarter-wave plate', delay: 90, set: [-90, -45, 30, 60].map(plate => ({ plate, polarizer: 0 })) }, eight: { name: 'Eight even steps, quarter-wave plate', delay: 90, set: turning(8) }, blind: { name: 'Polarizer only, turned four times', delay: 0, set: [0, 45, 90, 135].map(polarizer => ({ plate: 0, polarizer })) } };
 /** Light with a known polarization, read by an instrument that is not quite the one it is believed to be. */
 export function Polarimeter() {
   const [plan, setPlan] = useState<Plan>('best'), [leak, setLeak] = useState(0), [tilt, setTilt] = useState(0), [off, setOff] = useState(0), [noise, setNoise] = useState(0), [phase, setPhase] = useState(60), p = PLANS[plan], truth = stokesOf([[Math.sqrt(0.7), 0], scale(cis(phase * Math.PI / 180), Math.sqrt(0.3))]), real = { delay: p.delay + off, leak, tilt }, believed = ideal(p.delay);

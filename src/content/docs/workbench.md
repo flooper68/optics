@@ -94,7 +94,7 @@ Slow methods, such as FDTD, wait until you press **Run**. A method that cannot t
 | --- | --- |
 | Agreement | Reflected and transmitted power for each method, and its distance from A. |
 | Orders | How much light goes into each diffraction order, as a table or as a map. For objects this tab is **Directions**. |
-| Measurement | What an instrument would read: the light that a lens catches, the polarization of an order, or the two angles of ellipsometry. Not for single objects. |
+| Measurement | What an instrument would read: the light that a lens catches, the polarization of an order, the two angles of ellipsometry, or the picture on a camera. Not for single objects. |
 | Convergence | The error as every method is refined step by step. |
 | Depth | For flat layers: the field through the stack, and the power absorbed in each layer. |
 | Matrices | For flat layers: the transfer or scattering matrix of every boundary and layer, and their product. |
@@ -108,11 +108,12 @@ Slow methods, such as FDTD, wait until you press **Run**. A method that cannot t
 
 ### The Measurement tab
 
-It uses the results of the reference method and has three views.
+It has four views. They use the results of the reference method. Only **Average over** in the Polarization view always calculates with Fourier waves.
 
 - **Collected light** shows the share that a lens catches. Set the side, the numerical aperture (**NA**) and the axis of the cone, or click one order to read it alone. In a sweep over the wavelength you can add the bandwidth of a spectrometer. **Noise** draws readings with random numbers, which are marked as made up.
-- **Polarization** calculates the structure for p light and for s light. From these two it shows how any light leaves in the chosen order, with the amplitudes and the Mueller matrix.
+- **Polarization** calculates the structure for p light and for s light. From these two it shows how any light leaves in the chosen order, with the amplitudes and the Mueller matrix. **Average over** a thick layer mixes light that no longer interferes, over a spread of thicknesses or completely. **Polarimeter** measures the result with plates and polarizers, whose faults and noise you choose, and works back to the matrix.
 - **Ψ and Δ** shows the angles of [ellipsometry](/measurements/ellipsometry/) for the light that leaves like from a mirror. It warns you when the structure turns p light into s light.
+- **Camera** shows the picture of the pattern behind a lens, and what the pixels read. The orders that the lens catches interfere in the picture, so NA sets the blur. The light is one plane wave and the lens has no errors.
 
 The settings are saved with the structure. They never change the calculation itself. The pages about [measurements](/measurements/) explain each step.
 

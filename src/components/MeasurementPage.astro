@@ -13,6 +13,8 @@ const before = TOPICS[i - 1], after = TOPICS[i + 1];
   <header class="optics-page-heading"><h1>{topic.title}</h1><p><slot name="lead" /></p></header>
   <slot name="figure" />
   <section class="optics-method ui-flow optics-lecture"><slot /></section>
+  {Astro.slots.has('bench') && <section class="optics-method ui-flow optics-lecture"><slot name="bench" /></section>}
+  <slot name="editor" />
   <section class="optics-method ui-flow" aria-labelledby="limits"><h2 id="limits">What this page leaves out</h2><slot name="limits" /></section>
   <nav class="ms-next" aria-label="Other pages about measurements">{before && <a href={topicHref(before.slug)}><small>Before</small>{before.title}</a>}{after && <a href={topicHref(after.slug)}><small>Next</small>{after.title}</a>}</nav>
   <References cited={sources} />

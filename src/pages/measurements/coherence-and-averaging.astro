@@ -1,5 +1,6 @@
 ---
 import MeasurementPage from '../../components/MeasurementPage.astro';
+import WorkbenchEmbed from '../../components/WorkbenchEmbed.astro';
 import { Averages } from '../../components/measure/Averages';
 import Cite from '../../components/Cite.astro';
 import MathEquation from '../../components/MathEquation.astro';
@@ -17,7 +18,9 @@ import { Tex } from '../../components/ui/Tex';
 <p>The average is taken over what the detector adds up, and that is power. Averaging the waves, or the phase, gives a different and wrong result. The same holds for <a href="/measurements/ellipsometry/">ellipsometry</a>: average the powers behind each setting of the instrument first, and find the angles afterwards. The mixed light is then partly depolarized, even though the plate is perfectly clean <Cite id="garcia-caurel-2013-ellipsometry" />.</p>
 <h2>It is not a property of the plate</h2>
 <p>People say that a thick layer is “incoherent”. The plate knows nothing of this. With a narrow laser and a small spot the fringes of the same plate come back. A lamp and a wide slit remove them. It is the light, the plate and the instrument together that decide. How the instrument weighs the colours is given by its response <Cite id="nicodemus-1979-spectroradiometer-deconvolution" locator="Eq. 7.1b" />.</p>
-<h2>In the workbench</h2>
-<p>The <a href="/experiments/rcwa-incoherent/">experiment with thick layers</a> treats chosen layers in this way without calculating the fringes first. It gives powers only. The phase and the polarization of the mixture need the average described above.</p>
+<Fragment slot="bench"><h2>In the workbench</h2>
+<p>The <a href="/experiments/rcwa-incoherent/">experiment with thick layers</a> treats a chosen layer in this way without calculating the fringes first. The polarization of the mixture follows in the same way. In the thick layer, p and s light of one order travel equally fast, so each bounce keeps its polarization. Only the bounces fall out of step with each other. The average of <Tex tex={String.raw`r_p r_s^*`}/> is therefore a sum over the bounces, like the average power.</p>
+<p>Under <strong>Measurement</strong>, <strong>Polarization</strong>, choose a layer in <strong>Average over</strong>. The glass plate in the example reflects light at 70°. Light sent in at 45° comes back 98.8% polarized. With a grating on top of the plate, the order −1 on the far side keeps 90.3%.</p></Fragment>
+<Fragment slot="editor"><WorkbenchEmbed experiment="averaging" /></Fragment>
 <Fragment slot="limits"><p>Only bandwidth and uneven thickness are averaged here, both with bell curves. A cone of angles does the same. A rough surface also scatters light out of the beam, which no average over smooth plates describes.</p></Fragment>
 </MeasurementPage>

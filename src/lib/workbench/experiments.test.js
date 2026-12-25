@@ -4,7 +4,11 @@ import { initSync, solve, stack, repeat, coherence, causality } from '../../wasm
 import { EXPERIMENTS } from './experiments';
 import { film } from '../measurement/ellipsometry';
 import { widthOf } from '../measurement/examples';
-import { anglesOf, catchOrders, jonesOfOrder, mixing, pairOf, stages } from '../measurement/response';
+import { contrast, brightness, finest, fringes, waves } from '../measurement/camera';
+import { measure } from '../measurement/polarimeter';
+import { apply, check, degree, muellerOf } from '../measurement/polarization';
+import { anglesOf, catchOrders, jonesOfOrder, lights, mixing, muellerOfPair, pairOf, stages } from '../measurement/response';
+import { seen } from '../measurement/signal';
 import { voigt } from '../measurement/signal';
 import { mainRepeat, repeatAt, setRepeat, updateCopies } from './edit';
 import { blocker, getMethod } from './methods';
@@ -20,7 +24,7 @@ const run = (s, r) => { const o = solve(JSON.stringify(runInput(s, r))), v = JSO
 const all = Object.entries(EXPERIMENTS).flatMap(([page, make]) => make().examples.map(e => ({ page, e }))), find = (page, id) => all.find(v => v.page === page && v.e.id === id).e;
 
 test('every page opens with examples that are valid, distinct and survive saving', () => {
-  expect(Object.keys(EXPERIMENTS)).toHaveLength(31);
+  expect(Object.keys(EXPERIMENTS)).toHaveLength(34);
   for (const [page, make] of Object.entries(EXPERIMENTS)) { const ids = make().examples.map(e => e.id); expect(ids.length, page).toBeGreaterThan(1); expect(new Set(ids).size).toBe(ids.length); }
   for (const { page, e } of all) { const at = `${page}/${e.id}`; expect(problems(e.doc.structure), at).toEqual([]); expect(parseDoc(JSON.stringify(e.doc)), at).toEqual(e.doc); if (e.sweep) { expect(sweepPoints(e.sweep).length, at).toBeGreaterThan(15); expect(sweepProblem(e.sweep, parameters(e.doc.structure).find(p => p.id === e.sweep.param)), at).toBeNull(); } }
 });
@@ -104,6 +108,13 @@ test('phases of films from the solver equal the formula for films, and turned ba
   // The energy in both columns of the matrix is the reflected share of the order.
   const p = lit('ellipsometry', 'bars', 'p'); expect(p.er.reduce((t, v) => t + v * v, 0)).toBeCloseTo(p.r, 10);
 });
+
+test('the examples of the camera, the polarimeter and the averaged light do what the pages say', () => {
+  const picture = id => { const { doc } = find('camera', id), s = doc.structure, m = doc.measurement, o = run(s, doc.runs[0]), list = catchOrders(o.orders, m, 1).list.filter(v => v.caught).map(v => v.order), f = fringes(waves(list, { side: m.side, wavelength: s.wavelength, n: 1, focus: m.camera.focus, crossed: s.kind === 'crossed', phi: s.phi })); return { o, m, f, count: list.length, contrast: contrast(Array.from({ length: 300 }, (_, i) => brightness(f, i * s.period / 300))) }; };
+  const small = picture('small'), few = picture('coarse'); expect(small.o.orders.find(v => v.m === 1).angleR).toBeCloseTo(23.6, 1); expect(small.count).toBe(1); expect(small.contrast).toBeLessThan(1e-9); expect(few.count).toBe(3); expect(few.contrast).toBeGreaterThan(0.5); expect(finest(few.f)).toBeCloseTo(750, 6); expect(seen(few.m.camera.pixel / few.m.camera.magnification, 1.5)).toBeCloseTo(6, 6);
+  const at = id => { const { doc } = find('polarimetry', id), [p, s] = ['p', 's'].map(w => run({ ...doc.structure, polarization: w === 'p' ? 'TM' : 'TE', psi: w === 'p' ? 0 : 90 }, doc.runs[0]).orders.find(q => !q.m && !q.n)), { plan, ...faults } = doc.measurement.meter; return measure(muellerOf(jonesOfOrder(p, s, 'reflected')), plan, faults); }; expect(check(at('turned').m).possible).toBe(false); expect(check(at('right').m).possible).toBe(true); expect(at('blind').known).toEqual([true, true, true, false]);
+  const mean = (id, m, side) => { const { doc } = find('averaging', id), s = doc.structure, i = s.layers.findIndex(l => l.id === doc.measurement.thick.layer), v = ask(coherence, { scene: toScene(s), settings: { harmonics: 15 }, layer: i, spread: 200, polarized: true }).polarized.find(q => q.m === m)[side][2]; return degree(apply(muellerOfPair({ p: v[0], s: v[1], cross: [v[2], v[3]] }), lights.diagonal)); }; expect(mean('plate', 0, 'r')).toBeCloseTo(0.9885, 4); expect(mean('ruled', -1, 't')).toBeCloseTo(0.903, 3);
+}, 60000);
 
 test('the numbers printed on the pages about measurements come out of the examples', () => {
   const o = find('power', 'missing'), v = run(o.doc.structure, o.doc.runs[0]), got = na => catchOrders(v.orders, { ...o.doc.measurement, na }, 1.5).caught; expect(v.transmitted).toBeCloseTo(0.908, 3); expect(got(0.4)).toBeCloseTo(0.123, 3); expect(got(0.75)).toBeCloseTo(0.614, 3); expect(got(1.45)).toBeCloseTo(v.transmitted, 9);
