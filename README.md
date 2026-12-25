@@ -46,7 +46,7 @@ The next papers, and how a first run compares with them, are in [docs/replicatio
 ## Learn more
 
 - [Ten video tutorials](https://optics.flooper.me/docs/tutorials/) show the workbench step by step.
-- [A film for each method](https://optics.flooper.me/docs/workbench-methods/) explains how it works.
+- [A page for each method](https://optics.flooper.me/methods/) explains how it works, derives its equations, and shows where it fails.
 - [References](https://optics.flooper.me/references/) lists every paper, book, thesis and dataset with the pages that use it.
 - [How results are verified](https://optics.flooper.me/docs/verification/) and [models and limits](https://optics.flooper.me/docs/models/) say what you can trust.
 

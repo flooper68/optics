@@ -1,0 +1,45 @@
+---
+import MethodPage from '../../components/methods/MethodPage.astro';
+import MathEquation from '../../components/MathEquation.astro';
+import Cite from '../../components/Cite.astro';
+import { Tex } from '../../components/ui/Tex';
+const sources = ['li-1996-recursive-matrix', 'park-2026-mode-free-rcwa'];
+---
+<MethodPage id="exponential" sources={sources}>
+  <Fragment slot="lead">
+    The same equations as with Li’s rules, solved without layer modes. The method is a second opinion: if two very different calculations agree in twelve digits, the numbers can be trusted.
+  </Fragment>
+  <Fragment slot="idea">
+    <p><a href="/methods/fourier-li/">Li’s method</a> first looks for the patterns of light that pass a layer unchanged, the modes. That search is the slowest and most delicate step. When two modes are almost alike, it can fail.</p>
+    <p>The matrix exponential does not search. It asks a simpler question: if I know the light at the top of a very thin sheet, what is it at the bottom? For a thin sheet the answer is easy. Two sheets on top of each other give one sheet of twice the thickness, and so on.</p>
+  </Fragment>
+  <Fragment slot="derivation">
+    <p>Inside a slice with upright walls the matrix <Tex tex={String.raw`M`} /> does not depend on depth. The solution can be written down at once:</p>
+    <MathEquation label="Solution inside one slice" tex={String.raw`\begin{pmatrix}u\\ v\end{pmatrix}_{\!\text{bottom}}=e^{Mh}\begin{pmatrix}u\\ v\end{pmatrix}_{\!\text{top}},\qquad M=\begin{pmatrix}0&P^{-1}\\-A&0\end{pmatrix}`} />
+    <p>Here <Tex tex={String.raw`P^{-1}=[\![1/\varepsilon]\!]^{-1}`} /> and <Tex tex={String.raw`A=1-K[\![\varepsilon]\!]^{-1}K`} /> for TM light, exactly as with Li’s rules. The exponential of a matrix is defined by its series. The series converges fast when the matrix is small, so the step is halved until it is, and the result is squared back:</p>
+    <MathEquation label="Scaling and squaring" tex={String.raw`e^{Mh}=\left(e^{Mh/2^{s}}\right)^{2^{s}},\qquad e^{X}=1+X+\frac{X^2}{2}+\frac{X^3}{6}+\dots`} />
+    <h3>Joining the steps</h3>
+    <p>Waves that fade in one direction grow in the other. If the whole layer were done in one go, the growing waves would drown the rest. The program therefore splits a thick layer into steps in which no wave grows by much, and carries only the ratio <Tex tex={String.raw`v=Yu`} /> from step to step. With the four blocks <Tex tex={String.raw`T_{11},T_{12},T_{21},T_{22}`} /> of the exponential:</p>
+    <MathEquation label="Ratio of the fields one step higher" tex={String.raw`Y_{\text{top}}=\bigl(T_{22}-Y_{\text{bottom}}T_{12}\bigr)^{-1}\bigl(Y_{\text{bottom}}T_{11}-T_{21}\bigr)`} />
+    <h3>3D patterns</h3>
+    <p>For rectangles, the 3D version uses the same rules as Li’s method. For all other outlines it uses the <a href="/methods/fourier-normal-vector/">normal vector</a>. The program goes from thin to thick by doubling the reflection and transmission of a thin sheet. The idea follows a recent paper on calculating layers without their modes <Cite id="park-2026-mode-free-rcwa" />.</p>
+  </Fragment>
+  <Fragment slot="exact">
+    <p>The rules for refining are those of Li’s method, because the equations are the same.</p>
+  </Fragment>
+  <Fragment slot="cost">
+    <p>Every step costs a few matrix products, and thick layers or many harmonics need more steps. On the deep metal grating with 26 harmonics it takes about 20 times as long as Li’s method.</p>
+  </Fragment>
+  <Fragment slot="fails">
+    <p>Glass bars with upright walls, and the same bars with a round outline.</p>
+  </Fragment>
+  <Fragment slot="reason">
+    <h3>The reason</h3>
+    <p>The numbers are the same as for Li’s rules, digit for digit, and so is the failure. The round rod becomes a staircase before the calculation starts, and an exact solution for the staircase is still the wrong answer.</p>
+    <p>This is the most useful lesson of this method. Two programs that agree can both be wrong if they share the step that goes wrong. Here they share the slices, the harmonics and the product rules. What the agreement does prove is that the layer modes were found correctly and joined correctly.</p>
+    <p><strong>What to use as a real check:</strong> a method that shares none of this, such as <a href="/methods/finite-elements/">finite elements</a> or <a href="/methods/fdfd/">FDFD</a>. More about it is on the page about <a href="/methods/precision/">testing precision</a>.</p>
+  </Fragment>
+  <Fragment slot="history">
+    <p>The recursion that carries only ratios belongs to the stable algorithms that Li compared in 1996 <Cite id="li-1996-recursive-matrix" />.</p>
+  </Fragment>
+</MethodPage>

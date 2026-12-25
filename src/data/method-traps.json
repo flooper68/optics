@@ -1,0 +1,184 @@
+{
+ "traps": {
+  "staircase": [
+   {
+    "setting": 4,
+    "sign": null,
+    "error": 0.152
+   },
+   {
+    "setting": 6,
+    "sign": 0.00438,
+    "error": 0.15
+   },
+   {
+    "setting": 8,
+    "sign": 0.00204,
+    "error": 0.149
+   },
+   {
+    "setting": 12,
+    "sign": 0.000899,
+    "error": 0.149
+   },
+   {
+    "setting": 16,
+    "sign": 0.00024,
+    "error": 0.149
+   },
+   {
+    "setting": 24,
+    "sign": 0.000108,
+    "error": 0.149
+   },
+   {
+    "setting": 32,
+    "sign": 0.0000273,
+    "error": 0.149
+   }
+  ],
+  "energy": [
+   {
+    "setting": 4,
+    "sign": 1.34e-15,
+    "error": 0.492
+   },
+   {
+    "setting": 6,
+    "sign": 9.3e-16,
+    "error": 0.407
+   },
+   {
+    "setting": 8,
+    "sign": 5.83e-15,
+    "error": 0.334
+   },
+   {
+    "setting": 12,
+    "sign": 0,
+    "error": 0.239
+   },
+   {
+    "setting": 16,
+    "sign": 7.99e-15,
+    "error": 0.184
+   },
+   {
+    "setting": 24,
+    "sign": 6.88e-15,
+    "error": 0.126
+   },
+   {
+    "setting": 32,
+    "sign": 1.39e-14,
+    "error": 0.0949
+   }
+  ],
+  "twins": [
+   {
+    "setting": 4,
+    "sign": 6.36e-15,
+    "error": 0.152
+   },
+   {
+    "setting": 6,
+    "sign": 1.44e-14,
+    "error": 0.15
+   },
+   {
+    "setting": 8,
+    "sign": 1.93e-14,
+    "error": 0.149
+   },
+   {
+    "setting": 12,
+    "sign": 1.78e-13,
+    "error": 0.149
+   },
+   {
+    "setting": 16,
+    "sign": 9.74e-14,
+    "error": 0.149
+   },
+   {
+    "setting": 24,
+    "sign": 1.56e-12,
+    "error": 0.149
+   },
+   {
+    "setting": 32,
+    "sign": 9.07e-13,
+    "error": 0.149
+   }
+  ],
+  "deep": [
+   {
+    "setting": 4,
+    "sign": null,
+    "error": 0.213
+   },
+   {
+    "setting": 6,
+    "sign": 0.0807,
+    "error": 0.294
+   },
+   {
+    "setting": 8,
+    "sign": 5.71,
+    "error": 6
+   },
+   {
+    "setting": 12,
+    "sign": 6,
+    "error": 0.000703
+   },
+   {
+    "setting": 16,
+    "sign": 0.000704,
+    "error": 0.00000156
+   },
+   {
+    "setting": 20,
+    "sign": 0.00000101,
+    "error": 0.00000135
+   },
+   {
+    "setting": 24,
+    "sign": 0.000122,
+    "error": 0.000124
+   },
+   {
+    "setting": 28,
+    "sign": 0.0149,
+    "error": 0.015
+   },
+   {
+    "setting": 32,
+    "sign": 0.356,
+    "error": 0.341
+   },
+   {
+    "setting": 40,
+    "sign": 7.45,
+    "error": 7.45
+   }
+  ]
+ },
+ "ladder": {
+  "exact": 0.497102,
+  "points": [
+   {
+    "setting": 15,
+    "value": 0.657834
+   },
+   {
+    "setting": 30,
+    "value": 0.540568
+   },
+   {
+    "setting": 60,
+    "value": 0.508409
+   }
+  ]
+ }
+}

@@ -1,6 +1,9 @@
 /** What the editor opens with on each experiment page. */
-import { constant, air, layer, shape, type Doc, type Layer, type Material, type Selection, type Structure } from './model';
+import { constant, air, layer, shape, type Doc, type Layer, type Material, type Selection, type Settings, type Structure } from './model';
 import { COOLING_LAYERS, EXAMPLES, GROWING, barsOnOxide, coolingMirror, discAbsorber, fins, germaniumOnGold, holeFilm, holes, micropillar, reflector, roundHoles, runsOf, siliconSphere, vcsel, wingScale, wires, woodpile } from './published';
+import { PAIRS } from './method-pairs';
+import { TRAPS } from './traps';
+import { METHOD_PAGES } from '../../data/method-pages';
 import { TEMPLATES } from './templates';
 import type { SweepRange } from './sweep';
 import { IDEAL, type Measurement } from '../measurement/settings';
@@ -213,4 +216,15 @@ export const EXPERIMENTS: Record<string, () => Setup> = {
       { id: 'height', title: 'Height of the lines', doc: tall, sweep: { param: `t:${tall.structure.layers[0].id}`, from: 40, to: 100, step: 2 }, tab: 'measure' },
     ] }; },
   templates: () => ({ examples: TEMPLATES.map(t => ready(t.id, t.title)) }),
+};
+// One setup per method page: the case that suits the method and the one that does not, each beside a method that solves both.
+for (const p of PAIRS) {
+  const at = (side: 'works' | 'fails', title: string): PageExample => { const s = structuredClone(p[side].structure), n = p.settings[side === 'fails' ? p.show ?? 0 : 0]; return { id: side, title, doc: { version: 1, structure: s, runs: runsOf([p.method, p.instead.method], { [p.method]: n, [p.instead.method]: p.instead.settings }), reference: p.instead.method }, tab: 'agree', show: 'abs' }; };
+  EXPERIMENTS[`method-${METHOD_PAGES.find(m => m.id === p.method)!.slug}`] = () => ({ examples: [at('works', p.works.title), at('fails', p.fails.title)] });
+}
+/** The four calculations of /methods/precision/ that look finished and are wrong, each beside a method that shows the error, and one structure for the automatic answer. */
+EXPERIMENTS.precision = () => {
+  const beside: Record<string, [string, Partial<Settings>]> = { staircase: ['differential', { harmonics: 8, slices: 24 }], energy: ['adaptive', { harmonics: 15 }], twins: ['differential', { harmonics: 8, slices: 24 }], deep: ['fem', { resolution: 10 }] }, start: Record<string, number> = { staircase: 16, energy: 8, twins: 16, deep: 28 };
+  return { examples: [...TRAPS.map((t): PageExample => { const [id, settings] = beside[t.id], twin = typeof t.sign === 'object' ? [t.sign.method] : [], own = { ...t.fixed, harmonics: start[t.id] }; return { id: t.id, title: t.title, doc: { version: 1, structure: structuredClone(t.structure), runs: runsOf([t.method, ...twin, id], { [t.method]: own, ...Object.fromEntries(twin.map(m => [m, own])), [id]: settings }), reference: id }, tab: 'agree', show: 'abs' }; }),
+    { id: 'answer', title: 'Let the program decide', doc: { version: 1, structure: structuredClone(TRAPS[0].structure), runs: runsOf(['li', 'fem']), reference: 'fem' }, tab: 'answer' }] };
 };

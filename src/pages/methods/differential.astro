@@ -1,0 +1,47 @@
+---
+import MethodPage from '../../components/methods/MethodPage.astro';
+import MathEquation from '../../components/MathEquation.astro';
+import Cite from '../../components/Cite.astro';
+import { Tex } from '../../components/ui/Tex';
+const sources = ['li-2014-fourier-modal-method', 'popov-2001-differential'];
+---
+<MethodPage id="differential" sources={sources}>
+  <Fragment slot="lead">
+    No slices with upright walls and no layer modes. The method follows the waves down through the structure step by step, and at each step it knows how steep the wall is.
+  </Fragment>
+  <Fragment slot="idea">
+    <p>In <a href="/methods/fourier-li/">Li’s method</a> a round rod becomes a staircase, because each slice needs upright walls. The differential method drops the slices. It treats the depth as something to travel through: if the light is known at one depth, the equations say how it changes on the next small step.</p>
+    <p>The slope of the wall then becomes part of the equations. It decides which way the wall faces, and with it which part of the field jumps.</p>
+  </Fragment>
+  <Fragment slot="derivation">
+    <p>Collect the harmonics of the field <Tex tex={String.raw`u`} /> and of its partner <Tex tex={String.raw`v`} /> in one long list. Their change with depth is a matrix times the list itself:</p>
+    <MathEquation label="Equation that is followed through the depth" tex={String.raw`\frac{d}{dz}\begin{pmatrix}u\\ v\end{pmatrix}=M(z)\begin{pmatrix}u\\ v\end{pmatrix}`} />
+    <p>For TE light, <Tex tex={String.raw`M`} /> is the same as in the modal method. For TM light, the electric field has two components, and the wall mixes them. A wall at <Tex tex={String.raw`x(z)`} /> has the normal direction <Tex tex={String.raw`N\propto(1,\,-dx/dz)`} />. As in the <a href="/methods/fourier-normal-vector/#derivation">normal vector method</a>, each direction gets its own rule:</p>
+    <MathEquation label="Material matrix for a sloped wall" tex={String.raw`\begin{pmatrix}D_x\\ D_z\end{pmatrix}=\Bigl([\![\varepsilon]\!]\,[\![1-NN^{T}]\!]+[\![1/\varepsilon]\!]^{-1}[\![NN^{T}]\!]\Bigr)\begin{pmatrix}E_x\\ E_z\end{pmatrix}`} />
+    <p>For metals the program uses a different arrangement of the same formula, <Tex tex={String.raw`T[\![\varepsilon]\!]T+N[\![1/\varepsilon]\!]^{-1}N`} />, with the matrices of the directions on both sides. Then the cut-off sums cannot create energy, which they otherwise do.</p>
+    <h3>One step</h3>
+    <p>Within a step of length <Tex tex={String.raw`h`} /> the matrix changes. Two samples at well-chosen depths, <Tex tex={String.raw`M_1`} /> and <Tex tex={String.raw`M_2`} />, are enough for an error that falls with the fourth power of the step:</p>
+    <MathEquation label="Fourth-order Magnus step" tex={String.raw`\begin{pmatrix}u\\ v\end{pmatrix}_{z+h}=\exp\!\left(\tfrac h2(M_1+M_2)+\tfrac{\sqrt3\,h^2}{12}(M_2M_1-M_1M_2)\right)\begin{pmatrix}u\\ v\end{pmatrix}_{z}`} />
+    <h3>Why the steps must stay small</h3>
+    <p>The exponential contains waves that grow and waves that fade. In a long step the growing ones become so large that the digits of the others are lost. The program measures how fast the waves can grow, halves the step until this is harmless, and then joins the parts by doubling. As in the modal method, it carries the ratio <Tex tex={String.raw`v=Yu`} /> upward and never the growing waves themselves.</p>
+  </Fragment>
+  <Fragment slot="exact">
+    <p>Harmonics and slices have to grow together. In our chart of the glass rods the slices stay at 24. The error first falls to 0.004 % with 8 harmonics and then climbs back to 0.15 % with 26: the finer waves change faster with depth, and 24 steps no longer follow them.</p>
+  </Fragment>
+  <Fragment slot="cost">
+    <p>On upright walls it gives the same numbers as Li’s rules, but takes much longer. On curved walls it saves the slices: it needs far fewer than a staircase does.</p>
+  </Fragment>
+  <Fragment slot="fails">
+    <p>Rods with an elliptic outline, once made of glass and once of silver.</p>
+  </Fragment>
+  <Fragment slot="reason">
+    <h3>The reason</h3>
+    <p>At a silver wall the electric field across the wall changes sign and drops by a factor of about 18. The arrows that say which way the wall faces are exact on the wall, but in between they are only a smooth guess. In glass this guess hardly matters. In metal, small errors of the product are multiplied by the large <Tex tex={String.raw`\varepsilon`} />, and near the top and the bottom of the rod, where the wall lies flat, the wall moves sideways very quickly from step to step.</p>
+    <p>So the result wanders: the error is 1.9 % with 8 harmonics and 7 % with 16. This is not a rounding problem, and more digits would not help. The sums themselves converge unevenly.</p>
+    <p>Finite elements follow the outline of the rod with small curved triangles and reach 0.02 %.</p>
+    <p><strong>How to notice it:</strong> for metals, change the harmonics by a few and look at the spread of the results. The spread is a fair picture of the error.</p>
+  </Fragment>
+  <Fragment slot="history">
+    <p>Li names the differential method among the classical methods for gratings <Cite id="li-2014-fourier-modal-method" locator="§13.1" />. Popov and Nevière published a fast-converging form for any shape in 2001 <Cite id="popov-2001-differential" />.</p>
+  </Fragment>
+</MethodPage>

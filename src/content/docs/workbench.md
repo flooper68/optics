@@ -164,7 +164,7 @@ It has four views. They use the results of the reference method. Only **Average 
 
 The settings are saved with the structure. They never change the calculation itself. The pages about [measurements](/measurements/) explain each step.
 
-Methods can agree and still be wrong if they share an approximation. Use the Convergence tab, and compare methods that work differently. [How each method works](/docs/workbench-methods/) shows how they differ.
+Methods can agree and still be wrong if they share an approximation. Use the Convergence tab, and compare methods that work differently. [How each method works](/methods/) shows how they differ, and [How precise is a result?](/methods/precision/) how to estimate the error.
 
 ## Lasers and solar cells
 

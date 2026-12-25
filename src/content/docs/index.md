@@ -24,7 +24,7 @@ The [measurements](/measurements/) section has sixteen pages about instruments: 
 
 If you know the question and not the page, use [Choose an experiment](/docs/choose/).
 
-The [workbench](/workbench/) is that editor on a page of its own: you draw any structure and compare up to eight methods on it. Start with the [video tutorials](/docs/tutorials/), look things up in [Use the workbench](/docs/workbench/), or watch [how each method works](/docs/workbench-methods/).
+The [workbench](/workbench/) is that editor on a page of its own: you draw any structure and compare up to eight methods on it. Start with the [video tutorials](/docs/tutorials/), look things up in [Use the workbench](/docs/workbench/), or watch [how each method works](/methods/).
 
 ## How a page is built
 

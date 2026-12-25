@@ -15,12 +15,12 @@ const files: SourceFiles = Object.fromEntries(Object.entries(raw).map(([path, te
 const uses = new Map<string, { label: string; href: string }[]>();
 const add = (id: string, label: string, href: string) => uses.set(id, [...(uses.get(id) ?? []).filter(use => use.href !== href), { label, href }]);
 for (const experiment of experiments) for (const use of scanPage(`src/pages/experiments/${experiment.id}.astro`, files, sources).uses) add(use.source, experiment.title, experimentHref(experiment.id));
-for (const use of scanPage('src/pages/methods.astro', files, sources).uses) add(use.source, 'Method histories', '/methods/#foundations');
+for (const use of scanPage('src/pages/methods/background.astro', files, sources).uses) add(use.source, 'Method histories', '/methods/background/#foundations');
 for (const use of scanPage('src/pages/workbench.astro', files, sources).uses) add(use.source, 'Workbench', '/workbench/');
 // only what the landing page cites itself: its pictures use the experiments' solvers, which are listed under the experiments
 const landing = 'src/pages/index.astro';
 for (const use of scanPage(landing, { [landing]: files[landing] }, sources).uses) add(use.source, 'Landing page', '/');
-for (const method of methods) for (const id of [...method.papers.map(paper => sourceIdOfPaper(paper.id)), ...(method.foundations ?? [])]) add(id, method.name, `/methods/#${method.id}`);
+for (const method of methods) for (const id of [...method.papers.map(paper => sourceIdOfPaper(paper.id)), ...(method.foundations ?? [])]) add(id, method.name, `/methods/background/#${method.id}`);
 
 const byId = new Map(sources.map(source => [source.id, source]));
 const groups = topics.map(topic => ({ ...topic, entries: topic.sources.map(id => byId.get(id)!).sort((a, b) => (a.year ?? 9999) - (b.year ?? 9999)) }));

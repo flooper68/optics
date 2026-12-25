@@ -31,7 +31,7 @@ export const METHODS: Method[] = [
     summary: 'Stretches the coordinate so that more of the Fourier basis lands near the walls.', watch: 'Vertical walls only.',
     solid: { most: 10, uses: ['harmonics', 'slices'], steps: [5, 6, 7, 8, 9], summary: 'Stretches x and y so that more of the Fourier basis lands near the walls.', watch: 'Rectangular lattices only. Every new wall position needs harmonics of its own, so slopes and round outlines gain less.' } },
   { id: 'differential', name: 'Differential method', short: 'Differential', family: 'Fourier', kinds: ['grating', 'crossed'], uses: ['harmonics', 'slices'], steps: [3, 5, 8, 12, 18, 26], defaults: x, sources: ['popov-2001-differential'],
-    summary: 'Integrates Maxwell’s equations through the depth, with the wall slope built into the product rules.', watch: 'Can become unstable for weakly absorbing metals in TM.',
+    summary: 'Integrates Maxwell’s equations through the depth, with the wall slope built into the product rules.', watch: 'Metals in TM converge slowly, and the result can wander.',
     solid: { most: 6, steps: [2, 3, 4, 5, 6], summary: 'Integrates Maxwell’s equations through the depth with the outline’s true slope in the product rules, so no staircase is needed.', watch: 'Slower than the layer methods for vertical walls.' } },
   { id: 'exponential', name: 'Matrix exponential', short: 'Exponential', family: 'Fourier', kinds: ['grating', 'crossed'], uses: ['harmonics', 'slices'], steps: [3, 5, 8, 12, 18, 26], defaults: x, sources: [],
     summary: 'Same Fourier equations as Li’s rules, solved by matrix exponentials instead of layer modes.', watch: 'Should match Li’s rules closely. A difference points to a numerical problem.',

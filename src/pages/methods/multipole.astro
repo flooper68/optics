@@ -1,0 +1,48 @@
+---
+import MethodPage from '../../components/methods/MethodPage.astro';
+import MathEquation from '../../components/MathEquation.astro';
+import Cite from '../../components/Cite.astro';
+import { Tex } from '../../components/ui/Tex';
+const sources = ['beutel-2024-treams', 'bohren-1998-small-particles', 'waterman-1965-matrix-scattering'];
+---
+<MethodPage id="multipole" sources={sources}>
+  <Fragment slot="lead">
+    For circles and spheres the answer can be written down as a series of rings. It is fast and precise to many digits. Other methods are tested against it.
+  </Fragment>
+  <Fragment slot="idea">
+    <p>Drop a stone into water and rings run outward. Light that a round wire scatters is a sum of such rings: one that is even all around, one with two lobes, one with four, and so on. Each ring is an exact solution of the wave equation in open space.</p>
+    <p>Only the strengths of the rings are unknown. On a circle, each ring outside is tied to exactly one ring inside, so every strength follows from one short formula.</p>
+  </Fragment>
+  <Fragment slot="derivation">
+    <p>In open space the wave equation in polar coordinates <Tex tex={String.raw`(r,\varphi)`} /> separates. Its solutions are <Tex tex={String.raw`J_m(kr)e^{im\varphi}`} />, which is finite at the centre, and <Tex tex={String.raw`H_m(kr)e^{im\varphi}`} />, which runs outward. A plane wave is a sum of the first kind:</p>
+    <MathEquation label="Plane wave as a sum of rings" tex={String.raw`e^{ikx}=\sum_{m=-\infty}^{\infty}i^mJ_m(kr)\,e^{im\varphi}`} />
+    <p>Outside the wire there is the plane wave plus rings running outward with strengths <Tex tex={String.raw`b_m`} />. Inside there are only rings of the first kind, with the wave number <Tex tex={String.raw`k_1`} /> of the material and strengths <Tex tex={String.raw`c_m`} />. At the radius <Tex tex={String.raw`a`} />, both <Tex tex={String.raw`u`} /> and <Tex tex={String.raw`p\,\partial_ru`} /> must be the same on both sides:</p>
+    <MathEquation label="Conditions at the surface for ring m" tex={String.raw`J_m(ka)+b_mH_m(ka)=c_mJ_m(k_1a),\qquad pk\bigl[J_m'(ka)+b_mH_m'(ka)\bigr]=p_1k_1c_mJ_m'(k_1a)`} />
+    <p>Here the common factor <Tex tex={String.raw`i^m`} /> is left out. Eliminating <Tex tex={String.raw`c_m`} /> gives the strength of each ring:</p>
+    <MathEquation label="Strength of the scattered ring m" tex={String.raw`b_m=-\frac{p_1k_1J_m'(k_1a)J_m(ka)-pk\,J_m(k_1a)J_m'(ka)}{p_1k_1J_m'(k_1a)H_m(ka)-pk\,J_m(k_1a)H_m'(ka)}`} />
+    <h3>How many rings</h3>
+    <p>Rings with <Tex tex={String.raw`m`} /> much larger than <Tex tex={String.raw`ka`} /> hardly touch the wire. The program uses <Tex tex={String.raw`x+4x^{1/3}+8`} /> rings with <Tex tex={String.raw`x=ka`} />, which gives all the digits that a computer can hold.</p>
+    <h3>Several objects</h3>
+    <p>The rings of one wire arrive at the next one as ordinary light. An exact formula, the addition theorem, rewrites a ring around one centre as a sum of rings around another:</p>
+    <MathEquation label="Rings of wire j seen from wire i" tex={String.raw`H_m(kr_j)\,e^{im\varphi_j}=\sum_nH_{m-n}(kd)\,e^{i(m-n)\varphi_{ij}}\,J_n(kr_i)\,e^{in\varphi_i}`} />
+    <p><Tex tex={String.raw`d`} /> is the distance between the centres, and <Tex tex={String.raw`\varphi_{ij}`} /> is the direction from wire j to wire i. This gives one system of equations for all strengths together. Spheres work in the same way, with one more index.</p>
+  </Fragment>
+  <Fragment slot="exact">
+    <p>For one wire there is nothing to set. For several wires with narrow gaps the number of rings must grow: the closer the wires, the finer the field in the gap. For two silver wires of 200 nm that are 1 nm apart, the old choice of our program was 3 % off. It now takes the gap into account and says so when even its limit is not enough.</p>
+  </Fragment>
+  <Fragment slot="cost">
+    <p>One wire takes a few milliseconds, most of it for starting up. With many objects the time grows with the third power of their number.</p>
+  </Fragment>
+  <Fragment slot="fails">
+    <p>A silver wire, once round and once square. All sides are 200 nm.</p>
+  </Fragment>
+  <Fragment slot="reason">
+    <h3>The reason</h3>
+    <p>A ring is a natural pattern for a circle. On a square, one ring outside is tied to all rings inside, and the short formula is gone. Worse, near a corner the rings that run outward from the centre are not a good description at all: the corner sticks out into the zone where the finest rings are enormous.</p>
+    <p>The method can be extended to other outlines. One then finds a matrix that ties all incoming rings to all outgoing rings, the T-matrix, usually with another method. Our program does not do that, so it refuses the square. A refusal is honest: there is no wrong number to fall for.</p>
+    <p>Boundary elements walk along the outline and do not care whether it is round. With fine elements they come within 1 % for the square, and <a href="/methods/finite-elements/">finite elements</a> within 0.5 %. The sharp metal corner is hard for everyone.</p>
+  </Fragment>
+  <Fragment slot="history">
+    <p>The series for the sphere is the classical Mie solution. Bohren and Huffman’s book covers light on small particles <Cite id="bohren-1998-small-particles" />. Waterman gave the matrix form for other shapes in 1965 <Cite id="waterman-1965-matrix-scattering" />. Treams is a modern free program built on it <Cite id="beutel-2024-treams" />.</p>
+  </Fragment>
+</MethodPage>

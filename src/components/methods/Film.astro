@@ -1,0 +1,20 @@
+---
+import { readFileSync } from 'node:fs';
+import { pageOf } from '../../data/method-pages';
+/** The short film about a method, with captions and everything that is said below it. The files are in public/docs/methods. */
+interface Props { method: string }
+const p = pageOf(Astro.props.method), at = `/docs/methods/${p.slug}`;
+const vtt = readFileSync(`${process.cwd()}/public${at}.vtt`, 'utf8').replaceAll('\r', ''), end = [...vtt.matchAll(/--> (?:\d+:)?(\d+):(\d+)/g)].at(-1)!, length = `${Number(end[1])}:${end[2]}`;
+const text = vtt.split('\n\n').slice(1).map(b => b.split('\n').filter(l => l && !l.includes('-->')).join(' ')).filter(Boolean).join(' ');
+const sentences = text.split(/(?<=[.?!])\s+/), parts = Array.from({ length: Math.ceil(sentences.length / 5) }, (_, i) => sentences.slice(5 * i, 5 * i + 5).join(' '));
+---
+<figure class="mp-film">
+  <video controls playsinline preload="none" width="1600" height="900" poster={`${at}.webp`} src={`${at}.mp4`} aria-label={`Film: ${p.title}`}><track kind="captions" src={`${at}.vtt`} srclang="en" label="English" /></video>
+  <figcaption class="ui-caption">A lecture of {length} minutes, with voice. Its fields and curves are results of the solvers on this site.</figcaption>
+  <details class="ui-disclosure"><summary>Read the text of the film</summary><div>{parts.map(t => <p>{t}</p>)}</div></details>
+</figure>
+<style>
+  .mp-film { max-width: 960px; margin: var(--space-6) 0 0; }
+  video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 12px; background: #0d1416; }
+  figcaption { margin-block: var(--space-3); }
+</style>

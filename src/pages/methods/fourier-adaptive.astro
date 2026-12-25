@@ -1,0 +1,45 @@
+---
+import MethodPage from '../../components/methods/MethodPage.astro';
+import MathEquation from '../../components/MathEquation.astro';
+import Cite from '../../components/Cite.astro';
+import { Tex } from '../../components/ui/Tex';
+const sources = ['granet-1999-adaptive-resolution'];
+---
+<MethodPage id="adaptive" sources={sources}>
+  <Fragment slot="lead">
+    Light on a metal grating changes fastest right at the walls. This method stretches the ruler, so that most of the detail of the waves lands there. A few harmonics then do the work of many.
+  </Fragment>
+  <Fragment slot="idea">
+    <p>Waves spread their detail evenly over the period. But between two walls the field is smooth, and at a metal wall it changes within a few nanometres. Even detail is wasted detail.</p>
+    <p>The trick is a new coordinate. Near a wall, a long step in the new coordinate is a tiny step in real space. In the middle between walls it is the other way round. In the new coordinate the sharp fields look broad and calm, and ordinary waves describe them well.</p>
+  </Fragment>
+  <Fragment slot="derivation">
+    <p>Between two walls at a distance <Tex tex={String.raw`L`} />, the program uses this stretch from the new coordinate <Tex tex={String.raw`t`} /> to the real one, <Tex tex={String.raw`x`} />:</p>
+    <MathEquation label="Coordinate that gathers detail at the walls" tex={String.raw`x(t)=t-\frac{(1-\eta)L}{2\pi}\sin\frac{2\pi t}{L},\qquad s(t)=\frac{dx}{dt}=1-(1-\eta)\cos\frac{2\pi t}{L}`} />
+    <p>At a wall <Tex tex={String.raw`s=\eta`} />, and in the middle <Tex tex={String.raw`s=2-\eta`} />. We use <Tex tex={String.raw`\eta=0.05`} />, so near the wall the detail is 20 times finer than without the stretch.</p>
+    <p>A derivative in <Tex tex={String.raw`x`} /> becomes <Tex tex={String.raw`\tfrac1s\,\partial_t`} />. After multiplying the equations by <Tex tex={String.raw`s`} />, the stretch simply travels with the material:</p>
+    <MathEquation label="Matrices of a layer in the stretched coordinate, TM light" tex={String.raw`\frac{d^2u}{dz^2}=-\,[\![s/\varepsilon]\!]^{-1}\Bigl([\![s]\!]-K\,[\![s\,\varepsilon]\!]^{-1}K\Bigr)u`} />
+    <p>With <Tex tex={String.raw`s=1`} /> this is the equation of <a href="/methods/fourier-li/#derivation">Li’s rules</a>. The rules for products still hold, because the walls stay where they are.</p>
+    <h3>The light outside</h3>
+    <p>Above and below the grating, plane waves are no longer single harmonics of the new coordinate. The program finds the modes of the uniform space in the stretched coordinate too, and translates them back into plane waves at the end.</p>
+  </Fragment>
+  <Fragment slot="exact">
+    <p>Only the harmonics have to grow. The walls are upright, so there is no staircase.</p>
+  </Fragment>
+  <Fragment slot="cost">
+    <p>The matrices are as large as with Li’s rules, but fewer harmonics are enough. In our measurement of the deep metal grating, 12 harmonics give an error of about 0.01 % in less than 10 ms. Li’s rules still have 0.2 % with 36.</p>
+  </Fragment>
+  <Fragment slot="fails">
+    <p>Take aluminium bars with upright walls. Then let the walls lean inwards until they meet at the top.</p>
+  </Fragment>
+  <Fragment slot="reason">
+    <h3>The reason</h3>
+    <p>The stretch has to be fine at the wall. If the wall leans, its place changes with depth, but the stretched ruler is the same at every depth. A layer mode is a pattern that keeps its shape on the way down, so a ruler that moves would destroy the idea behind the method.</p>
+    <p>One could cut the slope into a staircase and make the ruler fine at every step. But then the detail would again be spread over the whole period, and nothing would be won. The program therefore declines, which is better than a wrong answer. In 3D patterns it does accept the staircase, and there the gain is indeed small.</p>
+    <p>Finite elements place their fine cells along any wall. They solve the leaning ridges with an error of 0.11 % in 0.14 s.</p>
+    <p><strong>What to use instead:</strong> the <a href="/methods/differential/">differential method</a> for leaning glass walls, and <a href="/methods/finite-elements/">finite elements</a> for leaning metal walls.</p>
+  </Fragment>
+  <Fragment slot="history">
+    <p>Granet published adaptive spatial resolution for gratings with straight walls in 1999 <Cite id="granet-1999-adaptive-resolution" />.</p>
+  </Fragment>
+</MethodPage>

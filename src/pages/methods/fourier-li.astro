@@ -1,0 +1,54 @@
+---
+import MethodPage from '../../components/methods/MethodPage.astro';
+import MathEquation from '../../components/MathEquation.astro';
+import Cite from '../../components/Cite.astro';
+import { Tex } from '../../components/ui/Tex';
+const sources = ['li-1996-fourier-factorization', 'li-1996-recursive-matrix', 'li-1997-crossed-gratings', 'li-2014-fourier-modal-method', 'moharam-1981-rcwa', 'moharam-1995-binary-gratings', 'lalanne-1996-tm-convergence', 'granet-1996-tm-lamellar'];
+---
+<MethodPage id="li" sources={sources}>
+  <Fragment slot="lead">Cut the structure into flat slices. Write the light in each slice as a sum of waves. Then join the slices. This is the workhorse for gratings, also known as rigorous coupled-wave analysis (RCWA).</Fragment>
+  <Fragment slot="idea">
+    <p>A grating repeats, so everything in it can be written as a sum of regular waves: a Fourier series. This holds for the material and for the light. A finite number of waves, called harmonics, turns the problem into matrices.</p>
+    <p>Inside a slice with upright walls the material does not change with depth. The light there is a sum of fixed patterns, called modes. Each one moves up or down and only changes its phase and strength. That is why a thick slice costs no more than a thin one.</p>
+    <p>At the border of two slices the fields have to match. This fixes how much of each mode is there, and at the top and bottom it gives the reflected and transmitted orders.</p>
+  </Fragment>
+  <Fragment slot="derivation">
+    <p>Lengths are measured so that the wave number in air is 1. In a cross-section, one field component is enough. Call it <Tex tex="u" />. It is the electric field along the ridges for TE light and the magnetic field for TM light. Maxwell’s equations become two equations of first order in the depth <Tex tex="z" />:</p>
+    <MathEquation label="First-order equations for the field and its flux" tex={String.raw`\partial_z u = \frac{1}{p}\,v,\qquad \partial_z v = -\,\varepsilon p\,u - \partial_x\!\left(p\,\partial_x u\right),\qquad p=\begin{cases}1 & \text{TE}\\ 1/\varepsilon & \text{TM}\end{cases}`} />
+    <p>Here <Tex tex={String.raw`\varepsilon`} /> is the square of the refractive index. Both <Tex tex="u" /> and <Tex tex="v" /> are continuous at every horizontal border, so they are the right pair to follow.</p>
+    <p>Now write <Tex tex="u" /> as harmonics with the wave numbers <Tex tex={String.raw`k_m = n\sin\theta + 2\pi m/\Lambda`} />, where <Tex tex="n" /> is the refractive index above, <Tex tex={String.raw`\theta`} /> the angle of the light and <Tex tex={String.raw`\Lambda`} /> the period. Derivatives in <Tex tex="x" /> become a diagonal matrix <Tex tex="K" />. A product with the material becomes a matrix of its Fourier coefficients, <Tex tex={String.raw`[\![\varepsilon]\!]_{mn}=\varepsilon_{m-n}`} />.</p>
+    <h3>The step that decides everything</h3>
+    <p>A cut-off series cannot multiply just anything. Li found the rules <Cite id="li-1996-fourier-factorization" />:</p>
+    <ul>
+      <li>If only one of the two factors jumps at a wall, use the matrix of the material directly: <Tex tex={String.raw`[\![\varepsilon]\!]`} />.</li>
+      <li>If both jump but their product does not, use the inverse of the matrix of <Tex tex={String.raw`1/\varepsilon`} />: <Tex tex={String.raw`[\![1/\varepsilon]\!]^{-1}`} />.</li>
+    </ul>
+    <p>The electric field along a wall is smooth. Across a wall it jumps, while <Tex tex={String.raw`\varepsilon E`} /> stays smooth. So in TM light one product needs the first rule and another needs the second:</p>
+    <MathEquation label="Matrix equation of one slice with Li’s rules" tex={String.raw`\frac{d^2u}{dz^2} = -\,[\![1/\varepsilon]\!]^{-1}\left(1 - K\,[\![\varepsilon]\!]^{-1}K\right)u \quad(\text{TM}),\qquad \frac{d^2u}{dz^2} = -\left([\![\varepsilon]\!]-K^2\right)u\quad(\text{TE})`} />
+    <h3>Modes and joining the slices</h3>
+    <p>The eigenvectors of that matrix are the modes, and the eigenvalues <Tex tex="q^2" /> give their speed along the depth. In a slice of thickness <Tex tex="h" /> each mode gains the factor <Tex tex={String.raw`e^{\,iqh}`} />.</p>
+    <p>Some modes die out along the depth. Multiplying the slices together would also bring factors that grow without limit, and the rounding errors with them. The program therefore carries a different quantity upward from the substrate: the matrix <Tex tex="Y" /> with <Tex tex="v = Y u" />. In this form only shrinking factors appear, however thick the slice is.</p>
+    <MathEquation label="Recursion for the admittance matrix through one slice" tex={String.raw`v = Y u,\qquad Y_{\text{top}} = V\,(1-R)(1+R)^{-1}W^{-1},\qquad R = e^{\,iqh}\,\rho\,e^{\,iqh}`} />
+    <p>The columns of <Tex tex="W" /> and <Tex tex="V" /> hold <Tex tex="u" /> and <Tex tex="v" /> of the modes that move down. The matrix <Tex tex={String.raw`\rho`} /> says how they are reflected at the bottom of the slice.</p>
+    <h3>3D patterns</h3>
+    <p>For pillars and holes the same steps apply with two electric and two magnetic components and harmonics in both directions. At a wall that is parallel to one axis, each component gets its own rule <Cite id="li-1997-crossed-gratings" />. A round outline is first replaced by small steps along the two axes.</p>
+  </Fragment>
+  <Fragment slot="exact">
+    <p>Both have to grow together. With 5 slices, 100 harmonics give a very precise answer for the wrong shape. With 100 slices and 5 harmonics the shape is right and the light is too coarse.</p>
+    <p>For upright walls one slice is exact. Then only the harmonics are left.</p>
+  </Fragment>
+  <Fragment slot="cost">
+    <p>A 3D pattern with <Tex tex="M" /> harmonics per axis has <Tex tex="N=(2M+1)^2" /> waves and matrices of <Tex tex={String.raw`2N\times2N`} /> numbers. A cell that is twice as wide needs twice the harmonics for the same detail: 16 times the memory and 64 times the time.</p>
+  </Fragment>
+  <Fragment slot="fails"><p>Glass bars with upright walls, and the same bars with a round outline. The slices stay at four in both columns.</p></Fragment>
+  <Fragment slot="reason">
+    <h3>The reason</h3>
+    <p>The round rod is cut into slices with upright walls, here into four. The exact answer for this staircase is not the answer for the rod. More harmonics bring the result closer to the staircase, so the error stays at 15 % whatever you do.</p>
+    <p>More slices do help. With 16 the error is 0.7 %, and with 64 about 0.01 %. Each slice costs a full search for layer modes, though. The <a href="/methods/differential/">differential method</a> knows the slope of the wall and needs no staircase.</p>
+    <p>For metal in TM light the staircase is far worse. The field gathers at the corner of every step, and finer steps only bring more corners. On silver rods of the same size, 60 slices and 60 harmonics still leave 2.6 %. There, use <a href="/methods/finite-elements/">finite elements</a>.</p>
+    <p><strong>How to notice it:</strong> double the slices, not the harmonics. If the result moves, the staircase was still visible.</p>
+  </Fragment>
+  <Fragment slot="history">
+    <p>Moharam and Gaylord introduced the name rigorous coupled-wave analysis in 1981 <Cite id="moharam-1981-rcwa" />, and a stable form for binary gratings followed in 1995 <Cite id="moharam-1995-binary-gratings" />. In TM light on metals the method converged very slowly. Two papers of 1996 fixed this by rearranging one product <Cite id="lalanne-1996-tm-convergence" /> <Cite id="granet-1996-tm-lamellar" />, and Li explained in the same year why it works <Cite id="li-1996-fourier-factorization" />. He also compared the ways to join slices <Cite id="li-1996-recursive-matrix" />. His later chapter gives an overview of the whole method <Cite id="li-2014-fourier-modal-method" locator="§13.1" />.</p>
+  </Fragment>
+</MethodPage>

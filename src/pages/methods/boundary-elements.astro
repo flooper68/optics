@@ -1,0 +1,48 @@
+---
+import MethodPage from '../../components/methods/MethodPage.astro';
+import MathEquation from '../../components/MathEquation.astro';
+import Cite from '../../components/Cite.astro';
+import { Tex } from '../../components/ui/Tex';
+const sources = ['maystre-2014-integral-method', 'rao-1982-rwg'];
+---
+<MethodPage id="boundary" sources={sources}>
+  <Fragment slot="lead">
+    Inside a uniform material nothing surprising happens. So why calculate there? This method keeps only the surface of the object and finds the light everywhere else from it.
+  </Fragment>
+  <Fragment slot="idea">
+    <p>If you know the light on the outline of an object, you know it everywhere. Every point of the outline acts like a small lamp, and the field at any place is the sum of all lamps.</p>
+    <p>So the outline is cut into short pieces, and each piece gets two unknowns: the field, and how steeply it changes across the surface. The empty space needs no cells and no absorbing layers, because each lamp already shines into open space.</p>
+  </Fragment>
+  <Fragment slot="derivation">
+    <p>A single lamp at <Tex tex={String.raw`r'`} /> in a uniform material produces the field <Tex tex={String.raw`G`} />, which solves the wave equation everywhere except at the lamp:</p>
+    <MathEquation label="Field of a line source" tex={String.raw`G(r,r')=\frac i4H_0^{(1)}\!\bigl(k\,|r-r'|\bigr)`} />
+    <p>Green’s identity turns the wave equation inside an area into an integral over its border. For the outside of the object, with the incoming light <Tex tex={String.raw`u_0`} />, a point on the border gets</p>
+    <MathEquation label="Integral equation on the outside of the surface" tex={String.raw`\tfrac12u(r)=u_0(r)+\oint\Bigl[u(r')\,\frac{\partial G}{\partial n'}-G\,\frac{\partial u}{\partial n'}\Bigr]ds'`} />
+    <p>The half appears because a point on a smooth border sees only half of the space around it. The inside gives the same equation with its own wave number, the opposite direction and no incoming light:</p>
+    <MathEquation label="Integral equation on the inside of the surface" tex={String.raw`\tfrac12u(r)=-\oint\Bigl[u(r')\,\frac{\partial G_1}{\partial n'}-G_1\,\frac{\partial u_1}{\partial n'}\Bigr]ds'`} />
+    <p>At the surface <Tex tex={String.raw`u`} /> is the same on both sides, and so is <Tex tex={String.raw`p\,\partial u/\partial n`} />. That ties the two equations together. With <Tex tex={String.raw`n`} /> pieces there are <Tex tex={String.raw`2n`} /> unknowns and <Tex tex={String.raw`2n`} /> equations.</p>
+    <h3>The near neighbours</h3>
+    <p>A piece also acts on itself, and <Tex tex={String.raw`G`} /> is infinite there. The infinite part is a logarithm, which can be integrated by hand. The rest is done numerically.</p>
+    <h3>3D</h3>
+    <p>The surface becomes a net of triangles that carry electric and magnetic currents. Each unknown is a current that flows across an edge from one triangle to the next <Cite id="rao-1982-rwg" />.</p>
+  </Fragment>
+  <Fragment slot="exact">
+    <p>One setting: the number of pieces per wavelength. There is no box around the object and no staircase.</p>
+  </Fragment>
+  <Fragment slot="cost">
+    <p>Every piece sees every other piece, so the matrix is full. Twice the pieces need four times the memory and eight times the time to solve. For small objects this is still a good deal: a round wire with a precision of 0.1 % takes about half a second.</p>
+  </Fragment>
+  <Fragment slot="fails">
+    <p>A silver wire, once round and once square. All sides are 200 nm.</p>
+  </Fragment>
+  <Fragment slot="reason">
+    <h3>The reason</h3>
+    <p>At a sharp metal corner, the field grows without limit as you come closer. In theory it is infinite at the very tip. A piece of the outline with one constant value cannot follow that, however short it is. The program makes the pieces shorter towards the corners, but the convergence stays slow: 2.2 % with 12 pieces per wavelength, and 1 % with 30.</p>
+    <p>The round wire has no such place. There the same settings give 0.12 % and 0.02 %.</p>
+    <p>Finite elements have the same trouble at the tip. They are at 0.5 % after a similar time. No method gives a cheap answer here. Real corners are rounded by a few nanometres, and a small radius in the model makes both the physics and the calculation better.</p>
+    <p><strong>How to notice it:</strong> round the corners by 2, 5 and 10 nm. If the result depends strongly on the radius, then the sharp corner was never a good model.</p>
+  </Fragment>
+  <Fragment slot="history">
+    <p>Integral methods have a long history for gratings as well. Maystre’s chapter gives detailed numerical examples <Cite id="maystre-2014-integral-method" />. The triangle currents for 3D surfaces were published in 1982 <Cite id="rao-1982-rwg" />.</p>
+  </Fragment>
+</MethodPage>

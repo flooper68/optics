@@ -1,0 +1,94 @@
+---
+import Lab from '../../layouts/Lab.astro';
+import References from '../../components/References.astro';
+import WorkbenchEmbed from '../../components/WorkbenchEmbed.astro';
+import MathEquation from '../../components/MathEquation.astro';
+import Cite from '../../components/Cite.astro';
+import TrapChart from '../../components/methods/TrapChart.astro';
+import Estimator from '../../components/methods/Estimator';
+import { Tex } from '../../components/ui/Tex';
+import data from '../../data/method-traps.json';
+import { estimate } from '../../lib/workbench/estimate';
+import '../../styles/optics-foundations.css';
+const [a, b, c] = data.ladder.points.map(p => p.value), e = estimate([a, b, c], 2); if (e.kind !== 'settles') throw new Error('The example of this page must settle.');
+const n = (v: number, d = 4) => v.toFixed(d), percent = (v: number, d = 1) => `${(100 * v).toFixed(d)} %`;
+const starts = [{ title: 'FDFD, glass rods', values: data.ladder.points.map(p => p.value.toFixed(5)) as [string, string, string], ratio: '2' }, { title: 'Laurent, silicon bars', values: ['0.8188', '0.6693', '0.5799'] as [string, string, string], ratio: '2' }, { title: 'Laurent, metal grating', values: ['0.7469', '0.4980', '0.9188'] as [string, string, string], ratio: '2' }];
+---
+<Lab title="How precise is a result?" description="How to find out whether a light calculation can be trusted: refine, estimate the error, compare with a different method, and avoid four typical traps." parent={{ label: 'Methods', href: '/methods/' }}>
+  <header class="optics-page-heading"><h1>How precise is a result?</h1><p>A program always prints a number, with many digits, whether it is right or not. This page shows how to find out how many of these digits are true.</p></header>
+  <nav class="jumps" aria-label="On this page"><a href="#errors">Four kinds of error</a><a href="#estimate">Estimate the error</a><a href="#traps">Four traps</a><a href="#checks">What each check finds</a><a href="#recipe">A recipe</a><a href="#editor">Try it</a></nav>
+
+  <section class="optics-method ui-flow optics-lecture" aria-labelledby="errors"><h2 id="errors">Four kinds of error</h2>
+    <p>“The result is wrong” can mean four different things. Each needs a different cure.</p>
+    <table><thead><tr><th>Error</th><th>Where it comes from</th><th>Do finer settings help?</th></tr></thead><tbody>
+      <tr><td><strong>Settings</strong></td><td>Too few harmonics, slices or cells, or an open edge that sends light back.</td><td>Yes, if you refine the right setting.</td></tr>
+      <tr><td><strong>Rounding</strong></td><td>The computer keeps 16 digits. Some calculations subtract huge numbers from each other and lose most of them.</td><td>No. They make it worse.</td></tr>
+      <tr><td><strong>Model</strong></td><td>Physics was left out, such as reflection in beam propagation.</td><td>No.</td></tr>
+      <tr><td><strong>Input</strong></td><td>The real structure has another width, angle or index than the one you typed.</td><td>No.</td></tr>
+    </tbody></table>
+    <p>The last one is often the largest. We changed the inputs of the glass rods from the <a href="/methods/fourier-li/#fails">page about Li’s rules</a> by very little. The transmitted light, 49.7 %, moved by this much:</p>
+    <table><thead><tr><th>Change</th><th>Transmitted light</th></tr></thead><tbody><tr><td>Index 1.41 instead of 1.40</td><td>+11.9 points</td></tr><tr><td>Rods 606 nm wide instead of 600 nm</td><td>+6.2 points</td></tr><tr><td>Light at 0.1° more</td><td>+3.4 points</td></tr><tr><td>Rods 404 nm high instead of 400 nm</td><td>+2.5 points</td></tr></tbody></table>
+    <p>If you know the index only to 0.01, a calculation with an error of 0.001 % is no better than one with 1 %. So do this first: change each input by as much as you are unsure about it. That tells you which precision is worth working for.</p>
+  </section>
+
+  <section class="optics-method ui-flow optics-lecture" aria-labelledby="estimate"><h2 id="estimate">Estimate the error without knowing the answer</h2>
+    <p>Calculate the same structure three times, each time finer by the same factor. If the method behaves well, the error follows a power of the step size <Tex tex="h" />:</p>
+    <MathEquation label="Error as a power of the step size" tex={String.raw`f(h)=f_{\text{exact}}+C\,h^{p}+\dots`} />
+    <p>There are three unknowns: the exact value, <Tex tex="C" /> and the order <Tex tex="p" />. Three results are enough to find them. With the factor <Tex tex="r" /> between the steps <Cite id="nasa-grid-convergence" />:</p>
+    <MathEquation label="Order of convergence and extrapolated value" tex={String.raw`p=\frac{\ln\dfrac{f_2-f_1}{f_3-f_2}}{\ln r},\qquad f_{\text{exact}}\approx f_3+\frac{f_3-f_2}{r^{p}-1}`} />
+    <p>Here <Tex tex="f_1" /> is the coarsest and <Tex tex="f_3" /> the finest result. Going to the limit in this way is called Richardson extrapolation. The last term is the estimated error of the finest result. It is only an estimate, so one multiplies it by a safety factor: 1.25 for three grids and 3 if there are only two <Cite id="nasa-grid-convergence" />. The method follows a proposal by Roache <Cite id="roache-1994-grid-refinement" />.</p>
+    <h3>An example</h3>
+    <p>We calculated the glass rods with <a href="/methods/fdfd/">FDFD</a> and 15, 30 and 60 cells per wavelength. The transmitted light was {n(a)}, {n(b)} and {n(c)}. The observed order is {e.order.toFixed(1)}, close to the 2 that theory promises for this grid. The estimate runs towards {n(e.limit)}, and it gives the finest result an error of ± {n(e.error, 3)}.</p>
+    <p>Now the check with a different method. Finite elements give {n(data.ladder.exact)}. The finest FDFD result is really {n(Math.abs(c - data.ladder.exact), 3)} off, so it lies within the estimate. The extrapolated value is only {n(Math.abs(e.limit - data.ladder.exact), 4)} off. It costs nothing extra and is {Math.round(Math.abs(c - data.ladder.exact) / Math.abs(e.limit - data.ladder.exact))} times better.</p>
+    <h3>Try it with your own numbers</h3>
+    <p>Enter any quantity from three calculations. The three examples are real results from this site. The second settles slowly, and the third does not settle at all.</p>
+    <Estimator client:visible starts={starts} />
+    <h3>When this does not work</h3>
+    <ul><li><strong>The steps do not shrink.</strong> You are not yet in the range where the power law holds. Refine further.</li><li><strong>The result swings.</strong> This is typical of grids that cut a round outline in a new way each time. Use the width of the swing as the error.</li><li><strong>Several settings matter.</strong> Refine all of them together. If you refine only one, the formula describes only that one.</li></ul>
+  </section>
+
+  <section class="optics-method ui-flow optics-lecture" aria-labelledby="traps"><h2 id="traps">Four traps</h2><p>In each of these cases something looks reassuring, and the result is still wrong. The dashed line is what you see while you work. The red line is the real error, which you normally do not know.</p></section>
+  <div class="traps">
+    <section aria-labelledby="t1"><h3 id="t1">1. “It has settled”</h3><TrapChart id="staircase" /><p>More harmonics change the result by less and less. After 32 the last step is only 0.003 %. The real error stays at 15 %.</p><p>The round rods were cut into 4 slices, and nobody touched that setting. The method has found the exact answer for a staircase.</p><p><strong>What helps:</strong> refine every setting together, not one by one.</p></section>
+    <section aria-labelledby="t2"><h3 id="t2">2. “The energy adds up”</h3><TrapChart id="energy" /><p>All reflected and transmitted light together gives 1, exact to 14 digits. But with 8 harmonics a third of the light is in the wrong place.</p><p>For a material without absorption, a Fourier method keeps the energy at any number of harmonics. The sum is built into the equations. It says nothing about how the light is shared out.</p><p><strong>What helps:</strong> treat the sum as an alarm. If it is wrong, the result is wrong. If it is right, you know nothing yet.</p></section>
+    <section aria-labelledby="t3"><h3 id="t3">3. “Two methods agree”</h3><TrapChart id="twins" /><p>Li’s rules and the matrix exponential agree in 12 digits. Both are 15 % off.</p><p>They are two ways to solve the same equations, with the same slices and the same harmonics. So they make the same mistake.</p><p><strong>What helps:</strong> compare methods that share as little as possible, such as a Fourier method and finite elements.</p></section>
+    <section aria-labelledby="t4"><h3 id="t4">4. “Finer is always better”</h3><TrapChart id="deep" /><p>For this deep surface the C method is best with 16 to 20 harmonics. With 40, more light comes out than went in.</p><p>Beyond 20, the finest waves become so small between crest and valley that rounding destroys them. The first steps are misleading too: with 8 harmonics the result is far worse than with 6.</p><p><strong>What helps:</strong> look at a whole series, never at a single fine result. Use the calm part. Here the energy sum does raise the alarm.</p></section>
+  </div>
+
+  <section class="optics-method ui-flow" aria-labelledby="checks"><h2 id="checks">What each check finds, and what it misses</h2>
+    <table><thead><tr><th>Check</th><th>Finds</th><th>Misses</th></tr></thead><tbody>
+      <tr><td><strong>Refine one setting</strong></td><td>Whether this setting is fine enough</td><td>Errors from all the others</td></tr>
+      <tr><td><strong>Refine all settings together</strong></td><td>Nearly all errors from settings</td><td>Missing physics, wrong input, mistakes in the program</td></tr>
+      <tr><td><strong>Add up the energy</strong></td><td>Rounding, unstable steps, a solver that stopped too early</td><td>Light that is in the wrong order</td></tr>
+      <tr><td><strong>A method of another kind</strong></td><td>Staircases, wrong rules, missing physics, mistakes in one program</td><td>Wrong input, because both get the same</td></tr>
+      <tr><td><strong>A case with a known answer</strong></td><td>Mistakes in the program, wrong units or signs</td><td>Problems that only your structure has</td></tr>
+      <tr><td><strong>Move or mirror the structure</strong></td><td>Effects of the grid and of the edges. The physics must not change.</td><td>Errors that move along with the structure</td></tr>
+      <tr><td><strong>Change the inputs a little</strong></td><td>Whether more precision is worth anything</td><td>All numerical errors</td></tr>
+    </tbody></table>
+    <p>We use all of these for the program itself. The results are on the page about <a href="/docs/verification/">verification</a>.</p>
+  </section>
+
+  <section class="optics-method ui-flow" aria-labelledby="recipe"><h2 id="recipe">A recipe</h2>
+    <ol>
+      <li><strong>Decide what you need.</strong> Change each input by its uncertainty. A numerical error ten times smaller than the effect is enough.</li>
+      <li><strong>Choose a method that suits the structure.</strong> The <a href="/methods/#choose">guide</a> helps. A method that has to fight the shape settles slowly or not at all.</li>
+      <li><strong>Calculate three times,</strong> with every setting finer each time. Watch the quantity that you care about. The total can be settled while a single weak order is not.</li>
+      <li><strong>Estimate the error</strong> from the three results, with the safety factor.</li>
+      <li><strong>Repeat with a method of another kind.</strong> The two should differ by no more than their errors added together.</li>
+      <li><strong>Watch the difficult spots:</strong> resonances, metals, sharp corners, and angles or wavelengths where a diffraction order appears. Test there, not at a harmless point.</li>
+      <li><strong>Write it down.</strong> Method, settings and error belong next to every number that you publish.</li>
+    </ol>
+    <h3>Let the program do it</h3>
+    <p>The <strong>Answer</strong> tab of the editor follows steps 3 to 5 for you. You say how large the error may be. The program picks methods, refines all their settings together, and stops when two methods of different kinds agree. Its error is twice the largest difference that it saw. In a test with 32 structures with a known answer, 103 of 104 values lay within this error. The last one was just outside.</p>
+  </section>
+
+  <section class="optics-method ui-flow" id="try" aria-labelledby="try-title"><h2 id="try-title">Try it</h2><p>Choose one of the traps under <strong>Example</strong>. The method that is wrong stands next to one that shows the error. The last example opens the <strong>Answer</strong> tab: press <strong>Find the answer</strong> and watch both methods climb.</p></section>
+  <WorkbenchEmbed experiment="precision" />
+  <References cited={['nasa-grid-convergence', 'roache-1994-grid-refinement']} />
+</Lab>
+<style>
+  .jumps { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); margin-top: var(--space-6); } .jumps a { color: var(--color-accent); text-decoration: underline; text-underline-offset: 3px; padding-block: .35rem; }
+  .traps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr)); gap: var(--space-8) var(--space-6); margin-top: var(--space-6); } .traps section { min-width: 0; display: grid; gap: var(--space-3); align-content: start; } .traps h3 { font-size: 1.125rem; font-weight: 600; } .traps p { margin: 0; line-height: 1.65; max-width: 40rem; }
+  h2 { scroll-margin-top: 80px; } ol { padding-left: 1.4rem; display: grid; gap: var(--space-2); }
+  :global(.estimator) { display: grid; margin-top: var(--space-4); gap: var(--space-4); padding: var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-card, 12px); background: var(--color-bg-secondary); } :global(.estimator .fields) { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: var(--space-3); }
+</style>

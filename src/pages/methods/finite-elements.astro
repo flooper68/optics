@@ -1,0 +1,48 @@
+---
+import MethodPage from '../../components/methods/MethodPage.astro';
+import MathEquation from '../../components/MathEquation.astro';
+import Cite from '../../components/Cite.astro';
+import { Tex } from '../../components/ui/Tex';
+const sources = ['demesy-2013-fem-chapter', 'jin-2014-fem-electromagnetics', 'reddy-1994-fem-eigenvalue'];
+---
+<MethodPage id="fem" sources={sources}>
+  <Fragment slot="lead">
+    Fill the space with small triangles that follow every outline. In each triangle the light has a very simple shape. Together they can describe any structure, and for that reason this is our usual reference.
+  </Fragment>
+  <Fragment slot="idea">
+    <p>No one can write down the field around an awkward shape. But in a small enough patch, every field looks simple: flat, sloped or slightly bent. A few numbers per patch are enough.</p>
+    <p>The patches are triangles, because triangles can fill any outline. They are small where the field changes quickly, for example in the skin of a metal, and large where it is calm. One big system of equations then finds all the numbers at once, so that the light passes from each triangle to the next as Maxwell’s equations demand.</p>
+  </Fragment>
+  <Fragment slot="derivation">
+    <p>In a cross-section, one component <Tex tex={String.raw`u`} /> obeys</p>
+    <MathEquation label="Wave equation for one field component" tex={String.raw`\nabla\!\cdot\!\bigl(p\,\nabla u\bigr)+\varepsilon p\,u=0,\qquad p=\begin{cases}1&\text{TE}\\1/\varepsilon&\text{TM}\end{cases}`} />
+    <p>A computer cannot check this at every point. So the equation is multiplied by a test function <Tex tex={String.raw`w`} /> and summed over the whole area. One integration by parts moves a derivative from <Tex tex={String.raw`u`} /> to <Tex tex={String.raw`w`} />:</p>
+    <MathEquation label="Weak form that the elements satisfy" tex={String.raw`\int\bigl(p\,\nabla w\cdot\nabla u-\varepsilon p\,w\,u\bigr)\,dA=\oint w\,p\,\frac{\partial u}{\partial n}\,ds`} />
+    <p>This form has a great advantage. Where the material jumps, <Tex tex={String.raw`p\,\partial u/\partial n`} /> has to be continuous. Here that happens by itself, because the border terms of two neighbouring triangles cancel. No special rule for the wall is needed.</p>
+    <h3>From the integral to numbers</h3>
+    <p>In each triangle <Tex tex={String.raw`u`} /> is a quadratic function, fixed by its values at the three corners and the three middles of the sides. Neighbours share these values. Putting one test function on each of these nodes gives as many equations as unknowns:</p>
+    <MathEquation label="System of equations" tex={String.raw`\sum_j\Bigl(\int p\,\nabla\varphi_i\cdot\nabla\varphi_j-\varepsilon p\,\varphi_i\varphi_j\Bigr)u_j=b_i`} />
+    <p>Only neighbours appear in each row, so nearly all entries of the matrix are zero. This saves both memory and time. The sides of the triangles are bent to follow curved outlines.</p>
+    <h3>The open edges</h3>
+    <p>For a grating, the program continues the field above and below as exact diffraction orders. For a single object, it adds absorbing layers all around and calculates only the scattered light. In 3D, curved bricks take the place of the triangles, and the unknowns sit on their edges, because the field across a wall may jump but the field along it may not. The flat layers are solved exactly, and the bricks only have to describe what the shapes change.</p>
+  </Fragment>
+  <Fragment slot="exact">
+    <p>Halving the triangles divides the error of a smooth field by about 8 for the field itself, and by more for the diffraction orders. Our curves for the glass rods fall that fast. For a single object the clearance and the absorbing layer have to improve as well, or their error remains.</p>
+  </Fragment>
+  <Fragment slot="cost">
+    <p>In a cross-section the time grows a little faster than the area. In 3D it grows much faster than the volume, because the system can no longer be solved directly.</p>
+  </Fragment>
+  <Fragment slot="fails">
+    <p>Here the method does not give a wrong answer. It becomes the wrong tool. Only the period of the grating changes.</p>
+  </Fragment>
+  <Fragment slot="reason">
+    <h3>The reason</h3>
+    <p>Finite elements pay for every square wavelength, whether something happens there or not. A period of 20 µm holds 20 times as many triangles as one of 1 µm. Each part of the wide bar has to be filled, even though the light in it is regular.</p>
+    <p>The time grows even faster than the number of triangles. All unknowns belong to one system of equations, and solving a larger system takes more work for each unknown. The error itself stays small. The method is right, only slow.</p>
+    <p>A Fourier method describes the same bars with 45 regular waves per side, because they are regular. It needs about 20 ms where finite elements need seconds, and it is more precise.</p>
+    <p><strong>The rule of thumb:</strong> use finite elements when the shape is difficult and the size is small. Use a modal method when the shape is simple and the size is large.</p>
+  </Fragment>
+  <Fragment slot="history">
+    <p>Our solver was checked against the published numbers of Demésy and co-workers for 3D patterns <Cite id="demesy-2013-fem-chapter" />. For Maxwell’s equations in 3D, elements on nodes give false solutions. Elements on edges avoid them <Cite id="reddy-1994-fem-eigenvalue" locator="§1" />. Jin’s textbook covers the method for electromagnetics <Cite id="jin-2014-fem-electromagnetics" />.</p>
+  </Fragment>
+</MethodPage>

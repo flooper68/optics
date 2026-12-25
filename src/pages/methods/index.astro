@@ -1,0 +1,113 @@
+---
+import Lab from '../../layouts/Lab.astro';
+import TimeTable from '../../components/methods/TimeTable.astro';
+import { METHOD_PAGES, pageHref, type MethodPage } from '../../data/method-pages';
+import '../../styles/optics-foundations.css';
+const page = (id: string) => METHOD_PAGES.find(p => p.id === id)!;
+/** Row ids keep old links into the former docs page working. */
+const anchor = (p: MethodPage) => p.title.toLowerCase().replace(/[’,()]/g, '').replace(/\s+/g, '-');
+const families = [
+  { name: 'Fourier methods', text: 'Describe structure and light as sums of regular waves.', ids: ['li', 'laurent', 'normal', 'adaptive', 'differential', 'exponential', 'chandezon', 'aperiodic'] },
+  { name: 'Mesh and grid methods', text: 'Divide space into small pieces.', ids: ['fem', 'fdfd', 'fdtd', 'eme'] },
+  { name: 'Methods for single objects', text: 'Need unknowns only on or in the object. Open space is exact.', ids: ['multipole', 'boundary', 'volume'] },
+  { name: 'Approximations', text: 'Leave out part of the physics to be quick.', ids: ['effective', 'beam'] },
+];
+const choice: [string, string[], string[], string][] = [
+  ['Flat films', ['li'], ['fem'], 'Every method with layer modes is exact here.'],
+  ['Grating of glass, upright walls', ['li'], ['fem', 'eme'], 'Milliseconds.'],
+  ['Grating of metal, upright walls', ['adaptive'], ['fem'], 'Avoid Laurent’s rule. It is wrong for light with the field across the walls.'],
+  ['Round or sloped walls, glass', ['differential'], ['fem'], 'A staircase needs very many slices.'],
+  ['Round or sloped walls, metal', ['fem'], ['differential'], 'All Fourier methods struggle. Expect the check to be less exact.'],
+  ['One smooth wavy surface', ['chandezon'], ['fem'], 'Not for deep waves: use finite elements there.'],
+  ['Posts or holes in two directions', ['normal'], ['fem'], 'For metal, trust finite elements more.'],
+  ['Cones, domes, pyramids in two directions', ['differential', 'chandezon'], ['fem'], ''],
+  ['Wide period, many wavelengths', ['li'], ['eme'], 'Meshes become slow.'],
+  ['One or many spheres or round wires', ['multipole'], ['boundary'], 'Exact in milliseconds.'],
+  ['One object of any shape in open space', ['boundary'], ['fem', 'volume'], 'For metals, do not use the volume integral.'],
+  ['One object on a layer or a substrate', ['fem'], ['aperiodic', 'fdfd'], 'Boundary elements and the multipole series need uniform surroundings.'],
+  ['Long light guide, weak contrast', ['beam'], ['li'], 'Only forward light. Check the reflection separately.'],
+];
+const causes: { name: string; why: string; who: string[] }[] = [
+  { name: 'Two jumps are multiplied', why: 'Material and field both jump at a wall. A cut-off sum of waves gets the product wrong there.', who: ['laurent'] },
+  { name: 'A slope becomes a staircase', why: 'Layer modes exist only between upright walls. The method then finds the exact answer for the wrong shape.', who: ['li', 'exponential', 'aperiodic'] },
+  { name: 'The field crowds at metal', why: 'Light enters metal only about 25 nm deep. Harmonics or cells of even size waste their detail elsewhere.', who: ['normal', 'differential', 'fdtd', 'volume'] },
+  { name: 'Cells mix metal and air', why: 'The average of a positive and a negative ε can be near zero. Such a cell rings, and no real material does.', who: ['fdfd'] },
+  { name: 'A corner has no finest detail', why: 'At a sharp metal corner the field grows without limit. Every method converges slowly there.', who: ['boundary'] },
+  { name: 'The building blocks do not fit', why: 'Rings fit circles, a stretched ruler fits upright walls. Other shapes need a different basis.', who: ['multipole', 'adaptive'] },
+  { name: 'The structure amplifies errors', why: 'Near a resonance or a cut-off, a tiny error in a wave’s speed becomes a large error of the result.', who: ['eme'] },
+  { name: 'Rounding takes over', why: 'Huge numbers have to cancel, and 16 digits are not enough. More detail makes it worse.', who: ['chandezon'] },
+  { name: 'Physics is left out', why: 'No setting can bring it back. The method settles nicely on a wrong value.', who: ['effective', 'beam'] },
+  { name: 'The problem is too large', why: 'Every square wavelength needs its own unknowns. The answer is right, but late.', who: ['fem'] },
+];
+---
+<Lab title="Methods" description="All 17 methods of the workbench in one table: what each can calculate, what makes it exact, and where it fails. Every method has a page with derivation, film and measured comparison." parent={{ label: 'Workbench', href: '/workbench/' }}>
+  <header class="optics-page-heading"><h1>Methods</h1><p>There are 17 ways on this site to calculate what light does in a small structure. All start from the same equations, but each breaks at a different point. Every name leads to a page with the idea, the derivation, a film, measured errors, and a case where the method fails.</p></header>
+  <nav class="jumps" aria-label="On this page"><a href="#all">All methods</a><a href="#choose">Choose by structure</a><a href="#any-shape">Can they do any shape?</a><a href="#infinity">Going to infinity</a><a href="#size">Size and time</a><a href="#why">Why methods fail</a><a href="/methods/precision/">How precise is a result?</a></nav>
+
+  <section aria-labelledby="all"><h2 id="all">All methods</h2>
+    <table class="all"><thead><tr><th scope="col">Method</th><th scope="col">Works on</th><th scope="col">Shapes</th><th scope="col">Refine</th><th scope="col">What stops it</th></tr></thead>
+      {families.map(f => <tbody><tr class="family"><th colspan="5" scope="colgroup">{f.name}<span>{f.text}</span></th></tr>{f.ids.map(page).map(p => <tr id={anchor(p)}><th scope="row"><a href={pageHref(p.id)}>{p.title}</a><span>{p.good}</span></th><td data-label="Works on">{p.works}</td><td data-label="Shapes">{p.here}</td><td data-label="Refine">{p.grow.map((g, i) => i ? g.what[0].toLowerCase() + g.what.slice(1) : g.what).join(', ')}</td><td data-label="What stops it">{p.stops}</td></tr>)}</tbody>)}
+    </table>
+  </section>
+
+  <section aria-labelledby="choose"><h2 id="choose">Choose by structure</h2>
+    <p>Start with a method that fits the shape. Then check it with one that works in a different way.</p>
+    <table class="choice"><thead><tr><th scope="col">Your structure</th><th scope="col">Start with</th><th scope="col">Check with</th><th scope="col">Note</th></tr></thead><tbody>{choice.map(([s, a, b, n]) => <tr><th scope="row">{s}</th><td data-label="Start with"><span>{a.map((id, i) => <>{i > 0 && ', '}<a href={pageHref(id)}>{page(id).title}</a></>)}</span></td><td data-label="Check with"><span>{b.map((id, i) => <>{i > 0 && ', '}<a href={pageHref(id)}>{page(id).title}</a></>)}</span></td><td data-label="Note">{n}</td></tr>)}</tbody></table>
+    <p>These methods answer the question “light comes in, what comes out?”. A laser is a different question, because it makes its own light. For that, see the <a href="/experiments/cavities/">cavities</a> and the <a href="/experiments/vcsel/">surface-emitting laser</a>.</p>
+  </section>
+
+  <section class="reading" aria-labelledby="any-shape"><h2 id="any-shape">Can they do any shape?</h2>
+    <p>In principle, most can. In practice there are three groups.</p>
+    <ul>
+      <li><strong>They read the material point by point.</strong> <a href="/methods/fdfd/">FDFD</a>, <a href="/methods/fdtd/">FDTD</a> and the <a href="/methods/volume-integral/">volume integral</a> only ask each cell what it is made of. <a href="/methods/finite-elements/">Finite elements</a> do the same with triangles that follow the outline. These four are truly general, and so are <a href="/methods/boundary-elements/">boundary elements</a> for closed objects in open space.</li>
+      <li><strong>They cut the shape into layers.</strong> <a href="/methods/fourier-li/">Fourier methods</a> and <a href="/methods/grid-modes/">grid modes</a> can approach any shape with enough slices. How many are enough depends on the slope and on the material.</li>
+      <li><strong>They need a special shape.</strong> The <a href="/methods/multipole/">multipole series</a> takes circles and spheres. The <a href="/methods/coordinate-transformation/">C method</a> takes surfaces with one height at each point. The <a href="/methods/fourier-adaptive/">adaptive method</a> takes upright walls.</li>
+    </ul>
+    <p>The program adds limits of its own. You build structures from rectangles, ellipses, cones, domes and waves. It cannot import a mesh, such as an STL file, yet.</p>
+  </section>
+
+  <section class="reading" aria-labelledby="infinity"><h2 id="infinity">Going to infinity</h2>
+    <p>Each method replaces something endless with something finite. Fourier methods cut off a sum of waves. Meshes replace smooth fields with pieces. So it is natural to think that all of them become exact with enough terms. Three things get in the way.</p>
+    <ul>
+      <li><strong>Several things have to grow at once.</strong> With endless harmonics but only four slices, Li’s method gives the exact answer for a staircase. A grid with endless cells in a box that is too small still sees the edge of the box.</li>
+      <li><strong>Some methods do not aim at the exact answer.</strong> <a href="/methods/beam-propagation/">Beam propagation</a> leaves out reflection. <a href="/methods/effective-medium/">Effective medium</a> leaves out the pattern itself. No setting brings them back.</li>
+      <li><strong>Computers round.</strong> With 16 digits, the <a href="/methods/coordinate-transformation/">C method</a> on a deep surface gets worse beyond 20 harmonics.</li>
+    </ul>
+    <p>How to tell whether you are close enough is a topic of its own: <a href="/methods/precision/">How precise is a result?</a></p>
+  </section>
+
+  <section class="reading" aria-labelledby="size"><h2 id="size">Size and time</h2>
+    <p>What matters is not nanometres but wavelengths inside the material. This is what happens when a 3D cell becomes twice as wide in both directions, with the same detail:</p>
+    <table class="growth"><thead><tr><th scope="col">Method</th><th scope="col">Unknowns</th><th scope="col">Memory</th><th scope="col">Time</th></tr></thead><tbody>
+      <tr><th scope="row">Fourier methods with layer modes</th><td>× 4</td><td>× 16</td><td>× 64</td></tr>
+      <tr><th scope="row">FDTD</th><td>× 4</td><td>× 4</td><td>× 4</td></tr>
+      <tr><th scope="row">Volume integral in 3D</th><td>× 4</td><td>× 4</td><td>a little over × 4</td></tr>
+      <tr><th scope="row">Boundary elements, object twice as large all around</th><td>× 4</td><td>× 16</td><td>× 64</td></tr>
+    </tbody></table>
+    <p>The first row explains why wide 3D structures are out of reach for Fourier methods. An example is the opening of a surface-emitting laser with a pattern of small holes. A window of 14 µm at a wavelength of 980 nm in a semiconductor would need about 50 harmonics to each side on each axis. That makes 20,000 unknowns per layer, and several gigabytes for each matrix. The program stops at 9 harmonics per axis, which is 722 unknowns.</p>
+    <p>In thickness it is the other way round. A Fourier method solves a uniform layer in one step, whether it is thin or thick. A grid has to fill it with cells.</p>
+  </section>
+  <section aria-labelledby="fast"><h3 id="fast">How long until 1 %?</h3><p>We ran the methods on six structures and refined each one until its error was below 1 %.</p><TimeTable /></section>
+
+  <section aria-labelledby="why"><h2 id="why">Why methods fail</h2>
+    <p>There are only a few root causes. Each link leads to a measured example: the same structure twice with one thing changed, the wrong field next to the right one, and a method that solves it.</p>
+    <table class="causes"><thead><tr><th scope="col">Cause</th><th scope="col">What happens</th><th scope="col">See it with</th></tr></thead><tbody>{causes.map(c => <tr><th scope="row">{c.name}</th><td data-label="What happens">{c.why}</td><td data-label="See it with"><span>{c.who.map((id, i) => <>{i > 0 && ', '}<a href={`${pageHref(id)}#fails`}>{page(id).title}</a></>)}</span></td></tr>)}</tbody></table>
+  </section>
+
+  <section class="reading" aria-labelledby="more"><h2 id="more">Read on</h2>
+    <ul><li><a href="/methods/precision/">How precise is a result?</a> Estimate the error of your own numbers, and avoid four typical traps.</li><li><a href="/docs/verification/">How results are verified.</a> What we compared the solvers with.</li><li><a href="/methods/background/">Methods in research.</a> A wider map with papers and history, including models of lasers, incoherent light and design.</li></ul>
+  </section>
+</Lab>
+<script is:inline>{`/* Links to the older page that used to be here. */ if (location.hash.length > 1 && !document.getElementById(decodeURIComponent(location.hash.slice(1)))) location.replace('/methods/background/' + location.hash);`}</script>
+<style>
+  .jumps { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); margin-top: var(--space-6); } a { color: var(--color-accent); text-decoration: underline; text-underline-offset: 3px; } .jumps a { padding-block: .35rem; }
+  section { margin-top: var(--space-8, 3rem); max-width: 72rem; } section > p, section > ul { max-width: 74ch; line-height: 1.7; color: var(--color-text-secondary); } section > p { margin: var(--space-3) 0; } ul { padding-left: 1.2rem; display: grid; gap: var(--space-2); list-style: disc; } strong { color: var(--color-text-primary); }
+  h2 { font-size: 1.5rem; font-weight: 600; line-height: 1.3; scroll-margin-top: 80px; } h3 { font-size: 1.25rem; font-weight: 600; }
+  table { border-collapse: collapse; width: 100%; margin-block: var(--space-4); } th, td { padding: .7rem 1.25rem .7rem 0; border-bottom: 1px solid var(--color-border); text-align: left; vertical-align: top; line-height: 1.45; font-size: .9375rem; } thead th { font-size: .875rem; font-weight: 500; color: var(--color-text-secondary); } tbody th { font-weight: 600; }
+  tr[id] { scroll-margin-top: 90px; } tr[id]:target { background: color-mix(in srgb, var(--color-accent) 10%, transparent); }
+  .all tbody th span { display: block; font-weight: 400; font-size: .875rem; color: var(--color-text-secondary); } .all tbody tr:not(.family) th { width: 32%; } .all .family th { padding-top: var(--space-6); font-size: 1.0625rem; border-bottom-color: var(--color-text-muted); } .growth { width: auto; min-width: min(100%, 34rem); } .choice th { width: 24%; } .causes th { width: 24%; } .causes td:last-child { width: 28%; }
+  @media (max-width: 760px) {
+    table:not(.growth) thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } table:not(.growth), table:not(.growth) tbody, table:not(.growth) tr, table:not(.growth) th, table:not(.growth) td { display: block; width: auto; } .all tbody tr:not(.family) th, .causes td:last-child { width: auto; } table:not(.growth) tr { padding-block: var(--space-3); border-bottom: 1px solid var(--color-border); } table:not(.growth) :is(th, td) { padding: 0; border: 0; }
+    table:not(.growth) td { display: grid; grid-template-columns: 7rem 1fr; gap: var(--space-2); margin-top: .35rem; font-size: .9375rem; } td[data-label]::before { content: attr(data-label); color: var(--color-text-secondary); } td:empty { display: none !important; } .growth :is(th, td) { padding-right: .75rem; font-size: .875rem; }
+  }
+</style>

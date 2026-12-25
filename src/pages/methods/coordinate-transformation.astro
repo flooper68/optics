@@ -1,0 +1,48 @@
+---
+import MethodPage from '../../components/methods/MethodPage.astro';
+import MathEquation from '../../components/MathEquation.astro';
+import Cite from '../../components/Cite.astro';
+import { Tex } from '../../components/ui/Tex';
+const sources = ['chandezon-1980-coordinate'];
+---
+<MethodPage id="chandezon" sources={sources}>
+  <Fragment slot="lead">
+    If the surface is not flat, bend the coordinates until it is. The C method (C for curvilinear) follows one wavy surface exactly and needs very few harmonics for it.
+  </Fragment>
+  <Fragment slot="idea">
+    <p>A sine-shaped surface is hard for methods that cut slices. But measure the depth from the surface itself instead of from a fixed level, and the surface becomes a flat line. The border conditions are then as simple as for a mirror.</p>
+    <p>The price is that space above and below looks bent. A plane wave is no longer a simple wave there. The method finds the natural waves of this bent space, once for the material above and once for the material below, and joins them at the surface.</p>
+  </Fragment>
+  <Fragment slot="derivation">
+    <p>Let the surface be <Tex tex={String.raw`z=a(x)`} />. The new depth is <Tex tex={String.raw`w=z-a(x)`} />. A step along <Tex tex={String.raw`x`} /> at fixed <Tex tex={String.raw`z`} /> now also changes <Tex tex={String.raw`w`} />, so</p>
+    <MathEquation label="Derivatives in the new coordinates" tex={String.raw`\partial_x\;\to\;\partial_x-a'\,\partial_w,\qquad \partial_z\;\to\;\partial_w`} />
+    <p>On each side of the surface the material is uniform. The wave equation <Tex tex={String.raw`(\partial_x^2+\partial_z^2+\varepsilon)u=0`} /> becomes</p>
+    <MathEquation label="Wave equation in the bent space" tex={String.raw`\bigl(1+a'^2\bigr)\partial_w^2u-\bigl(a'\partial_x+\partial_x a'\bigr)\partial_w u+\bigl(\partial_x^2+\varepsilon\bigr)u=0`} />
+    <p>The height <Tex tex={String.raw`a(x)`} /> itself has dropped out. Only the slope <Tex tex={String.raw`a'`} /> is left, and it is the same at every <Tex tex={String.raw`w`} />. So there are waves of the form <Tex tex={String.raw`u(x)\,e^{i\rho w}`} />. With harmonics in <Tex tex={String.raw`x`} /> they follow from an ordinary eigenvalue problem:</p>
+    <MathEquation label="Eigenvalue problem of one side" tex={String.raw`\begin{pmatrix}0&1\\ G^{-1}B^2&G^{-1}(D K+K D)\end{pmatrix}\begin{pmatrix}u\\ \rho u\end{pmatrix}=\rho\begin{pmatrix}u\\ \rho u\end{pmatrix},\qquad G=1+D^2,\quad B^2=\varepsilon-K^2`} />
+    <p><Tex tex={String.raw`D`} /> is the matrix of the slope <Tex tex={String.raw`[\![a']\!]`} /> and <Tex tex={String.raw`K`} /> holds the wave numbers of the harmonics.</p>
+    <h3>At the surface</h3>
+    <p>At <Tex tex={String.raw`w=0`} /> two quantities are continuous: <Tex tex={String.raw`u`} />, and the flow through the bent surface, <Tex tex={String.raw`p\,\bigl[(1+a'^2)\partial_w-a'\partial_x\bigr]u`} />. Above, the method keeps the waves that travel or fade upward. Below, it keeps those that go down. The waves that travel to the far field are known exactly, so the program uses the exact plane waves in place of the calculated ones.</p>
+    <h3>3D patterns</h3>
+    <p>The same steps work with two slopes, one along <Tex tex={String.raw`x`} /> and one along <Tex tex={String.raw`y`} />. Any surface with one height at each point will do, such as pyramids and domes.</p>
+  </Fragment>
+  <Fragment slot="exact">
+    <p>The harmonics are the only setting. There are no slices, no cells and no window. On a smooth and shallow surface the result settles after a handful of harmonics.</p>
+  </Fragment>
+  <Fragment slot="cost">
+    <p>Each side needs the eigenvalues of a matrix with <Tex tex={String.raw`2(2M+1)`} /> rows. For the aluminium wave in the chart, 5 harmonics take about a millisecond.</p>
+  </Fragment>
+  <Fragment slot="fails">
+    <p>The same aluminium wave at two heights. This time the usual setting works on both, and the finer setting breaks the second.</p>
+  </Fragment>
+  <Fragment slot="reason">
+    <h3>The reason</h3>
+    <p>The waves that fade change by an enormous factor between the crest and the valley of the surface. The finest ones shrink by roughly <Tex tex={String.raw`e^{-2\pi Mh/\Lambda}`} />, where <Tex tex={String.raw`M`} /> is the number of harmonics, <Tex tex={String.raw`h`} /> the height and <Tex tex={String.raw`\Lambda`} /> the period. For the high wave with 40 harmonics this is far smaller than the 16 digits that a computer keeps.</p>
+    <p>The waves are then different on paper, but almost the same list of numbers in the computer. The solution becomes a sum of huge parts that should cancel and do not. The result is nonsense: more light comes out than went in.</p>
+    <p>So this is the opposite of the usual rule. Here, more effort makes the answer worse. For the high wave, 20 harmonics are good (0.06 %) and 40 are useless.</p>
+    <p><strong>How to notice it:</strong> the program warns when the energy does not add up. Always look at a series of settings. A good series settles first. If it later starts to move again, use the calm part.</p>
+  </Fragment>
+  <Fragment slot="history">
+    <p>The method was published by Chandezon and co-workers in 1980 <Cite id="chandezon-1980-coordinate" />.</p>
+  </Fragment>
+</MethodPage>

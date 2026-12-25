@@ -1,0 +1,32 @@
+---
+import { getMethod } from '../../lib/workbench/methods';
+import { TRAPS } from '../../lib/workbench/traps';
+import data from '../../data/method-traps.json';
+import { errorText } from './format';
+/** The sign that looks reassuring next to the real error, for finer and finer settings. Numbers come from scripts/measure-traps.ts. */
+interface Props { id: string }
+const t = TRAPS.find(v => v.id === Astro.props.id)!, points = (data.traps as Record<string, { setting: number; sign: number | null; error: number }[]>)[t.id], LOW = -6;
+const label = t.sign === 'energy' ? 'Missing energy' : t.sign === 'change' ? 'Change since the last step' : `Distance from the ${getMethod(t.sign.method)!.short.toLowerCase()} method`;
+const hi = Math.ceil(Math.log10(Math.max(...points.map(p => Math.max(p.error, p.sign ?? 0))))), X = (i: number) => 100 * i / (points.length - 1), Y = (v: number) => 100 * (hi - Math.max(LOW, Math.log10(Math.max(v, 1e-30)))) / (hi - LOW), ticks = Array.from({ length: hi - LOW + 1 }, (_, i) => LOW + i).filter(k => (hi - k) % 2 === 0);
+const lines = [{ key: 'sign', name: label, at: points.map((p, i) => ({ i, v: p.sign })).filter((p): p is { i: number; v: number } => p.v !== null) }, { key: 'real', name: 'Real error', at: points.map((p, i) => ({ i, v: p.error })) }];
+const small = (v: number) => v < 1e-6 ? 'below 0.0001 %' : errorText(v);
+---
+<figure class="ui-figure trap">
+  <figcaption><strong>{getMethod(t.method)!.short}: {t.structure.name}</strong><span class="keys">{lines.map(l => <span class={l.key}><i />{l.name}</span>)}</span></figcaption>
+  <div class="plot"><div class="field">
+    {ticks.map(k => <><i class="grid" style={`top:${Y(10 ** k)}%`} /><span class="y" style={`top:${Y(10 ** k)}%`}>{errorText(10 ** k)}</span></>)}
+    {points.map((p, i) => <span class="x" style={`left:${X(i)}%`}>{p.setting}</span>)}
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">{lines.map(l => <polyline class={l.key} points={l.at.map(p => `${X(p.i)},${Y(p.v)}`).join(' ')} vector-effect="non-scaling-stroke" />)}</svg>
+    {lines.flatMap(l => l.at.map(p => <span class:list={['dot', l.key, { right: X(p.i) > 55 }]} style={`left:${X(p.i)}%;top:${Y(p.v)}%`} data-tip={`${points[p.i].setting} harmonics. ${l.name}: ${small(p.v)}`} />))}
+  </div><p class="axis">Harmonics</p></div>
+  <details class="ui-disclosure"><summary>All numbers</summary><div class="table"><table><thead><tr><th>Harmonics</th><th>{label}</th><th>Real error</th></tr></thead><tbody>{points.map(p => <tr><td>{p.setting}</td><td>{p.sign === null ? '–' : small(p.sign)}</td><td>{errorText(p.error)}</td></tr>)}</tbody></table></div></details>
+</figure>
+<style>
+  .trap { max-width: 40rem; } figcaption { display: grid; gap: var(--space-2); } .keys { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; font-size: .875rem; color: var(--color-text-secondary); } .keys span { display: inline-flex; align-items: center; gap: .45rem; } .keys i { width: 1.1rem; height: 0; border-top: 2px solid var(--color-text-muted); } .keys .sign i { border-top-style: dashed; } .keys .real i { border-color: var(--color-accent-red); }
+  .plot { padding: var(--space-4) 1rem .25rem 4.5rem; } .field { position: relative; height: clamp(12rem, 34vw, 15rem); margin-bottom: 1.9rem; } .axis { margin: 0; font-size: .8125rem; color: var(--color-text-secondary); text-align: center; }
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; } polyline { fill: none; stroke: var(--color-text-muted); stroke-width: 2; } polyline.sign { stroke-dasharray: 5 4; } polyline.real { stroke: var(--color-accent-red); }
+  .grid { position: absolute; left: 0; right: 0; height: 1px; background: var(--color-border); opacity: .55; } .x, .y { position: absolute; font-size: .8125rem; line-height: 1; white-space: nowrap; color: var(--color-text-secondary); } .y { right: 100%; margin-right: .6rem; translate: 0 -50%; } .x { top: 100%; margin-top: .6rem; translate: -50% 0; }
+  .dot { position: absolute; width: 22px; height: 22px; translate: -50% -50%; } .dot::before { content: ''; position: absolute; inset: 7px; border-radius: 50%; background: var(--color-text-muted); box-shadow: 0 0 0 2px var(--color-bg-secondary); } .dot.real::before { background: var(--color-accent-red); }
+  .dot:hover { z-index: 3; } .dot:hover::after { content: attr(data-tip); position: absolute; left: 1.4rem; bottom: .6rem; padding: .4rem .6rem; border: 1px solid var(--color-border); border-radius: var(--radius-control); background: var(--color-bg-primary); color: var(--color-text-primary); font-size: .8125rem; line-height: 1.35; width: max-content; max-width: 13rem; pointer-events: none; } .dot.right:hover::after { left: auto; right: 1.4rem; }
+  .table { overflow-x: auto; } table { border-collapse: collapse; } td, th { padding: .35rem 1.25rem .35rem 0; border-bottom: 1px solid var(--color-border); text-align: left; font-size: .875rem; font-variant-numeric: tabular-nums; }
+</style>
