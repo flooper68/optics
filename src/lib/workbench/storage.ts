@@ -2,6 +2,7 @@
 import { parseDoc, type Doc, type Material } from './model';
 import { fromOld, isOld, oldMaterial } from './legacy';
 import type { SweepRange } from './sweep';
+import { isSpace, parseSpace, type SpaceDoc } from '../space/model';
 
 const DRAFT = 'optics-draft-1:', MATERIALS = 'optics-materials-1', OLD_NAMES = 'optics-user-material-names', OLD_MATERIAL = 'optics-user-material:', OLD_DRAFT = 'flooper:optics:v1:';
 export type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
@@ -14,12 +15,14 @@ export function readDraft(page: string, store = local): Doc | null {
   return null;
 }
 /** Any file the site has ever written: a structure, one material, or a document of the first editors. */
-export function readFile(text: string): { doc: Doc; sweep?: SweepRange; material?: string } | { one: Material } {
+export function readFile(text: string): { doc: Doc; sweep?: SweepRange; material?: string } | { one: Material } | { space: SpaceDoc } {
   let v: { material?: unknown; provenance?: unknown; validity?: unknown }; try { v = JSON.parse(text); } catch { throw new Error('This is not a JSON file.'); }
-  if (isOld(v)) return fromOld(text); if (v?.material) { checkMaterial(v.material); return { one: v.material }; }
+  if (isSpace(v)) return { space: parseSpace(text) }; if (isOld(v)) return fromOld(text); if (v?.material) { checkMaterial(v.material); return { one: v.material }; }
   if (v?.provenance && v.validity) { const one = oldMaterial(v as Parameters<typeof oldMaterial>[0]); checkMaterial(one); return { one }; }
   return { doc: parseDoc(text) };
 }
+export const saveSpaceDraft = (page: string, doc: SpaceDoc, store = local) => { try { store().setItem(DRAFT + page, JSON.stringify(doc)); return true; } catch { return false; } };
+export function readSpaceDraft(page: string, store = local): SpaceDoc | null { try { const text = store().getItem(DRAFT + page); return text ? parseSpace(text) : null; } catch { return null; } }
 const own = (store: () => Store): Material[] => { const text = store().getItem(MATERIALS); if (!text) return []; const list = JSON.parse(text) as unknown; return Array.isArray(list) ? list.filter((m): m is Material => { try { checkMaterial(m); return true; } catch { return false; } }) : []; };
 export function checkMaterial(m: unknown): asserts m is Material { parseDoc(JSON.stringify({ version: 1, runs: [], structure: { kind: 'grating', period: 1, periodY: 1, latticeAngle: 90, wavelength: 1, theta: 0, phi: 0, psi: 0, superstrate: '', substrate: '', layers: [], materials: [m] } })); }
 /** Saved materials by name, with those of the first Material Builder. */

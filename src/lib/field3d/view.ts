@@ -101,7 +101,8 @@ export function createView(canvas: HTMLCanvasElement, rec: Recording, { still = 
   }
   const whole = sc.bars.find(b => b.whole)?.whole, sources = sc.sources.map(s => { const m = new THREE.Mesh(new THREE.BoxGeometry(...s.size), new THREE.MeshBasicMaterial({ color: 0xffd75e })); m.position.set(...s.at); scene.add(m); return m; });
   // Charge that has passed each place along a line: how far the streaks have moved.
-  const c = rec.curves, passed = sc.along.map(list => { const out = [0]; for (let i = 1; i < c.times.length; i++) out.push(out[i - 1] + (list[i] + list[i - 1]) / 2 * (c.times[i] - c.times[i - 1]) * 1e-3); return out; });
+  // While the solver still runs, the curves grow, so this is added up again when they are longer.
+  const c = rec.curves; let passed: number[][] = [], counted = -1; const count = () => { if (counted === c.times.length) return; counted = c.times.length; passed = sc.along.map(list => { const out = [0]; for (let i = 1; i < c.times.length; i++) out.push(out[i - 1] + (list[i] + list[i - 1]) / 2 * (c.times[i] - c.times[i - 1]) * 1e-3); return out; }); };
   const along = (lists: number[][], f: Flow, s: number, t: number) => { const [a, b, k] = around(f.places, s); return read(c.times, lists[f.rows[a]], t) * (1 - k) + read(c.times, lists[f.rows[b]], t) * k; };
   scene.add(solid, pale); u.wire.value = sc.bars.find(b => b.whole)?.radius ?? .5; const data = new Float32Array(SPOTS * 2 * Math.max(1, sc.flows.length)), current = new THREE.DataTexture(data, SPOTS, Math.max(1, sc.flows.length), THREE.RGFormat, THREE.FloatType); u.line.value = current; current.needsUpdate = true;
   if (sc.flows.reduce((n, f) => n + f.path.length, 0) > JOINTS) throw new Error(`The lines of a picture can have ${JOINTS} corners.`);
@@ -122,7 +123,7 @@ export function createView(canvas: HTMLCanvasElement, rec: Recording, { still = 
   let size: [number, number] = [0, 0];
   function resize(width: number, height: number, ratio = 1) { size = [width, height]; renderer.setPixelRatio(ratio); renderer.setSize(width, height, false); const w = Math.round(width * ratio), h = Math.round(height * ratio); target.setSize(w, h); camera.aspect = width / height; }
   function render(p: Shot) {
-    if (!size[0]) return; const [a, b, k] = around(rec.times, p.time); maps.slice(0, 2).forEach((_, q) => { const first = show(q, a, b), second = show(q, b, a); if (q) { u.b0.value = first; u.b1.value = second; u.kb.value = k; } else { u.a0.value = first; u.a1.value = second; u.ka.value = k; } });
+    if (!size[0]) return; count(); const [a, b, k] = around(rec.times, p.time); maps.slice(0, 2).forEach((_, q) => { const first = show(q, a, b), second = show(q, b, a); if (q) { u.b0.value = first; u.b1.value = second; u.kb.value = k; } else { u.a0.value = first; u.a1.value = second; u.ka.value = k; } });
     camera.fov = p.angle; camera.position.set(...p.eye); camera.lookAt(...p.target); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
     camera.matrixWorld.extractBasis(u.right.value, u.up.value, u.ahead.value); u.ahead.value.negate(); u.eye.value.copy(camera.position); const t = Math.tan(p.angle * Math.PI / 360); u.lens.value.set(t * camera.aspect, t);
     const spans = [0, 1].flatMap(q => { const v = rec.quantities[q]; return p.even && v && !v.even ? [Math.log(v.high / v.low), v.low / p.even[q]] : [0, 0]; }); u.span.value.fromArray(spans); u.pixel.value = 2 * t / (size[1] * renderer.getPixelRatio()); u.mixq.value = p.quantity; u.glow.value = p.glow; u.face.value = p.face; u.cut.value = p.at; u.axis.value = p.cut === 'y' ? 1 : 2;

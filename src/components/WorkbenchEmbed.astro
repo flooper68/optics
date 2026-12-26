@@ -2,12 +2,13 @@
 import Workbench from './workbench/Workbench';
 import { workbenchCitations } from '../lib/workbench/citations';
 import { EXPERIMENTS } from '../lib/workbench/experiments';
+import { SPACES } from '../lib/space/model';
 /** The whole workbench inside an experiment page, opened with the examples of that experiment. */
 interface Props { experiment: string }
-const setup = EXPERIMENTS[Astro.props.experiment]?.(); if (!setup?.examples.length) throw new Error(`No editor setup for “${Astro.props.experiment}”.`);
+const setup = EXPERIMENTS[Astro.props.experiment]?.(); const spaces = SPACES[Astro.props.experiment]?.(); if (!setup?.examples.length && !spaces) throw new Error(`No editor setup for “${Astro.props.experiment}”.`);
 ---
 <section class="workbench-embed" id="editor" aria-label="Editor">
-  <Workbench client:visible={{ rootMargin: '400px' }} citations={workbenchCitations()} setup={setup} page={Astro.props.experiment} />
+  <Workbench client:visible={{ rootMargin: '400px' }} citations={workbenchCitations()} setup={setup} spaces={spaces} page={Astro.props.experiment} />
   <noscript><p>Enable JavaScript to run the editor.</p></noscript>
 </section>
 <style is:global>

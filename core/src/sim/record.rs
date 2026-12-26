@@ -1,5 +1,5 @@
 //! What a calculation gives back, the same for every method.
-use super::{mesh::Mesh, problem::*, Stepper};
+use super::{fields::Fields, mesh::Mesh, problem::*};
 use serde::Serialize;
 
 /// Joules. `given` came from the sources, `heat` was lost in their resistors, `left` crossed the edge of the box.
@@ -22,8 +22,8 @@ impl Report {
         let raster = p.frames.as_ref().map(|f| { let f = [&f.x, &f.y, &f.z]; std::array::from_fn(|a| f[a].iter().map(|v| m.middle(a, m.cell(a, *v))).collect()) }).unwrap_or_default();
         Report { method: p.method.clone(), cells: m.cells(), nodes: m.nodes(), planes: m.at.clone(), dt, probes: p.probes.iter().map(|q| Series { probe: q.clone(), values: vec![] }).collect(), raster, ..Default::default() }
     }
-    pub fn take<S: Stepper>(&mut self, f: &Frames, now: f64, s: &S) {
-        self.moments.push(now); let m = &s.fields().mesh; let r = [&f.x, &f.y, &f.z]; let c: [Vec<usize>; 3] = std::array::from_fn(|a| r[a].iter().map(|v| m.cell(a, *v)).collect());
-        for q in &f.quantities { for l in &c[2] { for j in &c[1] { for i in &c[0] { self.fields.extend(s.fields().sample(*q, [*i, *j, *l]).map(|v| v as f32)); } } } }
+    pub fn take(&mut self, f: &Frames, now: f64, s: &Fields) {
+        self.moments.push(now); let m = &s.mesh; let r = [&f.x, &f.y, &f.z]; let c: [Vec<usize>; 3] = std::array::from_fn(|a| r[a].iter().map(|v| m.cell(a, *v)).collect());
+        for q in &f.quantities { for l in &c[2] { for j in &c[1] { for i in &c[0] { self.fields.extend(s.sample(*q, [*i, *j, *l]).map(|v| v as f32)); } } } }
     }
 }

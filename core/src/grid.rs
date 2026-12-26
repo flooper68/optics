@@ -1,5 +1,5 @@
 //! Finite differences on a staggered grid (frequency and time domain) and Fourier beam propagation.
-use crate::{math::*, outcome::*, scene::*};
+use crate::{math::*, outcome::*, scene::*, sim::{clock::*, layer::around_light, pole::*}};
 use faer::{prelude::*, sparse::{SparseColMat, Triplet}};
 use std::f64::consts::PI;
 
@@ -127,53 +127,43 @@ pub fn frequency_domain(sc: &Scene, set: &Settings, rq: Option<&FieldRequest>) -
     o.unknowns = nx * nz; if let Some(rq) = rq { o.field = Some(field_map(sc, rq, sc.px, |z, xs, buf| for (b, x) in buf.iter_mut().zip(xs) { *b = if z > g.z(g.npml as f64) && z < g.z((nz - g.npml) as f64) { interpolate(&g, &u, *x, z, (!finite).then_some(ph)) } else { c(f64::NAN) }; })); } Ok(o)
 }
 
-/// Single-pole time-domain model that reproduces ε at the working frequency: (ε∞, σ, ωp², γ).
-pub fn time_model(e: c64) -> [f64; 4] {
-    if e.re >= 1.0 { return [e.re, e.im, 0.0, 0.0]; }
-    let x = e - ONE; if x.re > -1e-3 { return [1.0, e.im, 0.0, 0.0]; } let n = x.norm_sqr(); let wp = n / -x.re; [1.0, 0.0, wp, wp * x.im / n]
-}
 struct Run { u: Vec<c64>, steps: usize, settled: bool }
+/// One Bloch cell in time: `u` in the middle of the cells, and the two parts of its slope on their edges.
+struct Cell2<'a> { g: &'a Grid, nx: usize, dt: f64, ph: c64, pulse: Pulse, js: usize, /** Phase of the light along the source. */ along: Vec<c64>, /** Factors of the material for u, and for both slopes. */ m: [Vec<[f64; 4]>; 3], disp: [bool; 3], /** Absorbing layers at the middles and at the edges. */ pc: Vec<[f64; 3]>, pe: Vec<[f64; 3]>,
+    u: Vec<c64>, wx: Vec<c64>, wz: Vec<c64>, su: Vec<c64>, sz: Vec<c64>, ju: Vec<c64>, jx: Vec<c64>, jz: Vec<c64>, sum: Vec<c64>, last: Vec<c64>, jt: usize }
+impl March for Cell2<'_> {
+    fn dt(&self) -> f64 { self.dt }
+    fn step(&mut self, n: usize) -> Result<(), String> {
+        let (g, nx, nz, ph, [cu, cx, cz], disp) = (self.g, self.nx, self.g.nz, self.ph, self.m.each_ref().map(|v| &v[..]), self.disp); let (pc, pe) = (&self.pc[..], &self.pe[..]); let (u, wx, wz, su, sz) = (&mut self.u[..], &mut self.wx[..], &mut self.wz[..], &mut self.su[..], &mut self.sz[..]); let (ju, jx, jz) = (&mut self.ju[..], &mut self.jx[..], &mut self.jz[..]);
+        for j in 0..nz { let r = j * nx; for i in 0..nx { let c0 = r + i; let l = if i > 0 { u[c0 - 1] } else { u[r + nx - 1] * ph.conj() }; advance(&mut wx[c0], disp[1].then(|| &mut jx[c0]), &cx[c0], (u[c0] - l) / g.h);
+            let mut dz = if j > 0 { (u[c0] - u[c0 - nx]) / g.hz } else { u[c0] / g.hz }; if pe[j][1] != 0.0 { sz[c0] = sz[c0] * pe[j][0] + dz * pe[j][1]; dz = dz * pe[j][2] + sz[c0]; } advance(&mut wz[c0], disp[2].then(|| &mut jz[c0]), &cz[c0], dz); } }
+        let s = self.pulse.at((n as f64 + 0.5) * self.dt);
+        for j in 0..nz { let r = j * nx; for i in 0..nx { let c0 = r + i; let e = if i + 1 < nx { wx[c0 + 1] } else { wx[r] * ph }; let mut dz = (if j + 1 < nz { wz[c0 + nx] } else { ZERO } - wz[c0]) / g.hz; if pc[j][1] != 0.0 { su[c0] = su[c0] * pc[j][0] + dz * pc[j][1]; dz = dz * pc[j][2] + su[c0]; }
+            let mut rhs = (e - wx[c0]) / g.h + dz; if j == self.js { rhs += s * self.along[i]; } advance(&mut u[c0], disp[0].then(|| &mut ju[c0]), &cu[c0], rhs); } } Ok(())
+    }
+}
+impl Pulsed for Cell2<'_> {
+    fn gather(&mut self, w: c64) -> f64 { for (d, v) in self.sum.iter_mut().zip(&self.u) { *d += w * v; } 0.0 }
+    fn hear(&self) -> f64 { [self.js + 2, self.g.nz / 2, self.jt].iter().flat_map(|j| &self.u[j * self.nx..(j + 1) * self.nx]).fold(0.0, |m: f64, v| m.max(v.norm_sqr())) }
+    fn change(&mut self) -> Option<(f64, f64)> { let nx = self.nx; let (mut ch, mut to) = (0.0, 0.0); for (k, r) in [self.js + 2, self.jt].iter().enumerate() { for i in 0..nx { let v = self.sum[r * nx + i]; ch += (v - self.last[k * nx + i]).norm_sqr(); to += v.norm_sqr(); self.last[k * nx + i] = v; } } Some((ch, to)) }
+}
 /// Pulse excitation of one Bloch cell; returns the field at the working frequency.
 fn march(sc: &Scene, g: &Grid, nx: usize, eps: &dyn Fn(f64, f64) -> c64, js: usize, budget: f64) -> Run {
     let nz = g.nz; let te = sc.pol == Pol::TE; // Explicit plasma currents tighten the usual time-step limit.
-    let wp = sc.layers.iter().flat_map(|l| l.shapes.iter().map(|s| s.eps).chain([l.eps])).chain([sc.sup, sc.sub]).map(|e| time_model(e)[2]).fold(0.0, f64::max);
+    let wp = sc.layers.iter().flat_map(|l| l.shapes.iter().map(|s| s.eps).chain([l.eps])).chain([sc.sup, sc.sub]).map(|e| pole(e)[2]).fold(0.0, f64::max);
     let dt = 0.95 / (1.0 / (g.h * g.h) + 1.0 / (g.hz * g.hz) + wp / 4.0).sqrt(); let ph = cis(sc.alpha() * g.h * nx as f64);
-    let blend = |x: f64, z: f64| -> [f64; 4] { let n = 6; let e0 = eps(x, z); if [(-0.49, -0.49), (0.49, -0.49), (-0.49, 0.49), (0.49, 0.49), (0.0, 0.49), (0.0, -0.49), (0.49, 0.0), (-0.49, 0.0)].iter().all(|p| eps(x + p.0 * g.h, z + p.1 * g.hz) == e0) { return time_model(e0); }
-        let mut m = [0.0; 4]; for a in 0..n { for b in 0..n { let t = time_model(eps(x + ((a as f64 + 0.5) / n as f64 - 0.5) * g.h, z + ((b as f64 + 0.5) / n as f64 - 0.5) * g.hz)); m[0] += t[0]; m[1] += t[1]; m[2] += t[2]; m[3] += t[2] * t[3]; } } let w = 1.0 / (n * n) as f64; [m[0] * w, m[1] * w, m[2] * w, if m[2] > 0.0 { m[3] / m[2] } else { 0.0 }] };
-    // Per-component update constants: field decay, source gain, current decay, current gain.
-    let consts = |m: [f64; 4]| { let d = m[0] / dt + m[1] / 2.0; let q = 1.0 + m[3] * dt / 2.0; [(m[0] / dt - m[1] / 2.0) / d, 1.0 / d, (1.0 - m[3] * dt / 2.0) / q, m[2] * dt / q] };
+    let blend = |x: f64, z: f64| -> [f64; 4] { let n = 6; let e0 = eps(x, z); if [(-0.49, -0.49), (0.49, -0.49), (-0.49, 0.49), (0.49, 0.49), (0.0, 0.49), (0.0, -0.49), (0.49, 0.0), (-0.49, 0.0)].iter().all(|p| eps(x + p.0 * g.h, z + p.1 * g.hz) == e0) { return pole(e0); }
+        let mut m = [0.0; 4]; for a in 0..n { for b in 0..n { let t = pole(eps(x + ((a as f64 + 0.5) / n as f64 - 0.5) * g.h, z + ((b as f64 + 0.5) / n as f64 - 0.5) * g.hz)); m[0] += t[0]; m[1] += t[1]; m[2] += t[2]; m[3] += t[2] * t[3]; } } let w = 1.0 / (n * n) as f64; [m[0] * w, m[1] * w, m[2] * w, if m[2] > 0.0 { m[3] / m[2] } else { 0.0 }] };
     let point = |x: f64, z: f64, along_x: bool| -> [f64; 4] { let (e, p, n2) = g.average(x, z, eps); let q = if along_x { p * n2 + (1.0 - n2) / e } else { p * (1.0 - n2) + n2 / e }; let r = q.inv();
-        if e.re < 1.0 || r.re < 1.0 || p.re <= 0.0 { time_model(eps(x + 1e-9, z + 1e-9)) } else { time_model(r) } };
-    let one = consts([1.0, 0.0, 0.0, 0.0]); let n = nx * nz; let xi = |i: usize, o: f64| g.x(i as f64 + o);
-    let cu: Vec<[f64; 4]> = (0..n).map(|c| if te { consts(blend(xi(c % nx, 0.5), g.z((c / nx) as f64 + 0.5))) } else { one }).collect();
-    let cx: Vec<[f64; 4]> = (0..n).map(|c| if te { one } else { consts(point(xi(c % nx, 0.0), g.z((c / nx) as f64 + 0.5), false)) }).collect();
-    let cz: Vec<[f64; 4]> = (0..n).map(|c| if te { one } else { consts(point(xi(c % nx, 0.5), g.z((c / nx) as f64), true)) }).collect();
-    let d = g.npml as f64 * g.hz; // Real stretching keeps bound tails away from the outer wall, where they would otherwise pick up gain.
-    let pml = |k: f64| { let t = (((g.npml as f64 - k).max(k - (nz - g.npml) as f64)) * g.hz / d).max(0.0).powi(3); let (s, kp, a) = (32.0 / d * t, 1.0 + 4.0 * t, 0.1); let b = (-(s / kp + a) * dt).exp(); (b, if s > 0.0 { s / (s + kp * a) / kp * (b - 1.0) } else { 0.0 }, 1.0 / kp) };
-    let (pc, pe): (Vec<(f64, f64, f64)>, Vec<(f64, f64, f64)>) = (0..nz).map(|j| (pml(j as f64 + 0.5), pml(j as f64))).unzip();
-    let z0 = vec![ZERO; n]; let (mut u, mut wx, mut wz, mut su, mut sz) = (z0.clone(), z0.clone(), z0.clone(), z0.clone(), z0.clone()); let (mut ju, mut jx, mut jz) = (z0.clone(), z0.clone(), z0.clone()); let mut dft = z0;
-    let disp = [&cu, &cx, &cz].map(|c| c.iter().any(|m| m[3] != 0.0));
-    let (tau, t0, fade) = (5.0, 25.0, 200.0); let every = ((0.35 / dt) as usize).max(1); let check = ((50.0 / dt) as usize).max(1);
-    let (mut peak, mut step, mut settled, mut calm) = (0.0f64, 0usize, false, 0); let mut end = f64::INFINITY; let max = (budget / n as f64) as usize;
-    let jt = nz - g.npml - 2; let mut recent = 0.0f64; let rows = [js + 2, jt]; let mut last = vec![ZERO; 2 * nx];
-    let upd = |f: &mut c64, j: &mut c64, m: &[f64; 4], r: c64, on: bool| { if on { *j = *j * m[2] + *f * m[3]; *f = *f * m[0] + (r - *j) * m[1]; } else { *f = *f * m[0] + r * m[1]; } };
-    while step < max {
-        for j in 0..nz { let r = j * nx; for i in 0..nx { let c0 = r + i; let l = if i > 0 { u[c0 - 1] } else { u[r + nx - 1] * ph.conj() }; upd(&mut wx[c0], &mut jx[c0], &cx[c0], (u[c0] - l) / g.h, disp[1]);
-            let mut dz = if j > 0 { (u[c0] - u[c0 - nx]) / g.hz } else { u[c0] / g.hz }; if pe[j].1 != 0.0 { sz[c0] = sz[c0] * pe[j].0 + dz * pe[j].1; dz = dz * pe[j].2 + sz[c0]; } upd(&mut wz[c0], &mut jz[c0], &cz[c0], dz, disp[2]); } }
-        let t = (step as f64 + 0.5) * dt; let s = cis(-(t - t0)) * (-0.5 * ((t - t0) / tau).powi(2)).exp();
-        for j in 0..nz { let r = j * nx; for i in 0..nx { let c0 = r + i; let e = if i + 1 < nx { wx[c0 + 1] } else { wx[r] * ph }; let mut dz = (if j + 1 < nz { wz[c0 + nx] } else { ZERO } - wz[c0]) / g.hz; if pc[j].1 != 0.0 { su[c0] = su[c0] * pc[j].0 + dz * pc[j].1; dz = dz * pc[j].2 + su[c0]; }
-            let mut rhs = (e - wx[c0]) / g.h + dz; if j == js { rhs += s * cis(sc.alpha() * xi(i, 0.5)); } upd(&mut u[c0], &mut ju[c0], &cu[c0], rhs, disp[0]); } }
-        step += 1; let now = step as f64 * dt;
-        // Fading the transform out suppresses leftover ringing at other frequencies.
-        if step % every == 0 { let w = if now < end { 1.0 } else { (0.5 + 0.5 * (PI * (now - end) / fade).cos()).max(0.0) }; let e = cis(now) * w; for (d, v) in dft.iter_mut().zip(&u) { *d += e * v; } }
-        if now > end + fade { settled = calm >= 3; break; }
-        for j in [js + 2, nz / 2, jt] { for v in &u[j * nx..(j + 1) * nx] { recent = recent.max(v.norm_sqr()); } }
-        if step % check == 0 && end.is_infinite() {
-            peak = peak.max(recent); let (mut ch, mut to) = (0.0, 0.0); for (k, r) in rows.iter().enumerate() { for i in 0..nx { let v = dft[r * nx + i]; ch += (v - last[k * nx + i]).norm_sqr(); to += v.norm_sqr(); last[k * nx + i] = v; } }
-            calm = if now > t0 + 6.0 * tau && recent < 1e-3 * peak && ch < 2e-6 * to { calm + 1 } else { 0 }; if calm >= 3 || now > max as f64 * dt - 2.0 * fade { end = now; } recent = 0.0;
-        }
-    }
-    Run { u: dft, steps: step, settled }
+        if e.re < 1.0 || r.re < 1.0 || p.re <= 0.0 { pole(eps(x + 1e-9, z + 1e-9)) } else { pole(r) } };
+    let one = factors([1.0, 0.0, 0.0, 0.0], dt); let n = nx * nz; let xi = |i: usize, o: f64| g.x(i as f64 + o);
+    let cu: Vec<[f64; 4]> = (0..n).map(|c| if te { factors(blend(xi(c % nx, 0.5), g.z((c / nx) as f64 + 0.5)), dt) } else { one }).collect();
+    let cx: Vec<[f64; 4]> = (0..n).map(|c| if te { one } else { factors(point(xi(c % nx, 0.0), g.z((c / nx) as f64 + 0.5), false), dt) }).collect();
+    let cz: Vec<[f64; 4]> = (0..n).map(|c| if te { one } else { factors(point(xi(c % nx, 0.5), g.z((c / nx) as f64), true), dt) }).collect();
+    let (pc, pe) = (0..nz).map(|j| (around_light(j as f64 + 0.5, nz, g.npml, g.hz, dt), around_light(j as f64, nz, g.npml, g.hz, dt))).unzip();
+    let disp = [&cu, &cx, &cz].map(|c| c.iter().any(|m| m[3] != 0.0)); let z = || vec![ZERO; n]; let pulse = Pulse { length: 5.0, middle: 25.0 };
+    let mut cell = Cell2 { g, nx, dt, ph, pulse, js, along: (0..nx).map(|i| cis(sc.alpha() * xi(i, 0.5))).collect(), m: [cu, cx, cz], disp, pc, pe, u: z(), wx: z(), wz: z(), su: z(), sz: z(), ju: z(), jx: z(), jz: z(), sum: z(), last: vec![ZERO; 2 * nx], jt: nz - g.npml - 2 };
+    let (steps, settled) = listen(&mut cell, &Ending { pulse, gather: 0.35, ask: 50.0, weight: Weight::One, wait: 6.0, quiet: 1e-3, same: 2e-6, needed: 3, fade: 200.0, fades: true, most: (budget / n as f64) as usize, reserve: 2.0, strict: true }).unwrap(); Run { u: cell.sum, steps, settled }
 }
 pub fn time_domain(sc: &Scene, set: &Settings, rq: Option<&FieldRequest>) -> Result<Outcome, String> {
     if sc.kind != Kind::Grating { return Err("The time-domain solver covers periodic x–z cross-sections. Use the 3D version for crossed gratings.".into()); }

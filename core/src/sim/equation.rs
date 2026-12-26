@@ -33,6 +33,8 @@ impl Equation {
 pub const EQUATIONS: &[Equation] = &[
     // Unknown: electric field (V/m). Flow: magnetic field.
     Equation { name: "maxwell", operator: Operator::Curl, hold: EPS0, pass: 1.0 / MU0 },
+    // The same at one frequency, for structures lit by light. Lengths are counted in wavelengths, so both numbers are 1.
+    Equation { name: "light", operator: Operator::Curl, hold: 1.0, pass: 1.0 },
     // Unknown: electric potential (V). Flow: electric displacement. `hold` plays no part at rest.
     Equation { name: "potential", operator: Operator::Slope, hold: 0.0, pass: EPS0 },
     // Unknown: temperature (K). Flow: heat. Air at rest: 1.2 kg/m³ · 1005 J/(kg·K), and 0.026 W/(m·K).

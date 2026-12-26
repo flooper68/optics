@@ -12,6 +12,7 @@ Build a structure smaller than the wavelength of light, and see what the light d
 - **Compare** seventeen methods on one structure: Fourier modal methods, finite elements, finite differences, scattering methods and approximations. The solvers are written in Rust and run as WebAssembly.
 - **See** the field as a moving wave, as a magnitude, or as a cloud in 3D.
 - **Sweep** the wavelength, the angle or a dimension, and read the result as a curve or as CSV.
+- **Watch** fields change in time: a capacitor is switched on, and the waves run through space while the solver works.
 - **Model devices**: the modes and the threshold of a surface-emitting laser, the current of a solar cell, light from a dipole inside a structure.
 - **Check** the results against numbers printed in papers and books.
 
@@ -71,6 +72,7 @@ bun run preview   # serves dist/
 - `src/pages/measurements/`: one page per kind of measurement
 - `core/`: the solvers in Rust; `src/wasm/` is their build
 - `src/lib/workbench/`, `src/components/workbench/`: the editor, its examples and tests
+- `src/lib/space/`, `src/lib/field3d/`: structures whose fields change in time, and the picture of them. See [docs/simulations.md](docs/simulations.md)
 - `src/lib/rcwa*`, `src/lib/optics/`: earlier TypeScript solvers, partly used by the landing page, the tests and the reader for old files
 - `src/data/sources/`: one record per cited work
 - `scripts/`: Python reference generators, reference and link checks

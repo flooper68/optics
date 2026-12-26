@@ -1,6 +1,8 @@
 //! Method `waves` for the curl: Maxwell's equations in time on a staggered grid with cells of different size (finite differences in time).
 //! Metal may cut cells, open sides swallow waves, and circuits feed the metal.
-use super::{equation::*, fields::*, problem::*, record::Energy, Stepper};
+use super::{clock::March, equation::*, fields::*, layer::memory, mesh::Mesh, problem::*, record::Energy, Stepper};
+/// Step of time: a share of the longest one that stays stable.
+pub fn longest(p: &Problem, eq: &Equation, m: &Mesh) -> f64 { p.pace / eq.speed() / (0..3).map(|a| m.smallest(a).powi(-2)).sum::<f64>().sqrt() }
 
 /// One edge of a source: axis, node, share of the current, new = keep·old + curl part·gain − push·volt.
 struct Feed { a: usize, i: usize, keep: f32, gain: f32, push: f64, share: f64, length: f64 }
@@ -29,11 +31,11 @@ impl Waves {
     pub fn new(p: &Problem, eq: &Equation) -> Result<Waves, String> {
         if eq.operator != Operator::Curl { return Err("The method “waves” needs an equation with a curl.".into()); } p.only(&["metal", "sources", "duration", "pace", "energy"])?; if p.space.sides.is_some_and(|s| s.contains(&Side::Closed)) { return Err("A closed side needs an equation with a slope. For waves, a side is open or metal.".into()); } let (hold, slow) = (eq.hold, 1.0 / eq.pass);
         let f = Fields::new(p, eq)?; let m = &f.mesh; let n = f.n; if p.pace <= 0.0 || p.pace > 1.0 { return Err("The pace must lie between 0 and 1.".into()); }
-        let dt = p.pace / eq.speed() / (0..3).map(|a| m.smallest(a).powi(-2)).sum::<f64>().sqrt(); let lay = m.layer;
+        let dt = longest(p, eq, &m); let lay = m.layer;
         // Layers: absorption grows with the cube of the depth. Below the frequency `low`, whose wave is five times as long as the box, fields see a layer that is stretched but does not absorb.
         let longest = (0..3).map(|a| m.at[a][n[a] - 1] - m.at[a][0]).fold(0.0, f64::max); let low = eq.speed() / (5.0 * longest); let ratio = eq.ratio();
         let shape = |a: usize, i: f64| { let end = (n[a] - 1) as f64; let k = lay as f64; let (lo, hi) = (if m.open[2 * a] { (k - i) / k } else { 0.0 }, if m.open[2 * a + 1] { (i - (end - k)) / k } else { 0.0 }); let d = lo.max(hi).max(0.0); let h = if lo > hi { m.size(a, 0) } else { m.size(a, n[a] - 2) };
-            let s = 0.8 * 4.0 / (ratio * h) * d.powi(3); let kappa = 1.0 + 6.0 * d.powi(3); let alpha = 2.0 * std::f64::consts::PI * low * hold; let b = (-(s / kappa + alpha) * dt / hold).exp(); (kappa, b, if s > 0.0 { s / (s * kappa + kappa * kappa * alpha) * (b - 1.0) } else { 0.0 }) };
+            let s = 0.8 * 4.0 / (ratio * h) * d.powi(3); let kappa = 1.0 + 6.0 * d.powi(3); let alpha = 2.0 * std::f64::consts::PI * low * hold; let [b, c, _] = memory(s / hold, kappa, alpha / hold, dt); (kappa, b, c) };
         let ce = std::array::from_fn(|a| (0..n[a]).map(|i| (dt / hold / m.dual(a, i) / shape(a, i as f64).0) as f32).collect()); let ch = std::array::from_fn(|a| (0..n[a]).map(|i| if i + 1 < n[a] { (dt / slow / m.size(a, i) / shape(a, i as f64 + 0.5).0) as f32 } else { 0.0 }).collect());
         // The memory holds the slope times dt/ε (or dt/µ), so it can be added to the field directly.
         let layer = |half: f64| -> [Layer; 3] { std::array::from_fn(|a| (0..n[a]).map(|i| { let (k, b, c) = shape(a, i as f64 + half); [b as f32, (c * k) as f32] }).collect()) }; let (pe, ph) = (layer(0.0), layer(0.5));
@@ -103,13 +105,15 @@ impl Waves {
     }
 }
 
-impl Stepper for Waves {
-    fn fields(&self) -> &Fields { &self.f }
+impl March for Waves {
     fn dt(&self) -> f64 { self.dt }
     fn step(&mut self, n: usize) -> Result<(), String> {
         self.magnetic(); if self.account { self.left += self.outflow() * self.dt / 2.0; }
         self.electric((n as f64 + 0.5) * self.dt); if self.account { self.left += self.outflow() * self.dt / 2.0; } Ok(())
     }
+}
+impl Stepper for Waves {
+    fn fields(&self) -> &Fields { &self.f }
     /// Electric energy now, and magnetic energy from the product of the half steps before and after, which is what this scheme conserves.
     fn energy(&mut self) -> Energy {
         let f = &self.f; let m = &f.mesh; let r: [(usize, usize); 3] = std::array::from_fn(|a| m.inner(a)); let mut sum = 0.0; let half = |b: usize, i: usize| if i == r[b].0 && i > 0 { m.size(b, i) / 2.0 } else if i == r[b].1 && i + 1 < f.n[b] { m.size(b, i - 1) / 2.0 } else { m.dual(b, i) };
