@@ -17,7 +17,7 @@ const numbers = new Map<string, Solved>(), fields = new Map<string, Solved>();
 let compiled: Promise<WebAssembly.Module> | undefined; let nextId = 0;
 const abortError = () => new DOMException('Cancelled', 'AbortError');
 export const isAbort = (e: unknown) => e instanceof DOMException && e.name === 'AbortError';
-const compile = () => compiled ??= fetch(wasmUrl).then(async r => { if (!r.ok) throw new Error(`The solver file could not be loaded (${r.status}).`); return WebAssembly.compile(await r.arrayBuffer()); }).catch(e => { compiled = undefined; throw e; });
+export const compile = () => compiled ??= fetch(wasmUrl).then(async r => { if (!r.ok) throw new Error(`The solver file could not be loaded (${r.status}).`); return WebAssembly.compile(await r.arrayBuffer()); }).catch(e => { compiled = undefined; throw e; });
 
 function drop(slot: Slot) { slot.worker.terminate(); const i = slots.indexOf(slot); if (i >= 0) slots.splice(i, 1); }
 function finish(slot: Slot) { slot.job = undefined; void pump(); }

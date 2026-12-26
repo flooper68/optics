@@ -3,7 +3,7 @@ import Lab from '../../layouts/Lab.astro';
 import Paper from '../../components/Paper.astro';
 import Cite from '../../components/Cite.astro';
 import Lecture from '../../components/Lecture.astro';
-import FieldPlayer from '../../components/FieldPlayer';
+import WorkbenchEmbed from '../../components/WorkbenchEmbed.astro';
 import '../../styles/optics-foundations.css';
 import MathEquation from '../../components/MathEquation.astro';
 import { Tex } from '../../components/ui/Tex';
@@ -25,8 +25,9 @@ const EW = 760, EH = 300, ex = (t: number) => 60 + t / .4 * (EW - 76), ey = (v: 
 <Lab title="A Capacitor Is Switched On" currentPage="A Capacitor Is Switched On" description="What happens in the first six nanoseconds after a capacitor is connected to a source: a wave arrives, runs to and fro between the plates, and leaves an even field."><header class="optics-page-heading"><h1>A Capacitor Is Switched On</h1></header>
 <Paper id="bartlett-1985-displacement-current" relation="This page builds on" read="Read the abstract">A magnetic field between the plates of a capacitor, where no charge moves. The authors measured it while the capacitor charged slowly. This page calculates the same effect, and the fast start that they did not measure. Its plates are not theirs, because only the abstract could be read.</Paper>
 <p class="optics-intro">Two metal plates hang in a loop of wire. A switch closes, and the plates fill with charge. In a textbook this is one smooth curve. Look closer, and a wave leaves the source first. It reaches the plates before the charge does, runs to and fro between them, and only then comes the calm.</p>
-<FieldPlayer client:visible src="/simulations/capacitor.bin.gz" label="Electric or magnetic field around the loop of wire and the plates, in space." start={150} />
-<p class="recording">The recording is a stored calculation with {(run.fine.cells / 1e6).toFixed(1)} million cells. Your browser draws it and does not solve it again. The green light in the wire is the current. It is brighter where the current is stronger, and its streaks run the way the current runs, with the bright end ahead. Their speed is not to scale. The arrows show which way the field points on the cut. Around the plates they are longer where the field is stronger. In the narrow gap they are drawn smaller, so that they fit, and on bright colours they are dark. How strong the field is, the colour shows. The yellow block is the source.</p>
+<WorkbenchEmbed experiment="capacitor" />
+<p class="recording">This is <a href="/workbench/">the workbench</a>, the same editor as on the other pages. It opens with a stored result of {(run.fine.cells / 1e6).toFixed(1)} million cells. Change the plates, the wire or the source and choose Calculate: then the solver runs in your browser. The editor changes to the draft grid for that. It is less exact, but it is done in one or two minutes.</p>
+<p class="recording">The green light in the wire is the current. It is brighter where the current is stronger, and its streaks run the way the current runs, with the bright end ahead. Their speed is not to scale. The arrows show which way the field points on the cut. Around the plates they are longer where the field is stronger. In the narrow gap they are drawn smaller, so that they fit, and on bright colours they are dark. How strong the field is, the colour shows. The yellow block is the source.</p>
 <Lecture id="capacitor" />
 <section class="optics-method ui-flow optics-lecture" aria-labelledby="capacitor-lecture"><h2 id="capacitor-lecture">First a wave, then the charge</h2>
 <p>The plates are round, 20 mm wide and 1 mm apart. The loop is 25 mm wide and 21 mm high. The source sits in the far side of the loop. It gives 1 volt through a resistor of 50 Ω, and its switch closes within 20 ps.</p>
@@ -46,8 +47,8 @@ const EW = 760, EH = 300, ex = (t: number) => 60 + t / .4 * (EW - 76), ey = (v: 
 <p>No charge crosses the gap, and yet there can be a magnetic field in it. This was James Clerk Maxwell’s idea: an electric field that changes acts like a current. In 1985 two physicists measured this field inside a capacitor. It grew in a straight line with the distance from the middle, and the slope agreed with the prediction within 5% <Cite id="bartlett-1985-displacement-current" />.</p>
 <p>In the loop above, this effect is hard to see. The wire hangs on one side only, and its own magnetic field reaches into the gap. When the loop charges slowly, the wire gives about {wire.toFixed(0)} nT at a distance of 1 mm from the middle, and Maxwell’s formula only {own.toFixed(1)} nT.</p>
 <p>So here are the same plates once more, on straight wires in a round metal can. Every direction is alike. The field is zero in the middle and grows toward the edge, as in the measurement.</p>
-<FieldPlayer client:visible src="/simulations/capacitor-straight.bin.gz" label="Magnetic or electric field between two plates on straight wires, in space." start={2000} first={1} />
-<p class="recording">Slow charging through 260 Ω. The voltage is still rising when the recording ends. The colours count evenly from 0.</p>
+<p><button type="button" class="ui-button" data-open-example="straight">Show the straight wires in the editor</button></p>
+<p class="recording">Slow charging through 260 Ω. The voltage is still rising when the recording ends. The colours count evenly from 0. The tab “Magnetic field” compares the picture with Maxwell’s formula at every moment.</p>
 <p>At every calculated point the field agrees with Maxwell’s formula within {percent(worst, 1)}. These are 27 points in three directions, up to 9 mm from the middle.</p>
 <p>One detail is easy to miss. The textbook divides the whole current of the wire by the area of the plates. This gives a slope that is {percent(slow.textbook / slow.maxwell - 1, 0)} too large here. A part of the charge sits near the edge, on the outer sides of the plates and on the wires, so its current never crosses the even field in the middle. A paper from 2020 follows this for plates of several sizes <Cite id="milsom-2020-slow-capacitor" />.</p>
 <details class="ui-disclosure optics-derivation"><summary>Derivation</summary><div>
@@ -62,7 +63,7 @@ const EW = 760, EH = 300, ex = (t: number) => 60 + t / .4 * (EW - 76), ey = (v: 
 </section>
 
 <section class="optics-method ui-flow" aria-labelledby="capacitor-setup"><h2 id="capacitor-setup">Method, geometry and settings</h2>
-<p>The workbench of this site is made for light that shines steadily on layers and gratings. It has no switch that closes. So this page uses another solver of the same project, which follows fields through space and time. It ran on a computer beforehand, and the page shows the stored results.</p>
+<p>The page uses the workbench of this site. In the editor above, “Outliner” lists the source, the plates, the wire and the time, with their sizes, and “Methods” lists the three ways to calculate them. The finest run would take about half an hour in a browser. So the same solver ran it on a computer beforehand, and the editor loads the stored result.</p>
 <h3>Geometry</h3>
 <figure class="ui-figure drawing"><svg viewBox="0 0 640 424" role="img" aria-label="The loop from the side, to scale. Two plates, 20 millimetres wide and 1 millimetre apart, on the left. A wire, 1 millimetre thick, makes a loop 25 millimetres wide and 21 millimetres high. The source sits in a gap of 2 millimetres in the right side.">
   <path class="wire" d={`M${gx(0)} ${gz(.5)}V${gz(10.5)}H${gx(25)}V${gz(1)}M${gx(0)} ${gz(-.5)}V${gz(-10.5)}H${gx(25)}V${gz(-1)}`} stroke-width={G} />
@@ -73,7 +74,7 @@ const EW = 760, EH = 300, ex = (t: number) => 60 + t / .4 * (EW - 76), ey = (v: 
   <text x={gx(11)} y={gz(7)} text-anchor="middle">25 mm</text><text x={gx(21)} y={gz(4)} text-anchor="end">21 mm</text><text x={gx(12.5)} y={gz(-9)} text-anchor="middle">Wire, 1 mm thick</text><text x={gx(20.5)} y={gz(.4)} text-anchor="end">Source,</text><text x={gx(20.5)} y={gz(-1.6)} text-anchor="end">2 mm high</text>
 </svg><figcaption>The loop from the side, to scale. The plates are round. The source joins two separate pieces of metal, and each piece is one plate with its half of the wire.</figcaption></figure>
 <h3>Method</h3>
-<p>The solver uses finite differences in time, known as <a href="/methods/fdtd/">FDTD</a>. It cuts the space into cells and keeps the electric and the magnetic field in each of them. In every small step of time, each field is changed by its neighbours. No equations have to be solved together, and the wave appears by itself.</p>
+<p>The method “Waves in time” uses finite differences in time, known as <a href="/methods/fdtd/">FDTD</a>. It cuts the space into cells and keeps the electric and the magnetic field in each of them. In every small step of time, each field is changed by its neighbours. No equations have to be solved together, and the wave appears by itself.</p>
 <ul>
 <li><strong>Round metal in square cells.</strong> The wire and the plates cut through cells. The solver counts only the free part of each cut cell, so a round wire does not turn into stairs.</li>
 <li><strong>Open space.</strong> Ten layers of cells at every side swallow the waves that leave.</li>
@@ -108,7 +109,7 @@ const EW = 760, EH = 300, ex = (t: number) => 60 + t / .4 * (EW - 76), ey = (v: 
 </tbody></table>
 <p>All nine runs together take {Math.round(run.minutes)} minutes.</p>
 <h3 id="capacitor-methods">Three methods compared</h3>
-<p>The same loop can be calculated in three ways. Each one leaves something out.</p>
+<p>The same loop can be calculated in three ways. Each one leaves something out. In the editor, the tab “Methods compared” shows them for your own values.</p>
 <ul>
 <li><strong>The simple circuit.</strong> A formula for a resistor, a coil and a capacitor. It knows no space, so the voltage is the same everywhere between the plates.</li>
 <li><strong>The state at rest.</strong> The solver looks for the electric field after a long time, on the same grid. It knows space, but no time.</li>

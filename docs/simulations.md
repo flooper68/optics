@@ -2,6 +2,8 @@
 
 `core/src/sim/` is a solver whose parts can be exchanged. The equation is one of these parts. Everything around it is shared: the grid, the shapes, the sources, the probes, the account of energy and the stored pictures.
 
+The solvers for light and this one belong together. All methods of the project are lines in one table, `METHODS` in `core/src/methods.rs`: a name, an equation, what the method takes and the function that does it. The methods in time also share one loop (`clock.rs`), one formula for the layers that swallow waves (`layer.rs`) and one for materials with a resonance (`pole.rs`). Each method keeps its own mathematics and its own grid.
+
 ## The parts
 
 | Part | File | What it does |
@@ -11,9 +13,10 @@
 | Method | `waves.rs`, `spread.rs`, `still.rs` | `waves` steps a field that swings, `spread` one that evens out, `still` finds the state at rest |
 | Grid | `mesh.rs` | Cells that change their size, finer where the problem asks for it |
 | Shapes | `shape.rs`, `metal.rs` | Discs, wires, balls and blocks, and cells that a metal cuts |
+| Loop in time | `clock.rs` | Counts the steps, and ends when a pulse of light has died away |
 | Results | `fields.rs`, `record.rs` | Probes, energy and pictures at chosen moments |
 
-A new equation of a known kind is a new entry in `EQUATIONS`. A new method implements `Stepper` and gets a line in `METHODS`. Then the time loop, the probes and the account of energy work without a change.
+A new equation of a known kind is a new entry in `EQUATIONS`. A new method implements `March` and `Stepper` and gets a line in `METHODS`. Then the time loop, the probes and the account of energy work without a change.
 
 The speed and the strength of a wave, and the constants of the probes, come from the equation. Today `waves` can do the curl of Maxwell’s equations only, and it knows empty space and metal. `spread` and `still` need an equation with a slope, such as heat. A method refuses parts of a problem and probes that it cannot use.
 
@@ -25,6 +28,34 @@ cargo run --release --example sim -- problem.json report.json fields.bin
 ```
 
 The last file is written only when the problem has `frames`.
+
+## In the workbench
+
+The browser runs the same solver. `Run` in `core/src/sim/mod.rs` goes forward piece by piece, so the picture grows while the solver works.
+
+| File in `src/lib/space/` | What it does |
+| --- | --- |
+| `circuit.ts` | From a few values to the problem of the solver, the drawing and the formula of the simple circuit |
+| `model.ts` | The document: its values, its parts in the panels, its methods, and the examples of the pages |
+| `engine.ts`, `box.worker.ts` | Runs a problem in a worker and builds the recording |
+| `read.ts` | What a result says in numbers |
+
+The editor is `src/components/workbench/SpaceWorkbench.tsx`. A new experiment in time adds a form to `FORMS` in `model.ts` and an example to `SPACES`. It gets no viewer of its own.
+
+## After a change of the solvers
+
+A change of the structure of the code must not change a result. This shows it to the last bit, for every example with every method:
+
+```bash
+bun scripts/answers.ts requests requests.jsonl
+cd core
+cargo run --release --example answers -- requests.jsonl old.jsonl     # with the old code
+cargo run --release --example answers -- requests.jsonl new.jsonl     # with the new code
+cd ..
+bun scripts/answers.ts compare requests.jsonl old.jsonl new.jsonl
+```
+
+Both runs need the same computer, because computers round differently. Each takes about 20 minutes, and one request (`aperiodic` on a single object) takes more than an hour. Finite elements on gratings add their sums in a random order, so two runs of the same code already differ there by about 1e-14. The tool says how large each difference is. The file `core/examples/answers.rs` has to be copied to the old code when it is missing there.
 
 ## The capacitor
 
@@ -43,11 +74,11 @@ The runs take about 15 minutes on a computer with many cores that has nothing el
 
 ## The picture in space
 
-`src/lib/field3d/` draws a recording. It knows nothing about the object. The head of the recording says what to draw: metal bars, sources, the paths of the charge, the curves, the parts in time and the views. It can also hold the directions of the fields on a coarse raster. The view shows them as arrows on the cut. A new experiment writes its own head, and the page and the film show it with the same code.
+`src/lib/field3d/` draws a recording. It knows nothing about the object. The head of the recording says what to draw: metal bars, sources, the paths of the charge, the curves, the parts in time and the views. It can also hold the directions of the fields on a coarse raster. The view shows them as arrows on the cut. The workbench and the film draw with the same code.
 
 ## Tests
 
-`core/tests/sim.rs` compares the solver with exact answers: the capacitance of two discs (Love), a closed round can, a wave from a thin source, and two heat problems. It also checks that a source gives all its current to a round wire. `src/data/capacitor.test.ts` keeps the stored runs inside limits that were fixed before the solver was written, and checks the numbers that the film says.
+`core/tests/sim.rs` compares the solver with exact answers: the capacitance of two discs (Love), a closed round can, a wave from a thin source, and two heat problems. It also checks that a source gives all its current to a round wire. `src/data/capacitor.test.ts` keeps the stored runs inside limits that were fixed before the solver was written, and checks the numbers that the film says. `src/lib/space/space.test.ts` solves small capacitors in the way of the browser, and tries every field of the editor at its lowest and highest value.
 
 ### Six other problems
 

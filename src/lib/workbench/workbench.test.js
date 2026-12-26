@@ -16,7 +16,7 @@ initSync({ module: readFileSync(`${root}src/wasm/optics_core_bg.wasm`) });
 const run = (structure, method, custom = {}) => { const m = getMethod(method); const s = solve(JSON.stringify({ scene: toScene(structure), method, settings: settingsFor(m, structure.kind, custom) })); const r = JSON.parse(s.json); s.free(); return r; };
 
 test('the committed WASM was built from the committed Rust sources', () => {
-  const hash = createHash('sha256'); for (const f of ['Cargo.toml', 'Cargo.lock', ...readdirSync(`${root}core/src`).filter(f => f.endsWith('.rs')).sort().map(f => `src/${f}`)]) hash.update(readFileSync(`${root}core/${f}`));
+  const hash = createHash('sha256'); for (const f of ['Cargo.toml', 'Cargo.lock', ...['src', 'src/sim'].flatMap(d => readdirSync(`${root}core/${d}`).filter(f => f.endsWith('.rs')).map(f => `${d}/${f}`)).sort()]) hash.update(readFileSync(`${root}core/${f}`));
   expect(readFileSync(`${root}src/wasm/source.sha256`, 'utf8').trim()).toBe(hash.digest('hex'));
 });
 describe('examples', () => {

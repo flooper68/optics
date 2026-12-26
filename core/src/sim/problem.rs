@@ -1,5 +1,5 @@
 //! What is to be solved, in SI units, without any word about how.
-use super::{mesh::Mesh, shape::Shape, Quantity};
+use super::{equation::{Equation, Operator}, mesh::Mesh, shape::Shape, Quantity};
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Debug, Deserialize)]
@@ -31,6 +31,12 @@ pub struct Problem {
     #[serde(default = "safe")] pub pace: f64,
 }
 impl Problem {
+    /// Refuses probes that the equation or the sources do not have.
+    pub fn check(&self, e: &Equation) -> Result<(), String> {
+        for q in &self.probes { match q {
+            Probe::Value { .. } if e.operator == Operator::Curl => return Err(format!("The equation “{}” has no value on the nodes to probe.", e.name)),
+            Probe::Source { number } if *number >= self.sources.len() => return Err(format!("There is no source {number} to probe.")), _ => {} } } Ok(())
+    }
     /// Refuses parts of a problem that a method would leave out without a word. `uses` names what it can take.
     pub fn only(&self, uses: &[&str]) -> Result<(), String> {
         let has = [("metal", !self.metal.is_empty()), ("sources", !self.sources.is_empty()), ("fill", !self.fill.is_empty()), ("held", !self.held.is_empty()), ("supply", !self.supply.is_empty()), ("start", self.start != 0.0), ("step", self.step != 0.0), ("duration", self.duration != 0.0), ("pace", self.pace != safe()), ("energy", self.energy > 0)];

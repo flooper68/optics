@@ -1,5 +1,5 @@
 //! One entry point for every solver: JSON in, JSON plus a flat field array out.
-use crate::{beam3, boundary3, chandezon3, volume3, elements, march3, mie, modal3, causality, cavity, chandezon, coherence, crossed, fdtd3, fem, fourier::{self, Variant}, grid, material::Material, math::c64, outcome::*, scatter, scene::*, stack, volume};
+use crate::{causality, cavity, coherence, crossed, material::Material, math::c64, methods::{self, Light}, outcome::*, scene::*, sim, stack, volume};
 use serde::{Deserialize, Serialize};
 
 #[derive(Deserialize)]
@@ -8,15 +8,8 @@ pub struct Request { pub scene: SceneInput, pub method: String, #[serde(default)
 pub fn solve(q: &Request) -> Result<Outcome, String> { match (&q.beam, &q.field) { (Some(b), Some(_)) => volume::beam_picture(&q.scene, b, q.periods, &|s| solve_scene(s, q)), _ => solve_scene(&q.scene, q) } }
 fn solve_scene(scene: &SceneInput, q: &Request) -> Result<Outcome, String> {
     if q.field.is_some_and(|f| f.plan.is_some()) && !scene.kind.solid() { return Err("A horizontal cut needs a structure in three dimensions.".into()); }
-    let sc = scene.resolve()?; let (set, rq) = (&q.settings, q.field.as_ref()); let f = |v| fourier::solve_scene(&sc, v, set, rq);
-    let mut o = match q.method.as_str() {
-        m if sc.kind.solid() => three(&sc, m, set, rq, None), "normal" => Err("Normal vectors need a pattern in x and y. Use Li’s rules for a grating.".into()),
-        "laurent" => f(Variant::Laurent), "li" => f(Variant::Li), "adaptive" => f(Variant::Adaptive), "aperiodic" => f(Variant::Aperiodic), "exponential" => f(Variant::Exponential), "differential" => f(Variant::Differential), "eme" => f(Variant::FiniteDifference),
-        "effective" => fourier::solve_scene(&sc, Variant::Li, &Settings { harmonics: 0, ..*set }, rq).map(|mut o| { o.notes.push(AVERAGE.into()); o }),
-        "chandezon" => chandezon::solve(&sc, set, rq), "fem" => fem::solve(&sc, set, rq), "fdfd" => grid::frequency_domain(&sc, set, rq),
-        "fdtd" => grid::time_domain(&sc, set, rq), "beam" => grid::beam(&sc, set, rq),
-        "multipole" => scatter::multipole(&sc, rq), "boundary" => scatter::boundary(&sc, set, rq), "volume" => scatter::volume(&sc, set, rq), m => Err(format!("Unknown method “{m}”.")),
-    }?;
+    let sc = scene.resolve()?; let (set, rq) = (&q.settings, q.field.as_ref());
+    let mut o = if sc.kind.solid() { three(&sc, &q.method, set, rq, None) } else { methods::solve(&q.method, Light { scene: &sc, set, field: rq, tap: None }) }?;
     let bad = |v: Option<f64>| v.is_some_and(|v| !v.is_finite());
     if bad(o.reflected) || bad(o.transmitted) || o.scattering.as_ref().is_some_and(|s| !s.scattering.is_finite()) { return Err("The calculation became numerically unstable. Reduce the harmonics or increase the slices.".into()); }
     if sc.kind.solid() && sc.absorbs_nothing() && o.balance.is_some_and(|b| b.abs() > 0.02) && !o.notes.iter().any(|n| n.contains("balanced")) { o.notes.push(format!("Power is not balanced yet: R + T = {:.3}. Increase the resolution or the harmonics.", 1.0 - o.balance.unwrap())); }
@@ -24,25 +17,9 @@ fn solve_scene(scene: &SceneInput, q: &Request) -> Result<Outcome, String> {
     Ok(o)
 }
 
-const AVERAGE: &str = "Approximation: each slice is replaced by an average medium, so only the zeroth order exists.";
-/// Methods for structures in three dimensions. With `tap`, all six field components are returned at its points.
+/// Structures in three dimensions. With `tap`, all six field components are returned at its points.
 pub fn three(sc: &Scene, method: &str, set: &Settings, rq: Option<&FieldRequest>, tap: Option<&mut Tap>) -> Result<Outcome, String> {
-    let mut o = solid_with(sc, method, set, rq, tap)?; if sc.round_metal() && method != "effective" { o.notes.push("Round walls of metal converge slowly in every method here, and the methods can differ widely. Compare several of them, and several settings, before you trust a value.".into()); } Ok(o)
-}
-fn solid_with(sc: &Scene, method: &str, set: &Settings, rq: Option<&FieldRequest>, tap: Option<&mut Tap>) -> Result<Outcome, String> {
-    let only = |k: Kind| if sc.kind == k { Ok(()) } else { Err(if k == Kind::Body { "This method calculates single objects, not periodic patterns.".to_string() } else { "This method needs a structure that is periodic in x and y.".to_string() }) };
-    match method {
-        "li" | "laurent" | "normal" | "effective" => { only(Kind::Crossed)?; let rule = match method { "laurent" => crossed::Rule::Laurent, "normal" => crossed::Rule::Normal, /* Li’s rules need a rectangular lattice. */ "effective" if (sc.lattice - std::f64::consts::FRAC_PI_2).abs() > 1e-9 => crossed::Rule::Normal, _ => crossed::Rule::Zigzag }; let mut o = crossed::solve_tapped(sc, rule, &if method == "effective" { Settings { harmonics: 0, ..*set } } else { *set }, rq, tap)?; if method == "effective" { o.notes.push(AVERAGE.into()); } Ok(o) }
-        "fdfd" => elements::solve(sc, 1, (set.resolution * 1.25).max(6.0), set, rq, tap), "fem" => elements::solve(sc, 3, (set.resolution * 0.8).max(6.0), set, rq, tap),
-        "multipole" => { only(Kind::Body)?; mie::solve(sc, set, rq, tap) }
-        "fdtd" => fdtd3::solve(sc, set, rq, tap),
-        "adaptive" => { only(Kind::Crossed)?; modal3::periodic(sc, modal3::Style::Stretched, set, rq, tap) } "eme" => { only(Kind::Crossed)?; modal3::periodic(sc, modal3::Style::Elements, set, rq, tap) }
-        "exponential" => { only(Kind::Crossed)?; march3::solve(sc, march3::Style::Exponential, set, rq, tap) } "differential" => { only(Kind::Crossed)?; march3::solve(sc, march3::Style::Differential, set, rq, tap) }
-        "chandezon" => { only(Kind::Crossed)?; chandezon3::solve(sc, set, rq, tap) } "beam" => beam3::solve(sc, set, rq, tap),
-        "boundary" => { only(Kind::Body)?; boundary3::solve(sc, set, rq, tap) } "volume" => { only(Kind::Body)?; volume3::solve(sc, set, rq, tap) }
-        "aperiodic" => { only(Kind::Body)?; modal3::aperiodic(sc, set, rq, tap) }
-        m => Err(format!("Unknown method “{m}”.")),
-    }
+    let mut o = methods::solve(method, Light { scene: sc, set, field: rq, tap })?; if sc.round_metal() && method != "effective" { o.notes.push("Round walls of metal converge slowly in every method here, and the methods can differ widely. Compare several of them, and several settings, before you trust a value.".into()); } Ok(o)
 }
 
 #[derive(Serialize)] #[serde(untagged)] enum Reply<T: Serialize> { Ok { ok: T }, Err { error: String } }
@@ -64,6 +41,20 @@ pub fn run_cavity(json: &str) -> String { reply(parse::<cavity::Request>(json).a
 /// (n, k) at each wavelength, or null where the data do not reach.
 pub fn run_index(json: &str) -> String { reply(parse::<IndexRequest>(json).map(|q| q.wavelengths.iter().map(|w| q.material.eps(*w).ok().map(|e: c64| { let n = e.sqrt(); (n.re, n.im) })).collect::<Vec<_>>())) }
 
+pub fn run_size(json: &str) -> String { reply(parse::<sim::Problem>(json).and_then(|p| methods::size(&p))) }
+pub fn run_methods() -> String { serde_json::to_string(&methods::table()).unwrap() }
+/// A calculation in a box that is still going on. It goes forward piece by piece, so that somebody can watch.
+pub struct Box3 { run: sim::Run }
+impl Box3 {
+    pub fn new(json: &str) -> Result<Box3, String> { Ok(Box3 { run: methods::start(&parse::<sim::Problem>(json)?)? }) }
+    /// Goes on for this many steps at most. Returns the share that is done, 1 at the end.
+    pub fn advance(&mut self, steps: usize) -> Result<f64, String> { self.run.advance(steps) }
+    /// Everything but the stored fields, so far.
+    pub fn report(&self) -> String { serde_json::to_string(&self.run.report).unwrap() }
+    /// The fields that were stored since the last call: moment, quantity, z, y, x, component.
+    pub fn fields(&mut self) -> Vec<f32> { std::mem::take(&mut self.run.report.fields) }
+}
+
 #[cfg(target_arch = "wasm32")]
 mod wasm {
     use wasm_bindgen::prelude::*;
@@ -77,5 +68,14 @@ mod wasm {
     #[wasm_bindgen] pub fn repeat(request: &str) -> String { super::run_repeat(request) }
     #[wasm_bindgen] pub fn causality(request: &str) -> String { super::run_causality(request) }
     #[wasm_bindgen] pub fn cavity(request: &str) -> String { super::run_cavity(request) }
+    #[wasm_bindgen] pub fn size(problem: &str) -> String { super::run_size(problem) }
+    #[wasm_bindgen] pub fn methods() -> String { super::run_methods() }
+    #[wasm_bindgen] pub struct BoxRun(super::Box3);
+    #[wasm_bindgen] impl BoxRun {
+        #[wasm_bindgen(constructor)] pub fn new(problem: &str) -> Result<BoxRun, JsError> { super::Box3::new(problem).map(BoxRun).map_err(|e| JsError::new(&e)) }
+        pub fn advance(&mut self, steps: usize) -> Result<f64, JsError> { self.0.advance(steps).map_err(|e| JsError::new(&e)) }
+        pub fn report(&self) -> String { self.0.report() }
+        pub fn fields(&mut self) -> Vec<f32> { self.0.fields() }
+    }
     #[wasm_bindgen] pub fn index(request: &str) -> String { super::run_index(request) }
 }

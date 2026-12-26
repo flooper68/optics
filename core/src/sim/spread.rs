@@ -1,5 +1,5 @@
 //! Method `spread`: how an equation with a slope evens out in time, such as heat. Each step solves linear equations, so it may be long.
-use super::{equation::*, fields::*, problem::*, record::Energy, slope::Slope, Stepper};
+use super::{clock::March, equation::*, fields::*, problem::*, record::Energy, slope::Slope, Stepper};
 
 pub struct Spread { p: Problem, f: Fields, k: Slope, dt: f64, slack: f64, old: Vec<f64>, flow: Vec<f64>, start: f64, given: f64, left: f64 }
 impl Spread {
@@ -9,8 +9,7 @@ impl Spread {
         let start = k.holds.iter().zip(&x).map(|(h, v)| h * v).sum(); let flow = k.apply(&x); f.set(x.clone()); Ok(Spread { p: p.clone(), f, dt: p.step, slack, old: x, flow, start, given: 0.0, left: 0.0, k })
     }
 }
-impl Stepper for Spread {
-    fn fields(&self) -> &Fields { &self.f }
+impl March for Spread {
     fn dt(&self) -> f64 { self.dt }
     /// The middle of the step decides (Crank–Nicolson), after four short steps with its end that calm a sudden start (Rannacher).
     fn step(&mut self, n: usize) -> Result<(), String> {
@@ -20,6 +19,9 @@ impl Stepper for Spread {
             for i in 0..x.len() { if self.k.fixed[i] { self.left -= dt * (end * flow[i] + (1.0 - end) * self.flow[i]) + self.k.holds[i] * (x[i] - self.old[i]); } else { self.given += dt * right[i]; } } self.old = x; self.flow = flow; at += dt; }
         self.f.set(self.old.clone()); Ok(())
     }
+}
+impl Stepper for Spread {
+    fn fields(&self) -> &Fields { &self.f }
     /// For heat: what the supplies gave, what is stored above the start, and what left through held parts.
     fn energy(&mut self) -> Energy { Energy { given: self.given, stored: self.k.holds.iter().zip(&self.old).map(|(h, v)| h * v).sum::<f64>() - self.start, heat: 0.0, left: self.left } }
 }
