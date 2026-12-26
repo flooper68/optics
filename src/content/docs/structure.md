@@ -26,6 +26,7 @@ description: Where the pages, solvers, sources and tests are, and how to add a s
 | `films/` | The sources of all films: drawing code, scripts, voice and recorded pictures. Its README shows how to draw a film again. |
 | `scripts/` | Reference generators, the measurements for the method pages, and the reference and link checks. |
 | `src/testing/regression.ts` | The slow tests, in parts. `bun run regression` lists them. |
+| `docs/` | Pictures for the README. |
 
 ## Put the editor on a page
 

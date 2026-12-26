@@ -15,8 +15,8 @@ Specifications, process pages and plans belong in Brain, not in this repository.
 
 - What CI runs on every change takes at most 10 minutes. Do not raise the limit.
 - Slow tests are regression parts. They run only on demand, and never all together:
-  `bun run regression` lists them, `bun run regression <part>` runs the one that your
-  change can break. Changes to pages, texts and the editor need none.
+  `bun run regression` lists them, `bun run regression <part>` runs one. Run only the
+  parts that your change can break. Pages, texts and the look of the editor need none.
 
 ## Commits
 

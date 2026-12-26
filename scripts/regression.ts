@@ -4,11 +4,11 @@
  *   bun run regression gold                runs one part
  *   bun run regression gold "the angle"    runs the tests of the part whose name holds these words
  *
- * It takes one part at a time, on purpose: only what a change can break is run. */
+ * It takes one part at a time, on purpose: run only the parts that your change can break. */
 import { PARTS } from '../src/testing/regression';
 const [name, words, ...more] = process.argv.slice(2), part = PARTS[name];
 if (!part || more.length) {
-  console.log(`${name ? `There is no part "${process.argv.slice(2).join(' ')}". ` : ''}Choose the one part that your change can break:\n`);
+  console.log(`${name ? `There is no part "${process.argv.slice(2).join(' ')}". ` : ''}Choose a part that your change can break:\n`);
   for (const [k, p] of Object.entries(PARTS)) console.log(`  ${k.padEnd(9)} ${String(p.tests.length).padStart(2)} tests   ${p.after}`);
   process.exit(name ? 1 : 0);
 }

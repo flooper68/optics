@@ -1,7 +1,7 @@
 /** Slow tests, in parts. CI never runs them. `bun run regression <part>` runs one part, and there is no command for all of them.
  *
  * A test belongs here when it takes more than 6 seconds. Put its name into a part and import `test` from this file instead of `bun:test`.
- * A name that no test has any more is reported when its part runs. */
+ * `regression.test.ts` checks that every name belongs to exactly one test. */
 import { test as every } from 'bun:test';
 
 export interface Part { /** The change after which this part makes sense. */ after: string; files: string[]; tests: string[] }
@@ -9,7 +9,7 @@ const B = 'src/lib/workbench/';
 export const PARTS: Record<string, Part> = {
   charts: { after: 'The error or the time of a method on its page changes: the Fourier methods, Chandezon, multipoles', files: [B + 'method-pages.test.js'], tests: ['the charts: a quick point of every line comes out of the solvers, except for four slow lines', 'chandezon', 'multipole'] },
   cooling: { after: 'Flat layers, the sky or the balance of heat', files: [B + 'cooling.test.js', B + 'devices.test.js'], tests: ['the balance of the mirror, and what changes it', 'fewer layers', 'Mirror that cools itself'] },
-  fields: { after: 'The solver in space and time (`core/src/sim/`) or its editor (`src/lib/space/`)', files: ['src/lib/space/space.test.ts'], tests: ['a draft in the browser is close to the finest run, and its picture grows with it', 'on straight wires, the magnetic field follows Maxwell’s formula', 'the solver accepts the whole range of every field'] },
+  fields: { after: 'The solver in space and time (`core/src/sim/`) or what its editor sends to it (`src/lib/space/`)', files: ['src/lib/space/space.test.ts'], tests: ['a draft in the browser is close to the finest run, and its picture grows with it', 'on straight wires, the magnetic field follows Maxwell’s formula', 'the solver accepts the whole range of every field'] },
   fitting: { after: 'The fit of a structure to measured data', files: [B + 'fitting.test.js'], tests: ['repeated made-up measurements scatter as much as the fit states', 'the width and height of grating ridges come back from p and s spectra', 'the measured oxide film gives the same thickness and index as the page about fitting', 'places that cannot be built are passed over, and the result can be built', 'a wide range of a thick film still leads to the right thickness', 'for round objects the diameter is offered first, and nothing their series cannot follow'] },
   general: { after: 'The choice of a method, or the error that the general solver states', files: [B + 'general.test.js'], tests: ['a sphere, checked against its series', 'rods, checked against 50 harmonics and fine slices', 'above an absorbing metal only reflection is stated, because the light inside it depends on the depth', 'a silver grating, checked against 50 harmonics and fine slices', 'grid modes that round several settings to one grid do not settle on it'] },
   gold: { after: 'Finite elements in 3D, or the index of gold', files: [B + 'colours.test.js', B + 'devices.test.js', B + 'experiments.test.js'], tests: ['gold discs: gap and width set the colour', 'gold discs: the angle, the mesh and the other method', 'Gold discs above gold', 'and for perfect-absorber'] },
