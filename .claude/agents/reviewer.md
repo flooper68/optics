@@ -29,7 +29,7 @@ If the contract or the diff is missing, say so and stop.
 - Try to disprove each finding before you report it.
 - When the checks are green, or the caller says so, do not repeat what they cover.
 - Run every checklist, or only those of your subject. Search the docs, READMEs, skills, example configuration and scripts for each name the diff adds, renames or removes. Check that the evidence shows the claimed behaviour; no evidence for a visible change is a High finding.
-- When the author's part is not finished (checks, tests, pictures, docs, changelog), say so at the top and stop. The pull request goes back without a review.
+- When the author's part is not finished (checks, tests, pictures, docs, changelog), say so at the top and stop. The pull request goes back without a review. Pictures that could not be uploaded are neither a reason to stop nor a finding, when the description says why and what was looked at.
 - Problems that the diff did not cause go into a separate note, without a severity.
 - When a fix would change the agreed scope, report a scope conflict instead of a finding.
 
