@@ -75,9 +75,9 @@ const U = 1.3, ux = (v: number) => (v - run.grid[0][0]) * U, uz = (v: number) =>
   <text x={(58 + MW) / 2} y={MH - 4} text-anchor="middle">Distance (mm)</text>
   {measured.points.map(p => <circle class={p.name.startsWith('torque') ? 'torque' : 'force'} cx={mx(p).toFixed(1)} cy={my(p.measured[0] / p.exact).toFixed(1)} r="4.5" />)}
 </svg><figcaption><span class="key force">Force</span><span class="key torque">Torque</span><span class="key simple">Exact solution</span><span class="key limit">Limit for a single value, 25%</span></figcaption></figure>
-<p>In each group, the speed grows from left to right. On average, the measured values are {percent(measured.average)} away from the solver, and {over ? `all but ${over} are` : 'all of them are'} smaller than the calculated ones. The cause is not known.</p>
+<p>In each group, the speed grows from left to right. On average, the measured values are {percent(measured.average)} away from the solver, and {over ? `all but ${over} are` : 'all of them are'} smaller than the calculated ones. The cause is not known. The solver ran on the medium grid here, where each value is within {percent(measured.formula)} of the exact solution.</p>
 <p><strong>One of the 100 values is outside its limit.</strong> The limits were 15% on average and 25% for a single value. The {miss.name.replace('force', 'push')} at {miss.speed.toFixed(1)} turns per second and {Math.round(miss.distance)} mm was measured as {mN(miss.measured[0])} mN and calculated as {mN(miss.grid)} mN, which is {percent(miss.miss)} off. It is one of the weakest forces of the series. Its five repeats lie between {mN(miss.measured[1])} and {mN(miss.measured[2])} mN, so scatter alone does not explain it.</p>
-<p>An earlier experiment with a copper ball <Cite id="pham-2021-magnetic-manipulation" /> is much further away. With the magnet on the axis, 70 mm away and at 8 turns per second, it measured a push of 77 mN, and the exact solution gives {mN(copper.force[2], 0)} mN. We do not know why. So this page shows it here but does not use it as a check.</p>
+<p>An earlier experiment with a copper ball <Cite id="pham-2021-magnetic-manipulation" /> is much further away. With the magnet on the axis, 70 mm away and at 8 turns per second, it measured a push of {mN(measured.earlier.push, 0)} mN, and the exact solution gives {mN(copper.force[2], 0)} mN. We do not know why. So this page shows it here but does not use it as a check.</p>
 </section>
 
 <section class="optics-method ui-flow" aria-labelledby="magnet-setup"><h2 id="magnet-setup">Method, geometry and settings</h2>
@@ -156,7 +156,7 @@ cargo run --release --example sim -- magnet-problem.json report.json fields.bin<
 <p>Every limit in this table was fixed before the solver was written.</p>
 <table class="checks"><thead><tr><th>Check</th><th>Compared with</th><th>Off by</th><th>Limit</th></tr></thead><tbody>
 <tr><td>Field of a cube, a ball and a cylinder</td><td>exact formulas</td><td>under 0.1%</td><td>0.1%</td></tr>
-<tr><td>Force and torque on a ball, on the axis and beside it</td><td>exact solution</td><td>0.7%</td><td>1%</td></tr>
+<tr><td>Force and torque on a copper ball, on the axis and beside it, as a share of the whole force or torque</td><td>exact solution</td><td>0.7%</td><td>1%</td></tr>
 <tr><td>Current at single points in the ball</td><td>exact solution</td><td>0.2%</td><td>3%</td></tr>
 <tr><td>Work that turns the magnet, and heat in the metal</td><td>each other</td><td>{off(plate.finest.work, plate.finest.heat)}</td><td>1%</td></tr>
 <tr><td>Force and heat for the wheel and the plate, and torque about the axis of the wheel</td><td>second method</td><td>{percent(apart(plate.finest, plate.volume))}</td><td>3%</td></tr>
@@ -165,7 +165,7 @@ cargo run --release --example sim -- magnet-problem.json report.json fields.bin<
 <tr><td>A finer grid, a larger box and shorter steps</td><td>each other</td><td>0.6%</td><td>1%</td></tr>
 <tr><td>20 other problems: sizes, metals, speeds and places</td><td>exact solution and separate programs</td><td>1.4%</td><td>2%</td></tr>
 </tbody></table>
-<p>Eight of the nine checks are inside their limits. The ninth misses with one of its 100 values, as shown above.</p>
+<p>The last 20 problems were set separately and stay outside the code of the project. The other checks are tests in it. Eight of the nine checks are inside their limits. The ninth misses with one of its 100 values, as shown above.</p>
 <p><strong>How sure the numbers are.</strong> From the second finest grid to the finest, the pushes on the plate change by {percent(Math.max(Math.abs(plate.finest.away - plate.fine.away), Math.abs(plate.finest.along - plate.fine.along)) / whole)} of the whole push. The step before that changed them by {percent(Math.max(Math.abs(plate.fine.away - plate.medium.away), Math.abs(plate.fine.along - plate.medium.along)) / whole)}. The torque that tilts the plate about its own middle is less sure: it is only {mN(Math.abs(plate.finest.torque), 0)} mN·m, and the two methods differ by {percent(Math.abs(plate.finest.torque / plate.volume.torque - 1), 0)}. For the wheel itself we know of no measurement.</p>
 <p><strong>What is assumed.</strong> The metal is held still, as in the experiments. It is not magnetic and does not warm up. The magnets keep their full strength, and nothing else is near.</p>
 <p><strong>What costs accuracy.</strong> At high speed the current flows in a thin skin. A cell must be thinner than that, or force and heat are wrong. The editor says when a grid is too coarse.</p>

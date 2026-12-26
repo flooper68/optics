@@ -63,7 +63,7 @@ export const MIRROR: [Point, Point, Point][] = [[[1, 1, 1], [-1, 1, -1], [1, 1, 
 
 /** What is wrong with the values, in words. */
 export function faults(d: Drive, plate: boolean): string[] {
-  const out: string[] = []; if (d.blocks > 1 && d.ring < d.size / 2 * (1 + Math.SQRT2) + .5) out.push('The blocks of the wheel overlap. Make the wheel wider or the blocks smaller.');
+  const out: string[] = []; /* Two neighbours, an eighth of a turn apart, touch with their inner edges first. */ if (d.blocks > 1 && d.ring < d.size / 2 * (2 + Math.SQRT2) + .5) out.push('The blocks of the wheel overlap. Make the wheel wider or the blocks smaller.');
   if (!plate && d.far < d.radius + Math.hypot(sweep(d), d.size / 2) + 2) out.push('The magnet touches the ball. Move it further away, or make one of them smaller.');
   if (plate && d.thick > Math.min(d.length, d.width) / 2) out.push('This is a block and not a plate. Make it thinner, or longer and wider.');
   return out;
@@ -102,8 +102,8 @@ export function looks(d: Drive, plate: boolean): Look[] {
 export function scales(d: Drive, plate: boolean): Quantity[] { return [{ name: 'Current', unit: 'A/mm²', low: 0, high: 1e-3, even: true }, plate ? { name: 'Magnetic field', unit: 'mT', low: 0, high: third(d.strength * 230), even: true } : { name: 'Magnetic field', unit: 'mT', low: third(d.strength * .8), high: third(d.strength * 800) }]; }
 /** Moments in ms at which the app keeps the fields, and the parts of the time to play. */
 export function moments(d: Drive, each: number): { list: number[]; parts: Part[] } {
-  const turn = 1e3 / d.speed, all = Math.round(d.turns * each), end = neat(d.turns * turn), last: Part = { name: 'The last turn', from: neat(end - turn), to: end, seconds: 10, step: neat(turn / 100) };
-  return { list: Array.from({ length: all }, (_, i) => neat((i + 1) * turn / each)), parts: d.turns > 1 ? [{ name: 'From the start', from: 0, to: end, seconds: 10 * d.turns, step: neat(turn / 50) }, last] : [last] };
+  const turn = 1e3 / d.speed, all = Math.round(d.turns * each), /* Rounded down: the solver keeps no field after its last step. */ end = Math.floor(d.turns * turn * 1e4 + 1e-6) / 1e4, last: Part = { name: 'The last turn', from: neat(end - turn), to: end, seconds: 10, step: neat(turn / 100) };
+  return { list: Array.from({ length: all }, (_, i) => Math.min(end, neat((i + 1) * turn / each))), parts: d.turns > 1 ? [{ name: 'From the start', from: 0, to: end, seconds: 10 * d.turns, step: neat(turn / 50) }, last] : [last] };
 }
 /** Ends of the picture in mm before anything is calculated. */
 export const ends = (d: Drive, plate: boolean) => { const r = raster(d, plate); return { x: [r.x[0], r.x.at(-1)!], y: [plate ? 0 : r.y[0], r.y.at(-1)!], z: [r.z[0], r.z.at(-1)!] }; };

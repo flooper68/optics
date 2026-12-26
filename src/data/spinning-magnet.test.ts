@@ -23,13 +23,14 @@ test('the story of the two pushes holds', () => {
   expect(speeds.every((s, i) => !i || s.away > speeds[i - 1].away)).toBe(true); const top = speeds.reduce((a, s, i) => s.along > speeds[a].along ? i : a, 0); expect(speeds.every((s, i) => !i || (i <= top ? s.along > speeds[i - 1].along : s.along < speeds[i - 1].along))).toBe(true);
   for (const t of twice) expect(apart(t, speeds.find(s => s.speed === t.speed)!)).toBeLessThan(.03);
 });
+test('the solver is close to the exact solution on both grids that the page names', () => { const e = ball.exact, force = Math.hypot(e.away, e.along); for (const v of [(ball.finest.away - e.away) / force, (ball.finest.along - e.along) / force, ball.finest.torque / e.torque - 1]) expect(Math.abs(v)).toBeLessThan(.01); expect(measured.formula).toBeCloseTo(Math.max(...measured.points.map(p => Math.abs(p.grid / p.exact - 1))), 4); expect(measured.formula).toBeLessThan(.02); });
 /** Said in the film, which cannot be changed by a new run. */
 test('the film says the right numbers', () => {
   expect(plate.finest.away).toBeGreaterThan(5.75); expect(plate.finest.away).toBeLessThan(6); expect(Math.round(plate.finest.along)).toBe(5); expect(Math.round(Math.hypot(plate.finest.away, plate.finest.along) / 9.81 * 10)).toBe(8);
   expect(speeds.reduce((a, b) => b.along > a.along ? b : a).speed).toBe(15); expect(Math.round(plate.finest.cells / 1e4)).toBe(13); expect(plate.finest.steps).toBe(512); expect(Math.round(measured.average * 100)).toBe(10); expect(Math.round(measured.worst.miss * 100)).toBe(27);
 });
 test('beside the magnet the ball is turned the other way, on the axis the same way', () => { expect(exact(BALL).torque).toBeLessThan(0); expect(exact({ ...BALL, angle: 0 }).torque).toBeGreaterThan(0); expect(ball.finest.torque).toBeLessThan(0); });
-test('the copper ball of 2021 is far from the exact solution, as the page says', () => expect((pushOnBall({ radius: .025, sigma: 5.8e7, turns: 8, moment: 138, at: [0, 0, -.07] }).force[2] * 1e3).toFixed(0)).toBe('199'));
+test('the copper ball of 2021 is far from the exact solution, as the page says', () => { expect(measured.earlier.push).toBeLessThan(.4 * .199); expect((pushOnBall({ radius: .025, sigma: 5.8e7, turns: 8, moment: 138, at: [0, 0, -.07] }).force[2] * 1e3).toFixed(0)).toBe('199'); });
 test('the stored pictures show what the page says', () => {
   const rec = open('plate'), wheel = rec.scene.magnets![0].through, mean = (r: number) => { let s = 0, n = 0; for (let t = 100; t < 200; t += 10) for (let a = 200; a <= 340; a += 20) { s += levelAt(rec, 1, t, [r * Math.cos(a * Math.PI / 180), 0, wheel[2] + r * Math.sin(a * Math.PI / 180)]); n++; } return s / n; };
   // The field is strong outside the wheel and weak inside.

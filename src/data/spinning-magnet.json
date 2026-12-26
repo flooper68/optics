@@ -491,6 +491,10 @@
   },
   "second": 0.2409,
   "formula": 0.019243,
+  "earlier": {
+   "source": "pham-2021-magnetic-manipulation",
+   "push": 0.0773
+  },
   "points": [
    {
     "name": "force along the axis",

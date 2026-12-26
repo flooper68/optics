@@ -3,7 +3,7 @@ import { describe, expect } from 'bun:test';
 import { test } from '../../testing/regression';
 import { BoxRun, initSync } from '../../wasm/optics_core.js';
 import { strength, level, wayAt, type Point } from '../field3d/recording';
-import { BALL, WHEEL, blocks, depth, exact, faults, moments, placed, problem, raster, said, settled, sweep, type Drive, type Fineness } from './drive';
+import { BALL, READ, WHEEL, blocks, depth, exact, faults, moment, moments, placed, problem, raster, said, settled, sweep, type Drive, type Fineness } from './drive';
 import { Live, type Report } from './engine';
 import { FINENESS } from './kinds';
 import { blankSpace, issues, parseSpace, waysFor, type Form, type SpaceDoc } from './model';
@@ -27,10 +27,15 @@ describe('a wheel above a plate', () => {
   test('the arrows get force and torque at every time of the curves', () => { const p = rec.scene.push!; expect(p.force.map(l => l.length)).toEqual(Array(3).fill(rec.curves.times.length)); expect(p.torque.length).toBe(3); expect(Math.abs(p.force[1].at(-1)!)).toBeLessThan(.02 * Math.abs(p.force[0].at(-1)!)); });
 });
 test('beside a ball, the magnet pushes it away, and the ball turns the other way', () => { const want = exact(BALL), m = mean(doc('ball'), solve(doc('ball'), 'volume')).mean; expect(want.torque).toBeLessThan(0); for (const k of ['away', 'along', 'torque', 'heat'] as const) expect([k, Math.abs(m[k] / want[k] - 1) < .12]).toEqual([k, true]); });
+test('a cube so close to the ball pushes 0.5% to 0.8% less than a point with the same strength, as the page says', () => {
+  // Both on the same cells, so that the error of the grid drops out.
+  const push = (body: object) => { const p = problem(BALL, false, { ...ROUGH, ball: 10 }, 'volume') as unknown as { magnets: { body: object }[] }; p.magnets[0].body = body; const box = new BoxRun(JSON.stringify(p)); while (box.advance(700) < 1); const { probes } = JSON.parse(box.report()) as Report; box.free(); return probes[READ.force].values.reduce((a, v) => a + v, 0); };
+  const { body } = (problem(BALL, false, ROUGH, 'volume') as { magnets: { body: object }[] }).magnets[0], less = 1 - push(body) / push({ dot: { at: placed(BALL, false).magnet.map(v => v / 1e3), moment: [moment(BALL), 0, 0] } }); expect(less).toBeGreaterThan(.0045); expect(less).toBeLessThan(.0085);
+});
 test('on the coarsest grid of the app, both methods are close to the exact solution', () => { const d = doc('ball'), want = exact(BALL); for (const [method, most] of [['spread', .04], ['volume', .04]] as const) { const { mean: m } = mean(d, solve(d, method, undefined, FINENESS.draft)); for (const k of ['away', 'along', 'torque', 'heat'] as const) expect([method, k, Math.abs(m[k] / want[k] - 1) < most]).toEqual([method, k, true]); } }, 120000);
 test('on the axis, the ball turns with the magnet', () => expect(exact({ ...BALL, angle: 0 }).torque).toBeGreaterThan(0));
 test('a result that still changes is told from a settled one', () => { const line = (f: (i: number) => number) => [{ values: Array.from({ length: 64 }, (_, i) => f(i)) }, ...Array.from({ length: 7 }, () => ({ values: Array(64).fill(1) }))]; expect(settled(WHEEL, true, line(i => 5 + Math.sin(i * Math.PI / 8)), 32)!.change).toBeLessThan(1e-9); expect(settled(WHEEL, true, line(i => 5 - 5 * Math.exp(-i / 30)), 32)!.change).toBeGreaterThan(.1); expect(settled(WHEEL, true, line(() => 1), 65)).toBeNull(); });
-test('impossible drives are named', () => { expect(faults(WHEEL, true)).toEqual([]); expect(faults(BALL, false)).toEqual([]); expect(faults({ ...WHEEL, ring: 20 }, true)[0]).toContain('overlap'); expect(faults({ ...BALL, far: 60 }, false)[0]).toContain('touches'); expect(faults({ ...WHEEL, thick: 50, width: 60 }, true)[0]).toContain('plate'); expect(issues(doc('plate', { ring: 20 })).length).toBe(1); });
+test('impossible drives are named', () => { expect(faults(WHEEL, true)).toEqual([]); expect(faults(BALL, false)).toEqual([]); for (const ring of [20, 30, 34]) expect(faults({ ...WHEEL, ring }, true)[0]).toContain('overlap'); expect(faults({ ...WHEEL, ring: 35 }, true)).toEqual([]); expect(faults({ ...BALL, far: 60 }, false)[0]).toContain('touches'); expect(faults({ ...WHEEL, thick: 50, width: 60 }, true)[0]).toContain('plate'); expect(issues(doc('plate', { ring: 20 })).length).toBe(1); });
 test('the wheel is strong outside and weak inside, above a plate and beside a ball', () => {
   for (const plate of [true, false]) {
     // Each block as one small magnet at its middle, turned to its place.
@@ -45,5 +50,5 @@ test('fast magnets reach less deep', () => { expect(depth(WHEEL)).toBeCloseTo(14
 test('the pictures have places right on both sides of the metal, in order', () => { for (const [d, plate] of [[WHEEL, true], [BALL, false], [{ ...WHEEL, length: 40, width: 40, thick: 1 }, true], [{ ...WHEEL, length: 400, thick: 50 }, true]] as const) { const r = raster(d, plate); for (const l of [r.x, r.y, r.z]) expect(l.every((v, i) => !i || v > l[i - 1])).toBe(true); if (plate) expect(r.z).toEqual(expect.arrayContaining([-.3, .3])); expect(r.x.length * r.y.length * r.z.length).toBeLessThan(60000); } });
 test('the exact solution is offered only where it holds', () => { expect(waysFor('ball', BALL).map(w => w.id)).toEqual(['spread', 'volume', 'exact']); expect(waysFor('ball', { ...BALL, blocks: 8 }).map(w => w.id)).toEqual(['spread', 'volume']); expect(waysFor('plate', WHEEL).map(w => w.id)).toEqual(['spread', 'volume']); });
 test('a file with three blocks or half a turn is refused', () => { expect(() => parseSpace(JSON.stringify(doc('plate', { blocks: 3 })))).toThrow('Shape'); expect(() => parseSpace(JSON.stringify(doc('plate', { turns: 1.5 })))).toThrow('whole number'); });
-test('every step of a turn is kept', () => { for (const g of Object.values(FINENESS)) expect(g.steps % 32).toBe(0); });
+test('every picture belongs to a step, and none lies after the last one', () => { for (const g of Object.values(FINENESS)) expect(g.steps % 32).toBe(0); for (const speed of [.5, 7, 10, 11, 13, 15, 17.3, 120]) for (const turns of [1, 2, 3, 12]) { const { list, parts } = moments({ ...WHEEL, speed, turns }, 32); expect(list.length).toBe(32 * turns); expect(list.at(-1)! * 1e-3).toBeLessThanOrEqual(turns / speed); expect(parts.at(-1)!.to).toBe(list.at(-1)!); expect(turns / speed * 1e3 - list.at(-1)!).toBeLessThan(2e-4); } });
 test('nothing is pushed without a current', () => expect(said(WHEEL, true, Array(8).fill(0)).heat).toBe(0));

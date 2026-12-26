@@ -139,7 +139,7 @@ fn cut(method: &str, a: f64, b: f64, h: f64) -> Value { json!({"method":method,"
 #[test] fn currents_in_the_ball() {
     let e = copper([0.07, 0.0, 0.05]); let mut v = ball(&e, 24.0, 6.0, 2.0, 48); let points = [[0.012, 0.003, 0.004], [-0.007, 0.011, -0.006], [0.002, -0.013, 0.009], [0.001, 0.002, 0.018]]; v["probes"] = points.iter().flat_map(|p| (0..3).map(move |a| json!({"field":{"quantity":"current","axis":a,"at":p}}))).collect();
     let o = run(v); let top = points.iter().flat_map(|p| (0..48).map(|k| { let j = e.current(*p, k as f64 / 48.0 / 8.0); dot(j, j).sqrt() })).fold(0.0, f64::max); let mut worst = 0.0f64;
-    for (n, t) in o.times.iter().enumerate().skip(o.times.len() - 48) { for (i, p) in points.iter().enumerate() { let j = e.current(*p, *t); for a in 0..3 { worst = worst.max((o.probes[3 * i + a].values[n] - j[a]).abs() / top); } } } println!("{:.2} % of {top:e} A/m²", worst * 100.0); assert!(worst < 0.03);
+    for (n, t) in o.times.iter().enumerate().skip(o.times.len() - 48) { for (i, p) in points.iter().enumerate() { let j = e.current(*p, *t); for a in 0..3 { worst = worst.max((o.probes[3 * i + a].values[n] - j[a]).abs() / top); } } } println!("{:.2} % of {top:e} A/m²", worst * 100.0); /* The limit is 3 %. The page says 0.2 %. */ assert!(worst < 0.0025);
 }
 /// Pictures show the field of the magnet at the wanted places, also where the cells are 5 cm wide, and no current in the air.
 #[test] fn pictures_at_the_wanted_places() {
@@ -162,7 +162,7 @@ fn cut(method: &str, a: f64, b: f64, h: f64) -> Value { json!({"method":method,"
 /// Finer cells, a larger box and shorter steps change little.
 #[test] #[ignore = "bun run regression currents"] fn push_does_not_depend_on_the_grid() {
     let e = copper([0.07, 0.0, 0.05]); let go = |cells: f64, box_: f64, steps: usize| { let o = run(ball(&e, cells, box_, 2.0, steps)); let v: [f64; 7] = std::array::from_fn(|i| mean(&o, i, steps)); v }; let base = go(20.0, 6.0, 48);
-    for (name, v) in [("cells", go(28.0, 6.0, 48)), ("box", go(20.0, 12.0, 48)), ("steps", go(20.0, 6.0, 96))] { let len = |v: &[f64]| v.iter().map(|x| x * x).sum::<f64>().sqrt(); let gap: Vec<f64> = v.iter().zip(&base).map(|(a, b)| a - b).collect(); let c = [len(&gap[..3]) / len(&base[..3]), len(&gap[3..6]) / len(&base[3..6]), gap[6].abs() / base[6]]; println!("{name}: {c:?}"); assert!(c.iter().all(|c| *c < 0.01)); }
+    for (name, v) in [("cells", go(28.0, 6.0, 48)), ("box", go(20.0, 12.0, 48)), ("steps", go(20.0, 6.0, 96))] { let len = |v: &[f64]| v.iter().map(|x| x * x).sum::<f64>().sqrt(); let gap: Vec<f64> = v.iter().zip(&base).map(|(a, b)| a - b).collect(); let c = [len(&gap[..3]) / len(&base[..3]), len(&gap[3..6]) / len(&base[3..6]), gap[6].abs() / base[6]]; println!("{name}: {c:?}"); /* The limit is 1 %. The page says 0.6 %. */ assert!(c.iter().all(|c| *c < 0.0065)); }
 }
 /// The second method against the exact ball, and then both methods on a turning wheel of eight blocks above a copper plate.
 #[test] fn second_method_on_the_ball() { let e = copper([0.07, 0.0, 0.05]); let mut v = ball(&e, 24.0, 6.0, 1.0, 16); v["method"] = json!("volume"); v["space"] = json!({"from":[-0.1,-0.1,-0.1],"to":[0.1,0.1,0.1],"cell":0.05/24.0}); compare(&run(v), &e, 16, 0.01); }

@@ -31,7 +31,7 @@ const GROUPS: { title: string; list: Example[] }[] = [...[...new Set(TEMPLATES.m
 const THUMBS: Record<Form, ReactNode> = {
   loop: <g transform="translate(-7 0)"><path className="wb-thumb-wire" d="M0 -.8V-10.5H22V-1.6M0 .8V10.5H22V1.6" /><path className="wb-thumb-plate" d="M-10 -1H10M-10 1H10" /><rect className="wb-thumb-source" x="20.6" y="-1.6" width="2.8" height="3.2" /></g>,
   straight: <><path className="wb-thumb-wire" d="M0 -.8V-10M0 .8V10" /><path className="wb-thumb-plate" d="M-10 -1H10M-10 1H10" /><rect className="wb-outline" fill="none" x="-20" y="-12" width="40" height="24" />{[-11, 8.8].map(y => <rect key={y} className="wb-thumb-source" x="-1.4" y={y} width="2.8" height="2.4" />)}</>,
-  plate: <>{Array.from({ length: 8 }, (_, k) => <g key={k} transform={`translate(0 -3) rotate(${45 * k}) translate(7.6 0) rotate(${45 * k})`}><Poles size={3.8} /></g>)}<rect className="wb-thumb-metal" x="-22" y="9" width="44" height="3" /></>,
+  plate: <>{Array.from({ length: 8 }, (_, k) => <g key={k} transform={`translate(0 -3) rotate(${45 * k}) translate(7.6 0) rotate(${-90 * k})`}><Poles size={3.8} /></g>)}<rect className="wb-thumb-metal" x="-22" y="9" width="44" height="3" /></>,
   ball: <><circle className="wb-thumb-metal" cx="9" cy="0" r="8" /><g transform="translate(-13 0) rotate(-24)"><Poles size={9} /></g></>,
 };
 const SpaceThumb = ({ form }: { form: Form }) => <svg viewBox="-30 -15 60 30" aria-hidden="true">{THUMBS[form]}</svg>;
