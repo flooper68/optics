@@ -1,0 +1,47 @@
+---
+import { experimentHref, type Experiment } from '../data/experiments';
+import { cardArt } from '../lib/landing-art';
+/** One experiment on the landing page: its picture, title and one sentence. */
+interface Props { experiment: Experiment; heading: 'h3' | 'h4'; /** Show the day it was added instead of what the picture shows. */ dated?: boolean }
+const { experiment, heading: Heading, dated = false } = Astro.props;
+/** Experiments whose picture is a file: a scene from a film on this site, or a curve from scripts/landing/coherence-card.ts. */
+const pictures: Record<string, string> = {
+  rcwa: 'The magnetic field of light in the deep grooves of a metal grating',
+  'rcwa-2d': 'Silver discs on glass, lit from above',
+  'rcwa-incoherent': 'Reflection of a foil with a grating: fringes for one exact thickness, and the smooth curve without interference',
+  'cooling-mirror': 'A layered mirror that sends sunlight back and heat up to the sky',
+  'omnidirectional-mirror': 'Nine thin layers that send light back at every angle',
+  'broadband-grating': 'Light at 1550 nm in front of silicon bars on oxide',
+  'trapped-light': 'Light held by a film with holes, with nothing leaving on either side',
+  'magnetic-sphere': 'The magnetic field in a silicon sphere, and the electric field that runs around it in a circle',
+  woodpile: 'Crossed silicon rods, stacked like logs, that turn light back',
+  'tiny-holes': 'A square pattern of small holes in a metal film, with strong light at their edges',
+  'flat-lens': 'Many small upright fins on glass, each turned a little further than the one next to it',
+  vcsel: 'The light that a surface-emitting laser holds between its mirrors',
+  dipoles: 'Waves around a dipole that swings to and fro',
+  'grating-mirror': 'Light standing in front of one row of silicon bars',
+  'guided-resonance': 'Light swinging inside a film with round holes',
+  'butterfly-wing': 'Blue light on the lamellae of a butterfly scale, leaving to both sides',
+  'germanium-coating': 'Light in front of gold with a thin film, for colours from blue to red',
+  'perfect-absorber': 'Light between gold discs and a gold mirror',
+  'micropillar-cavity': 'Light held in the middle of a pillar made of thin layers',
+  'crystal-slab': 'Light that runs along a film with holes and leaks out late',
+  'solar-cell': 'Light between nanowires, one colour',
+  capacitor: 'The electric field around a loop of wire with a capacitor, a tenth of a nanosecond after the switch closes',
+  'spinning-magnet': 'A wheel of eight magnets above a copper plate, with the currents that it drives in the plate',
+  templates: 'Twenty devices, drawn side by side',
+};
+const art = cardArt(experiment.id);
+const day = new Date(experiment.added).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+---
+<a class="fm-card tile" href={experimentHref(experiment.id)}>
+  {pictures[experiment.id] ? <img src={`/landing/cards/${experiment.id}.${experiment.id === 'rcwa-incoherent' ? 'svg' : 'webp'}`} alt={pictures[experiment.id]} width="960" height="540" loading="lazy" /> : <svg viewBox={art.viewBox} role="img" aria-label={art.title} preserveAspectRatio="none" set:html={art.body} />}
+  <div><Heading>{experiment.title}</Heading><p>{experiment.detail}</p>{dated ? <small>Added <time datetime={experiment.added}>{day}</time></small> : art.title && <small>Picture: {art.title[0].toLowerCase() + art.title.slice(1)}.</small>}</div>
+</a>
+<style>
+  .tile { padding: 0; gap: 0; overflow: hidden; }
+  .tile > :is(svg, img) { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; background: #07161F; }
+  .tile > div { display: flex; flex: 1; flex-direction: column; gap: 6px; padding: 16px 20px 20px; }
+  .tile :is(h3, h4) { margin: 0; font-size: 1.0625rem; line-height: 1.35; }
+  .tile small { margin-top: auto; padding-top: 8px; font: 400 .8125rem/1.45 var(--font-sans); }
+</style>

@@ -2,40 +2,13 @@
 import { METHOD_PAGES } from '../data/method-pages';
 import Site from '../layouts/Site.astro';
 import BuiltBy from '../components/BuiltBy.astro';
-import { experimentGroups, experimentHref, experiments } from '../data/experiments';
+import ExperimentCard from '../components/ExperimentCard.astro';
+import { experimentGroups, experiments, featured, newest } from '../data/experiments';
 import { sources } from '../data/sources';
-import { cardArt } from '../lib/landing-art';
 import { HERO } from '../lib/landing-field';
 
 /** The surface takes 0.9 s per period of light at this wavelength (src/scripts/hero.ts); a real period is wavelength / c. */
 const slower = Math.round(.9 * 299792458 / (HERO.wavelength * 1e-9) / 1e13) * 10;
-/** Experiments whose picture is a file: a scene from a film on this site, or a curve from scripts/landing/coherence-card.ts. */
-const pictures: Record<string, string> = {
-  rcwa: 'The magnetic field of light in the deep grooves of a metal grating',
-  'rcwa-2d': 'Silver discs on glass, lit from above',
-  'rcwa-incoherent': 'Reflection of a foil with a grating: fringes for one exact thickness, and the smooth curve without interference',
-  'cooling-mirror': 'A layered mirror that sends sunlight back and heat up to the sky',
-  'omnidirectional-mirror': 'Nine thin layers that send light back at every angle',
-  'broadband-grating': 'Light at 1550 nm in front of silicon bars on oxide',
-  'trapped-light': 'Light held by a film with holes, with nothing leaving on either side',
-  'magnetic-sphere': 'The magnetic field in a silicon sphere, and the electric field that runs around it in a circle',
-  woodpile: 'Crossed silicon rods, stacked like logs, that turn light back',
-  'tiny-holes': 'A square pattern of small holes in a metal film, with strong light at their edges',
-  'flat-lens': 'Many small upright fins on glass, each turned a little further than the one next to it',
-  vcsel: 'The light that a surface-emitting laser holds between its mirrors',
-  dipoles: 'Waves around a dipole that swings to and fro',
-  'grating-mirror': 'Light standing in front of one row of silicon bars',
-  'guided-resonance': 'Light swinging inside a film with round holes',
-  'butterfly-wing': 'Blue light on the lamellae of a butterfly scale, leaving to both sides',
-  'germanium-coating': 'Light in front of gold with a thin film, for colours from blue to red',
-  'perfect-absorber': 'Light between gold discs and a gold mirror',
-  'micropillar-cavity': 'Light held in the middle of a pillar made of thin layers',
-  'crystal-slab': 'Light that runs along a film with holes and leaks out late',
-  'solar-cell': 'Light between nanowires, one colour',
-  capacitor: 'The electric field around a loop of wire with a capacitor, a tenth of a nanosecond after the switch closes',
-  'spinning-magnet': 'A wheel of eight magnets above a copper plate, with the currents that it drives in the plate',
-  templates: 'Twenty devices, drawn side by side',
-};
 ---
 <Site>
   <section class="hero" data-hero style="--light:#00e6e0">
@@ -80,23 +53,31 @@ const pictures: Record<string, string> = {
   </section>
 
   <div class="fm-wrap" id="experiments">
-    <section class="intro">
-      <h2>{experiments.length} experiments</h2>
-      <p>The curves on the cards were computed by the experiments' own solvers when this page was built. The other pictures are scenes from the films on this site.</p>
+    <section class="part" aria-labelledby="start">
+      <h2 id="start">Good places to start</h2>
+      <p>Three experiments to try first.</p>
+      <ul class="featured">{featured.map(experiment => <li><ExperimentCard experiment={experiment} heading="h3" /></li>)}</ul>
     </section>
-    {experimentGroups.map(group => (
-      <section class="group" aria-labelledby={group.id}>
-        <h3 id={group.id}>{group.title}</h3>
-        <p>{group.detail}</p>
-        <ul class={`cards of-${group.experiments.length}`}>{group.experiments.map(experiment => {
-          const art = cardArt(experiment.id);
-          return <li><a class="fm-card tile" href={experimentHref(experiment.id)}>
-            {pictures[experiment.id] ? <img src={`/landing/cards/${experiment.id}.${experiment.id === 'rcwa-incoherent' ? 'svg' : 'webp'}`} alt={pictures[experiment.id]} width="960" height="540" loading="lazy" /> : <svg viewBox={art.viewBox} role="img" aria-label={art.title} preserveAspectRatio="none" set:html={art.body} />}
-            <div><h4>{experiment.title}</h4><p>{experiment.detail}</p>{art.title && <small>Picture: {art.title[0].toLowerCase() + art.title.slice(1)}.</small>}</div>
-          </a></li>;
-        })}</ul>
-      </section>
-    ))}
+    <section class="part" aria-labelledby="newest">
+      <h2 id="newest">Newest</h2>
+      <ul class="cards of-4 newest">{newest(4).map(experiment => <li><ExperimentCard experiment={experiment} heading="h3" dated /></li>)}</ul>
+    </section>
+    <section class="part" id="all-experiments" aria-labelledby="all">
+      <h2 id="all">All {experiments.length} experiments</h2>
+      <p>The curves on the cards were computed by the experiments' own solvers when this page was built. The other pictures are scenes from the films on this site.</p>
+      <div class="topics" role="group" aria-label="Show one topic">
+        <button type="button" data-topic="" aria-pressed="true">All <span>{experiments.length}</span></button>
+        {experimentGroups.map(group => <button type="button" data-topic={group.id} aria-pressed="false">{group.title} <span>{group.experiments.length}</span></button>)}
+      </div>
+      <p class="shown" role="status" data-shown></p>
+      {experimentGroups.map(group => (
+        <section class="group" aria-labelledby={group.id} data-group={group.id}>
+          <h3 id={group.id}>{group.title}</h3>
+          <p>{group.detail}</p>
+          <ul class={`cards of-${group.experiments.length}`}>{group.experiments.map(experiment => <li><ExperimentCard experiment={experiment} heading="h4" /></li>)}</ul>
+        </section>
+      ))}
+    </section>
     <section class="fm-section" aria-labelledby="reading">
       <h2 id="reading">Methods, sources and docs</h2>
       <ul class="fm-grid reading">
@@ -109,8 +90,30 @@ const pictures: Record<string, string> = {
   </div>
   <BuiltBy />
 </Site>
-<noscript><style>.bench, .bubble label, .bubble [data-play] { display: none !important; }</style></noscript>
+<noscript><style>.topics, .bench, .bubble label, .bubble [data-play] { display: none !important; }</style></noscript>
 <script>
+  // The buttons above the list show one topic. It stands in the address, so that it can be shared.
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-topic]')], groups = [...document.querySelectorAll<HTMLElement>('[data-group]')];
+  const show = (topic: string) => {
+    for (const button of buttons) {
+      const chosen = button.dataset.topic === topic;
+      button.setAttribute('aria-pressed', String(chosen));
+      // on a phone the buttons are one row that scrolls sideways
+      if (chosen) button.parentElement!.scrollLeft = button.offsetLeft - buttons[0].offsetLeft;
+    }
+    for (const group of groups) group.hidden = topic !== '' && group.dataset.group !== topic;
+  };
+  for (const button of buttons) button.addEventListener('click', () => {
+    const topic = button.dataset.topic!, url = new URL(location.href);
+    if (topic) url.searchParams.set('topic', topic); else url.searchParams.delete('topic');
+    url.hash = topic && 'all-experiments';
+    history.replaceState(history.state, '', url);
+    show(topic);
+    document.querySelector('[data-shown]')!.textContent = `Showing ${document.querySelectorAll('[data-group]:not([hidden]) li').length} of ${document.querySelectorAll('[data-group] li').length} experiments`;
+  });
+  const asked = new URLSearchParams(location.search).get('topic');
+  if (groups.some(group => group.dataset.group === asked)) show(asked!);
+
   // the 3D parts come after the page itself, and the page works without them
   const start = () => { void import('../scripts/hero').catch(e => { console.warn('No 3D view:', e); document.querySelector<HTMLElement>('.bench')!.hidden = true; }); };
   if (document.readyState === 'complete') start(); else addEventListener('load', start, { once: true });
@@ -162,24 +165,34 @@ const pictures: Record<string, string> = {
   .bubble-still { cursor: default; }
   .bubble-in { position: relative; display: flex; align-items: center; min-height: 720px; padding-block: 64px; pointer-events: none; }
   .bubble-in > div { max-width: min(440px, 40vw); pointer-events: auto; }
-  .bubble h2, .intro h2 { margin: 0; font-size: clamp(2rem, 4vw, 3rem); line-height: 1.05; letter-spacing: -.03em; text-wrap: balance; }
+  .bubble h2 { margin: 0; font-size: clamp(2rem, 4vw, 3rem); line-height: 1.05; letter-spacing: -.03em; text-wrap: balance; }
   .bubble p { margin: 16px 0 0; color: var(--soft); }
   .bubble label { margin-top: 28px; }
   .bubble a { color: #5CC8E8; text-underline-offset: 3px; }
   .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: 8px; }
 
-  .intro { padding-top: 72px; }
-  .intro p { margin: 12px 0 0; max-width: 68ch; color: var(--color-text-secondary); }
+  .part { padding-top: 64px; }
+  .part > h2 { margin: 0; font-size: clamp(1.75rem, 3vw, 2.25rem); line-height: 1.1; letter-spacing: -.025em; text-wrap: balance; }
+  .part > p { margin: 8px 0 0; max-width: 68ch; color: var(--color-text-secondary); }
+  .featured { display: grid; gap: 16px; margin: 20px 0 0; padding: 0; list-style: none; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+  .featured li:first-child { grid-row: span 2; }
+  .featured li:first-child :global(.tile > img) { flex: 1; min-height: 0; }
+  .featured li:first-child :global(.tile > div) { flex: none; padding: 20px 24px 24px; }
+  .featured li:first-child :global(h3) { font-size: 1.5rem; letter-spacing: -.015em; }
+  .featured li:first-child :global(p) { font-size: 1.0625rem; }
+  .topics { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .topics button { min-height: 44px; padding: 0 16px; border: 1px solid var(--color-control-border); border-radius: var(--radius-control); background: var(--color-bg-secondary); color: var(--color-text-primary); font: 600 .9rem var(--font-sans); white-space: nowrap; cursor: pointer; }
+  .topics button:hover { border-color: var(--color-accent); }
+  .topics span { margin-left: 4px; font-weight: 400; color: var(--color-text-secondary); }
+  .topics [aria-pressed='true'] { background: var(--color-text-primary); border-color: var(--color-text-primary); color: var(--color-bg-primary); }
+  .topics [aria-pressed='true'] span { color: inherit; }
+  .part > .shown { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
   .group { padding-top: 40px; }
   .group > h3 { margin: 0; font-size: 1.25rem; }
   .group > p { max-width: 68ch; margin: 4px 0 16px; color: var(--color-text-secondary); }
   .cards { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .cards.of-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .tile { padding: 0; gap: 0; overflow: hidden; }
-  .tile > :is(svg, img) { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; background: #07161F; }
-  .tile > div { display: flex; flex: 1; flex-direction: column; gap: 6px; padding: 16px 20px 20px; }
-  .tile h4 { margin: 0; font-size: 1.0625rem; line-height: 1.35; }
-  .tile small { margin-top: auto; padding-top: 8px; font: 400 .8125rem/1.45 var(--font-sans); }
+  .cards.newest { margin-top: 20px; }
   .fm-section { margin-top: 56px; }
   .reading { margin-top: 20px; }
   @media (max-width: 1000px) { .cards, .cards.of-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .bench { grid-template-columns: 1fr 1fr; } }
@@ -192,5 +205,20 @@ const pictures: Record<string, string> = {
     .bubble-in { padding-top: min(100vw, 460px); min-height: 0; padding-bottom: 48px; }
     .bubble-in > div { max-width: none; }
   }
-  @media (max-width: 620px) { .cards, .cards.of-4 { grid-template-columns: minmax(0, 1fr); } .bench { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 14px 16px; } }
+  @media (max-width: 760px) {
+    .part { padding-top: 48px; }
+    .featured { grid-template-columns: minmax(0, 1fr); }
+    .topics { flex-wrap: nowrap; overflow-x: auto; margin-inline: -16px; padding: 5px 16px; }
+  }
+  @media (max-width: 620px) {
+    .cards, .cards.of-4 { grid-template-columns: minmax(0, 1fr); }
+    .bench { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 14px 16px; }
+    /* the newest ones as short rows, so that the full list is not far down */
+    .cards.newest { gap: 10px; }
+    .cards.newest :global(.tile) { flex-direction: row; }
+    .cards.newest :global(.tile > :is(svg, img)) { width: 128px; min-height: 84px; aspect-ratio: auto; }
+    .cards.newest :global(.tile > div) { justify-content: center; gap: 2px; padding: 12px 16px; }
+    .cards.newest :global(.tile p) { display: none; }
+    .cards.newest :global(.tile small) { margin: 0; padding: 0; }
+  }
 </style>

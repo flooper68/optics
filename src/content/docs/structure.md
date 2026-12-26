@@ -18,7 +18,7 @@ description: Where the pages, solvers, sources and tests are, and how to add a s
 | `src/lib/rcwa*`, `src/lib/optics/` | The earlier TypeScript solvers. The landing page still draws its pictures with some of them, the tests compare the new solvers with them, and the editor reads old files through `src/lib/optics/`. |
 | `src/components/RCWA*`, `src/components/optics/` | The earlier editors. No page uses them. |
 | `src/data/sources/` | One record per paper, book, thesis or dataset. |
-| `src/data/experiments.ts` | The catalogue on the landing page. |
+| `src/data/experiments.ts` | The catalogue on the landing page: the groups, the day each experiment was added, and the ones shown first. |
 | `src/lib/landing-*`, `src/scripts/` | The landing page: the light field in the header, the soap film colours, the drawings on the cards and the 3D views. |
 | `scripts/landing/` | Records the landing page's videos and still pictures into `public/landing/`. |
 | `src/content/docs/` | These pages. `src/config/docs.ts` sets their order. |
