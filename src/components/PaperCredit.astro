@@ -1,0 +1,12 @@
+---
+import { getSource, referenceHref } from '../data/sources';
+import { citeLabel, yearLabel } from '../lib/references';
+/** One line at the top of an experiment page that names the work behind it. The full card, with every author, is <Paper> below the editor. */
+interface Props { papers: { id: string; /** How the page relates to the work. */ relation?: string }[] }
+const list = Astro.props.papers.map(({ id, relation = 'This page replicates' }) => ({ relation, source: getSource(id) }));
+---
+<p class="credit">{list.map(({ relation, source: s }) => <span>{relation} {citeLabel(s)}, <a href={s.url ?? referenceHref(s.id)}>{s.title}</a>, {yearLabel(s)}. </span>)}</p>
+<style>
+  .credit { max-width: 960px; margin-block: calc(-1 * var(--space-3)) 0; font-size: .9375rem; }
+  a { color: var(--color-accent); text-underline-offset: 4px; }
+</style>

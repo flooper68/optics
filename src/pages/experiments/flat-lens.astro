@@ -1,6 +1,7 @@
 ---
 import Lab from '../../layouts/Lab.astro';
 import Paper from '../../components/Paper.astro';
+import PaperCredit from '../../components/PaperCredit.astro';
 import WorkbenchEmbed from '../../components/WorkbenchEmbed.astro';
 import Lecture from '../../components/Lecture.astro';
 import '../../styles/optics-foundations.css';
@@ -8,11 +9,12 @@ import MathEquation from '../../components/MathEquation.astro';
 import { Tex } from '../../components/ui/Tex';
 ---
 <Lab title="A Flat Lens of Tiny Fins" currentPage="A Flat Lens of Tiny Fins" description="Fins of titanium dioxide, 600 nm high, that bend light by the way they are turned."><header class="optics-page-heading"><h1>A Flat Lens of Tiny Fins</h1></header>
+<PaperCredit papers={[{ id: 'khorasaninejad-2016-metalens', relation: 'The lens comes from' }, { id: 'capasso-2021-metalens-patent', relation: 'The numbers come from the patent by' }]} />
+<p class="optics-intro">A glass lens is thick in the middle and thin at the edge, so that light is delayed more in the middle. This lens is a layer of fins 600 nm high, the same height everywhere. It delays light by the direction in which each fin points. This page shows how that works and how much of the light takes part.</p>
+<Lecture id="flat-lens" />
+<WorkbenchEmbed experiment="flat-lens" focused />
 <Paper id="khorasaninejad-2016-metalens" relation="The lens comes from">A flat lens for visible light that focuses as sharply as its width allows. All its fins are equal. Only their direction differs.</Paper>
 <Paper id="capasso-2021-metalens-patent" relation="The numbers come from the patent" read="Read the patent">The article is not free to read, so the sizes and efficiencies on this page are those of the patent by the same group.</Paper>
-<p class="optics-intro">A glass lens is thick in the middle and thin at the edge, so that light is delayed more in the middle. This lens is a layer of fins 600 nm high, the same height everywhere. It delays light by the direction in which each fin points. This page shows how that works and how much of the light takes part.</p>
-<WorkbenchEmbed experiment="flat-lens" />
-<Lecture id="flat-lens" />
 <section class="optics-method ui-flow optics-lecture" aria-labelledby="flat-lens-lecture"><h2 id="flat-lens-lecture">Turn the fin, delay the light</h2>
 <p>The fins for green light are 95 nm wide, 250 nm long and 600 nm high. They stand on glass, 325 nm apart, and are made of titanium dioxide. The light is circular: its electric field turns like the hand of a clock, once per period.</p>
 <h3>One fin reverses the rotation</h3>

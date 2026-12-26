@@ -1,6 +1,7 @@
 ---
 import Lab from '../../layouts/Lab.astro';
 import Paper from '../../components/Paper.astro';
+import PaperCredit from '../../components/PaperCredit.astro';
 import WorkbenchEmbed from '../../components/WorkbenchEmbed.astro';
 import Lecture from '../../components/Lecture.astro';
 import '../../styles/optics-foundations.css';
@@ -8,10 +9,11 @@ import MathEquation from '../../components/MathEquation.astro';
 import { Tex } from '../../components/ui/Tex';
 ---
 <Lab title="A Crystal That Blocks Light" currentPage="A Crystal That Blocks Light" description="Crossed silicon rods in air. Each rod lets infrared light through, and eight layers of them let only 1% pass."><header class="optics-page-heading"><h1>A Crystal That Blocks Light</h1></header>
-<Paper id="lin-1998-woodpile">The stack of crossed silicon rods, how its shadow between 10 and 14.5 µm grows with every layer, and what happens in tilted light.</Paper>
+<PaperCredit papers={[{ id: 'lin-1998-woodpile' }]} />
 <p class="optics-intro">Stack silicon rods crosswise, like logs in a pile. The rods are 1.2 µm wide, and 72% of the pile is air. Silicon is clear for infrared light. Yet eight layers of rods let only about 1% of the light at 11 µm through. It does not matter much from where the light comes.</p>
-<WorkbenchEmbed experiment="woodpile" />
 <Lecture id="woodpile" />
+<WorkbenchEmbed experiment="woodpile" focused />
+<Paper id="lin-1998-woodpile">The stack of crossed silicon rods, how its shadow between 10 and 14.5 µm grows with every layer, and what happens in tilted light.</Paper>
 <section class="optics-method ui-flow optics-lecture" aria-labelledby="woodpile-lecture"><h2 id="woodpile-lecture">Order turns the light back</h2>
 <p>The rods are 1.2 µm wide and 1.6 µm high, one every 4.3 µm. Each layer is turned by 90° against the one below it. The rods of the third layer run like those of the first, but lie half a step to the side. The same is true for the fourth and the second. After four layers the pile starts again.</p>
 <h3>Weak echoes, in step</h3>

@@ -18,7 +18,7 @@ Build a structure smaller than the wavelength of light, and see what the light d
 
 ## Published work, calculated again
 
-Each of these pages opens with the paper and its authors, then the editor, then a film that explains the physics.
+Each of these pages opens with a short description and a film that explains the physics, then shows the result in the editor. The paper and its authors, the explanation and the comparison follow.
 
 | Page | Paper |
 | --- | --- |

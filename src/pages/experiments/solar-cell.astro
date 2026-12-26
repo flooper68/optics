@@ -1,6 +1,7 @@
 ---
 import Lab from '../../layouts/Lab.astro';
 import Paper from '../../components/Paper.astro';
+import PaperCredit from '../../components/PaperCredit.astro';
 import WorkbenchEmbed from '../../components/WorkbenchEmbed.astro';
 import Lecture from '../../components/Lecture.astro';
 import '../../styles/optics-foundations.css';
@@ -8,10 +9,11 @@ import MathEquation from '../../components/MathEquation.astro';
 import { Tex } from '../../components/ui/Tex';
 ---
 <Lab title="Nanowire Solar Cell" currentPage="Nanowire Solar Cell" description="Why a forest of thin wires turns more sunlight into current than a solid film with more than four times the material."><header class="optics-page-heading"><h1>Nanowire Solar Cell</h1></header>
-<Paper id="sturmberg-2014-nanowire-arrays">Two optimized arrays of indium phosphide wires from the paper, and the current that each gets from sunlight.</Paper>
+<PaperCredit papers={[{ id: 'sturmberg-2014-nanowire-arrays' }]} />
 <p class="optics-intro">Cut a film of indium phosphide into thin standing wires and throw 78% of it away. The current from sunlight goes up. This page calculates why, for <a href="/references/#ref-sturmberg-2014-nanowire-arrays">a published design</a> of wires.</p>
-<WorkbenchEmbed experiment="solar-cell" />
 <Lecture id="solar-cell" />
+<WorkbenchEmbed experiment="solar-cell" focused />
+<Paper id="sturmberg-2014-nanowire-arrays">Two optimized arrays of indium phosphide wires from the paper, and the current that each gets from sunlight.</Paper>
 <section class="optics-method ui-flow optics-lecture" aria-labelledby="solar-cell-lecture"><h2 id="solar-cell-lecture">Counting photons</h2>
 <p>Each absorbed photon can free one electron. The largest current per area is therefore a count of absorbed photons:</p>
 <MathEquation label="Current from absorbed photons" tex={String.raw`J=e\int A(\lambda)\,\Phi(\lambda)\,d\lambda`}/>

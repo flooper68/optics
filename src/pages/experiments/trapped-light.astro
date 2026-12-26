@@ -1,6 +1,7 @@
 ---
 import Lab from '../../layouts/Lab.astro';
 import Paper from '../../components/Paper.astro';
+import PaperCredit from '../../components/PaperCredit.astro';
 import WorkbenchEmbed from '../../components/WorkbenchEmbed.astro';
 import Lecture from '../../components/Lecture.astro';
 import '../../styles/optics-foundations.css';
@@ -8,10 +9,11 @@ import MathEquation from '../../components/MathEquation.astro';
 import { Tex } from '../../components/ui/Tex';
 ---
 <Lab title="Light That Cannot Leave" currentPage="Light That Cannot Leave" description="A film with holes in which light stays trapped at one angle, although it could travel away in the space outside."><header class="optics-page-heading"><h1>Light That Cannot Leave</h1></header>
-<Paper id="hsu-2013-trapped-light">The film of silicon nitride with round holes, the narrow line in its reflection at three angles, and the angle at which this line disappears.</Paper>
+<PaperCredit papers={[{ id: 'hsu-2013-trapped-light' }]} />
 <p class="optics-intro">Light in a film with holes leaks out, because the holes scatter it to the outside. At one particular angle this film does not leak at all. No mirror holds the light, and no rule of symmetry forbids it to leave. Its waves cancel outside.</p>
-<WorkbenchEmbed experiment="trapped-light" />
 <Lecture id="trapped-light" />
+<WorkbenchEmbed experiment="trapped-light" focused />
+<Paper id="hsu-2013-trapped-light">The film of silicon nitride with round holes, the narrow line in its reflection at three angles, and the angle at which this line disappears.</Paper>
 <section class="optics-method ui-flow optics-lecture" aria-labelledby="trapped-light-lecture"><h2 id="trapped-light-lecture">A leak that passes through zero</h2>
 <p>The film is 180 nm of silicon nitride with the index 2.02. Round holes of 160 nm repeat every 336 nm in both directions. Silica with the index 1.46 surrounds the film and fills the holes.</p>
 <h3>A leaky trap</h3>

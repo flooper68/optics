@@ -45,7 +45,9 @@ The three tabs at the top change the layout. **Design** is for drawing, **Compar
 
 ## Look at the picture alone
 
-Press **Focus** above the view, or the F key. All panels disappear. One bar stays, with the kind of picture, the sweep and the way back. Press F or Esc to bring the panels back.
+Press **Focus** above the view, or the F key. All panels disappear. One bar stays, with the kind of picture, the sweep, the main result and the way back. Choose **Show all panels**, or press F or Esc, to bring the panels back.
+
+The editors on the experiment pages start this way. Their bar also lists the examples of the page.
 
 ## See it in 3D
 

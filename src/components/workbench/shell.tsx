@@ -1,5 +1,5 @@
 /** What every kind of editor has around its work: menus, tabs, a history, and lower panels that can grow. */
-import { useRef, useState, type PointerEvent as Pointer, type RefObject } from 'react';
+import { useEffect, useRef, useState, type PointerEvent as Pointer, type RefObject } from 'react';
 import { Menubar as Bar } from 'radix-ui';
 import { Glyph, Logo } from './icons';
 
@@ -29,6 +29,15 @@ export const helpMenu = (): [string, Item[]] => ['Help', [{ label: 'What each me
 
 /** The way out of the workbench, which has no other navigation. */
 export const Home = () => <a className="wb-home" href="/" title="Leave the workbench. Your structure stays in this browser."><Glyph name="back" /><Logo /><span>Home</span></a>;
+
+/** The examples of the page around the editor. */
+export const ExamplePick = ({ value, examples, onChange }: { value: string; examples: { id: string; title: string }[]; onChange: (id: string) => void }) => <label className="wb-of wb-example">Example <select value={value} onChange={e => onChange(e.target.value)}>{!value && <option value="">Your own</option>}{examples.map(e => <option key={e.id} value={e.id}>{e.title}</option>)}</select></label>;
+
+/** Brings the editor into view when the reader asks for the picture alone. A page that opens this way stays where the reader is. */
+export function useFocusScroll(root: RefObject<HTMLDivElement | null>, focus: boolean, inPage: boolean) {
+  const before = useRef(focus);
+  useEffect(() => { if (focus && !before.current && inPage) root.current?.scrollIntoView({ block: 'nearest' }); before.current = focus; }, [root, focus, inPage]);
+}
 
 /** Height of the lower panels, and the bar that changes it. */
 export function useBottom(usual: number, root: RefObject<HTMLDivElement | null>) {
