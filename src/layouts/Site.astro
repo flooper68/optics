@@ -8,8 +8,8 @@ import ThemeScript from '../components/ThemeScript.astro';
 import Mark from '../components/Mark.astro';
 import { SITE } from '../config/site';
 import { AUTHOR, PROJECTS_HREF } from '../config/family';
-interface Props { title?: string; description?: string; noindex?: boolean; /** The page brings its own top bar. */ bare?: boolean }
-const { title, description = SITE.description, noindex = false, bare = false } = Astro.props;
+interface Props { title?: string; description?: string; noindex?: boolean; /** The page is an application that fills the screen: no header and no footer. */ app?: boolean }
+const { title, description = SITE.description, noindex = false, app = false } = Astro.props;
 const fullTitle = title ? `${title} · ${SITE.name}` : `${SITE.name}: ${SITE.tagline}`;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const image = new URL('/share.png', Astro.site).href;
@@ -41,7 +41,7 @@ const path = Astro.url.pathname;
   </head>
   <body class="fm">
     <a class="fm-skip" href="#content">Skip to content</a>
-    {!bare && <header class="fm-header"><div class="fm-wrap">
+    {!app && <header class="fm-header"><div class="fm-wrap">
       <a class="fm-brand" href="/"><Mark />{SITE.name}</a>
       <nav class="fm-nav" aria-label="Main">
         {SITE.nav.map(item => <a href={item.href} class={item.wide ? 'fm-wide' : undefined} aria-current={path.startsWith(item.match ?? item.href) ? 'page' : undefined}>{item.label}</a>)}
@@ -52,7 +52,7 @@ const path = Astro.url.pathname;
       </nav>
     </div></header>}
     <main class="fm-main" id="content"><slot /></main>
-    <footer class="fm-footer"><div class="fm-wrap">
+    {!app && <footer class="fm-footer"><div class="fm-wrap">
       <nav aria-label="Footer">
         {SITE.nav.map(item => <a href={item.href}>{item.label}</a>)}
         <a href={SITE.repo}>GitHub ↗</a>
@@ -62,6 +62,6 @@ const path = Astro.url.pathname;
         <p>Built by <a href={AUTHOR.href}>{AUTHOR.name}</a> · <a href={PROJECTS_HREF}>More projects</a></p>
         <p>{SITE.licence}</p>
       </div>
-    </div></footer>
+    </div></footer>}
   </body>
 </html>

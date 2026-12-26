@@ -20,6 +20,7 @@ for (const use of scanPage('src/pages/methods/background.astro', files, sources)
 // The frame of these pages holds the whole editor, whose sources are listed under the workbench. So only what a page cites itself counts.
 for (const page of [...METHOD_PAGES, { slug: 'precision', title: 'How precise is a result?' }]) { const path = `src/pages/methods/${page.slug}.astro`; for (const use of scanPage(path, { [path]: files[path] }, sources).uses) add(use.source, page.title, `/methods/${page.slug}/`); }
 for (const use of scanPage('src/pages/workbench.astro', files, sources).uses) add(use.source, 'Workbench', '/workbench/');
+for (const use of scanPage('src/pages/workbench/about.astro', files, sources).uses) add(use.source, 'Methods, conventions and checks', '/workbench/about/');
 // only what the landing page cites itself: its pictures use the experiments' solvers, which are listed under the experiments
 const landing = 'src/pages/index.astro';
 for (const use of scanPage(landing, { [landing]: files[landing] }, sources).uses) add(use.source, 'Landing page', '/');

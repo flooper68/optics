@@ -1,6 +1,7 @@
 /** What every kind of editor has around its work: menus, tabs, a history, and lower panels that can grow. */
 import { useRef, useState, type PointerEvent as Pointer, type RefObject } from 'react';
 import { Menubar as Bar } from 'radix-ui';
+import { Glyph, Logo } from './icons';
 
 export type History<T> = { past: T[]; doc: T; future: T[]; merge?: string };
 export type Change<T> = { type: 'edit'; doc: T; merge?: string } | { type: 'undo' } | { type: 'redo' } | { type: 'restore'; doc: T };
@@ -24,7 +25,10 @@ export const Menus = ({ menus }: { menus: [string, Item[]][] }) => <Bar.Root cla
   return <div key={i.label} role="none">{rule}{i.href ? <Bar.Item asChild><a href={i.href}>{text}</a></Bar.Item> : i.on !== undefined ? <Bar.CheckboxItem checked={i.on} disabled={i.disabled} onSelect={i.run}>{text}</Bar.CheckboxItem> : <Bar.Item disabled={i.disabled} onSelect={i.run} data-theme-toggle={i.theme ? '' : undefined}>{text}</Bar.Item>}</div>; })}</Bar.Content></Bar.Portal></Bar.Menu>)}</Bar.Root>;
 export const Tabs = <T extends string>({ label, value, tabs, onChange, className }: { label: string; value: T; tabs: { id: T; name: string }[]; onChange: (v: T) => void; className: string }) => <div role="tablist" aria-label={label} className={`${className}s`}>{tabs.map((t, i) => <button key={t.id} type="button" role="tab" className={className} aria-selected={t.id === value} tabIndex={t.id === value ? 0 : -1} onClick={() => onChange(t.id)}
   onKeyDown={e => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return; e.preventDefault(); e.stopPropagation(); const n = (i + d + tabs.length) % tabs.length; onChange(tabs[n].id); (e.currentTarget.parentElement!.children[n] as HTMLElement).focus(); }}>{t.name}</button>)}</div>;
-export const helpMenu = (help: string): [string, Item[]] => ['Help', [{ label: 'What each method does', href: `${help}#wbp-methods` }, { label: 'Conventions', href: `${help}#wbp-conventions` }, { label: 'How the solvers were checked', href: `${help}#wbp-checks` }, { label: 'Limits', href: `${help}#wbp-limits` }, { label: 'References', href: '/references/', line: true }, { label: 'Video tutorials', href: '/docs/tutorials/' }, { label: 'Editor guide', href: '/docs/workbench/' }, { label: 'Methods in detail', href: '/methods/' }, { label: 'How precise is a result?', href: '/methods/precision/' }, { label: 'All documentation', href: '/docs/' }]];
+export const helpMenu = (): [string, Item[]] => ['Help', [{ label: 'What each method does', href: '/workbench/about/#wbp-methods' }, { label: 'Conventions', href: '/workbench/about/#wbp-conventions' }, { label: 'How the solvers were checked', href: '/workbench/about/#wbp-checks' }, { label: 'Limits', href: '/workbench/about/#wbp-limits' }, { label: 'References', href: '/references/', line: true }, { label: 'Video tutorials', href: '/docs/tutorials/' }, { label: 'Editor guide', href: '/docs/workbench/' }, { label: 'Methods in detail', href: '/methods/' }, { label: 'How precise is a result?', href: '/methods/precision/' }, { label: 'All documentation', href: '/docs/' }]];
+
+/** The way out of the workbench, which has no other navigation. */
+export const Home = () => <a className="wb-home" href="/" title="Leave the workbench. Your structure stays in this browser."><Glyph name="back" /><Logo /><span>Home</span></a>;
 
 /** Height of the lower panels, and the bar that changes it. */
 export function useBottom(usual: number, root: RefObject<HTMLDivElement | null>) {
