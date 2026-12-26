@@ -1,0 +1,198 @@
+---
+import Lab from '../../layouts/Lab.astro';
+import Paper from '../../components/Paper.astro';
+import PaperCredit from '../../components/PaperCredit.astro';
+import Cite from '../../components/Cite.astro';
+import Lecture from '../../components/Lecture.astro';
+import WorkbenchEmbed from '../../components/WorkbenchEmbed.astro';
+import '../../styles/optics-foundations.css';
+import MathEquation from '../../components/MathEquation.astro';
+import { Tex } from '../../components/ui/Tex';
+import run from '../../data/spinning-magnet.json';
+import { BALL, WHEEL, blocks, depth, exact, placed, sweep } from '../../lib/space/drive';
+import { pushOnBall } from '../../lib/space/exact';
+
+const percent = (v: number, digits = 1) => `${(100 * v).toFixed(digits)}%`, off = (a: number, b: number, digits = 1) => percent(Math.abs(a / b - 1), digits), thousand = (v: number) => Math.round(v / 1000), seconds = (v: number) => v < 10 ? v.toFixed(1) : String(Math.round(v)), mN = (v: number, d = 1) => (v * 1e3).toFixed(d).replace('-', '−');
+const { plate, ball, speeds, twice, measured } = run, formula = exact(BALL), best = speeds.reduce((a, b) => b.along > a.along ? b : a), slow = speeds[0], fast = speeds.at(-1)!;
+// The speed at which both pushes are equal lies between two calculated ones.
+const k = speeds.findIndex(s => s.away > s.along), [a, b] = [speeds[k - 1], speeds[k]], equal = a.speed + (b.speed - a.speed) * (a.along - a.away) / (a.along - a.away + b.away - b.along);
+const whole = Math.hypot(plate.finest.away, plate.finest.along), apart = (p: { away: number; along: number; heat: number; work: number }, q: { away: number; along: number; heat: number; work: number }) => Math.max(Math.abs(p.away - q.away) / Math.hypot(p.away, p.along), Math.abs(p.along - q.along) / Math.hypot(p.away, p.along), Math.abs(p.heat / q.heat - 1), Math.abs(p.work / q.work - 1));
+// Push against speed.
+const W = 760, H = 340, L = 48, B = 62, most = Math.ceil(fast.away / 5) * 5, x = (v: number) => L + v / 120 * (W - L - 14), y = (v: number) => H - B - v / most * (H - B - 26), line = (f: (s: typeof speeds[number]) => number) => [{ speed: 0, v: 0 }, ...speeds.map(s => ({ speed: s.speed, v: f(s) }))].map((p, i) => `${i ? 'L' : 'M'}${x(p.speed).toFixed(1)} ${y(p.v).toFixed(1)}`).join('');
+// Measured value as a share of the exact one, for all 100 points. The five distances stand side by side, and in each group the speed grows to the right.
+const places = [...new Set(measured.points.map(p => p.distance))].sort((p, q) => p - q), rates = [...new Set(measured.points.map(p => p.speed))].sort((p, q) => p - q), MW = 760, MH = 340, mx = (p: typeof measured.points[number]) => 58 + (places.indexOf(p.distance) + .16 + .68 * (rates.indexOf(p.speed) + (measured.points.indexOf(p) % 5) / 6) / 3.8) * (MW - 72) / 5, my = (v: number) => 14 + (1.15 - v) / .6 * (MH - 84);
+const least = Math.min(...measured.points.map(p => p.measured[0] / p.exact)), over = measured.points.filter(p => p.measured[0] > p.exact).length, miss = measured.worst;
+// The copper ball of 2021: a magnet of 138 A·m² on the axis, 70 mm away, 8 turns per second.
+const copper = pushOnBall({ radius: .025, sigma: 5.8e7, turns: 8, moment: 138, at: [0, 0, -.07] });
+// Drawings to scale, in mm.
+const G = 2.7, gx = (v: number) => 292 + v * G, gz = (v: number) => 318 - v * G, wheel = blocks(WHEEL, true), M = placed(WHEEL, true).magnet, R = sweep(WHEEL), T = 2.6, tx = (v: number) => 395 + v * T, ty = (v: number) => 128 - v * T;
+const U = 1.3, ux = (v: number) => (v - run.grid[0][0]) * U, uz = (v: number) => (run.grid[2].at(-1)! - v) * U, GW = ux(run.grid[0].at(-1)!), GH = uz(run.grid[2][0]);
+---
+<Lab title="A Spinning Magnet" currentPage="A Spinning Magnet" description="A wheel of magnets turns above a copper plate. Currents swirl in the copper, and it is pushed away and along, though nothing touches it. Calculated in space and time, and compared with an exact solution and with measurements."><header class="optics-page-heading"><h1>A Spinning Magnet</h1></header>
+<PaperCredit papers={[{ id: 'barker-2025-turning-dipole', relation: 'This page builds on' }]} />
+<p class="optics-intro">Copper does not stick to a magnet. But when a magnet turns beside it, currents swirl in the copper, and they are magnets themselves. So the copper is pushed away, dragged along and turned, and nothing touches it.</p>
+<Lecture id="spinning-magnet" />
+<WorkbenchEmbed experiment="spinning-magnet" focused />
+<p class="recording">This is <a href="/workbench/">the workbench</a>, the same editor as on the other pages. It opens with a stored result of {thousand(plate.finest.cells)} thousand cells. Change the magnet, the metal or the gap and choose Calculate: then the solver runs in your browser. The editor changes to the draft grid for that, which is less exact and takes some seconds.</p>
+<p class="recording">The green light in the copper is the current. It is brighter where the current is stronger, and its streaks run the way the current runs, with the bright end ahead. Their speed is not to scale. The yellow arrow is the force on the whole plate, and the violet one shows which way the plate would turn. Red is a north pole, blue a south pole. Choose “Magnetic field” and “Side” to see the field, with arrows for its direction. The button “Arrows” hides them.</p>
+<Paper id="barker-2025-turning-dipole" relation="This page builds on">Force and torque on an aluminium ball beside a turning magnet, each measured five times. This page compares its solver with 100 averages of these measurements. It adds the wheel and the plate, which are not in the paper.</Paper>
+<section class="optics-method ui-flow optics-lecture" aria-labelledby="magnet-lecture"><h2 id="magnet-lecture">A push without touching</h2>
+<p>Eight cubes of 20 mm sit on a wheel. It turns {WHEEL.speed} times a second, {WHEEL.gap} mm above a copper plate. Going around the wheel, the north poles point outwards, sideways, inwards and sideways again. That makes the field strong on the outside of the wheel and weak inside.</p>
+<h3>Where the currents come from</h3>
+<p>A magnetic field that changes drives currents in metal. Each pole that comes down to the plate brings its field, and rings of current answer it. The answer always works against the change: in front of a coming pole the rings push it back, and behind a leaving pole they pull. Choose “Top” in the editor to look at the rings from above.</p>
+<h3>Two pushes</h3>
+<p>So the plate feels two pushes. One points away from the wheel, here down. The other one points along, the way the near side of the wheel moves. With the wheel above, the plate is pushed down with {plate.finest.away.toFixed(2)} N and along with {plate.finest.along.toFixed(2)} N, on average over one turn. Together this is about the weight of {Math.round(whole / 9.81 * 1000 / 10) * 10} grams. The wheel feels the same pushes the other way: it would lift itself off the plate.</p>
+<h3>Faster is not always more</h3>
+<figure class="ui-figure charge-curve"><svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Push on the plate against the speed of the wheel. The push along grows quickly, is largest at about ${best.speed} turns per second with ${best.along.toFixed(2)} newtons, and then falls. The push away keeps growing and reaches ${fast.away.toFixed(1)} newtons at 120 turns per second.`}>
+  {Array.from({ length: most / 5 + 1 }, (_, i) => 5 * i).map(v => <g><line class="grid" x1={L} x2={W - 14} y1={y(v)} y2={y(v)} /><text x={L - 8} y={y(v) + 5} text-anchor="end">{v}</text></g>)}
+  {[0, 20, 40, 60, 80, 100, 120].map(v => <text x={x(v)} y={H - B + 27} text-anchor="middle">{v}</text>)}
+  <text x={(L + W) / 2} y={H - 4} text-anchor="middle">Turns per second</text><text x={L - 8} y={y(most) - 14} text-anchor="end">N</text>
+  <path class="ringing" d={line(s => s.away)} /><path class="calm" d={line(s => s.along)} />
+  {twice.map(s => <g><circle class="other" cx={x(s.speed)} cy={y(s.away)} r="5" /><circle class="other" cx={x(s.speed)} cy={y(s.along)} r="5" /></g>)}
+</svg><figcaption><span class="key ringing">Push away</span><span class="key calm">Push along</span><span class="key dot">The same with the other method</span></figcaption></figure>
+<p>At low speed the plate is mostly dragged along. At one turn per second the push along is {Math.round(slow.along / slow.away)} times the push away. The two are equal at about {Math.round(equal)} turns per second. The push along is largest at about {best.speed} turns per second and then falls again, while the push away keeps growing.</p>
+<p>The reason is time. The rings of current need a moment to fade. When the poles come faster than that, the rings turn into a mirror image of the wheel: they stand right below the poles and push straight away. A real mirror image would have no losses and no drag.</p>
+<p>A fast field also does not get deep into the metal. In copper, the current falls to about a third at a depth of {depth(WHEEL).toFixed(0)} mm at 10 turns per second, and of {depth({ ...WHEEL, speed: 120 }).toFixed(0)} mm at 120. The metal gets warm: {plate.finest.heat.toFixed(1)} W at 10 turns per second and {Math.round(fast.heat)} W at 120. All of it comes from the motor that turns the wheel.</p>
+<h3>A ball that turns the other way</h3>
+<p>The measurements were made with a ball and one turning magnet. If the ball lies on the axis of the magnet, it is turned the same way as the magnet. If it lies beside the magnet, it is turned the other way, because there the field of the magnet turns backwards.</p>
+<p><button type="button" class="ui-button" data-open-example="ball">Show the ball in the editor</button></p>
+<p class="recording">The aluminium ball of the experiment, 75.9 mm wide, beside a magnet that turns {BALL.speed} times a second, {BALL.far} mm away. In the paper the magnet is a cylinder, here it is a cube with the same strength. Change “Angle” from 90° to 0° to put the ball on the axis.</p>
+<details class="ui-disclosure optics-derivation"><summary>Derivation</summary><div>
+<p>At these speeds, waves play no role. The field <Tex tex={String.raw`\mathbf B=\nabla\times\mathbf A`}/> soaks into the metal, much like heat:</p>
+<MathEquation label="Currents in slow fields" tex={String.raw`\nabla\times\frac{1}{\mu_0}\nabla\times\mathbf A_r=\mathbf J,\qquad \mathbf J=-\sigma\left(\frac{\partial(\mathbf A_m+\mathbf A_r)}{\partial t}+\nabla\varphi\right),\qquad \nabla\cdot\mathbf J=0`}/>
+<p><Tex tex={String.raw`\mathbf A_m`}/> belongs to the magnet and is a formula. Only the answer of the metal, <Tex tex={String.raw`\mathbf A_r`}/>, is calculated. Force, torque and heat follow from the current:</p>
+<MathEquation label="Force, torque and heat" tex={String.raw`\mathbf F=\int\mathbf J\times\mathbf B\,\mathrm dV,\qquad \mathbf T=\int\mathbf r\times(\mathbf J\times\mathbf B)\,\mathrm dV,\qquad P=\int\frac{J^2}{\sigma}\,\mathrm dV`}/>
+<p>The depth at which the current has fallen to about a third is <Tex tex={String.raw`\delta=1/\sqrt{\pi f\mu_0\sigma}`}/>. Here <Tex tex="f"/> is twice the number of turns per second, because the wheel has two pairs of poles.</p>
+</div></details>
+</section>
+
+<section class="optics-method ui-flow" aria-labelledby="magnet-measured"><h2 id="magnet-measured">Against the measurement</h2>
+<p>The experiment of 2025 <Cite id="barker-2025-turning-dipole" /> held an aluminium ball on a sensor and turned a magnet beside it, at 7.5 to 60 turns per second and at five distances. Its data are open. Each dot below is the mean of five repeats, divided by the exact solution.</p>
+<figure class="ui-figure charge-curve"><svg viewBox={`0 0 ${MW} ${MH}`} role="img" aria-label={`The 100 measured averages as a share of the exact solution, for five distances from 110 to 150 millimetres. They lie between ${percent(least, 0)} and 100 percent.`}>
+  {[.6, .7, .8, .9, 1, 1.1].map(v => <g><line class={v === 1 ? 'exact' : 'grid'} x1="58" x2={MW - 14} y1={my(v)} y2={my(v)} /><text x="50" y={my(v) + 5} text-anchor="end">{Math.round(100 * v)}%</text></g>)}
+  <line class="limit" x1="58" x2={MW - 14} y1={my(.75)} y2={my(.75)} />
+  {places.map((d, i) => <text x={58 + (i + .5) * (MW - 72) / 5} y={MH - 36} text-anchor="middle">{Math.round(d)}</text>)}
+  <text x={(58 + MW) / 2} y={MH - 4} text-anchor="middle">Distance (mm)</text>
+  {measured.points.map(p => <circle class={p.name.startsWith('torque') ? 'torque' : 'force'} cx={mx(p).toFixed(1)} cy={my(p.measured[0] / p.exact).toFixed(1)} r="4.5" />)}
+</svg><figcaption><span class="key force">Force</span><span class="key torque">Torque</span><span class="key simple">Exact solution</span><span class="key limit">Limit for a single value, 25%</span></figcaption></figure>
+<p>In each group, the speed grows from left to right. On average, the measured values are {percent(measured.average)} away from the solver, and {over ? `all but ${over} are` : 'all of them are'} smaller than the calculated ones. The cause is not known.</p>
+<p><strong>One of the 100 values is outside its limit.</strong> The limits were 15% on average and 25% for a single value. The {miss.name.replace('force', 'push')} at {miss.speed.toFixed(1)} turns per second and {Math.round(miss.distance)} mm was measured as {mN(miss.measured[0])} mN and calculated as {mN(miss.grid)} mN, which is {percent(miss.miss)} off. It is one of the weakest forces of the series. Its five repeats lie between {mN(miss.measured[1])} and {mN(miss.measured[2])} mN, so scatter alone does not explain it.</p>
+<p>An earlier experiment with a copper ball <Cite id="pham-2021-magnetic-manipulation" /> is much further away. With the magnet on the axis, 70 mm away and at 8 turns per second, it measured a push of 77 mN, and the exact solution gives {mN(copper.force[2], 0)} mN. We do not know why. So this page shows it here but does not use it as a check.</p>
+</section>
+
+<section class="optics-method ui-flow" aria-labelledby="magnet-setup"><h2 id="magnet-setup">Method, geometry and settings</h2>
+<p>The page uses the workbench of this site. In the editor above, choose “Show all panels” first. Then “Outliner” lists the magnet, the metal, their place and the time, and “Methods” lists the ways to calculate them. The finest run takes several minutes in a browser. So the same solver ran it on a computer beforehand, and the editor loads the stored result.</p>
+<h3>Geometry</h3>
+<figure class="ui-figure drawing"><svg viewBox="0 0 600 380" role="img" aria-label="The wheel and the plate from the side, to scale. Eight cubes of 20 millimetres stand in a ring with a radius of 40 millimetres. The arrow in each cube points to its north pole. The circle around the wheel is 10 millimetres above a copper plate that is 200 millimetres long and 10 millimetres thick.">
+  <defs><marker id="north" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" class="tip" /></marker></defs>
+  <rect class="copper" x={gx(-100)} y={gz(0)} width={200 * G} height={10 * G} /><circle class="path" cx={gx(0)} cy={gz(M[2])} r={R * G} />
+  {wheel.map(w => { const t = 360 * w.phase, s = w.strength.map(v => v / WHEEL.strength * 7.5 * G); return <g transform={`translate(${gx(0)} ${gz(M[2])}) rotate(${-t}) translate(${WHEEL.ring * G} 0)`}><rect class="magnet" x={-10 * G} y={-10 * G} width={20 * G} height={20 * G} /><path class="arrow" d={`M${-s[0]} ${s[2]}L${s[0]} ${-s[2]}`} marker-end="url(#north)" /></g>; })}
+  <path class="size" d={`M${gx(-100)} ${gz(-17)}H${gx(100)}M${gx(-100)} ${gz(-15)}V${gz(-19)}M${gx(100)} ${gz(-15)}V${gz(-19)}M${gx(66)} ${gz(0)}V${gz(10)}M${gx(0)} ${gz(10)}H${gx(68)}M${gx(0)} ${gz(M[2])}H${gx(28)}`} />
+  <text x={gx(0)} y={gz(-23)} text-anchor="middle">200 mm</text><text x={gx(70)} y={gz(3.4)}>10 mm</text><text x={gx(0)} y={gz(M[2] + 4)} text-anchor="middle">40 mm</text><text x={gx(-98)} y={gz(-6.8)} class="on">Copper, 10 mm</text>
+</svg><figcaption>The wheel and the plate from the side at the start, to scale. Each arrow points to a north pole. The wheel turns against the clock. The plate is 120 mm wide, and the cubes stand above its middle.</figcaption></figure>
+<figure class="ui-figure drawing"><svg viewBox="0 0 600 262" role="img" aria-label="The magnet and the ball from above, to scale. The magnet is a cube of 46 millimetres, and the ball is 75.9 millimetres wide. Their middles are 110 millimetres apart.">
+  <circle class="ball" cx={tx(0)} cy={ty(0)} r={BALL.radius * T} /><circle class="path" cx={tx(-BALL.far)} cy={ty(0)} r={sweep(BALL) * T} /><rect class="magnet" x={tx(-BALL.far - 23)} y={ty(23)} width={46 * T} height={46 * T} /><path class="arrow" d={`M${tx(-BALL.far - 17)} ${ty(-9)}H${tx(-BALL.far + 17)}`} marker-end="url(#north)" />
+  <path class="size" d={`M${tx(-BALL.far)} ${ty(0)}H${tx(0)}M${tx(-BALL.far)} ${ty(3)}V${ty(-3)}M${tx(0)} ${ty(3)}V${ty(-3)}M${tx(-37.95)} ${ty(-43)}H${tx(37.95)}M${tx(-37.95)} ${ty(-41)}V${ty(-45)}M${tx(37.95)} ${ty(-41)}V${ty(-45)}`} />
+  <text x={tx(-57)} y={ty(3)} text-anchor="middle">110 mm</text><text x={tx(44)} y={ty(-45)}>75.9 mm</text><text x={tx(4)} y={ty(12)} class="dark">Aluminium</text>
+</svg><figcaption>The ball beside the magnet, from above, to scale. The magnet turns against the clock about its own middle.</figcaption></figure>
+<h3>Method</h3>
+<p>The method “Fields in steps” cuts the metal and the air around it into cells. In each step of time it solves one large set of equations for the whole space. That is needed because the field soaks in slowly: with small free steps, as for light, one turn would take many billions of them.</p>
+<ul>
+<li><strong>The magnet needs no cells.</strong> The field of a cube is known as a formula. So the wheel can turn by any angle, and the grid holds only the answer of the metal.</li>
+<li><strong>The current stays in the metal.</strong> It cannot leave through a surface, and where a ball cuts through a cell, only the metal part of the cell counts.</li>
+<li><strong>Around the metal.</strong> The cells grow with the distance. The box ends far away, where the answer of the metal is weak.</li>
+</ul>
+<figure class="ui-figure drawing"><svg viewBox={`-1 -1 ${GW + 2} ${GH + 2}`} role="img" aria-label="The whole box from the side, with the lines of the finest grid. They lie close together in the plate and far apart around it.">
+  <rect class="copper" x={ux(-100)} y={uz(0)} width={200 * U} height={10 * U} /><path class="mesh" d={run.grid[0].map(v => `M${ux(v).toFixed(1)} 0V${GH.toFixed(1)}`).join('') + run.grid[2].map(v => `M0 ${uz(v).toFixed(1)}H${GW.toFixed(1)}`).join('')} /><circle class="path" cx={ux(0)} cy={uz(M[2])} r={R * U} />
+</svg><figcaption>The finest grid from the side, with every line. The circle is the wheel, which has no cells of its own.</figcaption></figure>
+<h3>Settings of the two stored runs</h3>
+<table class="settings"><thead><tr><th></th><th>Wheel and plate</th><th>Magnet and ball</th></tr></thead><tbody>
+<tr><th scope="row">Metal</th><td>Copper, 58 million S/m</td><td>Aluminium alloy, 21.03 million S/m, as in the paper</td></tr>
+<tr><th scope="row">Magnet</th><td>8 cubes of 20 mm with 1.3 T</td><td>1 cube of 46 mm with 1.323 T, which makes 102.5 A·m² as in the paper</td></tr>
+<tr><th scope="row">Speed</th><td>{WHEEL.speed} turns per second</td><td>{BALL.speed} turns per second</td></tr>
+<tr><th scope="row">Cells</th><td>{plate.finest.cells.toLocaleString('en')}</td><td>{ball.finest.cells.toLocaleString('en')}</td></tr>
+<tr><th scope="row">Cell in the metal</th><td>3.33 mm along the plate, 1.25 mm through it</td><td>{(2 * BALL.radius / 32).toFixed(2)} mm</td></tr>
+<tr><th scope="row">Air around the metal</th><td>200 mm on every side</td><td>190 mm on every side</td></tr>
+<tr><th scope="row">Steps of time</th><td>256 for each turn, 2 turns</td><td>256 for each turn, 2 turns</td></tr>
+<tr><th scope="row">Recorded</th><td colspan="2">Force, torque and heat at every step, and the fields in space at 64 moments of each turn</td></tr>
+<tr><th scope="row">Time on one computer</th><td>{seconds(plate.finest.seconds)} s</td><td>{seconds(ball.finest.seconds)} s</td></tr>
+</tbody></table>
+<h3>All runs</h3>
+<table class="runs"><thead><tr><th>Run</th><th>Thousand cells</th><th>What it is for</th></tr></thead><tbody>
+<tr><td>Wheel and plate, four grids</td><td>{[plate.draft, plate.medium, plate.fine, plate.finest].map(r => thousand(r.cells)).join(', ')}</td><td>The recording, and how much the grid changes the result</td></tr>
+<tr><td>Magnet and ball, four grids</td><td>{[ball.draft, ball.medium, ball.fine, ball.finest].map(r => thousand(r.cells)).join(', ')}</td><td>The same for the ball</td></tr>
+<tr><td>Both with the second method</td><td>{thousand(plate.volume.cells)} and {thousand(ball.volume.cells)}</td><td>A check that shares no grid</td></tr>
+<tr><td>Wheel and plate at {speeds.length} speeds, second method</td><td>6</td><td>Push against speed</td></tr>
+<tr><td>Wheel and plate at {twice.length} speeds, first method</td><td>{thousand(twice[0].cells)}</td><td>The dots in that chart</td></tr>
+<tr><td>Magnet and ball at the 40 places of the measurement</td><td>{thousand(ball.medium.cells)}</td><td>Comparison with the experiment</td></tr>
+</tbody></table>
+<p>All runs together take {Math.round(run.minutes)} minutes.</p>
+<h3 id="magnet-methods">Three methods compared</h3>
+<p>In the editor, the tab “Methods compared” shows these methods for your own values.</p>
+<ul>
+<li><strong>Fields in steps.</strong> The method of this page. It knows the start, the settled state and the fields everywhere.</li>
+<li><strong>Currents alone.</strong> Only the metal is cut into cells, and every current acts on every other one straight through the air. It knows only the settled state, and it gives numbers but no picture.</li>
+<li><strong>Exact solution.</strong> A sum that solves the equations for a ball beside a very small magnet. A paper derives such a solution <Cite id="nurge-2018-sphere-and-magnet" />. There is none for the plate or the wheel.</li>
+</ul>
+<table class="methods"><thead><tr><th>Wheel and plate</th><th>Push away</th><th>Push along</th><th>Heat</th><th>Time</th></tr></thead><tbody>
+{[plate.draft, plate.medium, plate.fine, plate.finest].map(r => <tr><td>In steps, {thousand(r.cells)} thousand cells</td><td>{r.away.toFixed(3)} N</td><td>{r.along.toFixed(3)} N</td><td>{r.heat.toFixed(2)} W</td><td>{seconds(r.seconds)} s</td></tr>)}
+<tr><td>Currents alone, {thousand(plate.volume.cells)} thousand cells</td><td>{plate.volume.away.toFixed(3)} N</td><td>{plate.volume.along.toFixed(3)} N</td><td>{plate.volume.heat.toFixed(2)} W</td><td>{seconds(plate.volume.seconds)} s</td></tr>
+</tbody></table>
+<table class="methods"><thead><tr><th>Magnet and ball</th><th>Push away</th><th>Push along</th><th>Torque</th><th>Time</th></tr></thead><tbody>
+{[ball.draft, ball.medium, ball.fine, ball.finest].map(r => <tr><td>In steps, {thousand(r.cells)} thousand cells</td><td>{mN(r.away)} mN</td><td>{mN(r.along)} mN</td><td>{mN(r.torque, 2)} mN·m</td><td>{seconds(r.seconds)} s</td></tr>)}
+<tr><td>Currents alone, {thousand(ball.volume.cells)} thousand cells</td><td>{mN(ball.volume.away)} mN</td><td>{mN(ball.volume.along)} mN</td><td>{mN(ball.volume.torque, 2)} mN·m</td><td>{seconds(ball.volume.seconds)} s</td></tr>
+<tr><td>Exact solution, small magnet</td><td>{mN(formula.away)} mN</td><td>{mN(formula.along)} mN</td><td>{mN(formula.torque, 2)} mN·m</td><td>0 s</td></tr>
+</tbody></table>
+<p>On the finest grids, the two solvers differ by at most {percent(Math.max(apart(plate.finest, plate.volume), apart(ball.finest, ball.volume)))}. For the ball, both push a little less than the exact solution. Part of that is real: a cube so close to the ball pushes 0.5% to 0.8% less than a point with the same strength.</p>
+<details class="ui-disclosure optics-derivation"><summary>Run it yourself</summary><div>
+<p>The solver reads one file with the shapes, the magnets, the grid and the places to record. <a href="/simulations/magnet-problem.json" download>This is the file of the finest run with the wheel</a>. All lengths in it are in metres. With the code of the project and Rust installed, this command solves it:</p>
+<pre><code>cd core
+cargo run --release --example sim -- magnet-problem.json report.json fields.bin</code></pre>
+<p>The last file holds the fields in space and is about 180 MB. Leave out its name if you need only the curves. The parts of the solver are in <a href="https://github.com/flooper68/optics/tree/main/core/src/sim"><code>core/src/sim</code></a>, and <code>problem.rs</code> there describes the fields of the file.</p>
+</div></details>
+</section>
+
+<section class="optics-method ui-flow"><h2 id="magnet-model">Calculation and evidence</h2>
+<p>Every limit in this table was fixed before the solver was written.</p>
+<table class="checks"><thead><tr><th>Check</th><th>Compared with</th><th>Off by</th><th>Limit</th></tr></thead><tbody>
+<tr><td>Field of a cube, a ball and a cylinder</td><td>exact formulas</td><td>under 0.1%</td><td>0.1%</td></tr>
+<tr><td>Force and torque on a ball, on the axis and beside it</td><td>exact solution</td><td>0.7%</td><td>1%</td></tr>
+<tr><td>Current at single points in the ball</td><td>exact solution</td><td>0.2%</td><td>3%</td></tr>
+<tr><td>Work that turns the magnet, and heat in the metal</td><td>each other</td><td>{off(plate.finest.work, plate.finest.heat)}</td><td>1%</td></tr>
+<tr><td>Force and heat for the wheel and the plate, and torque about the axis of the wheel</td><td>second method</td><td>{percent(apart(plate.finest, plate.volume))}</td><td>3%</td></tr>
+<tr><td>Field over an aluminium plate with a hole, under a coil</td><td>measured table <Cite id="fujiwara-1990-team-7" /></td><td>5.0%, usually 1% to 2%</td><td>5%</td></tr>
+<tr class="missed"><td>Force and torque on the aluminium ball, 100 values</td><td>measurement of 2025</td><td>{percent(measured.average)} on average, {percent(miss.miss)} at worst</td><td>15% on average, 25% at worst</td></tr>
+<tr><td>A finer grid, a larger box and shorter steps</td><td>each other</td><td>0.6%</td><td>1%</td></tr>
+<tr><td>20 other problems: sizes, metals, speeds and places</td><td>exact solution and separate programs</td><td>1.4%</td><td>2%</td></tr>
+</tbody></table>
+<p>Eight of the nine checks are inside their limits. The ninth misses with one of its 100 values, as shown above.</p>
+<p><strong>How sure the numbers are.</strong> From the second finest grid to the finest, the pushes on the plate change by {percent(Math.max(Math.abs(plate.finest.away - plate.fine.away), Math.abs(plate.finest.along - plate.fine.along)) / whole)} of the whole push. The step before that changed them by {percent(Math.max(Math.abs(plate.fine.away - plate.medium.away), Math.abs(plate.fine.along - plate.medium.along)) / whole)}. The torque that tilts the plate about its own middle is less sure: it is only {mN(Math.abs(plate.finest.torque), 0)} mN·m, and the two methods differ by {percent(Math.abs(plate.finest.torque / plate.volume.torque - 1), 0)}. For the wheel itself we know of no measurement.</p>
+<p><strong>What is assumed.</strong> The metal is held still, as in the experiments. It is not magnetic and does not warm up. The magnets keep their full strength, and nothing else is near.</p>
+<p><strong>What costs accuracy.</strong> At high speed the current flows in a thin skin. A cell must be thinner than that, or force and heat are wrong. The editor says when a grid is too coarse.</p>
+</section>
+</Lab>
+<style>
+  .recording { max-width: 75ch; font-size: .9375rem; }
+  .charge-curve, .drawing { max-width: 760px; }
+  .drawing svg { display: block; width: 100%; height: auto; }
+  .drawing text { fill: var(--color-text-primary); font-size: 16px; } .drawing text.on { fill: #fff; font-size: 14px; } .drawing text.dark { fill: #17212b; }
+  .drawing figcaption { margin-top: 10px; }
+  .drawing path { fill: none; }
+  .drawing .copper { fill: #a85f2c; } .drawing .ball { fill: #a9b9c4; } .drawing .magnet { fill: #4b5c66; stroke: var(--color-bg-primary, #fff); stroke-width: 1; }
+  .drawing .arrow { stroke: #ffb4a8; stroke-width: 3; } .drawing .tip { fill: #ffb4a8; } .drawing .path { fill: none; stroke: var(--color-text-secondary); stroke-width: 1.5; stroke-dasharray: 5 5; }
+  .drawing .size { stroke: var(--color-text-secondary); stroke-width: 1.5; } .drawing .mesh { stroke: var(--color-text-secondary); stroke-width: .5; opacity: .6; }
+  .settings th { text-align: start; } .settings tbody th { white-space: nowrap; }
+  .missed td { font-weight: 600; }
+  .charge-curve svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .charge-curve text { fill: var(--color-text-secondary); font-size: 14px; font-variant-numeric: tabular-nums; }
+  .charge-curve .grid { stroke: var(--color-border); } .charge-curve .exact { stroke: var(--color-text-primary, currentColor); stroke-width: 1.5; stroke-dasharray: 5 5; } .charge-curve .limit { stroke: var(--color-text-secondary); stroke-width: 1.5; stroke-dasharray: 2 4; }
+  .charge-curve path { fill: none; stroke-width: 2.5; stroke-linejoin: round; }
+  .charge-curve path.ringing { stroke: #c2410c; } .charge-curve path.calm { stroke: #2374c6; }
+  .charge-curve .other { fill: var(--color-bg-primary, #fff); stroke: var(--color-text-primary, currentColor); stroke-width: 2; }
+  .charge-curve .force { fill: #c2410c; } .charge-curve .torque { fill: #2374c6; } .charge-curve circle.force, .charge-curve circle.torque { opacity: .8; }
+  .charge-curve figcaption { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+  .key::before { content: ''; display: inline-block; width: 22px; margin-right: 8px; vertical-align: middle; border-top: 3px solid; }
+  .key.ringing::before { border-color: #c2410c; } .key.calm::before { border-color: #2374c6; } .key.simple::before { border-top: 2px dashed; } .key.limit::before { border-top: 2px dotted; }
+  .key.dot::before, .key.force::before, .key.torque::before { width: 10px; height: 10px; border: 2px solid; border-radius: 50%; } .key.force::before { border-color: #c2410c; background: #c2410c; } .key.torque::before { border-color: #2374c6; background: #2374c6; }
+  @media (max-width: 600px) { .drawing text, .charge-curve text { font-size: 24px; } .drawing text.on { font-size: 20px; } .charge-curve path { stroke-width: 4; } .settings tbody th { white-space: normal; } .checks, .runs, .methods, .settings { font-size: .875rem; } .checks th:not(:last-child), .checks td:not(:last-child), .methods th:not(:last-child), .methods td:not(:last-child) { padding-right: 6px; } }
+</style>

@@ -328,6 +328,30 @@ export const experimentSources: Source[] = [
     venue: 'American Journal of Physics 88(3), 194–199', doi: '10.1119/10.0000635', url: 'https://doi.org/10.1119/10.0000635', access: 'abstract',
     reading: 'Publisher record and abstract', checked: '2026-12-25',
   },
+  {
+    id: 'barker-2025-turning-dipole', authors: ['Levi M. Barker', 'Travis J. Allen', 'Adam J. Sperry', 'Jake J. Abbott'],
+    title: 'Revisiting the far-field model of the force and torque induced on a conductive nonmagnetic sphere by a rotating magnetic dipole', kind: 'article', year: 2025,
+    venue: 'Scientific Reports 15, 18194', doi: '10.1038/s41598-025-02214-5', url: 'https://doi.org/10.1038/s41598-025-02214-5', access: 'open',
+    reading: 'The setup, the fitted curves, and the measured data in the supplement', checked: '2026-12-26',
+  },
+  {
+    id: 'pham-2021-magnetic-manipulation', authors: ['Lan N. Pham', 'Griffin F. Tabor', 'Ashkan Pourkand', 'Jacob L. B. Aman', 'Tucker Hermans', 'Jake J. Abbott'],
+    title: 'Dexterous magnetic manipulation of conductive non-magnetic objects', kind: 'article', year: 2021,
+    venue: 'Nature 598, 439–443', doi: '10.1038/s41586-021-03966-6', url: 'https://doi.org/10.1038/s41586-021-03966-6', access: 'abstract',
+    reading: 'The setup and the measured forces and torques on a copper ball', checked: '2026-12-26',
+  },
+  {
+    id: 'nurge-2018-sphere-and-magnet', authors: ['Mark A. Nurge', 'Robert C. Youngquist', 'Stanley O. Starr'],
+    title: 'Drag and lift forces between a rotating conductive sphere and a cylindrical magnet', kind: 'article', year: 2018,
+    venue: 'American Journal of Physics 86(6), 443–452', doi: '10.1119/1.5024220', url: 'https://doi.org/10.1119/1.5024220', access: 'abstract',
+    reading: 'The solution for a sphere, in the authors’ preprint of 2017', checked: '2026-12-26',
+  },
+  {
+    id: 'fujiwara-1990-team-7', authors: ['Koji Fujiwara', 'Takayoshi Nakata'],
+    title: 'Results for benchmark problem 7 (asymmetrical conductor with a hole)', kind: 'article', year: 1990,
+    venue: 'COMPEL 9(3), 137–154', doi: '10.1108/eb010071', url: 'https://doi.org/10.1108/eb010071', access: 'abstract',
+    reading: 'Summary; the measured table is from the published problem text', checked: '2026-12-26',
+  },
   // Theses, talks and data by the author and co-authors
   {
     id: 'ciompa-2016-bachelor-thesis', authors: ['Přemysl Ciompa'],

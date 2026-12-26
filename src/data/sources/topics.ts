@@ -40,7 +40,7 @@ export const topics: { id: string; title: string; sources: string[] }[] = [
   { id: 'mirrors-and-trapped-light', title: 'Mirrors, crystal slabs, resonant particles and flat lenses', sources: [
     'gralak-2001-morpho', 'kats-2013-nanometre-coatings', 'kats-2016-thin-absorbers', 'moreau-2002-single-photons', 'gerard-1998-micropillars', 'tittl-2014-perfect-absorbers', 'liu-2010-perfect-absorber', 'fink-1998-omnidirectional', 'raman-2014-daytime-cooling', 'franta-2015-hafnia', 'franta-2016-silica', 'yang-2015-silver', 'lin-1998-woodpile', 'fleming-1999-woodpile-patent', 'mateus-2004-broadband-mirror', 'chang-hasnain-2007-grating-patent', 'chung-2015-grating-mirrors', 'garcia-etxarri-2011-silicon-spheres', 'hsu-2013-trapped-light', 'fan-2002-guided-resonances', 'martin-moreno-2001-hole-arrays', 'khorasaninejad-2016-metalens', 'capasso-2021-metalens-patent',
   ] },
-  { id: 'fields-and-circuits', title: 'Fields and circuits', sources: ['bartlett-1985-displacement-current', 'milsom-2020-slow-capacitor'] },
+  { id: 'fields-and-circuits', title: 'Fields and circuits', sources: ['bartlett-1985-displacement-current', 'milsom-2020-slow-capacitor', 'barker-2025-turning-dipole', 'pham-2021-magnetic-manipulation', 'nurge-2018-sphere-and-magnet', 'fujiwara-1990-team-7'] },
   { id: 'measurements', title: 'Measurements', sources: [
     'nicodemus-1976-radiation-measurements', 'woering-2026-raw-data-spectra', 'gil-2007-polarimetric-characterization', 'garcia-caurel-2013-ellipsometry',
     'mccrackin-1963-ellipsometry-thin-films', 'chiappisi-ellipsometry-data', 'nist-2021-scatmech-conventions', 'sabatke-2000-retardance-optimization', 'nicodemus-1977-reflectance-nomenclature',

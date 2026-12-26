@@ -17,7 +17,7 @@ The film shows the whole editor in two and a half minutes, with voice and captio
 | [Colour and absorption](/#colour) | Three papers: the blue wing of a butterfly, a film of germanium on gold, and gold discs that reflect almost nothing. |
 | [Trapped light](/#trapped) | Six papers on light that stays in a film with holes, on a silver film, in a silicon sphere or in a pillar. |
 | [Devices](/#devices) | Three papers on whole devices: a flat lens, a surface-emitting laser and a nanowire solar cell. |
-| [Beyond light](/#beyond-light) | A capacitor in the first six nanoseconds after its switch closes, in space and in time. |
+| [Beyond light](/#beyond-light) | A capacitor in the first six nanoseconds after its switch closes, and a spinning magnet that pushes copper without touching it. |
 | [Methods](/#methods) | Gratings in one and two dimensions, coherence, and light from a dipole. |
 | [Basics](/#basics) | Interfaces, films, stacks, cavities and materials, one idea per page, and twenty templates. |
 

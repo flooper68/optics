@@ -168,7 +168,7 @@ fn cut(method: &str, a: f64, b: f64, h: f64) -> Value { json!({"method":method,"
 #[test] fn second_method_on_the_ball() { let e = copper([0.07, 0.0, 0.05]); let mut v = ball(&e, 24.0, 6.0, 1.0, 16); v["method"] = json!("volume"); v["space"] = json!({"from":[-0.1,-0.1,-0.1],"to":[0.1,0.1,0.1],"cell":0.05/24.0}); compare(&run(v), &e, 16, 0.01); }
 fn wheel(method: &str, space: Value, turns: f64, steps: usize) -> Value {
     // Each block points a quarter turn further back than the one before, which makes the field strong outside: two pairs of poles.
-    let through = [0.0, 0.0, 0.065]; let blocks: Vec<Value> = (0..8).map(|k| { let a = k as f64 * PI / 4.0; json!({"body":{"block":{"center":[0.04,0,0.065],"size":[0.02,0.02,0.02],"strength":[1.3*(a * 2.0).cos(),0,1.3*(a * 2.0).sin()]}},"turn":{"axis":[0,-1,0],"through":through,"speed":10.0,"phase":k as f64 / 8.0}}) }).collect();
+    let through = [0.0, 0.0, 0.065]; let blocks: Vec<Value> = (0..8).map(|k| { let a = k as f64 * PI / 4.0; json!({"body":{"block":{"center":[0.04,0,0.065],"size":[0.02,0.02,0.02],"strength":[1.3*(a * 2.0).cos(),0,-1.3*(a * 2.0).sin()]}},"turn":{"axis":[0,-1,0],"through":through,"speed":10.0,"phase":k as f64 / 8.0}}) }).collect();
     json!({"method":method,"equation":"currents","space":space,"fill":[{"shape":{"block":{"from":[-0.1,-0.06,-0.01],"to":[0.1,0.06,0.0]}},"hold":5.8e7}],"magnets":blocks,"step":0.05/steps as f64,"duration":0.05*turns,"probes":[{"force":{"axis":0}},{"force":{"axis":2}},{"torque":{"axis":1,"around":through}},{"heat":{}}]})
 }
 #[test] #[ignore = "bun run regression currents"] fn wheel_above_a_plate_by_two_methods() {

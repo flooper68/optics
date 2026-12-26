@@ -23,17 +23,17 @@ export function placed(d: Drive, plate: boolean): { magnet: Point; axis: Point; 
   if (plate) return { magnet: [0, 0, neat(d.gap + sweep(d))], axis: [0, -1, 0], metal: [0, 0, -d.thick / 2], away: [0, 0, -1], along: [1, 0, 0] };
   const [s, c] = [Math.sin(d.angle * rad), Math.cos(d.angle * rad)].map(neat); return { magnet: [neat(-d.far * s), 0, neat(-d.far * c)], axis: [0, 0, 1], metal: [0, 0, 0], away: [s, 0, c], along: [0, 1, 0] };
 }
-/** Pairs of poles that pass the metal in one turn. In a wheel, each block points a quarter turn further than the one before, so the field is strong outside. */
+/** Pairs of poles that pass the metal in one turn. Around a wheel, the north poles point outwards, sideways, inwards and sideways again, so the field is strong outside. */
 export const pairs = (d: Drive) => d.blocks === 1 ? 1 : 2;
 /** Depth in mm at which the current has fallen to about a third, in a thick piece. */
 export const depth = (d: Drive) => 1e3 / Math.sqrt(Math.PI * d.speed * pairs(d) * M0 * d.sigma * 1e6);
 /** Dipole of one block in A·m². */
 export const moment = (d: Drive) => d.strength * (d.size * mm) ** 3 / M0;
 
-/** The blocks at the start: middle in mm, strength in tesla, and the turn that brings each one to its place. The first one lies on the side from which the angle is counted. */
+/** The blocks at the start: middle in mm, strength in tesla, and the turn that brings each one to its place. The first one lies on the side from which the angle is counted. Going around, each block points a quarter turn against the way of going: that makes the field strong outside the ring and weak inside. The other order would do the opposite. */
 export function blocks(d: Drive, plate: boolean) {
   const { magnet: [x, y, z], axis } = placed(d, plate); if (d.blocks === 1) return [{ center: [x, y, z] as Point, strength: [d.strength, 0, 0] as Point, phase: 0, through: [x, y, z] as Point, axis }];
-  return Array.from({ length: d.blocks }, (_, k) => { const a = 4 * Math.PI * k / d.blocks, [c, s] = [Math.cos(a), Math.sin(a)].map(v => neat(v * d.strength)); return { center: [neat(x + d.ring), y, z] as Point, strength: (plate ? [c, 0, s] : [c, -s, 0]) as Point, phase: k / d.blocks, through: [x, y, z] as Point, axis }; });
+  return Array.from({ length: d.blocks }, (_, k) => { const a = 4 * Math.PI * k / d.blocks, [c, s] = [Math.cos(a), Math.sin(a)].map(v => neat(v * d.strength)); return { center: [neat(x + d.ring), y, z] as Point, strength: (plate ? [c, 0, -s] : [c, -s, 0]) as Point, phase: k / d.blocks, through: [x, y, z] as Point, axis }; });
 }
 
 /** Numbers of the probes. */

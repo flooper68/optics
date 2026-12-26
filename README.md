@@ -12,7 +12,7 @@ Build a structure smaller than the wavelength of light, and see what the light d
 - **Compare** seventeen methods on one structure: Fourier modal methods, finite elements, finite differences, scattering methods and approximations. The solvers are written in Rust and run as WebAssembly.
 - **See** the field as a moving wave, as a magnitude, or as a cloud in 3D.
 - **Sweep** the wavelength, the angle or a dimension, and read the result as a curve or as CSV.
-- **Watch** fields change in time: a capacitor is switched on, and the waves run through space while the solver works.
+- **Watch** fields change in time: a capacitor is switched on, or a wheel of magnets turns above copper and drives currents in it.
 - **Model devices**: the modes and the threshold of a surface-emitting laser, the current of a solar cell, light from a dipole inside a structure.
 - **Check** the results against numbers printed in papers and books.
 
@@ -40,11 +40,11 @@ Each of these pages opens with a short description and a film that explains the 
 | [Crystal slab](https://optics.flooper.me/experiments/crystal-slab/) | Zhang and Lu, [An efficient method for calculating resonant modes in biperiodic photonic structures](https://arxiv.org/abs/2403.04459), 2024 |
 | [Nanowire solar cell](https://optics.flooper.me/experiments/solar-cell/) | Sturmberg et al., [Optimizing Photovoltaic Charge Generation of Nanowire Arrays](https://doi.org/10.1021/ph500212y), 2014 |
 
-One page goes beyond light: [a capacitor is switched on](https://optics.flooper.me/experiments/capacitor/). It solves Maxwell's equations around a loop of wire in space and in time, and builds on Bartlett and Corle, [Measuring Maxwell's displacement current inside a capacitor](https://doi.org/10.1103/PhysRevLett.55.59), 1985. The solver is in [core/src/sim](core/src/sim).
+Two pages go beyond light. [A capacitor is switched on](https://optics.flooper.me/experiments/capacitor/) solves Maxwell's equations around a loop of wire in space and in time, and builds on Bartlett and Corle, [Measuring Maxwell's displacement current inside a capacitor](https://doi.org/10.1103/PhysRevLett.55.59), 1985. [A spinning magnet](https://optics.flooper.me/experiments/spinning-magnet/) drives currents in metal and pushes it, and is compared with measurements by Barker et al., [Revisiting the far-field model of the force and torque induced on a conductive nonmagnetic sphere by a rotating magnetic dipole](https://doi.org/10.1038/s41598-025-02214-5), 2025. The solver of both is in [core/src/sim](core/src/sim).
 
 Sixteen pages about [measurements](https://optics.flooper.me/measurements/) show what an instrument would read from a structure: polarization, ellipsometry, detectors, resolution and fits.
 
-All thirty-three experiments start at [optics.flooper.me](https://optics.flooper.me/#experiments).
+All thirty-four experiments start at [optics.flooper.me](https://optics.flooper.me/#experiments).
 
 ## Learn more
 

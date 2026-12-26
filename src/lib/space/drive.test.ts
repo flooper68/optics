@@ -31,6 +31,15 @@ test('on the coarsest grid of the app, both methods are close to the exact solut
 test('on the axis, the ball turns with the magnet', () => expect(exact({ ...BALL, angle: 0 }).torque).toBeGreaterThan(0));
 test('a result that still changes is told from a settled one', () => { const line = (f: (i: number) => number) => [{ values: Array.from({ length: 64 }, (_, i) => f(i)) }, ...Array.from({ length: 7 }, () => ({ values: Array(64).fill(1) }))]; expect(settled(WHEEL, true, line(i => 5 + Math.sin(i * Math.PI / 8)), 32)!.change).toBeLessThan(1e-9); expect(settled(WHEEL, true, line(i => 5 - 5 * Math.exp(-i / 30)), 32)!.change).toBeGreaterThan(.1); expect(settled(WHEEL, true, line(() => 1), 65)).toBeNull(); });
 test('impossible drives are named', () => { expect(faults(WHEEL, true)).toEqual([]); expect(faults(BALL, false)).toEqual([]); expect(faults({ ...WHEEL, ring: 20 }, true)[0]).toContain('overlap'); expect(faults({ ...BALL, far: 60 }, false)[0]).toContain('touches'); expect(faults({ ...WHEEL, thick: 50, width: 60 }, true)[0]).toContain('plate'); expect(issues(doc('plate', { ring: 20 })).length).toBe(1); });
+test('the wheel is strong outside and weak inside, above a plate and beside a ball', () => {
+  for (const plate of [true, false]) {
+    // Each block as one small magnet at its middle, turned to its place.
+    const all = blocks(WHEEL, plate).map(b => ({ at: turned(b.center.map((v, i) => v - b.through[i]) as Point, b.axis, 2 * Math.PI * b.phase), way: turned(b.strength, b.axis, 2 * Math.PI * b.phase) }));
+    const field = (p: Point) => Math.hypot(...[0, 1, 2].map(i => all.reduce((s, { at, way }) => { const r = p.map((v, k) => v - at[k]), l = Math.hypot(...r), d = way.reduce((q, v, k) => q + v * r[k], 0); return s + 3 * r[i] * d / l ** 5 - way[i] / l ** 3; }, 0)));
+    const mean = (far: number) => Array.from({ length: 16 }, (_, i) => i * Math.PI / 8).reduce((s, a) => s + field((plate ? [far * Math.cos(a), 0, far * Math.sin(a)] : [far * Math.cos(a), far * Math.sin(a), 0]) as Point), 0) / 16;
+    expect(mean(WHEEL.ring + 20)).toBeGreaterThan(1.5 * mean(WHEEL.ring - 20));
+  }
+});
 test('the magnet leaves exactly the gap', () => { for (const d of [WHEEL, { ...WHEEL, blocks: 1 }]) expect(placed(d, true).magnet[2] - sweep(d)).toBeCloseTo(d.gap, 3); });
 test('fast magnets reach less deep', () => { expect(depth(WHEEL)).toBeCloseTo(14.78, 1); expect(depth({ ...WHEEL, speed: 40 })).toBeCloseTo(depth(WHEEL) / 2, 6); });
 test('the pictures have places right on both sides of the metal, in order', () => { for (const [d, plate] of [[WHEEL, true], [BALL, false], [{ ...WHEEL, length: 40, width: 40, thick: 1 }, true], [{ ...WHEEL, length: 400, thick: 50 }, true]] as const) { const r = raster(d, plate); for (const l of [r.x, r.y, r.z]) expect(l.every((v, i) => !i || v > l[i - 1])).toBe(true); if (plate) expect(r.z).toEqual(expect.arrayContaining([-.3, .3])); expect(r.x.length * r.y.length * r.z.length).toBeLessThan(60000); } });

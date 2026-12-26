@@ -1,0 +1,175 @@
+WEBVTT
+
+00:03.590 --> 00:05.340
+Eight magnets sit on a wheel.
+
+00:05.360 --> 00:08.690
+Red marks the north poles, and blue the south poles.
+
+00:08.710 --> 00:11.500
+One centimetre below lies a plate of copper.
+
+00:11.850 --> 00:13.970
+Copper is not magnetic.
+
+00:13.990 --> 00:16.560
+A magnet at rest does nothing to it.
+
+00:16.580 --> 00:17.759
+But when the wheel turns,
+
+00:17.779 --> 00:22.010
+the plate is pushed down and dragged along, and nothing touches it.
+
+00:22.030 --> 00:23.530
+So what pushes it?
+
+00:23.880 --> 00:29.040
+We solved the equations of the field and the currents, in space and in time.
+
+00:29.060 --> 00:31.570
+One turn takes a tenth of a second.
+
+00:31.590 --> 00:33.660
+Here it is in slow motion.
+
+00:34.910 --> 00:37.610
+Colour shows how strong the magnetic field is,
+
+00:37.630 --> 00:40.550
+and the small arrows show where it points.
+
+00:40.570 --> 00:45.290
+It is strong outside the wheel and weak inside, because the north poles point out,
+
+00:45.310 --> 00:49.220
+sideways, in, and sideways again, all the way around.
+
+00:49.570 --> 00:53.320
+As the wheel turns, every pole brings its field down to the copper,
+
+00:53.340 --> 00:54.930
+and takes it away again.
+
+00:54.950 --> 00:58.480
+And a field that changes drives currents in metal.
+
+00:59.730 --> 01:01.900
+Now look at the plate from above.
+
+01:01.920 --> 01:06.810
+The light is the current, and its streaks run the way the current runs.
+
+01:06.830 --> 01:10.670
+It flows in rings, and the rings travel along with the poles.
+
+01:11.020 --> 01:14.190
+Each ring is a magnet too, and it works against the change.
+
+01:14.210 --> 01:16.600
+In front of a coming pole, it pushes back.
+
+01:16.620 --> 01:18.990
+Behind a leaving pole, it pulls.
+
+01:19.010 --> 01:21.300
+So the wheel drags the plate along.
+
+01:22.550 --> 01:25.490
+The yellow arrow is the force on the whole plate.
+
+01:25.510 --> 01:30.020
+On average, it pushes down with almost six newtons, and along with five.
+
+01:30.040 --> 01:33.140
+Together, that is about the weight of 800 grams.
+
+01:33.490 --> 01:36.400
+What if the wheel turns faster?
+
+01:36.420 --> 01:37.370
+At first, both pushes grow.
+
+01:37.390 --> 01:43.630
+But at about 15 turns per second, the drag has its peak, and then it falls.
+
+01:43.980 --> 01:46.190
+The rings need time to fade.
+
+01:46.210 --> 01:48.130
+When the poles come faster than that,
+
+01:48.150 --> 01:51.760
+each ring stays right below its pole, like a mirror image.
+
+01:51.780 --> 01:55.390
+Then it pushes straight away, and hardly along.
+
+01:56.640 --> 01:59.690
+Now a ball of aluminium, beside a single magnet.
+
+01:59.710 --> 02:03.020
+The magnet turns one way, and the ball is turned the other way.
+
+02:03.040 --> 02:07.060
+That is because beside a magnet, its field turns backwards.
+
+02:08.310 --> 02:10.420
+How is this calculated?
+
+02:10.440 --> 02:13.340
+The field of a magnet is known as a formula.
+
+02:13.360 --> 02:19.420
+So we cut only the metal and the air around it into cells, 130 thousand of them.
+
+02:19.770 --> 02:23.530
+The field soaks slowly into the metal, almost like heat.
+
+02:23.550 --> 02:28.760
+So in each step of time, one large set of equations is solved for all cells at once.
+
+02:28.780 --> 02:31.890
+512 steps make two turns.
+
+02:33.140 --> 02:37.440
+For a ball beside a small magnet, there is an exact solution.
+
+02:37.460 --> 02:40.350
+Our solver comes within one percent of it.
+
+02:40.370 --> 02:43.180
+For the plate, a second method agrees.
+
+02:43.530 --> 02:49.040
+In 2025, four researchers measured force and torque on such a ball.
+
+02:49.060 --> 02:51.740
+Here are 100 of their values.
+
+02:51.760 --> 02:54.940
+On average, they are 10 percent below ours.
+
+02:54.960 --> 02:59.830
+One is 27 percent below, and that is more than the limit we had set.
+
+02:59.850 --> 03:01.400
+We do not know why.
+
+03:01.750 --> 03:06.310
+The wheel itself has not been measured, as far as we know.
+
+03:06.330 --> 03:08.090
+And our plate is held still.
+
+03:08.110 --> 03:10.860
+A free plate would start to move.
+
+03:11.210 --> 03:14.960
+So copper does not need to be magnetic to feel a magnet.
+
+03:14.980 --> 03:17.370
+It is enough that the magnet moves.
+
+03:17.390 --> 03:21.070
+The field drives currents, and the currents push back.
