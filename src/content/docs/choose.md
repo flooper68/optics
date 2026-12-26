@@ -37,6 +37,7 @@ description: Which experiment answers which optics question, and which model it 
 | How silicon rods can block light that each of them lets through | [A Crystal That Blocks Light](/experiments/woodpile/) |
 | How light gets through holes that are too small for it | [Light Through Tiny Holes](/experiments/tiny-holes/) |
 | How a flat lens bends light with fins that are only turned | [A Flat Lens of Tiny Fins](/experiments/flat-lens/) |
+| What happens in a capacitor right after the switch closes | [A Capacitor Is Switched On](/experiments/capacitor/) |
 | How much sunlight a solar cell with wires or pyramids can use | [Nanowire Solar Cell](/experiments/solar-cell/) |
 | What a real instrument would read from a structure, and what can go wrong | [Measurements](/measurements/) |
 | Which device to start from: polarizer, metasurface, coupler, absorber and others | [Twenty Device Templates](/experiments/templates/) |

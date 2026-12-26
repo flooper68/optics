@@ -259,4 +259,33 @@ export const PAPERS: Lecture[] = [
     ['The thesis does not print how thick the layers are. We chose them, so that one pillar has the measured colour.', 'Line of one pillar.'],
     ['Both speeds are for a crystal in exactly the right place, with exactly the right colour. In the real pillars, the crystals became 3 to 5 times faster.', 'Ideal and real crystal.'],
     ['The crystal alone does not decide how fast its light comes. The room around it decides too.', 'Pillar with light.', { hold: 0.7 }] ] } ] },
+{ id: 'capacitor', title: 'A capacitor is switched on', question: 'How the field gets between the plates', credit: 'Turn this field yourself on the page of this lecture', chapters: [
+  { title: 'The switch', beats: [
+    ['This is a capacitor: two round metal plates, one millimetre apart, in a loop of wire. The yellow box is a battery with a switch.', 'The loop in space; the camera goes around it.'],
+    ['Everybody learns what happens when the switch closes. Charge builds up on the plates, and a field builds up between them. But how does the field get there?', 'Close to the plates.'],
+    ['We solved Maxwell’s equations for this loop, in space and in time. Here is its first billionth of a second.', 'Back to the whole loop.'] ] },
+  { title: 'The field sets out', beats: [
+    ['The switch closes. Colour shows how strong the electric field is, and the small arrows show where it points. It starts at the battery, and its front runs at the speed of light.', 'Solved electric field on a cut, first moments.'],
+    ['The wire guides it. But the field also takes the short way, straight through the air. So it touches the plates before the current has come around the wire.', 'The front reaches the plates.'],
+    ['The light in the wire shows the current: the brighter, the stronger. Now it has arrived, and the plates begin to fill.', 'Current reaches the plates.'] ] },
+  { title: 'Between the plates', beats: [
+    ['Now take the upper plate away, and look into the gap from above. The field comes in from the side of the battery.', 'Cut through the middle of the gap, seen from above.'],
+    ['It runs across, gathers at the far edge, and comes back. For a moment, the voltage at the edge is higher than in the middle.', 'The wave crosses the gap and comes back.'],
+    ['After half a nanosecond, these waves are small against the field, and the field keeps growing. This is the even field that we know from the textbook.', 'The field becomes even.'] ] },
+  { title: 'The magnetic field', beats: [
+    ['Every current has a magnetic field around it. Here it is, in blue, all along the loop.', 'Solved magnetic field on the same cut.'],
+    ['It also reaches between the plates, where no charge crosses. But most of that comes from the wire, which stands on one side. So here are the same plates on straight wires, charged slowly. Now all sides are alike. And still, there is a magnetic field in the gap.', 'Close to the gap, then the same plates on straight wires, seen from above.'],
+    ['This was the idea of James Clerk Maxwell. An electric field that changes acts like a current. In 1985, two physicists measured it inside a capacitor that charged slowly.', 'Textbook picture beside the solved field.'] ] },
+  { title: 'Too much, and back again', beats: [
+    ['The battery has one volt. But the plates do not stop at one. They climb to 1.54 volts.', 'Voltage curve beside the field.'],
+    ['The current cannot stop at once, because its magnetic field keeps it going. So the charge swings to and fro. One swing takes 2.8 nanoseconds.', 'The curve swings, the current turns around.'],
+    ['With a larger resistor, this swing is gone. The voltage creeps up to one volt, and stays there.', 'Second curve.'] ] },
+  { title: 'How it is calculated', beats: [
+    ['How is this calculated? We cut the space into 2.8 million small cells, very thin ones between the plates. Each cell keeps its electric and its magnetic field.', 'The lines of the real grid around the loop.'],
+    ['Then time moves on in tiny steps. In every step, each field changes the other one next to it. The method is called FDTD. After thirty-one thousand steps, six nanoseconds are over.', 'A small calculation along one line, step by step.'] ] },
+  { title: 'Is it right?', beats: [
+    ['The textbook formula for such a circuit also gives a peak of 1.54 volts. It knows nothing of the waves, but it gets the slow part right.', 'Formula on the calculated curve.'],
+    ['We also gave our solver six other problems, and solved them with exact formulas or separate programs. All six answers agree within one percent.', 'Six bars against the limit.'],
+    ['Two things are missing. Nobody has measured these first waves in this loop. And our metal is perfect, while real copper would slow the charge a little.', 'List of limits beside the loop.'],
+    ['So a capacitor does not just fill up. First, a wave arrives. Then it runs to and fro. And only then comes the calm.', 'The whole loop with its field.', { hold: 0.7 }] ] } ] },
 ];

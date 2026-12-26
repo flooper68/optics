@@ -26,13 +26,15 @@ An experiment page opens with the paper and its authors (`src/components/Paper.a
 | Zhang and Lu 2024, resonances of a crystal slab | `crystal-slab` |
 | Sturmberg et al. 2014, nanowire solar cell | `solar-cell` |
 
+Beyond light, a page that builds on a paper and does not repeat it: Bartlett and Corle 1985, magnetic field between the plates of a capacitor (`capacitor`). Only the abstract could be read, so the page has its own plates. See [simulations.md](simulations.md).
+
 ## Not found
 
 Weisbuch et al. 1992 (light and matter in a cavity). No open source prints the layers; only 24 and 33 pairs of mirrors and wells of 76 Å are known. It needs a library copy. Liu et al. 2010 and Gérard et al. 1998 could not be read either; their pages use later work of the same groups.
 
 ## Order of the experiments
 
-Papers first, basics after them (`src/data/experiments.ts`): Mirrors, Colour and absorption, Trapped light, Devices, Methods, Basics. The addresses of the pages did not change.
+Papers first, basics after them (`src/data/experiments.ts`): Mirrors, Colour and absorption, Trapped light, Devices, Beyond light, Methods, Basics. The addresses of the pages did not change.
 
 The patent of the flat lens prints no table for the index of its titania and no wavelength for its 95 %. Values from figure 1F of the paper would make the comparison sharper.
 

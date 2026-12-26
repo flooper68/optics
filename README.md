@@ -39,9 +39,11 @@ Each of these pages opens with the paper and its authors, then the editor, then 
 | [Crystal slab](https://optics.flooper.me/experiments/crystal-slab/) | Zhang and Lu, [An efficient method for calculating resonant modes in biperiodic photonic structures](https://arxiv.org/abs/2403.04459), 2024 |
 | [Nanowire solar cell](https://optics.flooper.me/experiments/solar-cell/) | Sturmberg et al., [Optimizing Photovoltaic Charge Generation of Nanowire Arrays](https://doi.org/10.1021/ph500212y), 2014 |
 
+One page goes beyond light: [a capacitor is switched on](https://optics.flooper.me/experiments/capacitor/). It solves Maxwell's equations around a loop of wire in space and in time, and builds on Bartlett and Corle, [Measuring Maxwell's displacement current inside a capacitor](https://doi.org/10.1103/PhysRevLett.55.59), 1985. How such calculations are made is in [docs/simulations.md](docs/simulations.md).
+
 Sixteen pages about [measurements](https://optics.flooper.me/measurements/) show what an instrument would read from a structure: polarization, ellipsometry, detectors, resolution and fits.
 
-The next papers, and how a first run compares with them, are in [docs/replications.md](docs/replications.md). All thirty-two experiments start at [optics.flooper.me](https://optics.flooper.me/#experiments).
+The next papers, and how a first run compares with them, are in [docs/replications.md](docs/replications.md). All thirty-three experiments start at [optics.flooper.me](https://optics.flooper.me/#experiments).
 
 ## Learn more
 

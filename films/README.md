@@ -1,10 +1,10 @@
 # Films
 
-The sources of the 47 films on the site: drawing code, scripts, voice recordings and the numbers behind the pictures.
+The sources of the 48 films on the site: drawing code, scripts, voice recordings and the numbers behind the pictures.
 
 | Folder | Films | How they are made |
 | --- | --- | --- |
-| `lectures/` | 19 lectures on the experiment pages and 17 on the methods | Drawn frame by frame on a canvas in Chrome |
+| `lectures/` | 20 lectures on the experiment pages and 17 on the methods | Drawn frame by frame on a canvas in Chrome |
 | `tutorials/` | 10 tutorials and the demo | Pictures of the real app, recorded step by step, with pointer, zoom and labels drawn on top |
 
 The finished films are in `public/lectures/`, `public/docs/methods/`, `public/docs/tutorials/` and `public/docs/demo.mp4`.
@@ -34,6 +34,7 @@ A film of 100 seconds takes about a minute to draw. `export.ts` overwrites the f
 
 - `scripts*.ts` (lectures) and `t/*.mjs` (tutorials): what is said, sentence by sentence. In a tutorial, each sentence also has the steps in the app.
 - `film-<id>.js`: the pictures of one lecture. `engine.js`, `parts.js`, `mparts.js` and `stage.js` are shared drawing tools.
+- A film with a field in space (`SPACE` in `draw.mjs`) uses the 3D view of its page, `src/lib/field3d/`, with the stored calculation in `public/simulations/` and the numbers in `src/data/<id>.json`.
 - `plan.ts`: turns the script and the recordings into times. Pictures wait for spoken words, so a new recording moves them along.
 - `posters.json`: the second that gives the still picture of each film.
 - `data.js`, `pdata.js`, `mdata.js`: calculated fields and curves. `thumbs.js`: pictures of the templates, made by `pictures/thumb.mjs`.
