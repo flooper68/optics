@@ -29,14 +29,14 @@ impl Fields {
             let (mut sum, mut all) = (0.0, 0.0); for (i, x) in near[0] { for (j, y) in near[1] { for (k, z) in near[2] { let e = self.id([i, j, k]); if self.live[a][e] && (self.seats[a].is_empty() || clear(self.seats[a][e])) { let w = (x + 1e-9) * (y + 1e-9) * (z + 1e-9); sum += w * self.e[a][e] as f64; all += w; } } } } if all > 0.0 { hold * sum / all } else { 0.0 } })
     }
     /// The field in the middle of a cell.
-    pub fn sample(&self, q: Quantity, c: [usize; 3]) -> [f64; 3] { self.with(q, std::array::from_fn(|a| self.mesh.middle(a, c[a])), self.own(q, c)) }
+    pub fn sample(&self, q: Quantity, c: [usize; 3]) -> [f64; 3] { let at = std::array::from_fn(|a| self.mesh.middle(a, c[a])); if q == Quantity::Current { return self.current(at); } self.with(q, at, self.own(q, c)) }
     /// Adds the field of the magnets, which the grid does not hold.
     fn with(&self, q: Quantity, at: [f64; 3], v: [f64; 3]) -> [f64; 3] { if q != Quantity::Magnetic || self.magnets.is_empty() { return v; } let b = magnet::field(&self.magnets, at, self.now).1; std::array::from_fn(|a| v[a] + b[a]) }
     fn own(&self, q: Quantity, c: [usize; 3]) -> [f64; 3] {
         let i = self.id(c); if q == Quantity::Value { let (x, y, z) = (1, self.n[0], self.n[0] * self.n[1]); let v = |k: usize| self.value.get(k).copied().unwrap_or(f64::NAN); return [[0, x, y, z, x + y, x + z, y + z, x + y + z].iter().map(|s| v(i + s)).sum::<f64>() / 8.0, 0.0, 0.0]; } std::array::from_fn(|a| { let (u, v) = (self.step((a + 1) % 3), self.step((a + 2) % 3)); match q {
             Quantity::Electric => { let e = &self.e[a]; (e[i] as f64 + e[i + u] as f64 + e[i + v] as f64 + e[i + u + v] as f64) / 4.0 }
             Quantity::Magnetic => { let h = &self.h[a]; (h[i] as f64 + h[i + self.step(a)] as f64) / 2.0 * self.tesla }
-            Quantity::Current => { let on = [i, i + u, i + v, i + u + v].map(|k| (self.live[a][k], self.e[a][k] as f64)); let n = on.iter().filter(|e| e.0).count(); if n == 0 { 0.0 } else { self.holds[i] as f64 * on.iter().filter(|e| e.0).map(|e| e.1).sum::<f64>() / n as f64 } } Quantity::Value => 0.0 } })
+            Quantity::Current | Quantity::Value => 0.0 } })
     }
     /// The field at a point, evenly mixed from the middles of the eight cells around it.
     pub fn at(&self, q: Quantity, at: [f64; 3]) -> [f64; 3] {

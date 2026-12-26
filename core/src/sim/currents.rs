@@ -72,7 +72,7 @@ impl Currents {
         let mut f = Fields::new(p, eq)?; let m = f.mesh.clone(); let n = f.n; let hold = |r: [f64; 3]| p.fill.iter().rfind(|s| s.shape.holds(r, 0.0)).map_or(0.0, |s| s.hold);
         // Each edge conducts as the material in the bar around it.
         let side = |b: usize, k: usize| (if k == 0 { m.at[b][0] } else { m.middle(b, k - 1) }, if k + 1 == n[b] { m.at[b][k] } else { m.middle(b, k) });
-        let pieces = Pieces::new(p, &std::array::from_fn(|b| (0..n[b]).map(|k| side(b, k).0).chain([m.at[b][n[b] - 1]]).collect()));
+        let pieces = Pieces::new(p, &std::array::from_fn(|b| (0..n[b]).map(|k| side(b, k).0).chain([m.at[b][n[b] - 1]]).collect()))?;
         let (mut edges, mut holds) = (vec![], vec![]); let mut ends = vec![]; let mut names = std::collections::HashMap::new(); let mut range = [[[usize::MAX, 0]; 3]; 3];
         for c in 0..3 { let (u, v) = ((c + 1) % 3, (c + 2) % 3); for j in 0..n[v] { for i in 0..n[u] {
             let (mut lo, mut hi) = ([0.0; 3], [0.0; 3]); (lo[u], hi[u]) = side(u, i); (lo[v], hi[v]) = side(v, j);

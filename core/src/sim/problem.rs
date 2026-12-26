@@ -33,14 +33,14 @@ pub struct Problem {
     #[serde(default = "safe")] pub pace: f64,
 }
 impl Problem {
-    /// Points along one axis with their share of the length. They stop at the ends of every shape, so that blocks count exactly.
-    pub fn points(&self, a: usize, lo: f64, hi: f64) -> Vec<(f64, f64)> {
+    /// Points along one axis with their share of the length. They stop at the ends of every shape, so that blocks count exactly. `many` of them fit into the whole length.
+    pub fn points(&self, a: usize, lo: f64, hi: f64, many: f64) -> Vec<(f64, f64)> {
         let mut cuts = vec![lo, hi]; for s in &self.fill { let b = s.shape.bounds(); for x in [b.0[a], b.1[a]] { if x > lo && x < hi { cuts.push(x); } } } cuts.sort_by(f64::total_cmp); let whole = hi - lo;
-        cuts.windows(2).filter(|w| w[1] - w[0] > 1e-9 * whole).flat_map(|w| { let n = (6.0 * (w[1] - w[0]) / whole - 1e-6).ceil() as usize; let (h, from) = ((w[1] - w[0]) / n as f64, w[0]); (0..n).map(move |i| (from + (i as f64 + 0.5) * h, h / whole)) }).collect()
+        cuts.windows(2).filter(|w| w[1] - w[0] > 1e-9 * whole).flat_map(|w| { let n = (many * (w[1] - w[0]) / whole - 1e-6).ceil() as usize; let (h, from) = ((w[1] - w[0]) / n as f64, w[0]); (0..n).map(move |i| (from + (i as f64 + 0.5) * h, h / whole)) }).collect()
     }
     /// The middle of the material in a block, weighted by how well it conducts.
     pub fn middle(&self, lo: [f64; 3], hi: [f64; 3]) -> Option<[f64; 3]> {
-        let p: [Vec<(f64, f64)>; 3] = std::array::from_fn(|a| self.points(a, lo[a], hi[a])); let (mut sum, mut middle) = (0.0, [0.0; 3]);
+        let p: [Vec<(f64, f64)>; 3] = std::array::from_fn(|a| self.points(a, lo[a], hi[a], 6.0)); let (mut sum, mut middle) = (0.0, [0.0; 3]);
         for (x, wx) in &p[0] { for (y, wy) in &p[1] { for (z, wz) in &p[2] { let r = [*x, *y, *z]; let c = wx * wy * wz * self.fill.iter().rfind(|s| s.shape.holds(r, 0.0)).map_or(0.0, |s| s.hold); sum += c; for a in 0..3 { middle[a] += c * r[a]; } } } } (sum > 0.0).then(|| middle.map(|m| m / sum))
     }
     /// How well the bars of one line conduct, and the middle of the material in each. The bars follow one another along an axis from plane to plane, and reach from `lo` to `hi` across it. None: a bar without material.
@@ -50,7 +50,7 @@ impl Problem {
     /// `shut` names bars that are already taken out for another reason. A gap with such a bar is closed to the current as it is.
     pub fn line(&self, along: usize, planes: &[f64], lo: [f64; 3], hi: [f64; 3], shut: &dyn Fn(usize) -> bool) -> Vec<Option<(f64, [f64; 3])>> {
         let reach: Vec<_> = self.fill.iter().map(|s| s.shape.bounds()).collect(); let (u, v) = ((along + 1) % 3, (along + 2) % 3);
-        let points = |a: usize, lo: f64, hi: f64| self.points(a, lo, hi);
+        let points = |a: usize, lo: f64, hi: f64| self.points(a, lo, hi, 6.0);
         let real: Vec<bool> = self.fill.iter().zip(&reach).map(|(s, b)| s.hold > 0.0 && [u, v].iter().all(|a| b.1[*a] > lo[*a] && b.0[*a] < hi[*a])).collect(); let mut out = vec![None; planes.len() - 1]; if !real.contains(&true) { return out; }
         // Slices of all bars in a row: bar, share of its length, and the material with its middle. Then every gap between two slices with material.
         let (pu, pv) = (points(u, lo[u], hi[u]), points(v, lo[v], hi[v])); let mut slices: Vec<(usize, f64, f64, [f64; 3])> = vec![];

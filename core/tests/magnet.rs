@@ -225,7 +225,7 @@ fn sleeve(method: &str, h: f64, gap: f64, core: bool) -> Value { let can = |x: f
 #[test] fn a_square_groove_stops_the_current() {
     let go = |fine: Value| { let mut v = cut("spread", 1.0, 1.0, 0.005); let square = |r: f64, deep: f64| json!({"block":{"from":[-r,-r,-0.01-deep],"to":[r,r,deep]}}); v["fill"] = json!([v["fill"][0], {"shape":square(0.021, 0.001)}, {"shape":square(0.02, 0.0),"hold":5.8e7}]); v["space"]["fine"] = fine; mean(&run(v), 0, 24) };
     let lines = |h: f64| { let mut all = vec![json!([2, -0.01, 0, 0.0025])]; for a in 0..2 { for (x, y, h) in [(-0.05, -0.021, h), (-0.021, -0.02, 0.001), (-0.02, 0.02, h), (0.02, 0.021, 0.001), (0.021, 0.05, h)] { all.push(json!([a, x, y, h])); } } json!(all) };
-    let want = go(lines(0.0025)); for h in [0.005, 0.0025] { let v = go(json!([[0,-0.05,0.05,h],[1,-0.05,0.05,h],[2,-0.01,0,0.0025]])); println!("{h}: {v} {want}"); near(v, want, 0.05); }
+    let want = go(lines(0.0025)); for h in [0.005, 0.0025] { let v = go(json!([[0,-0.05,0.05,h],[1,-0.05,0.05,h],[2,-0.01,0,0.0025]])); println!("{h}: {v} {want}"); near(v, want, 0.02); }
 }
 /// Beside a cut, the probe takes the current of its own side only.
 #[test] fn current_beside_a_cut() {
@@ -242,4 +242,21 @@ fn sleeve(method: &str, h: f64, gap: f64, core: bool) -> Value { let can = |x: f
 #[test] fn a_plate_between_the_planes_of_the_grid() {
     let go = |cells: f64, off: f64| { let l = 0.03; mean(&run(json!({"method":"spread","equation":"currents","space":{"from":[-0.15,-0.15,-0.15],"to":[0.15,0.15,0.15],"cell":0.04,"growth":1.5,"fine":[[0,-l,l,0.0025],[1,-l,l,0.0025],[2,-0.015,0,0.01/cells]]},"fill":[{"shape":{"block":{"from":[-l,-l,-0.01-off],"to":[l,l,-off]}},"hold":3.5e7}],"magnets":[{"body":{"ball":{"center":[0,0,0],"radius":10.0,"strength":[1.5,0,0]}},"turn":{"axis":[0,0,1],"through":[0,0,0],"speed":0.05}}],"step":20.0/64.0,"duration":30.0,"probes":[{"heat":{}}]})), 0, 64) };
     let want = go(16.0, 0.0); for off in [0.0, 0.0006, 0.00125, 0.0018] { let v = go(4.0, off); println!("{off}: {:+.1} %", (v / want - 1.0) * 100.0); near(v, want, 0.03); }
+}
+/// A round copper tube, insulated inside.
+fn tube(wall: f64, h: f64) -> Value { let mut v = sleeve("spread", h, 0.0, false); let can = |r: f64, deep: f64| json!({"wire":{"from":[0,0,-0.012-deep],"to":[0,0,deep],"radius":r}}); v["fill"] = json!([{"shape":can(0.02,0.0),"hold":5.8e7},{"shape":can(0.02-wall,0.001)}]); v["space"]["fine"][2] = json!([2,-0.012,0,0.002]); v }
+/// The disc with a sleeve, and a bridge of copper from the disc to its core.
+fn bridge(gap: f64, h: f64) -> Value { let mut v = sleeve("spread", h, gap, true); v["fill"].as_array_mut().unwrap().push(json!({"shape":{"block":{"from":[-0.006,-0.001,-0.006],"to":[0.011,0.001,0]}},"hold":5.8e7})); v }
+/// A thin round wall stays in one piece. Where it is too thin for the cells, the solver says so instead of losing its current.
+#[test] fn thin_round_walls_conduct_or_are_refused() {
+    let heat = |wall: f64, h: f64| sim::solve(&serde_json::from_value(tube(wall, h)).unwrap()).map(|o| mean(&o, 0, 24)); let (fine, thin) = (heat(0.001, 0.0025).unwrap(), heat(0.0005, 0.0025).unwrap()); println!("{fine} {thin}");
+    near(fine, 0.104, 0.08); near(heat(0.001, 0.005).unwrap(), 0.104, 0.15); near(thin, 0.052, 0.08); for (wall, h) in [(0.0005, 0.005), (0.0002, 0.005), (0.0003, 0.0025)] { assert!(heat(wall, h).unwrap_err().contains("thinner than an eighth"), "{wall} {h}"); }
+}
+/// A bridge carries current, but the round gap beside it still does not.
+#[test] fn a_bridge_does_not_close_the_gap() { for (gap, want) in [(0.0015, 0.481), (0.0005, 0.556)] { let o = run(bridge(gap, 0.0025)); println!("{gap}: {}", mean(&o, 0, 24)); near(mean(&o, 0, 24), want, 0.07); } }
+/// Pictures show the same current as probes, also beside a cut.
+#[test] fn pictures_of_the_current_beside_a_cut() {
+    let xs = [-0.0012, 0.0012, 0.004, 0.02]; let mut v = cut("spread", 0.0, 0.001, 0.005); v["frames"] = json!({"times":[0.2475],"quantities":["current"],"x":xs,"y":[0.002],"z":[-0.001]}); let a = run(v); assert_eq!((a.moments.len(), a.fields.len()), (1, 12));
+    let mut v = cut("spread", 0.0, 0.001, 0.005); v["probes"] = json!((0..4).map(|i| json!({"field":{"quantity":"current","axis":1,"at":[a.raster[0][i],a.raster[1][0],a.raster[2][0]]}})).collect::<Vec<_>>()); let b = run(v); let n = b.times.iter().position(|t| (t - a.moments[0]).abs() < 1e-9).unwrap();
+    for i in 0..4 { let (x, y) = (a.fields[3 * i + 1] as f64, b.probes[i].values[n]); println!("{x:e} {y:e}"); near(x, y, 1e-4); assert!(y != 0.0); }
 }
