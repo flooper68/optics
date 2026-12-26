@@ -49,4 +49,19 @@ The runs take about 15 minutes on a computer with many cores that has nothing el
 
 `core/tests/sim.rs` compares the solver with exact answers: the capacitance of two discs (Love), a closed round can, a wave from a thin source, and two heat problems. It also checks that a source gives all its current to a round wire. `src/data/capacitor.test.ts` keeps the stored runs inside limits that were fixed before the solver was written, and checks the numbers that the film says.
 
+### Six other problems
+
+These problems were set and solved apart from this solver, with exact formulas or separate programs. The solver was built without knowing the answers. Differences are shares of the largest value of the curve, or of the final charge. The limit of 2% was fixed before.
+
+| Problem (`scripts/simulations/six-problems/`) | Compared | Largest difference | Error of the other answer |
+| --- | --- | --- | --- |
+| `two-balls.json`: balls of 5 and 3 mm radius, 2 mm apart, 10 V | Charge on the smaller ball | 0.143% | under 0.001% |
+| `two-discs.json`: thin discs of 12 and 7 mm radius, 1.5 mm apart, 10 V | Charge on the smaller disc | 0.897% | under 0.001% |
+| `disc-in-a-can.json`: a free disc in a closed round can, switched on | Voltage away from the axis, in time | 0.169% | 0.15% |
+| `flat-box.json`: a closed box with a short pulse in one place | Voltage at another place, in time | 0.292% | 0.40% |
+| `cable.json`: a round cable whose inner wire becomes thicker, with a resistor at the end | Voltage in the first part, in time | 0.867% | 0.40% |
+| `rod-in-a-can.json`: a rod in a round can, joined to its lid | Current in the rod, in time | 0.257% | 0.25% |
+
+Run one with `core/target/release/examples/sim scripts/simulations/six-problems/two-balls.json out.json`. The other answers are not in this repository. They are kept apart, so that the next change of the solver can be tested without knowing them.
+
 A field probe mixes the eight cells around its point. It needs one free cell of distance to metal, because the field inside metal is zero.
