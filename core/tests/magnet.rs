@@ -265,6 +265,16 @@ fn bridge(gap: f64, h: f64) -> Value { let mut v = sleeve("spread", h, gap, true
     let heat = |h: f64, gap: f64| sim::solve(&serde_json::from_value(sleeve("spread", h, gap, true)).unwrap()).map(|o| mean(&o, 0, 24)); near(heat(0.003, 0.0015).unwrap(), 0.489, 0.03); near(heat(0.004, 0.0005).unwrap(), 0.564, 0.06);
     for (h, gap) in [(0.005, 0.0015), (0.004, 0.0015), (0.005, 0.0005)] { assert!(heat(h, gap).unwrap_err().contains("Beside a narrow gap"), "{h} {gap}"); }
 }
+/// A good conductor somewhere else changes nothing about a gap in a poor one.
+#[test] fn a_gap_in_a_poor_conductor_is_seen_beside_a_good_one() {
+    let go = |h: f64| { let mut v = sleeve("spread", h, 0.0015, true); for i in [0, 2] { v["fill"][i]["hold"] = json!(1e6); } v["fill"].as_array_mut().unwrap().push(json!({"shape":{"block":{"from":[0.02,0.02,-0.006],"to":[0.025,0.025,0]}},"hold":5.8e7})); sim::solve(&serde_json::from_value(v).unwrap()) };
+    assert!(go(0.005).unwrap_err().contains("Beside a narrow gap")); assert!(go(0.0025).is_ok());
+}
 fn sheet(h: f64, deep: f64, other: Value) -> Value { let mut v = sleeve("spread", h, 0.0, false); v["fill"] = json!([{"shape":{"block":{"from":[-0.024,-0.024,-0.0005],"to":[0.024,0.024,0]}},"hold":5.8e7}, other]); v["space"]["fine"][2] = json!([2,-0.006,0.006,deep]); v }
 /// Only round walls can be too thin. A thin flat sheet is right on the same cells, also with a round hole in it.
 #[test] fn a_thin_sheet_with_a_round_hole() { let hole = || json!({"shape":{"wire":{"from":[0,0,-0.002],"to":[0,0,0.002],"radius":0.008}}}); let (coarse, fine) = (mean(&run(sheet(0.004, 0.006, hole())), 0, 24), mean(&run(sheet(0.002, 0.001, hole())), 0, 24)); println!("{coarse} {fine}"); near(coarse, fine, 0.03); }
+/// Two bodies close to each other share many cells. To look at them took minutes once, before the first step.
+#[test] fn two_close_bodies_are_ready_soon() {
+    let mut v = sheet(0.0006, 0.0006, json!({"shape":{"wire":{"from":[0,0,0.0003],"to":[0,0,0.0033],"radius":0.012}},"hold":5.8e7})); v["fill"][0]["shape"]["block"]["from"][2] = json!(-0.001); v["space"]["fine"][2] = json!([2,-0.001,0.0033,0.0006]); v["duration"] = v["step"].clone();
+    let start = std::time::Instant::now(); let o = run(v); let took = start.elapsed().as_secs_f64(); println!("{} cells, {took:.1} s", o.cells); assert!(took < 15.0, "{took} s");
+}

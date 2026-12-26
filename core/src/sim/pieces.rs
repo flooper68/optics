@@ -14,8 +14,14 @@ impl Spot {
     fn place(&self, i: usize) -> [usize; 3] { let n = self.count(); [i % n[0], i / n[0] % n[1], i / (n[0] * n[1])] }
     fn at(&self, i: usize) -> ([f64; 3], f64) { let k = self.place(i); (std::array::from_fn(|a| self.along[a][k[a]].0), (0..3).map(|a| self.along[a][k[a]].1).product()) }
 }
-/// A part around one node: the node, how well it conducts, its middle, and the parts around the next nodes that it touches.
-struct Part { node: [usize; 3], sum: f64, middle: [f64; 3], next: Vec<usize> }
+/// A part around one node: the node, how well it conducts, the best conductivity in it, its middle, and the parts around the next nodes that it touches.
+struct Part { node: [usize; 3], sum: f64, hold: f64, middle: [f64; 3], next: Vec<usize> }
+/// Which parts are joined so far. Each set is named by one of its parts.
+#[derive(Default)] struct Joined(HashMap<usize, usize>);
+impl Joined {
+    fn top(&mut self, i: usize) -> usize { let mut k = i; while let Some(up) = self.0.get(&k).copied() { if let Some(next) = self.0.get(&up).copied() { self.0.insert(k, next); } k = up; } k }
+    fn join(&mut self, i: usize, j: usize) { let (a, b) = (self.top(i), self.top(j)); if a != b { self.0.insert(a, b); } }
+}
 pub struct Pieces { parts: Vec<Part>, of: HashMap<[usize; 3], usize> }
 
 impl Pieces {
@@ -37,9 +43,9 @@ impl Pieces {
             let look = |many: usize| -> (Spot, Vec<Part>) {
                 let along: [Vec<(f64, f64)>; 3] = std::array::from_fn(|a| if many == 1 { points[a][q[a]].clone() } else { p.points(a, borders[a][q[a]], borders[a][q[a] + 1], 6.0 * many as f64) }); let mut s = Spot { along, part: vec![], before };
                 let count = s.count(); let total: usize = count.iter().product(); let real: Vec<f64> = (0..total).map(|i| holds(s.at(i).0)).collect(); s.part = vec![0; total]; let (mut own, mut stack) = (vec![], vec![]);
-                for first in 0..total { if real[first] == 0.0 || s.part[first] > 0 { continue; } let name = own.len() as u32 + 1; let (mut sum, mut middle) = (0.0, [0.0; 3]); s.part[first] = name; stack.push(first);
-                    while let Some(i) = stack.pop() { let ((r, w), k) = (s.at(i), s.place(i)); let c = w * real[i]; sum += c; for a in 0..3 { middle[a] += c * r[a]; } let mut step = 1; for a in 0..3 { for (there, j) in [(k[a] > 0, i.wrapping_sub(step)), (k[a] + 1 < count[a], i + step)] { if there && real[j] > 0.0 && s.part[j] == 0 && (!bent || way(r, s.at(j).0, 8 / many)) { s.part[j] = name; stack.push(j); } } step *= count[a]; } }
-                    own.push(Part { node: q, sum, middle: middle.map(|m| m / sum), next: vec![] }); }
+                for first in 0..total { if real[first] == 0.0 || s.part[first] > 0 { continue; } let name = own.len() as u32 + 1; let (mut sum, mut hold, mut middle) = (0.0, 0.0f64, [0.0; 3]); s.part[first] = name; stack.push(first);
+                    while let Some(i) = stack.pop() { let ((r, w), k) = (s.at(i), s.place(i)); let c = w * real[i]; sum += c; hold = hold.max(real[i]); for a in 0..3 { middle[a] += c * r[a]; } let mut step = 1; for a in 0..3 { for (there, j) in [(k[a] > 0, i.wrapping_sub(step)), (k[a] + 1 < count[a], i + step)] { if there && real[j] > 0.0 && s.part[j] == 0 && (!bent || way(r, s.at(j).0, 8 / many)) { s.part[j] = name; stack.push(j); } } step *= count[a]; } }
+                    own.push(Part { node: q, sum, hold, middle: middle.map(|m| m / sum), next: vec![] }); }
                 (s, own) };
             // A thin round wall falls into crumbs when the samples are too far from each other. They get closer until one part holds a good share of the material and keeps it.
             let share = |v: &Vec<Part>| { let all: f64 = v.iter().map(|p| p.sum).sum(); if v.is_empty() { 0.0 } else { v.iter().map(|p| p.sum).fold(0.0, f64::max) / all } }; let mut found = look(1);
@@ -59,14 +65,19 @@ impl Pieces {
         // A node stands for the part that conducts best around it.
         let mut of: HashMap<[usize; 3], usize> = HashMap::new(); for (i, v) in parts.iter().enumerate() { let best = of.entry(v.node).or_insert(i); if v.sum > parts[*best].sum * (1.0 + 1e-9) { *best = i; } }
         // The other parts around a node are left out. Close to a narrow gap, the current can need one of them: then the way over the parts that are kept is much narrower than the way through it, and the heat comes out far too low.
-        let kept = |i: usize| of[&parts[i].node] == i; let full = p.fill.iter().map(|s| s.hold).fold(0.0, f64::max); let mut seen = vec![false; parts.len()];
-        for first in 0..parts.len() { if seen[first] || kept(first) { continue; } seen[first] = true; let (mut group, mut around, mut k) = (vec![first], vec![], 0);
-            while k < group.len() { for n in &parts[group[k]].next { if kept(*n) { if !around.contains(n) { around.push(*n); } } else if !seen[*n] { seen[*n] = true; group.push(*n); } } k += 1; }
-            let beside = |n: usize| group.iter().any(|g| (0..3).all(|a| parts[*g].node[a].abs_diff(parts[n].node[a]) < 2));
-            // The widest way from one part to every other, over the parts that `may` be used. It is as wide as its smallest part.
-            let widest = |from: usize, may: &dyn Fn(usize) -> bool| { let mut best = HashMap::from([(from, parts[from].sum)]); let mut open = vec![from]; while let Some(k) = open.pop() { if k != from && !may(k) { continue; } let w = best[&k]; for n in &parts[k].next { let w = w.min(parts[*n].sum); if w > best.get(n).copied().unwrap_or(0.0) { best.insert(*n, w); open.push(*n); } } } best };
-            for from in &around { let (through, past) = (widest(*from, &|k| !kept(k)), widest(*from, &|k| kept(k) && beside(k))); for to in around.iter().filter(|to| *to != from) { let (x, y) = (through.get(to).copied().unwrap_or(0.0), past.get(to).copied().unwrap_or(0.0));
-                if y < 0.9 * x && x - y > 0.02 * full { return Err("Beside a narrow gap, the grid is too coarse for the material. Use smaller cells.".into()); } } } }
+        // A way is as wide as its smallest part. The rule is careful: it asks whether a way is lost, not how much current it carries, and so it can refuse a grid that is only a little off.
+        let kept = |i: usize| of[&parts[i].node] == i; let width = |i: usize, j: usize| parts[i].sum.min(parts[j].sum); let mut seen = vec![false; parts.len()];
+        for first in 0..parts.len() { if seen[first] || kept(first) { continue; } seen[first] = true; let (mut group, mut k) = (vec![first], 0); let mut through = vec![];
+            while k < group.len() { let i = group[k]; for n in &parts[i].next { through.push((width(i, *n), i, *n)); if !kept(*n) && !seen[*n] { seen[*n] = true; group.push(*n); } } k += 1; }
+            let mut beside: Vec<usize> = group.iter().flat_map(|g| { let q = parts[*g].node; (0..27).filter_map(move |c| Some([(q[0] + c % 3).checked_sub(1)?, (q[1] + c / 3 % 3).checked_sub(1)?, (q[2] + c / 9).checked_sub(1)?])) }).filter_map(|q| of.get(&q).copied()).collect(); beside.sort_unstable(); beside.dedup();
+            let mut past: Vec<_> = beside.iter().flat_map(|i| parts[*i].next.iter().filter(|n| *n > i && beside.binary_search(n).is_ok()).map(|n| (width(*i, *n), *i, *n))).collect();
+            let full = through.iter().map(|(_, i, n)| parts[*i].hold.max(parts[*n].hold)).fold(0.0, f64::max); for ways in [&mut through, &mut past] { ways.sort_by(|a, b| b.0.total_cmp(&a.0)); }
+            // Both kinds of ways are joined from wide to narrow. When a way through the group joins two kept parts, the ways past it that are nearly as wide must have joined them already.
+            let (mut inner, mut outer) = (Joined::default(), Joined::default()); let mut face: HashMap<usize, usize> = HashMap::new(); let mut done = 0;
+            for (x, i, n) in through { let least = (0.9 * x).min(x - 0.02 * full); if least <= 0.0 { break; } while done < past.len() && past[done].0 >= least { outer.join(past[done].1, past[done].2); done += 1; }
+                let (a, b) = (inner.top(i), inner.top(n)); if a == b { continue; } let of_side = |top: usize, one: usize| face.get(&top).copied().or(kept(one).then_some(one)); let sides = (of_side(a, i), of_side(b, n)); inner.join(i, n);
+                if let (Some(c), Some(d)) = sides { if outer.top(c) != outer.top(d) { return Err("Beside a narrow gap, the grid is too coarse for the material. Use smaller cells.".into()); } }
+                if let Some(c) = sides.0.or(sides.1) { face.insert(inner.top(i), c); } } }
         Ok(Some(Pieces { parts, of }))
     }
     /// Whether two parts touch, directly or over parts around the nodes that `near` allows.
