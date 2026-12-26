@@ -29,8 +29,18 @@ describe('files', () => {
 });
 describe('values', () => {
   test('impossible circuits are named', () => { expect(faults(LOOP, false)).toEqual([]); expect(faults(STRAIGHT, true)).toEqual([]); expect(faults({ ...LOOP, width: 9 }, false)[0]).toContain('touches'); expect(faults({ ...LOOP, height: 11, gap: 5 }, false)[0]).toContain('too short'); expect(faults({ ...STRAIGHT, can: 12 }, true)[0]).toContain('can'); });
-  // Every field at its lowest and highest value, as far as the circuit is possible, must give a grid that the solver accepts.
-  test('the solver accepts the whole range of every field', () => { let tried = 0; for (const f of Object.keys(FORMS) as Form[]) for (const q of FORMS[f].pieces.flatMap(p => p.fields)) for (const v of [q.min, q.max]) { const d = { ...blankSpace(f), values: { ...FORMS[f].start, [q.key]: v } }; if (issues(d).length) continue; tried++; for (const m of f === 'loop' ? ['waves', 'still'] : ['waves']) { const r = JSON.parse(size(JSON.stringify(toProblem(d, m)))); expect([q.key, v, r.error]).toEqual([q.key, v, undefined]); expect(r.ok.cells).toBeGreaterThan(1e4); } const r = new BoxRun(JSON.stringify(toProblem({ ...d, values: { ...d.values, time: Math.min(d.values.time, .5) } }, 'waves', [1e-12]))); r.advance(3); expect(JSON.parse(r.report()).probes.every((p: { values: number[] }) => p.values.every(Number.isFinite))).toBe(true); r.free(); } expect(tried).toBeGreaterThan(24); }, 400000);
+  // Every field at its lowest and highest value, as far as the structure is possible, must give a grid that the solver accepts, and numbers after the first steps.
+  test('the solver accepts the whole range of every field', () => {
+    const tried: Record<string, number> = {};
+    for (const f of Object.keys(FORMS) as Form[]) { const { kind, pieces, start } = FORMS[f], circuit = kind.id === 'circuit', ways = circuit ? (f === 'loop' ? ['waves', 'still'] : ['waves']) : ['spread', 'volume'];
+      for (const q of pieces.flatMap(p => p.fields)) for (const v of [q.min, q.max]) {
+        const d = { ...blankSpace(f), values: { ...start, [q.key]: v } }; if (issues(d).length) continue; tried[f] = (tried[f] ?? 0) + 1;
+        for (const m of ways) { const r = JSON.parse(size(JSON.stringify(toProblem(d, m)))); expect([f, m, q.key, v, r.error]).toEqual([f, m, q.key, v, undefined]); expect(r.ok.cells).toBeGreaterThan(m === 'volume' ? 100 : 1e4); }
+        const first = circuit ? 1e-12 : 1 / d.values.speed / 32, r = new BoxRun(JSON.stringify(toProblem(circuit ? { ...d, values: { ...d.values, time: Math.min(d.values.time, .5) } } : d, kind.main, [first]))); r.advance(3);
+        const { probes } = JSON.parse(r.report()) as Report; expect([f, q.key, v, probes.every(p => p.values.length > 0 && p.values.every(Number.isFinite))]).toEqual([f, q.key, v, true]); if (!circuit) expect(probes[7].values.at(-1)).toBeGreaterThan(0); r.free();
+      } }
+    for (const f of Object.keys(FORMS)) expect([f, tried[f] > 10]).toEqual([f, true]);
+  }, 400000);
   test('finer grids have more cells', () => { const cells = (Object.keys(DETAILS) as Detail[]).map(detail => JSON.parse(size(JSON.stringify(toProblem({ ...blankSpace('loop'), detail }, 'waves')))).ok); for (let i = 1; i < cells.length; i++) expect(cells[i].cells).toBeGreaterThan(cells[i - 1].cells); /* The published data keeps six digits. */ expect(+cells[3].cells.toPrecision(6)).toBe(run.cells.fine); expect(cells[3].steps).toBe(run.fine.steps); });
 });
 describe('the simple circuit', () => {

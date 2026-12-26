@@ -78,8 +78,10 @@ fn within(x: f64, half: f64) -> f64 { if (x.abs() / half - 1.0).abs() < 1e-7 { x
 fn even(br: V, (g, s): (V, [V; 3]), inside: bool) -> (V, V) { (cross(br, g).map(|v| v / (4.0 * PI)), std::array::from_fn(|i| if inside { br[i] } else { 0.0 } - (0..3).map(|j| br[j] * s[i][j]).sum::<f64>() / (4.0 * PI))) }
 pub(super) fn block(p: V, half: V) -> (V, [V; 3]) {
     let (mut g, mut s) = ([0.0; 3], [[0.0; 3]; 3]);
-    for k in 0..8usize { let sign = if k.count_ones() % 2 == 1 { 1.0 } else { -1.0 }; let d: V = std::array::from_fn(|a| if k >> a & 1 == 1 { half[a] - p[a] } else { -half[a] - p[a] }); let r = dot(d, d).sqrt();
-        for a in 0..3 { let (u, v) = ((a + 1) % 3, (a + 2) % 3); let turn = if d[a] == 0.0 { 0.0 } else { (d[u] * d[v] / (d[a] * r)).atan() }; let (lu, lv) = (ash(d[u], d[a].hypot(d[v])), ash(d[v], d[a].hypot(d[u]))); g[a] += sign * (d[v] * lu + d[u] * lv - d[a] * turn); s[a][a] += sign * turn; s[u][a] -= sign * lv; s[v][a] -= sign * lu; } } (g, s)
+    // At each corner, three logarithms and three angles are enough, one for each axis.
+    for k in 0..8usize { let sign = if k.count_ones() % 2 == 1 { 1.0 } else { -1.0 }; let d: V = std::array::from_fn(|a| if k >> a & 1 == 1 { half[a] - p[a] } else { -half[a] - p[a] }); let q = d.map(|v| v * v); let r = (q[0] + q[1] + q[2]).sqrt();
+        let line: V = std::array::from_fn(|a| { let off = (q[(a + 1) % 3] + q[(a + 2) % 3]).sqrt().max(1e-12 * (1.0 + d[a].abs())); ((d[a].abs() + r) / off).ln().copysign(d[a]) });
+        for a in 0..3 { let (u, v) = ((a + 1) % 3, (a + 2) % 3); let turn = if d[a] == 0.0 { 0.0 } else { (d[u] * d[v] / (d[a] * r)).atan() }; g[a] += sign * (d[v] * line[u] + d[u] * line[v] - d[a] * turn); s[a][a] += sign * turn; s[u][a] -= sign * line[v]; s[v][a] -= sign * line[u]; } } (g, s)
 }
 fn rod(p: V, radius: f64, half: f64) -> (V, [V; 3]) {
     // A sum over the angle, away from the direction of the point to both sides. Its pieces double in length, and the first is as short as the distance to the side or to the plane of an end.

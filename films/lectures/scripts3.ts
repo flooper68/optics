@@ -288,4 +288,29 @@ export const PAPERS: Lecture[] = [
     ['We also gave our solver six other problems, and solved them with exact formulas or separate programs. All six answers agree within one percent.', 'Six bars against the limit.'],
     ['Two things are missing. Nobody has measured these first waves in this loop. And our metal is perfect, while real copper would slow the charge a little.', 'List of limits beside the loop.'],
     ['So a capacitor does not just fill up. First, a wave arrives. Then it runs to and fro. And only then comes the calm.', 'The whole loop with its field.', { hold: 0.7 }] ] } ] },
+{ id: 'spinning-magnet', title: 'A spinning magnet', question: 'How copper is pushed without a touch', credit: 'Turn this wheel yourself on the page of this lecture', chapters: [
+  { title: 'The wheel', beats: [
+    ['Eight magnets sit on a wheel. Red marks the north poles, and blue the south poles. One centimetre below lies a plate of copper.', 'The wheel at rest; the camera comes closer.'],
+    ['Copper is not magnetic. A magnet at rest does nothing to it. But when the wheel turns, the plate is pushed down and dragged along, and nothing touches it. So what pushes it?', 'The wheel begins to turn, with the arrow of the force.'],
+    ['We solved the equations of the field and the currents, in space and in time. One turn takes a tenth of a second. Here it is in slow motion.', 'The whole scene with its currents.'] ] },
+  { title: 'The field', beats: [
+    ['Colour shows how strong the magnetic field is, and the small arrows show where it points. It is strong outside the wheel and weak inside, because the north poles point out, sideways, in, and sideways again, all the way around.', 'Cut through the wheel and the plate.'],
+    ['As the wheel turns, every pole brings its field down to the copper, and takes it away again. And a field that changes drives currents in metal.', 'Close to the plate.'] ] },
+  { title: 'The currents', beats: [
+    ['Now look at the plate from above. The light is the current, and its streaks run the way the current runs. It flows in rings, and the rings travel along with the poles.', 'Current in the plate from above.'],
+    ['Each ring is a magnet too, and it works against the change. In front of a coming pole, it pushes back. Behind a leaving pole, it pulls. So the wheel drags the plate along.', 'Sketch of a pole and two rings beside the solved current.'] ] },
+  { title: 'Two pushes', beats: [
+    ['The yellow arrow is the force on the whole plate. On average, it pushes down with almost six newtons, and along with five. Together, that is about the weight of 800 grams.', 'Force as an arrow, with its curves.'],
+    ['What if the wheel turns faster? At first, both pushes grow. But at about 15 turns per second, the drag has its peak, and then it falls.', 'Push against speed.'],
+    ['The rings need time to fade. When the poles come faster than that, each ring stays right below its pole, like a mirror image. Then it pushes straight away, and hardly along.', 'Sketch of poles and rings, slow and fast.'] ] },
+  { title: 'A ball that turns back', beats: [
+    ['Now a ball of aluminium, beside a single magnet. The magnet turns one way, and the ball is turned the other way. That is because beside a magnet, its field turns backwards.', 'Ball and magnet from above, with the arrow of the torque.'] ] },
+  { title: 'How it is calculated', beats: [
+    ['How is this calculated? The field of a magnet is known as a formula. So we cut only the metal and the air around it into cells, 130 thousand of them.', 'The lines of the real grid.'],
+    ['The field soaks slowly into the metal, almost like heat. So in each step of time, one large set of equations is solved for all cells at once. 512 steps make two turns.', 'The first turn, step by step.'] ] },
+  { title: 'Is it right?', beats: [
+    ['For a ball beside a small magnet, there is an exact solution. Our solver comes within one percent of it. For the plate, a second method agrees.', 'Bars of the differences against their limits.'],
+    ['In 2025, four researchers measured force and torque on such a ball. Here are 100 of their values. On average, they are 10 percent below ours. One is 27 percent below, and that is more than the limit we had set. We do not know why.', 'The measured points against the exact solution.'],
+    ['The wheel itself has not been measured, as far as we know. And our plate is held still. A free plate would start to move.', 'List of limits beside the wheel.'],
+    ['So copper does not need to be magnetic to feel a magnet. It is enough that the magnet moves. The field drives currents, and the currents push back.', 'The whole scene, turning.', { hold: 0.7 }] ] } ] },
 ];

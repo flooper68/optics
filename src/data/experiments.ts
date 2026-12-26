@@ -28,6 +28,7 @@ export const experimentGroups: { id: string; title: string; detail: string; expe
   ] },
   { id: 'beyond-light', title: 'Beyond light', detail: 'Other physics, solved in space and in time.', experiments: [
     { id: 'capacitor', title: 'A Capacitor Is Switched On', detail: 'The first six nanoseconds after the switch closes: a wave arrives, runs to and fro, and leaves an even field.', spec: 'Maxwell’s equations in space and time', symbol: '─ ┤├ ─' },
+    { id: 'spinning-magnet', title: 'A Spinning Magnet', detail: 'A wheel of magnets turns above copper, and the copper is pushed away and along, though nothing touches it.', spec: 'Barker et al., 2025 · currents in metal', symbol: '⟳ ▭' },
   ] },
   { id: 'methods', title: 'Methods', detail: 'How the calculations for gratings and light sources work.', experiments: [
     { id: 'rcwa', title: '1D grating diffraction', detail: 'Draw a line grating and compare RCWA with other methods: diffraction efficiencies, fields and convergence.', spec: '1D RCWA · TE / TM · absorption', symbol: '↘ ↓ ↙' },

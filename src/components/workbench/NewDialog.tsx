@@ -1,5 +1,5 @@
 /** Start from an empty structure, a file, a template or an example with a known answer. */
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Dialog as D } from 'radix-ui';
 import { placed, planAt, sections, totalHeight } from '../../lib/workbench/edit';
 import { ends, isAlone, type Kind, type Structure } from '../../lib/workbench/model';
@@ -24,10 +24,17 @@ function Thumb({ structure: s }: { structure: Structure }) {
   const t = totalHeight(s), h = Math.max(t * 1.9, s.period * 0.8), w = 2 * h, z0 = (t - h) / 2, turns = isAlone(s.kind) ? [0] : [-3, -2, -1, 0, 1, 2, 3];
   return <svg viewBox={`${-w / 2} ${z0} ${w} ${h}`} aria-hidden="true"><rect x={-w / 2} y={z0} width={w} height={-z0} fill={color(s.superstrate)} /><rect x={-w / 2} y={t} width={w} height={h} fill={color(s.substrate)} />{placed(s).map(({ layer: l, top }) => <g key={l.id}><rect x={-w / 2} y={top} width={w} height={l.thickness} fill={color(l.material)} />{l.shapes.flatMap(q => sections(s, q, l.thickness).flatMap((o, i) => turns.map(c => <polygon key={`${q.id}${i}${c}`} className="wb-outline" fill={color(q.material)} points={o.map(p => `${(p[0] + c * s.period).toFixed(1)},${(top + p[1]).toFixed(1)}`).join(' ')} />)))}</g>)}</svg>;
 }
+function Poles({ size }: { size: number }) { return <><rect className="wb-thumb-north" x={-size / 2} y={-size / 2} width={size} height={size / 2} /><rect className="wb-thumb-south" x={-size / 2} y="0" width={size} height={size / 2} /></>; }
 /** Templates by kind of device, then the examples. */
 const GROUPS: { title: string; list: Example[] }[] = [...[...new Set(TEMPLATES.map(t => t.group))].map(g => ({ title: `Templates: ${g[0].toLowerCase()}${g.slice(1)}`, list: TEMPLATES.filter(t => t.group === g) })), { title: 'Examples with a known answer', list: EXAMPLES }], ALL: Example[] = GROUPS.flatMap(g => g.list);
-/** A structure in time from the side: the plates, the wire and the source. */
-const SpaceThumb = ({ form }: { form: Form }) => <svg viewBox="-30 -15 60 30" aria-hidden="true">{form === 'loop' ? <g transform="translate(-7 0)"><path className="wb-thumb-wire" d="M0 -.8V-10.5H22V-1.6M0 .8V10.5H22V1.6" /><path className="wb-thumb-plate" d="M-10 -1H10M-10 1H10" /><rect className="wb-thumb-source" x="20.6" y="-1.6" width="2.8" height="3.2" /></g> : <><path className="wb-thumb-wire" d="M0 -.8V-10M0 .8V10" /><path className="wb-thumb-plate" d="M-10 -1H10M-10 1H10" /><rect className="wb-outline" fill="none" x="-20" y="-12" width="40" height="24" />{[-11, 8.8].map(y => <rect key={y} className="wb-thumb-source" x="-1.4" y={y} width="2.8" height="2.4" />)}</>}</svg>;
+/** A structure in time from the side: plates, wires and sources, or a magnet beside its metal. */
+const THUMBS: Record<Form, ReactNode> = {
+  loop: <g transform="translate(-7 0)"><path className="wb-thumb-wire" d="M0 -.8V-10.5H22V-1.6M0 .8V10.5H22V1.6" /><path className="wb-thumb-plate" d="M-10 -1H10M-10 1H10" /><rect className="wb-thumb-source" x="20.6" y="-1.6" width="2.8" height="3.2" /></g>,
+  straight: <><path className="wb-thumb-wire" d="M0 -.8V-10M0 .8V10" /><path className="wb-thumb-plate" d="M-10 -1H10M-10 1H10" /><rect className="wb-outline" fill="none" x="-20" y="-12" width="40" height="24" />{[-11, 8.8].map(y => <rect key={y} className="wb-thumb-source" x="-1.4" y={y} width="2.8" height="2.4" />)}</>,
+  plate: <>{Array.from({ length: 8 }, (_, k) => <g key={k} transform={`translate(0 -3) rotate(${45 * k}) translate(7.6 0) rotate(${-90 * k})`}><Poles size={3.8} /></g>)}<rect className="wb-thumb-metal" x="-22" y="9" width="44" height="3" /></>,
+  ball: <><circle className="wb-thumb-metal" cx="9" cy="0" r="8" /><g transform="translate(-13 0) rotate(-24)"><Poles size={9} /></g></>,
+};
+const SpaceThumb = ({ form }: { form: Form }) => <svg viewBox="-30 -15 60 30" aria-hidden="true">{THUMBS[form]}</svg>;
 export function NewDialog({ open, onOpenChange, onEmpty, onExample, onSpace, onFile }: { open: boolean; onOpenChange: (v: boolean) => void; onEmpty: (k: Kind) => void; onSpace: (f: Form) => void; onExample: (id: string) => void; onFile: () => void }) {
   const [chosen, setChosen] = useState(ALL[0].id), form = (Object.keys(FORMS) as Form[]).find(f => `space-${f}` === chosen), example = ALL.find(e => e.id === chosen) ?? ALL[0], start = () => form ? onSpace(form) : onExample(chosen); const close = (act: () => void) => () => { onOpenChange(false); act(); };
   return <D.Root open={open} onOpenChange={onOpenChange}><D.Portal><D.Overlay className="wb-shade" /><D.Content className="wb-theme wb-dialog" aria-describedby={undefined}><div className="wb-hd"><D.Title>New structure</D.Title><span className="wb-gap" /><D.Close className="wb-ib" aria-label="Close"><Glyph name="close" /></D.Close></div>

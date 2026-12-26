@@ -3,11 +3,11 @@
 import type { Bar, Flow, Look, Part, Point, Quantity, Scene } from '../field3d/recording';
 
 export const mm = 1e-3, LIGHT = 299792458, E0 = 8.8541878128e-12, M0 = 1.25663706212e-6;
-export interface Circuit {
+export type Circuit = {
   /** Plates: radius and distance. */ radius: number; gap: number; /** Loop, measured at the middle of the wire. */ width: number; height: number; /** Radius of the wire. */ wire: number; /** Radius of the can. */ can: number;
   volt: number; ohm: number; /** Time in which the switch closes, and the moment at which it is half closed, in ps. */ rise: number; at: number;
   /** Time that is followed, in ns. */ time: number; /** Free space around everything. */ room: number;
-}
+};
 export const LOOP: Circuit = { radius: 10, gap: 1, width: 25, height: 21, wire: .5, can: 20, volt: 1, ohm: 50, rise: 20, at: 30, time: 6, room: 11.5 };
 export const STRAIGHT: Circuit = { ...LOOP, ohm: 260, rise: 1500, at: 1800, time: 3.6 };
 /** Size of a cell along the plates in mm, and the number of cells from plate to plate. */

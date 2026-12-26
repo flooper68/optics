@@ -65,7 +65,9 @@ pub fn solve(name: &str, l: Light) -> Answer {
 /// Starts the calculation of a box, by the method that the problem names.
 pub fn start(p: &Problem) -> Result<Run, String> {
     let (usual, f) = METHODS.iter().find_map(|m| match m.takes { Space(f) if m.name == p.method => Some((m.equation, f)), _ => None }).ok_or_else(|| format!("There is no method “{}”.", p.method))?;
-    let e = equation(p.equation.as_deref().unwrap_or(usual))?; p.check(&e)?; f(p, &e)
+    let e = equation(p.equation.as_deref().unwrap_or(usual))?; p.check(&e)?;
+    // Some methods do all their work here, before any step.
+    let watch = crate::sim::clock::Watch::start(); let mut run = f(p, &e)?; run.report.seconds += watch.seconds(); Ok(run)
 }
 /// How large a calculation will be, without starting it. `steps` is counted for `waves` only and is 0 for the others.
 #[derive(Serialize)] pub struct Size { cells: usize, steps: usize }

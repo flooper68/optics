@@ -1,10 +1,10 @@
 # Films
 
-The sources of the 48 films on the site: drawing code, scripts, voice recordings and the numbers behind the pictures.
+The sources of the 49 films on the site: drawing code, scripts, voice recordings and the numbers behind the pictures.
 
 | Folder | Films | How they are made |
 | --- | --- | --- |
-| `lectures/` | 20 lectures on the experiment pages and 17 on the methods | Drawn frame by frame on a canvas in Chrome |
+| `lectures/` | 21 lectures on the experiment pages and 17 on the methods | Drawn frame by frame on a canvas in Chrome |
 | `tutorials/` | 10 tutorials and the demo | Pictures of the real app, recorded step by step, with pointer, zoom and labels drawn on top |
 
 The finished films are in `public/lectures/`, `public/docs/methods/`, `public/docs/tutorials/` and `public/docs/demo.mp4`.

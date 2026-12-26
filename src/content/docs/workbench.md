@@ -88,20 +88,20 @@ With circular light on a 3D pattern, the results also show how much of the light
 
 ## Fields that change in time
 
-Some structures do not wait for steady light. A switch closes, and the fields in and around the structure change from moment to moment. Choose **File → New structure**, and then one under **Fields in time**.
+Some structures do not wait for steady light. A switch closes or a magnet turns, and the fields in and around the structure change from moment to moment. Choose **File → New structure**, and then one under **Fields in time**.
 
-There are two of them: a capacitor in a loop of wire, and the same plates on straight wires in a round metal can. The editor keeps its bars and panels, but some of them hold other things:
+There are four of them: a capacitor in a loop of wire, the same plates on straight wires in a round metal can, turning magnets above a metal plate, and a turning magnet beside a metal ball. The editor keeps its bars and panels, but some of them hold other things:
 
-- **Outliner** lists the source, the plates, the wires and the time. Choose one to change its sizes under Properties.
-- **Methods** holds three ways to calculate the loop: waves in time, the state at rest, and the formula of the simple circuit. Choose one of the first two to see it in the view. The formula has no picture.
-- **Grid** sets the size of the cells. Beside each choice stands the number of cells and the time that the waves need in your browser. Start with the draft.
+- **Outliner** lists the parts and the time: the source, the plates and the wires, or the magnet and the metal. Choose one to change its sizes under Properties.
+- **Methods** holds the ways to calculate the structure. For the loop: waves in time, the state at rest, and the formula of the simple circuit. For the magnets: fields in steps, currents alone, and for the ball the exact solution. Some of them give only numbers and no picture.
+- **Grid** sets the size of the cells. Beside each choice stands the number of cells and the time that it needs in your browser. Start with the draft.
 - **Calculate** starts the solver. The picture and the curves grow while it works.
 - **Time**, below the view, plays the result. Drag the playhead, or press Space.
 - **Results** compares the methods, adds up the energy, and tells how the calculation was made.
 
-In the view, choose the electric or the magnetic field. Drag the picture to turn it, and move the slider beside **Cut** to look inside. The arrows show the direction of the field on the cut.
+In the view, choose a field: electric or magnetic, or the current for the magnets. Drag the picture to turn it, and move the slider beside **Cut** to look inside. The arrows show the direction of the field on the cut.
 
-The finest grid has millions of cells. In a browser it takes half an hour or more, so the pages of this site load stored results for it.
+The finest grids take minutes or even half an hour in a browser, so the pages of this site load stored results for them.
 
 ## Compare two methods
 
