@@ -315,6 +315,19 @@ export const experimentSources: Source[] = [
     venue: 'Physical Review A 83(1), 013823', doi: '10.1103/PhysRevA.83.013823', url: 'https://doi.org/10.1103/PhysRevA.83.013823', access: 'open',
     openUrl: 'https://arxiv.org/abs/1008.3336', reading: 'Energy density of a dispersive medium', checked,
   },
+  // Fields and circuits
+  {
+    id: 'bartlett-1985-displacement-current', authors: ['D. F. Bartlett', 'T. R. Corle'],
+    title: 'Measuring Maxwell’s displacement current inside a capacitor', kind: 'article', year: 1985,
+    venue: 'Physical Review Letters 55(1), 59–62', doi: '10.1103/PhysRevLett.55.59', url: 'https://doi.org/10.1103/PhysRevLett.55.59', access: 'abstract',
+    reading: 'Abstract', checked: '2026-12-25',
+  },
+  {
+    id: 'milsom-2020-slow-capacitor', authors: ['John A. Milsom'],
+    title: 'Untold secrets of the slowly charging capacitor', kind: 'article', year: 2020,
+    venue: 'American Journal of Physics 88(3), 194–199', doi: '10.1119/10.0000635', url: 'https://doi.org/10.1119/10.0000635', access: 'abstract',
+    reading: 'Publisher record and abstract', checked: '2026-12-25',
+  },
   // Theses, talks and data by the author and co-authors
   {
     id: 'ciompa-2016-bachelor-thesis', authors: ['Přemysl Ciompa'],

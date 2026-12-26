@@ -1,0 +1,184 @@
+WEBVTT
+
+00:03.590 --> 00:06.100
+This is a capacitor: two round metal plates,
+
+00:06.120 --> 00:09.100
+one millimetre apart, in a loop of wire.
+
+00:09.120 --> 00:11.940
+The yellow box is a battery with a switch.
+
+00:12.290 --> 00:15.540
+Everybody learns what happens when the switch closes.
+
+00:15.560 --> 00:19.630
+Charge builds up on the plates, and a field builds up between them.
+
+00:19.650 --> 00:22.010
+But how does the field get there?
+
+00:22.360 --> 00:27.470
+We solved Maxwell’s equations for this loop, in space and in time.
+
+00:27.490 --> 00:30.210
+Here is its first billionth of a second.
+
+00:31.460 --> 00:33.070
+The switch closes.
+
+00:33.090 --> 00:35.510
+Colour shows how strong the electric field is,
+
+00:35.530 --> 00:38.580
+and the small arrows show where it points.
+
+00:38.600 --> 00:42.560
+It starts at the battery, and its front runs at the speed of light.
+
+00:42.910 --> 00:44.600
+The wire guides it.
+
+00:44.620 --> 00:47.360
+But the field also takes the short way, straight through the air.
+
+00:47.380 --> 00:51.710
+So it touches the plates before the current has come around the wire.
+
+00:52.060 --> 00:56.010
+The light in the wire shows the current: the brighter, the stronger.
+
+00:56.030 --> 00:59.260
+Now it has arrived, and the plates begin to fill.
+
+01:00.510 --> 01:04.450
+Now take the upper plate away, and look into the gap from above.
+
+01:04.470 --> 01:07.160
+The field comes in from the side of the battery.
+
+01:07.510 --> 01:11.410
+It runs across, gathers at the far edge, and comes back.
+
+01:11.430 --> 01:15.120
+For a moment, the voltage at the edge is higher than in the middle.
+
+01:15.470 --> 01:19.150
+After half a nanosecond, these waves are small against the field,
+
+01:19.170 --> 01:20.690
+and the field keeps growing.
+
+01:20.710 --> 01:24.080
+This is the even field that we know from the textbook.
+
+01:25.330 --> 01:28.340
+Every current has a magnetic field around it.
+
+01:28.360 --> 01:31.670
+Here it is, in blue, all along the loop.
+
+01:32.020 --> 01:35.550
+It also reaches between the plates, where no charge crosses.
+
+01:35.570 --> 01:38.920
+But most of that comes from the wire, which stands on one side.
+
+01:38.940 --> 01:42.890
+So here are the same plates on straight wires, charged slowly.
+
+01:42.910 --> 01:45.030
+Now all sides are alike.
+
+01:45.050 --> 01:48.070
+And still, there is a magnetic field in the gap.
+
+01:48.420 --> 01:52.070
+This was the idea of James Clerk Maxwell.
+
+01:52.090 --> 01:56.580
+An electric field that changes acts like a current.
+
+01:56.600 --> 02:02.580
+In 1985, two physicists measured it inside a capacitor that charged slowly.
+
+02:03.830 --> 02:05.570
+The battery has one volt.
+
+02:05.590 --> 02:07.770
+But the plates do not stop at one.
+
+02:07.790 --> 02:10.840
+They climb to 1.54 volts.
+
+02:11.190 --> 02:15.560
+The current cannot stop at once, because its magnetic field keeps it going.
+
+02:15.580 --> 02:17.860
+So the charge swings to and fro.
+
+02:17.880 --> 02:21.040
+One swing takes 2.8 nanoseconds.
+
+02:21.390 --> 02:23.350
+With a larger resistor, this swing is gone.
+
+02:23.370 --> 02:27.340
+The voltage creeps up to one volt, and stays there.
+
+02:28.590 --> 02:30.390
+How is this calculated?
+
+02:30.410 --> 02:36.540
+We cut the space into 2.8 million small cells, very thin ones between the plates.
+
+02:36.560 --> 02:40.090
+Each cell keeps its electric and its magnetic field.
+
+02:40.440 --> 02:43.150
+Then time moves on in tiny steps.
+
+02:43.170 --> 02:46.750
+In every step, each field changes the other one next to it.
+
+02:46.770 --> 02:49.370
+The method is called FDTD.
+
+02:49.390 --> 02:53.450
+After thirty-one thousand steps, six nanoseconds are over.
+
+02:54.700 --> 02:59.980
+The textbook formula for such a circuit also gives a peak of 1.54 volts.
+
+03:00.000 --> 03:03.700
+It knows nothing of the waves, but it gets the slow part right.
+
+03:04.050 --> 03:06.528
+We also gave our solver six other problems,
+
+03:06.548 --> 03:10.280
+and solved them with exact formulas or separate programs.
+
+03:10.300 --> 03:13.360
+All six answers agree within one percent.
+
+03:13.710 --> 03:14.880
+Two things are missing.
+
+03:14.900 --> 03:17.920
+Nobody has measured these first waves in this loop.
+
+03:17.940 --> 03:22.900
+And our metal is perfect, while real copper would slow the charge a little.
+
+03:23.250 --> 03:25.890
+So a capacitor does not just fill up.
+
+03:25.910 --> 03:27.920
+First, a wave arrives.
+
+03:27.940 --> 03:29.730
+Then it runs to and fro.
+
+03:29.750 --> 03:32.230
+And only then comes the calm.

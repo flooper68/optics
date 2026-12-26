@@ -1,0 +1,178 @@
+---
+import Lab from '../../layouts/Lab.astro';
+import Paper from '../../components/Paper.astro';
+import Cite from '../../components/Cite.astro';
+import Lecture from '../../components/Lecture.astro';
+import FieldPlayer from '../../components/FieldPlayer';
+import '../../styles/optics-foundations.css';
+import MathEquation from '../../components/MathEquation.astro';
+import { Tex } from '../../components/ui/Tex';
+import run from '../../data/capacitor.json';
+
+const ps = (s: number) => Math.round(s * 1e12), ns = (s: number, digits = 2) => (s * 1e9).toFixed(digits), percent = (v: number, digits = 1) => `${(v * 100).toFixed(digits)}%`, off = (a: number, b: number) => percent(Math.abs(a / b - 1));
+const { swing, simple, slow, curves } = run, worst = Math.max(...slow.spots.flatMap(p => p.slopes.map(s => Math.abs(s / slow.maxwell - 1))));
+// In the loop, 1 mm from the middle, in nT: what the wire adds, and what Maxwell’s formula gives.
+const near = slow.loop.circles[0], wire = (near.high - near.low) / 2 * near.r * 1e6, own = slow.loop.maxwell * near.r * 1e6;
+// Voltage against time, with the formula of the simple circuit as a broken line. The switch closes at 0.03 ns.
+const W = 760, H = 320, L = 52, B = 64, x = (t: number) => L + t / 6 * (W - L - 12), y = (v: number) => H - B - v / 1.7 * (H - B - 12), path = (v: number[]) => v.map((u, i) => `${i ? 'L' : 'M'}${x(curves.times[i]).toFixed(1)} ${y(u).toFixed(1)}`).join('');
+const turn = 2 * Math.PI / simple.period, formula = curves.times.map(t => { const s = Math.max(0, t * 1e-9 - 30e-12); return 1 - Math.exp(-s / simple.decay) * (Math.cos(turn * s) + Math.sin(turn * s) / (turn * simple.decay)); });
+// Drawings to scale: the loop from the side, and the whole box with the lines of the finest grid. All lengths in mm.
+const million = (v: number) => (v / 1e6).toFixed(2), G = 15, gx = (v: number) => 48 + (v + 11) * G, gz = (v: number) => 212 - v * G, B0 = 12, bx = (v: number) => (v + 22) * B0, bz = (v: number) => (22 - v) * B0;
+const widest = Math.max(...run.grid.flatMap(l => l.slice(1).map((v, i) => v - l[i])));
+// The first 400 ps: middle and far edge of the plates, and the formula.
+const EW = 760, EH = 300, ex = (t: number) => 60 + t / .4 * (EW - 76), ey = (v: number) => EH - 62 - v / .4 * (EH - 76), early = (v: number[]) => v.map((u, i) => curves.times[i] <= .4 ? `${i ? 'L' : 'M'}${ex(curves.times[i]).toFixed(1)} ${ey(u).toFixed(1)}` : '').join('');
+---
+<Lab title="A Capacitor Is Switched On" currentPage="A Capacitor Is Switched On" description="What happens in the first six nanoseconds after a capacitor is connected to a source: a wave arrives, runs to and fro between the plates, and leaves an even field."><header class="optics-page-heading"><h1>A Capacitor Is Switched On</h1></header>
+<Paper id="bartlett-1985-displacement-current" relation="This page builds on" read="Read the abstract">A magnetic field between the plates of a capacitor, where no charge moves. The authors measured it while the capacitor charged slowly. This page calculates the same effect, and the fast start that they did not measure. Its plates are not theirs, because only the abstract could be read.</Paper>
+<p class="optics-intro">Two metal plates hang in a loop of wire. A switch closes, and the plates fill with charge. In a textbook this is one smooth curve. Look closer, and a wave leaves the source first. It reaches the plates before the charge does, runs to and fro between them, and only then comes the calm.</p>
+<FieldPlayer client:visible src="/simulations/capacitor.bin.gz" label="Electric or magnetic field around the loop of wire and the plates, in space." start={150} />
+<p class="recording">The recording is a stored calculation with {(run.fine.cells / 1e6).toFixed(1)} million cells. Your browser draws it and does not solve it again. The green light in the wire is the current. It is brighter where the current is stronger, and its streaks run the way the current runs, with the bright end ahead. Their speed is not to scale. The arrows show which way the field points on the cut. Around the plates they are longer where the field is stronger. In the narrow gap they are drawn smaller, so that they fit, and on bright colours they are dark. How strong the field is, the colour shows. The yellow block is the source.</p>
+<Lecture id="capacitor" />
+<section class="optics-method ui-flow optics-lecture" aria-labelledby="capacitor-lecture"><h2 id="capacitor-lecture">First a wave, then the charge</h2>
+<p>The plates are round, 20 mm wide and 1 mm apart. The loop is 25 mm wide and 21 mm high. The source sits in the far side of the loop. It gives 1 volt through a resistor of 50 Ω, and its switch closes within 20 ps.</p>
+<h3>The short way through the air</h3>
+<p>Light needs 53 ps from the source to a place 1 mm inside the edge of the plates. The switch is half closed at 30 ps on the clock of the recording, and its first trace leaves a little earlier. At {ps(run.first.edge)} ps a voltage of one thousandth of a volt appears between the plates at this place. The wire is a longer way, about 45 mm for each half of the loop. The current that charges the plates follows the wire and comes later.</p>
+<h3>To and fro between the plates</h3>
+<p>The space between the plates guides the wave. It enters on the side of the source, runs across and is reflected at the far edge. At 200 ps the voltage at the far edge is higher than in the middle. The waves go on, but the plates fill. After half a nanosecond the voltage in the middle and near the far edge differ by less than 0.02 V.</p>
+<h3>More than one volt</h3>
+<p>The voltage does not stop at 1 V. It climbs to {swing.peak.toFixed(2)} V. A current through a loop has a magnetic field, and this field keeps the current going for a while. So the charge swings, once every {ns(swing.period, 1)} ns. With 260 Ω instead of 50 Ω there is no swing.</p>
+<figure class="ui-figure charge-curve"><svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Voltage between the plates in the first six nanoseconds. With 50 ohms it rises to ${swing.peak.toFixed(2)} volts, falls to ${swing.low.toFixed(2)} volts and swings on around one volt. With 260 ohms it rises to one volt and stays there.`}>
+  {[0, .5, 1, 1.5].map(v => <g><line class="grid" x1={L} x2={W - 12} y1={y(v)} y2={y(v)} /><text x={L - 8} y={y(v) + 4} text-anchor="end">{v}</text></g>)}
+  {[0, 1, 2, 3, 4, 5, 6].map(t => <text x={x(t)} y={H - B + 27} text-anchor="middle">{t}</text>)}
+  <text x={(L + W) / 2} y={H - 4} text-anchor="middle">Time (ns)</text><text x={L - 8} y={y(1.7) + 4} text-anchor="end">V</text>
+  <path class="ringing" d={path(curves.ringing)} /><path class="calm" d={path(curves.calm)} /><path class="simple" d={path(formula)} />
+</svg><figcaption><span class="key ringing">50 Ω</span><span class="key calm">260 Ω</span><span class="key simple">Simple circuit, 50 Ω</span></figcaption></figure>
+<h3>A magnetic field without a current</h3>
+<p>No charge crosses the gap, and yet there can be a magnetic field in it. This was James Clerk Maxwell’s idea: an electric field that changes acts like a current. In 1985 two physicists measured this field inside a capacitor. It grew in a straight line with the distance from the middle, and the slope agreed with the prediction within 5% <Cite id="bartlett-1985-displacement-current" />.</p>
+<p>In the loop above, this effect is hard to see. The wire hangs on one side only, and its own magnetic field reaches into the gap. When the loop charges slowly, the wire gives about {wire.toFixed(0)} nT at a distance of 1 mm from the middle, and Maxwell’s formula only {own.toFixed(1)} nT.</p>
+<p>So here are the same plates once more, on straight wires in a round metal can. Every direction is alike. The field is zero in the middle and grows toward the edge, as in the measurement.</p>
+<FieldPlayer client:visible src="/simulations/capacitor-straight.bin.gz" label="Magnetic or electric field between two plates on straight wires, in space." start={2000} first={1} />
+<p class="recording">Slow charging through 260 Ω. The voltage is still rising when the recording ends. The colours count evenly from 0.</p>
+<p>At every calculated point the field agrees with Maxwell’s formula within {percent(worst, 1)}. These are 27 points in three directions, up to 9 mm from the middle.</p>
+<p>One detail is easy to miss. The textbook divides the whole current of the wire by the area of the plates. This gives a slope that is {percent(slow.textbook / slow.maxwell - 1, 0)} too large here. A part of the charge sits near the edge, on the outer sides of the plates and on the wires, so its current never crosses the even field in the middle. A paper from 2020 follows this for plates of several sizes <Cite id="milsom-2020-slow-capacitor" />.</p>
+<details class="ui-disclosure optics-derivation"><summary>Derivation</summary><div>
+<p>The calculation solves two of Maxwell’s equations step by step in time:</p>
+<MathEquation label="Maxwell’s equations" tex={String.raw`\varepsilon_0\frac{\partial\mathbf E}{\partial t}=\nabla\times\mathbf H-\mathbf J,\qquad \mu_0\frac{\partial\mathbf H}{\partial t}=-\nabla\times\mathbf E`}/>
+<p>Between the plates <Tex tex={String.raw`\mathbf J=0`}/>. With an even field <Tex tex={String.raw`E=V/d`}/> the first equation gives the magnetic field at a distance <Tex tex="r"/> from the middle:</p>
+<MathEquation label="Field between the plates" tex={String.raw`B(r)=\frac{\mu_0\varepsilon_0}{2}\,\frac{r}{d}\,\frac{\mathrm dV}{\mathrm dt}`}/>
+<p>The simple circuit is a resistor <Tex tex="R"/>, the inductance <Tex tex="L"/> of the loop and the capacitance <Tex tex="C"/>. With <Tex tex={String.raw`\alpha=R/2L`}/> and <Tex tex={String.raw`\omega^2=1/LC-\alpha^2`}/> the highest voltage is</p>
+<MathEquation label="Highest voltage" tex={String.raw`V_\mathrm{max}=V_0\left(1+e^{-\pi\alpha/\omega}\right)`}/>
+<p>For this loop of round wire <Tex tex={`L=${(simple.henry * 1e9).toFixed(0)}`}/> nH. The exact capacitance of the bare plates is <Tex tex={`C=${(simple.farad * 1e12).toFixed(2)}`}/> pF, 18% more than <Tex tex={String.raw`\varepsilon_0\pi a^2/d`}/>, because the field bulges out at the edge.</p>
+</div></details>
+</section>
+
+<section class="optics-method ui-flow" aria-labelledby="capacitor-setup"><h2 id="capacitor-setup">Method, geometry and settings</h2>
+<p>The workbench of this site is made for light that shines steadily on layers and gratings. It has no switch that closes. So this page uses another solver of the same project, which follows fields through space and time. It ran on a computer beforehand, and the page shows the stored results.</p>
+<h3>Geometry</h3>
+<figure class="ui-figure drawing"><svg viewBox="0 0 640 424" role="img" aria-label="The loop from the side, to scale. Two plates, 20 millimetres wide and 1 millimetre apart, on the left. A wire, 1 millimetre thick, makes a loop 25 millimetres wide and 21 millimetres high. The source sits in a gap of 2 millimetres in the right side.">
+  <path class="wire" d={`M${gx(0)} ${gz(.5)}V${gz(10.5)}H${gx(25)}V${gz(1)}M${gx(0)} ${gz(-.5)}V${gz(-10.5)}H${gx(25)}V${gz(-1)}`} stroke-width={G} />
+  <path class="plate" d={`M${gx(-10)} ${gz(.5)}H${gx(10)}M${gx(-10)} ${gz(-.5)}H${gx(10)}`} />
+  <rect class="source" x={gx(24.2)} y={gz(1)} width={1.6 * G} height={2 * G} />
+  <path class="size" d={`M${gx(-10)} ${gz(-2)}H${gx(-.8)}M${gx(.8)} ${gz(-2)}H${gx(10)}M${gx(-10)} ${gz(-1.5)}V${gz(-2.5)}M${gx(10)} ${gz(-1.5)}V${gz(-2.5)}M${gx(0)} ${gz(8.5)}H${gx(25)}M${gx(0)} ${gz(9.8)}V${gz(8)}M${gx(25)} ${gz(9.8)}V${gz(8)}M${gx(21.5)} ${gz(10.5)}V${gz(-10.5)}M${gx(21)} ${gz(10.5)}H${gx(22)}M${gx(21)} ${gz(-10.5)}H${gx(22)}`} />
+  <text x={gx(5.2)} y={gz(-3.6)} text-anchor="middle">20 mm</text><text x={gx(-5)} y={gz(1.4)} text-anchor="middle">1 mm apart</text>
+  <text x={gx(11)} y={gz(7)} text-anchor="middle">25 mm</text><text x={gx(21)} y={gz(4)} text-anchor="end">21 mm</text><text x={gx(12.5)} y={gz(-9)} text-anchor="middle">Wire, 1 mm thick</text><text x={gx(20.5)} y={gz(.4)} text-anchor="end">Source,</text><text x={gx(20.5)} y={gz(-1.6)} text-anchor="end">2 mm high</text>
+</svg><figcaption>The loop from the side, to scale. The plates are round. The source joins two separate pieces of metal, and each piece is one plate with its half of the wire.</figcaption></figure>
+<h3>Method</h3>
+<p>The solver uses finite differences in time, known as <a href="/methods/fdtd/">FDTD</a>. It cuts the space into cells and keeps the electric and the magnetic field in each of them. In every small step of time, each field is changed by its neighbours. No equations have to be solved together, and the wave appears by itself.</p>
+<ul>
+<li><strong>Round metal in square cells.</strong> The wire and the plates cut through cells. The solver counts only the free part of each cut cell, so a round wire does not turn into stairs.</li>
+<li><strong>Open space.</strong> Ten layers of cells at every side swallow the waves that leave.</li>
+<li><strong>The source.</strong> It drives a current through the gap in the wire. The current follows from its voltage, its resistor and the field in the gap at that moment.</li>
+</ul>
+<figure class="ui-figure drawing"><svg viewBox={`-1 -1 ${61 * B0 + 2} ${44 * B0 + 2}`} role="img" aria-label="The whole box from the side, with the lines of the finest grid. They lie close together at the plates and at the wire, and far apart in the empty space around them.">
+  <path class="mesh" d={run.grid[0].map(v => `M${bx(v).toFixed(1)} 0V${44 * B0}`).join('') + run.grid[2].map(v => `M0 ${bz(v).toFixed(1)}H${61 * B0}`).join('')} />
+  <path class="wire" d={`M${bx(0)} ${bz(.5)}V${bz(10.5)}H${bx(25)}V${bz(1)}M${bx(0)} ${bz(-.5)}V${bz(-10.5)}H${bx(25)}V${bz(-1)}`} stroke-width={B0} />
+  <path class="plate" d={`M${bx(-10)} ${bz(.5)}H${bx(10)}M${bx(-10)} ${bz(-.5)}H${bx(10)}`} /><rect class="source" x={bx(24.2)} y={bz(1)} width={1.6 * B0} height={2 * B0} />
+</svg><figcaption>The finest grid from the side, with every line. The layers that swallow waves lie outside this picture.</figcaption></figure>
+<h3>Settings of the finest run</h3>
+<table class="settings"><tbody>
+<tr><th scope="row">Material</th><td>Air everywhere. Plates and wire are perfect metal, and the plates have no thickness.</td></tr>
+<tr><th scope="row">Source</th><td>1 V through 50 Ω. The switch closes within 20 ps and is half closed at 30 ps.</td></tr>
+<tr><th scope="row">Box</th><td>61 × 44 × 44 mm, open on all six sides</td></tr>
+<tr><th scope="row">Cells</th><td>{million(run.fine.cells)} million, including the layers at the sides</td></tr>
+<tr><th scope="row">Size of a cell</th><td>0.1 mm from plate to plate, 0.25 mm along the plates, 0.16 mm in the wire, up to {widest.toFixed(1)} mm far away</td></tr>
+<tr><th scope="row">Step of time</th><td>{(run.fine.step * 1e12).toFixed(2)} ps, which is 80% of the longest step that stays stable</td></tr>
+<tr><th scope="row">Length</th><td>{run.fine.steps.toLocaleString('en')} steps, 6 ns</td></tr>
+<tr><th scope="row">Recorded</th><td>Voltage, current and charge at every second step, and the field in space at 424 moments</td></tr>
+<tr><th scope="row">Time on one computer</th><td>{Math.round(run.fine.minutes)} minutes</td></tr>
+</tbody></table>
+<h3>All runs</h3>
+<table class="runs"><thead><tr><th>Run</th><th>Million cells</th><th>What it is for</th></tr></thead><tbody>
+<tr><td>Loop, 50 Ω, finest grid</td><td>{million(run.cells.fine)}</td><td>The recording and the voltage</td></tr>
+<tr><td>The same with two coarser grids</td><td>{million(run.cells.mid)} and {million(run.cells.low)}</td><td>How much the grid changes the result</td></tr>
+<tr><td>The same with a larger box, coarsest grid</td><td>{million(run.cells.big)}</td><td>Whether the sides send waves back</td></tr>
+<tr><td>Loop, 260 Ω, two grids</td><td>{million(run.cells.calm)} and {million(run.cells.calmmid)}</td><td>Charging without a swing</td></tr>
+<tr><td>Loop, 260 Ω, switch closes in 1.5 ns</td><td>{million(run.cells.slow)}</td><td>Magnetic field between the plates, with the wire on one side</td></tr>
+<tr><td>Plates on straight wires, 260 Ω, 1.5 ns, in a closed metal can of 40 × 21 mm</td><td>{million(run.cells.line)}</td><td>Magnetic field between the plates alone</td></tr>
+<tr><td>Loop at rest, 1 V</td><td>{million(run.cells.still)}</td><td>The charge after a long time, with another method</td></tr>
+</tbody></table>
+<p>All nine runs together take {Math.round(run.minutes)} minutes.</p>
+<h3 id="capacitor-methods">Three methods compared</h3>
+<p>The same loop can be calculated in three ways. Each one leaves something out.</p>
+<ul>
+<li><strong>The simple circuit.</strong> A formula for a resistor, a coil and a capacitor. It knows no space, so the voltage is the same everywhere between the plates.</li>
+<li><strong>The state at rest.</strong> The solver looks for the electric field after a long time, on the same grid. It knows space, but no time.</li>
+<li><strong>Waves in time.</strong> The method of this page. It knows both and takes the longest.</li>
+</ul>
+<table class="methods"><thead><tr><th>Method</th><th>Highest voltage</th><th>One swing</th><th>Charge at 1&nbsp;V</th><th>First wave</th><th>Time</th></tr></thead><tbody>
+<tr><td>Simple circuit</td><td>{simple.peak.toFixed(2)} V</td><td>{ns(simple.period)} ns</td><td>{(simple.farad * 1e12).toFixed(2)} pC</td><td>no</td><td>0 s</td></tr>
+<tr><td>State at rest, {million(run.compare.rest.cells)} million cells</td><td>–</td><td>–</td><td>{run.compare.rest.charge.toFixed(2)} pC</td><td>no</td><td>{Math.round(run.compare.rest.seconds)} s</td></tr>
+{run.compare.waves.map(w => <tr><td>Waves, {million(w.cells)} million cells</td><td>{w.peak.toFixed(2)} V</td><td>{ns(w.period)} ns</td><td>{w.charge.toFixed(2)} pC</td><td>yes</td><td>{Math.round(w.seconds)} s</td></tr>)}
+</tbody></table>
+<p>In these numbers, the methods agree within {percent(Math.max(...run.compare.waves.flatMap(w => [Math.abs(w.period / simple.period - 1), Math.abs(w.peak / simple.peak - 1), Math.abs(w.charge / run.compare.rest.charge - 1), Math.abs(w.charge / simple.farad / 1e12 - 1)])), 1)}. The formula also gets the decay of the swing right within {off(swing.decay, simple.decay)}. So for the slow part, it is enough. The first 400 ps show what it misses: the voltage starts later, moves in steps, and is not the same in the middle and at the edge.</p>
+<figure class="ui-figure charge-curve"><svg viewBox={`0 0 ${EW} ${EH}`} role="img" aria-label="Voltage between the plates in the first 400 picoseconds. The simple circuit rises smoothly. The calculated voltage starts later and rises in waves, which differ between the middle and the far edge.">
+  {[0, .1, .2, .3, .4].map(v => <g><line class="grid" x1="60" x2={EW - 16} y1={ey(v)} y2={ey(v)} /><text x="52" y={ey(v) + 4} text-anchor="end">{v}</text></g>)}
+  {[0, 100, 200, 300, 400].map(t => <text x={ex(t / 1000)} y={EH - 36} text-anchor="middle">{t}</text>)}
+  <text x={(60 + EW) / 2} y={EH - 4} text-anchor="middle">Time (ps)</text>
+  <path class="ringing" d={early(curves.ringing)} /><path class="calm" d={early(curves.far)} /><path class="simple" d={early(formula)} />
+</svg><figcaption><span class="key ringing">Waves, middle (V)</span><span class="key calm">Waves, far edge (V)</span><span class="key simple">Simple circuit (V)</span></figcaption></figure>
+<p>A second method for waves, such as finite elements in time, was not run on this loop.</p>
+<details class="ui-disclosure optics-derivation"><summary>Run it yourself</summary><div>
+<p>The solver reads one file with the shapes, the source, the grid and the places to record. <a href="/simulations/capacitor-problem.json" download>This is the file of the finest run</a>. All lengths in it are in metres. With the code of the project and Rust installed, this command solves it:</p>
+<pre><code>cd core
+cargo run --release --example sim -- capacitor-problem.json report.json fields.bin</code></pre>
+<p>The last file holds the field in space and is about 1.4 GB. Leave out its name if you need only the curves. <a href="https://github.com/flooper68/optics/blob/main/docs/simulations.md">The guide to the solver</a> explains its parts and all other runs.</p>
+</div></details>
+</section>
+
+<section class="optics-method ui-flow"><h2 id="capacitor-model">Calculation and evidence</h2>
+<p>Every limit in this table was fixed before the solver was written.</p>
+<table class="checks"><thead><tr><th>Check</th><th>Expected</th><th>Here</th><th>Off by</th><th>Limit</th></tr></thead><tbody>
+<tr><td>Capacitance of the bare plates, exact value</td><td>3.270 pF</td><td>3.266 pF</td><td>0.1%</td><td>1%</td></tr>
+<tr><td>Wave from a thin source between plates</td><td>exact field</td><td>agrees</td><td>0.9%</td><td>2%</td></tr>
+<tr><td>Tone of a closed metal can, exact value</td><td>11.474 GHz</td><td>11.464 GHz</td><td>0.1%</td><td>0.5%</td></tr>
+<tr><td>Energy given, stored, lost and sent out</td><td>adds up</td><td>adds up</td><td>under 0.001%</td><td>1%</td></tr>
+<tr><td>Magnetic field between the plates on straight wires, at single points</td><td>Maxwell’s formula</td><td>same slope</td><td>{percent(worst, 1)}</td><td>2%</td></tr>
+<tr><td>Voltage in the two finest grids, at every moment</td><td>equal</td><td>nearly equal</td><td>{percent(Math.max(run.grids.middle, run.grids.edge))}</td><td>2%</td></tr>
+<tr><td>Time of one swing, simple circuit</td><td>{ns(simple.period)} ns</td><td>{ns(swing.period)} ns</td><td>{off(swing.period, simple.period)}</td><td>10%</td></tr>
+<tr><td>Time in which the swing decays, simple circuit</td><td>{ns(simple.decay)} ns</td><td>{ns(swing.decay)} ns</td><td>{off(swing.decay, simple.decay)}</td><td>10%</td></tr>
+<tr><td>Six other problems: balls, discs, a flat box, a cable and two cans</td><td>exact formulas and separate programs</td><td>six of six</td><td>0.1% to 0.9%</td><td>2%</td></tr>
+</tbody></table>
+<p><strong>One check was moved.</strong> The magnetic field was first to be checked in the loop. There it fits only as a mean around a circle, because the wire adds its own field at every single point. So the check at single points uses the plates on straight wires, with the same limit.</p>
+<p><strong>How sure the numbers are.</strong> From the second finest grid to the finest, the voltage changes by up to {percent(run.grids.middle)}. The step before that changed it by {percent(run.grids.coarser)}. So the changes shrink, and the error that the grid leaves is about 1% or less. The change is largest where the voltage moves fast.</p>
+<p><strong>What is assumed.</strong> The metal is perfect and there is only air. Real copper would slow the charge a little and heat up. The source is a small gap in the wire with a voltage and a resistor.</p>
+<p><strong>What is not measured.</strong> The measurement of 1985 was slow. The first waves in this loop are checked by calculation only.</p>
+</section>
+</Lab>
+<style>
+  .recording { max-width: 75ch; font-size: .9375rem; }
+  @media (max-width: 600px) { .checks { font-size: .875rem; } .checks th:not(:last-child), .checks td:not(:last-child) { padding-right: 8px; } }
+  .charge-curve, .drawing { max-width: 760px; }
+  .drawing svg { display: block; width: 100%; height: auto; }
+  .drawing text { fill: var(--color-text-primary); font-size: 16px; }
+  .drawing figcaption { margin-top: 10px; }
+  .drawing path { fill: none; }
+  .drawing .wire { stroke: #b8763a; stroke-linejoin: round; } .drawing .plate { stroke: var(--color-text-primary); stroke-width: 4; } .drawing .source { fill: #e0a800; }
+  .drawing .size { stroke: var(--color-text-secondary); stroke-width: 1.5; } .drawing .mesh { stroke: var(--color-text-secondary); stroke-width: .6; opacity: .55; }
+  .settings th { text-align: start; white-space: nowrap; }
+  @media (max-width: 600px) { .drawing text { font-size: 24px; } .settings th { white-space: normal; } .runs, .methods, .settings { font-size: .875rem; } .methods th:not(:last-child), .methods td:not(:last-child) { padding-right: 6px; } }
+  .charge-curve svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .charge-curve text { fill: var(--color-text-secondary); font-size: 14px; font-variant-numeric: tabular-nums; }
+  @media (max-width: 600px) { .charge-curve text { font-size: 25px; } .charge-curve path { stroke-width: 4; } }
+  .charge-curve .grid { stroke: var(--color-border); }
+  .charge-curve path { fill: none; stroke-width: 2.5; stroke-linejoin: round; }
+  .charge-curve path.ringing { stroke: #c2410c; } .charge-curve path.calm { stroke: #2374c6; } .charge-curve path.simple { stroke: var(--color-text-primary, currentColor); stroke-width: 1.5; stroke-dasharray: 5 5; }
+  .charge-curve figcaption { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+  .key::before { content: ''; display: inline-block; width: 22px; margin-right: 8px; vertical-align: middle; border-top: 3px solid; }
+  .key.ringing::before { border-color: #c2410c; } .key.calm::before { border-color: #2374c6; } .key.simple::before { border-top: 2px dashed; }
+</style>

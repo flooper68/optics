@@ -17,7 +17,7 @@ const align = (words: W[], x: Float32Array) => {
 };
 const errs: number[] = [], nrm = (s: string) => s.toLowerCase().replace(/\W/g, '');
 for (const [l, target] of Object.entries(show) as [string, { say: string; words: W[] }[]][]) {
-  if (only.length && !only.includes(l)) continue; const done: any[] = [], sayAll = { ...say, ...fresh }, beats = [...prev[l], ...(fresh[`${l}-new`]?.says ?? []).map((t: string) => target.find(b => b.say === t))]; mkdirSync(`${D}/voice/${l}`, { recursive: true });
+  if (only.length && !only.includes(l)) continue; const done: any[] = [], sayAll = { ...say, ...fresh }, beats = [...(prev[l] ?? target), ...(fresh[`${l}-new`]?.says ?? []).map((t: string) => target.find(b => b.say === t))]; mkdirSync(`${D}/voice/${l}`, { recursive: true });
   for (const k of Object.keys(sayAll).filter(k => k.replace(/-(\d+|new)$/, '') === l)) {
     const x = load(`${D}/voice/raw/${k}.mp3`), T = x.length / R, n = sayAll[k].text.split('<break').length, long = quiet(x, -42, 0.25).filter(p => p[0] > 0.3 && p[1] < T - 0.3).sort((a, b) => a[0] - a[1] - (b[0] - b[1])), cuts = long.slice(0, n - 1).sort((a, b) => a[0] - b[0]), shortest = Math.min(...cuts.map(p => p[1] - p[0])), next = long[n - 1] ? long[n - 1][1] - long[n - 1][0] : 0, ok = shortest > 1.05 && next < shortest - 0.2;
     console.log(k, T.toFixed(1), 's, shortest pause', shortest.toFixed(2), 'next', next.toFixed(2), ok ? '' : '  <-- CHECK ' + long.slice(0, n + 2).map(p => `${p[0].toFixed(1)}:${(p[1] - p[0]).toFixed(2)}`).join(' ')); const edge = quiet(x, -42, 0.02); let a = edge[0]?.[0] === 0 ? edge[0][1] : 0; const stop = edge.length && edge.at(-1)![1] > T - 0.05 ? edge.at(-1)![0] : T;

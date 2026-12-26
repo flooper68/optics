@@ -3,7 +3,7 @@ title: Overview
 description: What the optics experiments compute, how the site is organised and where to start.
 ---
 
-This site has thirty-two optics experiments. Seventeen of them repeat a published paper. Each one is a calculation you can edit: change a layer, a material, an angle or a grating, and the reflection, transmission and fields are solved again. All of them use the same editor. Everything runs in your browser. There is no server and no account.
+This site has thirty-three experiments. Seventeen of them repeat a published paper. Thirty-two are about light. Each of these is a calculation you can edit: change a layer, a material, an angle or a grating, and the reflection, transmission and fields are solved again. All of them use the same editor, and everything runs in your browser. The last one goes beyond light. Its calculation is too large for a browser, so the page plays a stored result that you can turn and cut. There is no server and no account.
 
 <video controls playsinline preload="none" width="1600" height="900" poster="/docs/demo.webp" src="/docs/demo.mp4" aria-label="Demo of the workbench"><track kind="captions" src="/docs/demo.vtt" srclang="en" label="English" /></video>
 
@@ -17,6 +17,7 @@ The film shows the whole editor in two and a half minutes, with voice and captio
 | [Colour and absorption](/#colour) | Three papers: the blue wing of a butterfly, a film of germanium on gold, and gold discs that reflect almost nothing. |
 | [Trapped light](/#trapped) | Six papers on light that stays in a film with holes, on a silver film, in a silicon sphere or in a pillar. |
 | [Devices](/#devices) | Three papers on whole devices: a flat lens, a surface-emitting laser and a nanowire solar cell. |
+| [Beyond light](/#beyond-light) | A capacitor in the first six nanoseconds after its switch closes, in space and in time. |
 | [Methods](/#methods) | Gratings in one and two dimensions, coherence, and light from a dipole. |
 | [Basics](/#basics) | Interfaces, films, stacks, cavities and materials, one idea per page, and twenty templates. |
 

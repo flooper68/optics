@@ -26,6 +26,9 @@ export const experimentGroups: { id: string; title: string; detail: string; expe
     { id: 'vcsel', title: 'Surface-Emitting Laser', detail: 'A whole laser of 115 layers: its colour, the light it holds, and the gain it needs.', spec: 'Modes · threshold', symbol: '⊜ ↑' },
     { id: 'solar-cell', title: 'Nanowire Solar Cell', detail: 'Wires that turn more sunlight into current than a solid film with four times the material.', spec: 'Absorption · AM1.5 sunlight', symbol: '☼ |||' },
   ] },
+  { id: 'beyond-light', title: 'Beyond light', detail: 'Other physics, solved in space and in time.', experiments: [
+    { id: 'capacitor', title: 'A Capacitor Is Switched On', detail: 'The first six nanoseconds after the switch closes: a wave arrives, runs to and fro, and leaves an even field.', spec: 'Maxwell’s equations in space and time', symbol: '─ ┤├ ─' },
+  ] },
   { id: 'methods', title: 'Methods', detail: 'How the calculations for gratings and light sources work.', experiments: [
     { id: 'rcwa', title: '1D grating diffraction', detail: 'Draw a line grating and compare RCWA with other methods: diffraction efficiencies, fields and convergence.', spec: '1D RCWA · TE / TM · absorption', symbol: '↘ ↓ ↙' },
     { id: 'rcwa-2d', title: '2D periodic grating diffraction', detail: 'Full-vector RCWA for pillars and holes on a lattice, with three factorization rules side by side.', spec: 'Vector RCWA · 2D periodicity', symbol: '▥ ▥ ▥' },
