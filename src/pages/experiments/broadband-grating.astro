@@ -1,6 +1,7 @@
 ---
 import Lab from '../../layouts/Lab.astro';
 import Paper from '../../components/Paper.astro';
+import PaperCredit from '../../components/PaperCredit.astro';
 import WorkbenchEmbed from '../../components/WorkbenchEmbed.astro';
 import Lecture from '../../components/Lecture.astro';
 import '../../styles/optics-foundations.css';
@@ -8,11 +9,12 @@ import MathEquation from '../../components/MathEquation.astro';
 import { Tex } from '../../components/ui/Tex';
 ---
 <Lab title="A Thin Grating as a Mirror" currentPage="A Thin Grating as a Mirror" description="Half a micrometre of silicon bars on oxide that reflects more than 99% of infrared light over a very wide band."><header class="optics-page-heading"><h1>A Thin Grating as a Mirror</h1></header>
+<PaperCredit papers={[{ id: 'mateus-2004-broadband-mirror', relation: 'The idea comes from' }, { id: 'chang-hasnain-2007-grating-patent', relation: 'The numbers come from the patent by' }]} />
+<p class="optics-intro">A row of silicon bars, less than half a micrometre high, reflects more than 99% of infrared light over a band of 300 nm or more. A stack of layers would need many times the thickness. This page shows what the layer of oxide below the bars does.</p>
+<Lecture id="broadband-grating" />
+<WorkbenchEmbed experiment="broadband-grating" focused />
 <Paper id="mateus-2004-broadband-mirror" relation="The idea comes from">The first mirror of this kind: a single thin grating with a material of low index below it.</Paper>
 <Paper id="chang-hasnain-2007-grating-patent" relation="The numbers come from the patent" read="Read the patent">The article is not free to read, so the sizes and the bands on this page are those of two calculated examples in the patent by three of its authors.</Paper>
-<p class="optics-intro">A row of silicon bars, less than half a micrometre high, reflects more than 99% of infrared light over a band of 300 nm or more. A stack of layers would need many times the thickness. This page shows what the layer of oxide below the bars does.</p>
-<WorkbenchEmbed experiment="broadband-grating" />
-<Lecture id="broadband-grating" />
 <section class="optics-method ui-flow optics-lecture" aria-labelledby="broadband-grating-lecture"><h2 id="broadband-grating-lecture">Two ways through, both closed</h2>
 <p>The bars are 525 nm wide and 460 nm high and repeat every 700 nm. Their index is 3.48. Below them are a layer of oxide with the index 1.47 and a silicon wafer. The electric field points across the bars (TM).</p>
 <h3>Straight on: closed by two waves</h3>

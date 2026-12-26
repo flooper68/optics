@@ -1,6 +1,7 @@
 ---
 import Lab from '../../layouts/Lab.astro';
 import Paper from '../../components/Paper.astro';
+import PaperCredit from '../../components/PaperCredit.astro';
 import WorkbenchEmbed from '../../components/WorkbenchEmbed.astro';
 import Lecture from '../../components/Lecture.astro';
 import '../../styles/optics-foundations.css';
@@ -8,10 +9,11 @@ import MathEquation from '../../components/MathEquation.astro';
 import { Tex } from '../../components/ui/Tex';
 ---
 <Lab title="Grating Mirrors" currentPage="Grating Mirrors" description="Why one row of silicon bars reflects 99.99% of the light, and why it needs a gap of air below it in a laser."><header class="optics-page-heading"><h1>Grating Mirrors</h1></header>
-<Paper id="chung-2015-grating-mirrors">The two silicon gratings of the paper, one for each polarization, and how much light each loses when the air gap below it gets thinner.</Paper>
+<PaperCredit papers={[{ id: 'chung-2015-grating-mirrors' }]} />
 <p class="optics-intro">One row of silicon bars can reflect as well as a stack of sixty layers, although it is less than a tenth as thick. This page shows the two waves inside the bars that make it work, and repeats <a href="/references/#ref-chung-2015-grating-mirrors">a published design</a> for a laser mirror at 1550 nm.</p>
-<WorkbenchEmbed experiment="grating-mirror" />
 <Lecture id="grating-mirror" />
+<WorkbenchEmbed experiment="grating-mirror" focused />
+<Paper id="chung-2015-grating-mirrors">The two silicon gratings of the paper, one for each polarization, and how much light each loses when the air gap below it gets thinner.</Paper>
 <section class="optics-method ui-flow optics-lecture" aria-labelledby="grating-mirror-lecture"><h2 id="grating-mirror-lecture">Two waves that cancel</h2>
 <p>The bars are 410 nm wide and 420 nm high, repeat every 642 nm and have the index 3.47. The magnetic field of the light runs along the bars (TM).</p>
 <h3>Only two ways out</h3>

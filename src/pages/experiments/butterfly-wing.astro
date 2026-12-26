@@ -1,6 +1,7 @@
 ---
 import Lab from '../../layouts/Lab.astro';
 import Paper from '../../components/Paper.astro';
+import PaperCredit from '../../components/PaperCredit.astro';
 import WorkbenchEmbed from '../../components/WorkbenchEmbed.astro';
 import Lecture from '../../components/Lecture.astro';
 import '../../styles/optics-foundations.css';
@@ -8,11 +9,11 @@ import MathEquation from '../../components/MathEquation.astro';
 import { Tex } from '../../components/ui/Tex';
 ---
 <Lab title="The Blue of a Butterfly" currentPage="The Blue of a Butterfly" description="The wing of Morpho rhetenor has no blue dye. Thin lamellae on its scales reflect blue light and send it to both sides."><header class="optics-page-heading"><h1>The Blue of a Butterfly</h1></header>
-<Paper id="gralak-2001-morpho" read="Read the paper">The scale of the wing with all its sizes, the reflection curves for both polarizations, and the light that leaves to the sides.</Paper>
+<PaperCredit papers={[{ id: 'gralak-2001-morpho' }]} />
 <p class="optics-intro">The butterfly Morpho rhetenor shines in bright blue, but there is no blue dye in its wing. The colour comes from a pattern too small to see. Each scale of the wing carries thin walls, and each wall carries 16 lamellae, like shelves on both sides. This page calculates what they do with light.</p>
-<WorkbenchEmbed experiment="butterfly-wing" />
-
 <Lecture id="butterfly-wing" />
+<WorkbenchEmbed experiment="butterfly-wing" focused />
+<Paper id="gralak-2001-morpho" read="Read the paper">The scale of the wing with all its sizes, the reflection curves for both polarizations, and the light that leaves to the sides.</Paper>
 <section class="optics-method ui-flow optics-lecture" aria-labelledby="butterfly-lecture"><h2 id="butterfly-lecture">Shelves that add up blue</h2>
 <p>The walls, called ridges in the editor, stand 746 nm apart and are 60 nm thick. A lamella is 62 nm thick and reaches 308 nm to one side. The next one, 41.5 nm lower, reaches to the other side. All of it is chitin, the material of insect shells, with <Tex tex={String.raw`n=1.56+0.06i`}/>. The imaginary part means that chitin also absorbs some light. Below the walls lies a thin membrane.</p>
 <h3>Why blue?</h3>

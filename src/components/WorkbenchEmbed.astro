@@ -4,15 +4,19 @@ import { workbenchCitations } from '../lib/workbench/citations';
 import { EXPERIMENTS } from '../lib/workbench/experiments';
 import { SPACES } from '../lib/space/model';
 /** The whole workbench inside an experiment page, opened with the examples of that experiment. */
-interface Props { experiment: string }
-const setup = EXPERIMENTS[Astro.props.experiment]?.(); const spaces = SPACES[Astro.props.experiment]?.(); if (!setup?.examples.length && !spaces) throw new Error(`No editor setup for “${Astro.props.experiment}”.`);
+interface Props { experiment: string; /** Starts with the picture and the main result alone, over the full width of the window. */ focused?: boolean }
+const { experiment, focused = false } = Astro.props; const setup = EXPERIMENTS[experiment]?.(); const spaces = SPACES[experiment]?.(); if (!setup?.examples.length && !spaces) throw new Error(`No editor setup for “${experiment}”.`);
 ---
-<section class="workbench-embed" id="editor" aria-label="Editor">
-  <Workbench client:visible={{ rootMargin: '400px' }} citations={workbenchCitations()} setup={setup} spaces={spaces} page={Astro.props.experiment} />
+<section class="workbench-embed" id="editor" aria-label="Editor" data-wide={focused ? '' : undefined}>
+  <Workbench client:visible={{ rootMargin: '400px' }} citations={workbenchCitations()} setup={setup} spaces={spaces} page={experiment} focused={focused} />
+  {focused && <p class="workbench-more">The editor starts with the picture alone. <strong>Show all panels</strong> brings the tabs and settings that the text names.</p>}
   <noscript><p>Enable JavaScript to run the editor.</p></noscript>
 </section>
 <style is:global>
   .workbench-embed { position: relative; left: 50%; width: min(1560px, calc(100vw - 32px)); margin: 32px 0 40px; translate: -50% 0; scroll-margin-top: 72px; }
   .workbench-embed:has([data-full]) { translate: none; left: 0; }
+  /* 100vw counts a scroll bar as well. */ body:has(.workbench-embed[data-wide]) { overflow-x: clip; }
+  .workbench-embed[data-wide] { width: 100vw; } .workbench-embed[data-wide] .wb[data-embed] { border-radius: 0; }
+  .workbench-more { max-width: 1200px; margin: var(--space-3) auto 0; padding-inline: 24px; font-size: .9375rem; }
   @media (max-width: 760px) { .workbench-embed { width: 100vw; } }
 </style>

@@ -47,6 +47,8 @@ const open = (material = 'sample'): Pick<Opening, 'space' | 'select'> => ({ spac
 const grating = (name: string, ridge: Material, extra: Partial<Structure> = {}, height = 250, fill = 0.5) => { const period = extra.period ?? 700; return doc({ name, kind: 'grating', period, periodY: period, latticeAngle: 90, phi: 0, psi: 0, wavelength: 633, theta: 0, polarization: 'TE', superstrate: 'air', substrate: 'glass', layers: [layer(height, 'air', [shape(ridge.id, period * fill)])], materials: [air, ridge, glass], ...extra }, RULED); };
 const pillars = (name: string, extra: Partial<Structure> = {}, plan: 'rectangle' | 'ellipse' = 'rectangle', x = 350, y = 350) => doc({ name, kind: 'crossed', period: 700, periodY: 700, latticeAngle: 90, phi: 0, psi: 90, wavelength: 633, theta: 0, polarization: 'TE', superstrate: 'air', substrate: 'glass', layers: [layer(220, 'air', [shape('pillar', x, { depth: y, topDepth: y, plan })])], materials: [air, n('pillar', 'Pillar', 2, 0, 4), glass], ...extra }, CROSSED);
 
+/** For devices that are too large for a picture of the field: the structure alone, in space. */
+const inSpace: Opening = { show: '3d', solid: { quantity: -1 } };
 /** A published device or a template, with its own methods and panel. */
 const ready = (id: string, title: string, change: (s: Structure) => Structure = s => s, extra: Opening = {}): PageExample => { const e = [...EXAMPLES, ...TEMPLATES].find(v => v.id === id)!; return { id, title, doc: { version: 1, structure: change(structuredClone(e.structure)), runs: runsOf(e.runs, e.settings), reference: e.reference }, ...e.opening, ...extra }; };
 /** The same layers without an edge: every ring is replaced by what is in its middle. */
@@ -126,11 +128,11 @@ export const EXPERIMENTS: Record<string, () => Setup> = {
     { id: 'array', title: 'Rectangular array, tilted light', doc: pillars('Rectangular array', { period: 850, periodY: 580, theta: 20, phi: 35, psi: 0 }, 'rectangle', 297.5, 377), tab: 'orders', sweep: waves(600, 760, 10) },
     { id: 'film', title: 'Pillars that touch', doc: pillars('Pillars that touch', {}, 'rectangle', 700, 700), tab: 'agree', sweep: waves(600, 760, 10) },
   ] }),
-  'rcwa-incoherent': () => { const near = waves(620, 646, 0.2), top = { show: 'structure' as const, view: { zoom: 16, x: 0, z: -25100 } }; return { examples: [
+  'rcwa-incoherent': () => { const near = waves(620, 646, 0.2), top = { show: 'abs' as const, view: { zoom: 16, x: 0, z: -25100 } }; return { examples: [
     { id: 'foil', title: 'Relief on a 50 µm foil', doc: relief('Relief on a foil', 633, 50000), sweep: near, tab: 'coherence', ...top }, { id: 'coated', title: 'Coated relief', doc: relief('Coated relief on a foil', 633, 50000, 20), sweep: near, tab: 'coherence', ...top }, { id: 'thin', title: 'Relief on a 2 µm film', doc: relief('Relief on a film', 633, 2000), sweep: waves(560, 700, 1), tab: 'coherence' },
   ] }; },
   vcsel: () => { const modes: Opening = { tab: 'modes' }; return { examples: [
-    ready('vcsel', 'Round laser, 6 µm'), device('narrow', 'Round laser, 3 µm', { ...vcsel(3000, 2), name: 'Narrow surface-emitting laser', wavelength: 980 }, ['fem'], { ...modes, show: 'structure' }), device('flat', 'Endlessly wide', flatLaser(), ['li', 'eme'], modes), ready('t-pillar', 'Micropillar'),
+    ready('vcsel', 'Round laser, 6 µm', undefined, inSpace), device('narrow', 'Round laser, 3 µm', { ...vcsel(3000, 2), name: 'Narrow surface-emitting laser', wavelength: 980 }, ['fem'], { ...modes, ...inSpace }), device('flat', 'Endlessly wide', flatLaser(), ['li', 'eme'], { ...modes, show: 'abs' }), ready('t-pillar', 'Micropillar', undefined, inSpace),
   ] }; },
   dipoles: () => ({ examples: [
     device('laser', 'Laser with both mirrors', { ...flatLaser(), wavelength: 980.98 }, ['li', 'eme'], { tab: 'modes', sweep: waves(940, 1020, 0.5), quantity: 'R' }), device('bare', 'Bare chip', bareChip(), ['li', 'eme'], { tab: 'depth', sweep: waves(940, 1020, 0.5), quantity: 'R' }),
@@ -167,8 +169,8 @@ export const EXPERIMENTS: Record<string, () => Setup> = {
     ready('germanium', '15 nm of germanium'), at('ten', '10 nm', germaniumOnGold(10, 562), '10 nm of germanium on gold'), at('seven', '7 nm', germaniumOnGold(7, 524), '7 nm of germanium on gold'), at('thick', '25 nm', germaniumOnGold(25, 850), '25 nm of germanium on gold'), at('bare', 'Gold alone', germaniumOnGold(0), 'Gold without a film'),
     at('angles', 'All angles at 670 nm', germaniumOnGold(15, 670, 45), '15 nm of germanium at 45°', { sweep: angles, quantity: 'R' }),
   ] }; },
-  'micropillar-cavity': () => { const at = (id: string, title: string, structure: Structure, name: string) => ({ ...ready('pillar', title, () => ({ ...structure, name })), id }); return { examples: [
-    ready('pillar', '1 µm wide, 15 pairs above'), at('nine', '0.9 µm wide, 9 pairs above', micropillar(900, 9, 980.3), 'Micropillar for single photons'), at('wide', '1.5 µm wide', micropillar(1500, 15, 998.73), 'Wide micropillar'), { ...ready('t-pillar', 'Pillar on a flat mirror') },
+  'micropillar-cavity': () => { const at = (id: string, title: string, structure: Structure, name: string) => ({ ...ready('pillar', title, () => ({ ...structure, name }), inSpace), id }); return { examples: [
+    ready('pillar', '1 µm wide, 15 pairs above', undefined, inSpace), at('nine', '0.9 µm wide, 9 pairs above', micropillar(900, 9, 980.3), 'Micropillar for single photons'), at('wide', '1.5 µm wide', micropillar(1500, 15, 998.73), 'Wide micropillar'), { ...ready('t-pillar', 'Pillar on a flat mirror', undefined, inSpace) },
   ] }; },
   'perfect-absorber': () => { const at = (id: string, title: string, structure: Structure, name: string, extra: Opening = {}) => ({ ...ready('absorber', title, () => ({ ...structure, name }), extra), id }); return { examples: [
     ready('absorber', 'Discs of 320 nm'), at('small', 'Smaller discs, 280 nm', discAbsorber(280, 1350), 'Discs of 280 nm'), at('gap', 'Discs far from the mirror', discAbsorber(320, 1500, 150), 'Discs 150 nm above the mirror'), device('none', 'No discs', { ...discAbsorber(0), name: 'Gold mirror without discs' }, ['li', 'eme', 'fem'], { sweep: waves(1200, 1800, 20), quantity: 'R' }),
@@ -215,7 +217,8 @@ export const EXPERIMENTS: Record<string, () => Setup> = {
       { id: 'width', title: 'Width of the lines', doc: a, sweep: { param: `w:${id}`, from: 30, to: 50, step: 1 }, tab: 'measure' }, { id: 'spectrum', title: 'Over the spectrum', doc: { ...a, structure: { ...a.structure, name: 'Silicon lines over the spectrum' } }, sweep: waves(300, 800, 10), tab: 'measure' },
       { id: 'height', title: 'Height of the lines', doc: tall, sweep: { param: `t:${tall.structure.layers[0].id}`, from: 40, to: 100, step: 2 }, tab: 'measure' },
     ] }; },
-  templates: () => ({ examples: TEMPLATES.map(t => ready(t.id, t.title)) }),
+  // The mirror sends nearly all light back, and its momentary field happens to be zero.
+  templates: () => ({ examples: TEMPLATES.map(t => ready(t.id, t.title, undefined, t.id === 't-bragg' ? { show: 'abs' } : {})) }),
 };
 // One setup per method page: the case that suits the method and the one that does not, each beside a method that solves both.
 for (const p of PAIRS) {

@@ -1,6 +1,7 @@
 ---
 import Lab from '../../layouts/Lab.astro';
 import Paper from '../../components/Paper.astro';
+import PaperCredit from '../../components/PaperCredit.astro';
 import WorkbenchEmbed from '../../components/WorkbenchEmbed.astro';
 import Lecture from '../../components/Lecture.astro';
 import '../../styles/optics-foundations.css';
@@ -8,10 +9,11 @@ import MathEquation from '../../components/MathEquation.astro';
 import { Tex } from '../../components/ui/Tex';
 ---
 <Lab title="How Long a Film Holds Light" currentPage="How Long a Film Holds Light" description="A silicon film with round holes holds light of a few exact colours. The size of the holes and the direction of the light set how long it stays."><header class="optics-page-heading"><h1>How Long a Film Holds Light</h1></header>
-<Paper id="fan-2002-guided-resonances">The silicon film with round holes, its two sharp lines in tilted light, the formula that predicts their shape, and the time the light stays.</Paper>
+<PaperCredit papers={[{ id: 'fan-2002-guided-resonances' }]} />
 <p class="optics-intro">Light crosses a thin film in an instant. A silicon film with holes is different. At a few exact colours it holds the light, and lets it out bit by bit. The size of the holes sets how long that takes. One line is even invisible for light that comes straight on.</p>
-<WorkbenchEmbed experiment="guided-resonance" />
 <Lecture id="guided-resonance" />
+<WorkbenchEmbed experiment="guided-resonance" focused />
+<Paper id="fan-2002-guided-resonances">The silicon film with round holes, its two sharp lines in tilted light, the formula that predicts their shape, and the time the light stays.</Paper>
 <section class="optics-method ui-flow optics-lecture" aria-labelledby="guided-resonance-lecture"><h2 id="guided-resonance-lecture">The holes are the door</h2>
 <p>The film is half as thick as the spacing <Tex tex={String.raw`a`}/> of its holes. The radius of the holes is <Tex tex={String.raw`0.2\,a`}/>, and the film has <Tex tex={String.raw`\varepsilon=12`}/>, close to silicon. The paper gives only these ratios, because all lengths scale together. The editor uses a spacing of 600 nm. Then the film is 300 nm thick, the holes are 240 nm wide, and the lines lie near 1.5 µm.</p>
 <p>Without holes, light that runs along the film is trapped. The holes let it out, and let light from outside in. The <a href="/experiments/crystal-slab/">page on the photonic crystal slab</a> shows this step by step.</p>

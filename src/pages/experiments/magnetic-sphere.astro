@@ -1,6 +1,7 @@
 ---
 import Lab from '../../layouts/Lab.astro';
 import Paper from '../../components/Paper.astro';
+import PaperCredit from '../../components/PaperCredit.astro';
 import WorkbenchEmbed from '../../components/WorkbenchEmbed.astro';
 import Lecture from '../../components/Lecture.astro';
 import '../../styles/optics-foundations.css';
@@ -8,10 +9,11 @@ import MathEquation from '../../components/MathEquation.astro';
 import { Tex } from '../../components/ui/Tex';
 ---
 <Lab title="A Magnetic Sphere of Silicon" currentPage="A Magnetic Sphere of Silicon" description="A silicon ball smaller than the wavelength that answers to the magnetic field of light, without any magnetic material."><header class="optics-page-heading"><h1>A Magnetic Sphere of Silicon</h1></header>
-<Paper id="garcia-etxarri-2011-silicon-spheres">One silicon sphere with a radius of 230 nm, how much light it scatters from 1000 to 2000 nm, and which part of it comes from electric and from magnetic dipoles.</Paper>
+<PaperCredit papers={[{ id: 'garcia-etxarri-2011-silicon-spheres' }]} />
 <p class="optics-intro">Ordinary materials ignore the magnetic field of light. A small ball of silicon does not. At one wavelength it behaves like a tiny magnet that swings 180 trillion times a second, although nothing in it is magnetic.</p>
-<WorkbenchEmbed experiment="magnetic-sphere" />
 <Lecture id="magnetic-sphere" />
+<WorkbenchEmbed experiment="magnetic-sphere" focused />
+<Paper id="garcia-etxarri-2011-silicon-spheres">One silicon sphere with a radius of 230 nm, how much light it scatters from 1000 to 2000 nm, and which part of it comes from electric and from magnetic dipoles.</Paper>
 <section class="optics-method ui-flow optics-lecture" aria-labelledby="magnetic-sphere-lecture"><h2 id="magnetic-sphere-lecture">A ring of current without a wire</h2>
 <p>The sphere has a radius of 230 nm and an index of <Tex tex={String.raw`\sqrt{12}\approx3.46`}/>. It floats in empty space.</p>
 <h3>Light fits into the ball</h3>

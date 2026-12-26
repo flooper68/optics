@@ -1,6 +1,7 @@
 ---
 import Lab from '../../layouts/Lab.astro';
 import Paper from '../../components/Paper.astro';
+import PaperCredit from '../../components/PaperCredit.astro';
 import WorkbenchEmbed from '../../components/WorkbenchEmbed.astro';
 import Lecture from '../../components/Lecture.astro';
 import '../../styles/optics-foundations.css';
@@ -8,10 +9,11 @@ import MathEquation from '../../components/MathEquation.astro';
 import { Tex } from '../../components/ui/Tex';
 ---
 <Lab title="Light Through Tiny Holes" currentPage="Light Through Tiny Holes" description="A silver film with holes smaller than the wavelength lets through six times the light that falls on the holes."><header class="optics-page-heading"><h1>Light Through Tiny Holes</h1></header>
-<Paper id="martin-moreno-2001-hole-arrays">The silver film with a square pattern of holes, the two peaks of the light that passes, and how they move together when the film gets thicker.</Paper>
+<PaperCredit papers={[{ id: 'martin-moreno-2001-hole-arrays' }]} />
 <p class="optics-intro">A silver film 320 nm thick is opaque. Make square holes of 280 nm in it, one every 750 nm. They take up 14% of the film and are too narrow for the light, so almost nothing should pass. At the right wavelength, 87% of the light passes. This page shows how.</p>
-<WorkbenchEmbed experiment="tiny-holes" />
 <Lecture id="tiny-holes" />
+<WorkbenchEmbed experiment="tiny-holes" focused />
+<Paper id="martin-moreno-2001-hole-arrays">The silver film with a square pattern of holes, the two peaks of the light that passes, and how they move together when the film gets thicker.</Paper>
 <section class="optics-method ui-flow optics-lecture" aria-labelledby="tiny-holes-lecture"><h2 id="tiny-holes-lecture">The pattern collects the light</h2>
 <p>Silver fills the space between the holes, and air is above, below and inside them. The light falls straight on the film.</p>
 <h3>A hole that is too narrow</h3>

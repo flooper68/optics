@@ -1,6 +1,7 @@
 ---
 import Lab from '../../layouts/Lab.astro';
 import Paper from '../../components/Paper.astro';
+import PaperCredit from '../../components/PaperCredit.astro';
 import WorkbenchEmbed from '../../components/WorkbenchEmbed.astro';
 import Lecture from '../../components/Lecture.astro';
 import '../../styles/optics-foundations.css';
@@ -9,11 +10,11 @@ import { Tex } from '../../components/ui/Tex';
 import Cite from '../../components/Cite.astro';
 ---
 <Lab title="A Pillar That Holds Light" currentPage="A Pillar That Holds Light" description="A pillar of thin layers, one micrometre wide, holds light in its middle and makes a light source inside it faster."><header class="optics-page-heading"><h1>A Pillar That Holds Light</h1></header>
-<Paper id="moreau-2002-single-photons" relation="This page rebuilds pillars from" read="Read the thesis">The layers of the pillars, how well pillars of different width hold light, and how much faster a light source works in them.</Paper>
+<PaperCredit papers={[{ id: 'moreau-2002-single-photons', relation: 'This page rebuilds pillars from' }]} />
 <p class="optics-intro">A tiny crystal that emits single photons is slow, and it sends its light everywhere. Put it into a pillar with a mirror above and below, and it gets faster and shines along the pillar. The first experiment of this kind was done by Jean-Michel Gérard and co-authors <Cite id="gerard-1998-micropillars" />. The thesis of Emmanuel Moreau, from the same group, describes such pillars and used them to make single photons.</p>
-<WorkbenchEmbed experiment="micropillar-cavity" />
-
 <Lecture id="micropillar-cavity" />
+<WorkbenchEmbed experiment="micropillar-cavity" focused />
+<Paper id="moreau-2002-single-photons" relation="This page rebuilds pillars from" read="Read the thesis">The layers of the pillars, how well pillars of different width hold light, and how much faster a light source works in them.</Paper>
 <section class="optics-method ui-flow optics-lecture" aria-labelledby="pillar-lecture"><h2 id="pillar-lecture">A small room for light</h2>
 <p>The pillar is a stack of gallium arsenide and aluminium arsenide with the indices 3.495 and 2.95. Each layer is a quarter of a wavelength thick, so all echoes add up and the stack is a mirror. In the middle lies one layer that is a whole wavelength thick. There the light stays. Below it are 25 pairs of layers, above it 15 or 9, so the light leaves mostly at the top.</p>
 <p>The light cannot leave through the side either. The pillar has a higher index than air and guides the light like a glass fibre.</p>

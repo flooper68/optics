@@ -1,6 +1,7 @@
 ---
 import Lab from '../../layouts/Lab.astro';
 import Paper from '../../components/Paper.astro';
+import PaperCredit from '../../components/PaperCredit.astro';
 import WorkbenchEmbed from '../../components/WorkbenchEmbed.astro';
 import Lecture from '../../components/Lecture.astro';
 import '../../styles/optics-foundations.css';
@@ -9,11 +10,11 @@ import { Tex } from '../../components/ui/Tex';
 import Cite from '../../components/Cite.astro';
 ---
 <Lab title="Gold That Swallows Light" currentPage="Gold That Swallows Light" description="Small gold discs 30 nm above a gold mirror. At one colour the mirror goes dark, from every direction."><header class="optics-page-heading"><h1>Gold That Swallows Light</h1></header>
-<Paper id="tittl-2014-perfect-absorbers" read="Read the paper">Gold discs above a gold mirror with all sizes, the dark colour, and how little it depends on the angle.</Paper>
+<PaperCredit papers={[{ id: 'tittl-2014-perfect-absorbers' }]} />
 <p class="optics-intro">Gold reflects 98% of infrared light. Put small gold discs above it, with a gap of 30 nm, and at one colour almost nothing comes back. There is more gold than before, and it is black. An early surface of this kind for the near infrared came from the same group <Cite id="liu-2010-perfect-absorber" />.</p>
-<WorkbenchEmbed experiment="perfect-absorber" />
-
 <Lecture id="perfect-absorber" />
+<WorkbenchEmbed experiment="perfect-absorber" focused />
+<Paper id="tittl-2014-perfect-absorbers" read="Read the paper">Gold discs above a gold mirror with all sizes, the dark colour, and how little it depends on the angle.</Paper>
 <section class="optics-method ui-flow optics-lecture" aria-labelledby="absorber-lecture"><h2 id="absorber-lecture">Two echoes of equal strength</h2>
 <p>The discs are 320 nm wide and 20 nm high and stand 600 nm apart. A film of magnesium fluoride, 30 nm thick, holds them above a gold mirror. The mirror is so thick that nothing gets through. So light can only come back or turn into heat.</p>
 <p>Light sets the electrons of a disc in motion. They swing from one edge to the other. In the mirror below, electrons swing the opposite way. Between the two runs a loop of current, and the light is caught in the gap. This happens only at one colour, where the light fits under the disc.</p>

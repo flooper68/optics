@@ -1,6 +1,7 @@
 ---
 import Lab from '../../layouts/Lab.astro';
 import Paper from '../../components/Paper.astro';
+import PaperCredit from '../../components/PaperCredit.astro';
 import WorkbenchEmbed from '../../components/WorkbenchEmbed.astro';
 import Lecture from '../../components/Lecture.astro';
 import '../../styles/optics-foundations.css';
@@ -8,10 +9,11 @@ import MathEquation from '../../components/MathEquation.astro';
 import { Tex } from '../../components/ui/Tex';
 ---
 <Lab title="Surface-Emitting Laser" currentPage="Surface-Emitting Laser" description="The colour, stored light and threshold of a laser made of 115 layers, found from one round trip between its mirrors."><header class="optics-page-heading"><h1>Surface-Emitting Laser</h1></header>
-<Paper id="rozova-2012-vcsel-fem">The laser of the paper, with its 115 layers and an oxide ring. The page calculates its colour, the time it holds light and the gain it needs, and compares all three with the printed values.</Paper>
+<PaperCredit papers={[{ id: 'rozova-2012-vcsel-fem' }]} />
 <p class="optics-intro">A surface-emitting laser is a stack of layers that shines straight up, out of its chip. This page calculates a complete one: the colour it chooses, how long it holds light, and how much gain it needs. The laser comes from <a href="/references/#ref-rozova-2012-vcsel-fem">a published comparison</a>, so the results can be checked.</p>
-<WorkbenchEmbed experiment="vcsel" />
 <Lecture id="vcsel" />
+<WorkbenchEmbed experiment="vcsel" focused />
+<Paper id="rozova-2012-vcsel-fem">The laser of the paper, with its 115 layers and an oxide ring. The page calculates its colour, the time it holds light and the gain it needs, and compares all three with the printed values.</Paper>
 <section class="optics-method ui-flow optics-lecture" aria-labelledby="vcsel-lecture"><h2 id="vcsel-lecture">One round trip decides everything</h2>
 <p>The laser has 115 layers and is 8.48 µm high. A sheet 5 nm thick in the middle gives the light. Above it are 24 pairs of layers and below it 30. Each boundary reflects only 0.46% of the light, but the layers are a quarter of a wavelength thick, so all the small echoes come back in step. Seen from the middle, the upper mirror reflects 99.88% and the lower one 99.89%. The <a href="/experiments/bragg-mirrors/">Bragg mirror page</a> explains why.</p>
 <h3>Colour</h3>
@@ -34,7 +36,7 @@ import { Tex } from '../../components/ui/Tex';
 <p>In the round laser the field is written as a sum of waves of a wide round cell whose sides absorb. Each wave has the radial shape of a Bessel function. In a layer without a ring, every wave travels alone. In a layer with a ring, the eigenvectors of a matrix give the patterns that travel alone. Scattering matrices join the layers, which stays stable for any thickness.</p>
 </div></details>
 <h3>Three things to try</h3>
-<p><strong>Read the answers.</strong> The editor opens with the round laser and the <strong>Modes</strong> panel. It lists the wavelength, the quality and the threshold, and shows the light in a cut through the laser.</p>
+<p><strong>Read the answers.</strong> The editor opens with the round laser. Choose <strong>Show all panels</strong> for the <strong>Modes</strong> panel. It lists the wavelength, the quality and the threshold, and shows the light in a cut through the laser.</p>
 <p><strong>Halve the opening.</strong> Open the example with 3 µm and compare the thresholds.</p>
 <p><strong>Break a mirror.</strong> In the endlessly wide laser, delete a few pairs of the upper mirror. The colour hardly moves, but the quality drops and the threshold rises.</p>
 </section>

@@ -1,6 +1,7 @@
 ---
 import Lab from '../../layouts/Lab.astro';
 import Paper from '../../components/Paper.astro';
+import PaperCredit from '../../components/PaperCredit.astro';
 import Cite from '../../components/Cite.astro';
 import Lecture from '../../components/Lecture.astro';
 import WorkbenchEmbed from '../../components/WorkbenchEmbed.astro';
@@ -23,12 +24,13 @@ const widest = Math.max(...run.grid.flatMap(l => l.slice(1).map((v, i) => v - l[
 const EW = 760, EH = 300, ex = (t: number) => 60 + t / .4 * (EW - 76), ey = (v: number) => EH - 62 - v / .4 * (EH - 76), early = (v: number[]) => v.map((u, i) => curves.times[i] <= .4 ? `${i ? 'L' : 'M'}${ex(curves.times[i]).toFixed(1)} ${ey(u).toFixed(1)}` : '').join('');
 ---
 <Lab title="A Capacitor Is Switched On" currentPage="A Capacitor Is Switched On" description="What happens in the first six nanoseconds after a capacitor is connected to a source: a wave arrives, runs to and fro between the plates, and leaves an even field."><header class="optics-page-heading"><h1>A Capacitor Is Switched On</h1></header>
-<Paper id="bartlett-1985-displacement-current" relation="This page builds on" read="Read the abstract">A magnetic field between the plates of a capacitor, where no charge moves. The authors measured it while the capacitor charged slowly. This page calculates the same effect, and the fast start that they did not measure. Its plates are not theirs, because only the abstract could be read.</Paper>
+<PaperCredit papers={[{ id: 'bartlett-1985-displacement-current', relation: 'This page builds on' }]} />
 <p class="optics-intro">Two metal plates hang in a loop of wire. A switch closes, and the plates fill with charge. In a textbook this is one smooth curve. Look closer, and a wave leaves the source first. It reaches the plates before the charge does, runs to and fro between them, and only then comes the calm.</p>
-<WorkbenchEmbed experiment="capacitor" />
+<Lecture id="capacitor" />
+<WorkbenchEmbed experiment="capacitor" focused />
 <p class="recording">This is <a href="/workbench/">the workbench</a>, the same editor as on the other pages. It opens with a stored result of {(run.fine.cells / 1e6).toFixed(1)} million cells. Change the plates, the wire or the source and choose Calculate: then the solver runs in your browser. The editor changes to the draft grid for that. It is less exact, but it is done in one or two minutes.</p>
 <p class="recording">The green light in the wire is the current. It is brighter where the current is stronger, and its streaks run the way the current runs, with the bright end ahead. Their speed is not to scale. The arrows show which way the field points on the cut. Around the plates they are longer where the field is stronger. In the narrow gap they are drawn smaller, so that they fit, and on bright colours they are dark. How strong the field is, the colour shows. The yellow block is the source.</p>
-<Lecture id="capacitor" />
+<Paper id="bartlett-1985-displacement-current" relation="This page builds on" read="Read the abstract">A magnetic field between the plates of a capacitor, where no charge moves. The authors measured it while the capacitor charged slowly. This page calculates the same effect, and the fast start that they did not measure. Its plates are not theirs, because only the abstract could be read.</Paper>
 <section class="optics-method ui-flow optics-lecture" aria-labelledby="capacitor-lecture"><h2 id="capacitor-lecture">First a wave, then the charge</h2>
 <p>The plates are round, 20 mm wide and 1 mm apart. The loop is 25 mm wide and 21 mm high. The source sits in the far side of the loop. It gives 1 volt through a resistor of 50 Ω, and its switch closes within 20 ps.</p>
 <h3>The short way through the air</h3>

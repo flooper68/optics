@@ -3,6 +3,7 @@ import Lab from '../../layouts/Lab.astro';
 import '../../styles/optics-foundations.css';
 import '../../styles/rcwa-reading.css';
 import Paper from '../../components/Paper.astro';
+import PaperCredit from '../../components/PaperCredit.astro';
 import WorkbenchEmbed from '../../components/WorkbenchEmbed.astro';
 import OpticsResearch from '../../components/OpticsResearch.astro';
 import MathEquation from '../../components/MathEquation.astro';
@@ -14,9 +15,10 @@ import References from '../../components/References.astro';
 <Lab wide title="1D RCWA optical grating" currentPage="1D grating" description="Coherent 1D RCWA models based on a master’s thesis: an interactive grating editor, TE/TM diffraction efficiencies, fields and spectra from several methods.">
     
 <header class="optics-page-heading"><h1>1D Grating Diffraction</h1></header>
-<Paper id="moharam-1995-binary-gratings" relation="This page builds on">The rigorous coupled-wave analysis of line gratings, as formulated in the paper. The editor compares it with later variants and with other methods.</Paper>
+<PaperCredit papers={[{ id: 'moharam-1995-binary-gratings', relation: 'This page builds on' }]} />
 <p class="optics-intro">A surface that repeats along one direction splits light into separate beams, the diffraction orders. Draw the grating, set the light, and compare how several methods divide the power between the orders.</p>
-<WorkbenchEmbed experiment="rcwa" />
+<WorkbenchEmbed experiment="rcwa" focused />
+<Paper id="moharam-1995-binary-gratings" relation="This page builds on">The rigorous coupled-wave analysis of line gratings, as formulated in the paper. The editor compares it with later variants and with other methods.</Paper>
 <section class="rcwa-reading" aria-labelledby="rcwa-try"><h2 id="rcwa-try">Things to try</h2><p><strong>Read the orders.</strong> The first grating has a period of 700 nm, so light of 633 nm at normal incidence leaves in orders −1, 0 and +1. The <strong>Orders</strong> tab shows 15.3% in transmitted order 0 and 35.9% in each of the orders ±1. The <strong>Angle</strong> column shows where each of them goes. The second example has twice the period and more orders on both sides.</p>
 <p><strong>Watch a method converge.</strong> Choose the gold ridges, which open on the <strong>Convergence</strong> tab. In TM, the Fourier modal method with Li’s rules moves from 61.8% reflection at 3 harmonics to 63.3% at 36. Laurent’s rule still wanders between 60% and 65% on the way. Switch to TE and both settle at once, because the electric field then never crosses a wall.</p>
 <p><strong>Remove the grating.</strong> In the last example the ridges have the same index as the gaps, 1.8. All methods then give the reflection of a plain film, 5.8%. Lower the index of the ridge material and the orders come back.</p>
