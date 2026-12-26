@@ -25,7 +25,7 @@ description: Where the pages, solvers, sources and tests are, and how to add a s
 | `public/docs/` | Pictures and method films for these pages. |
 | `films/` | The sources of all films: drawing code, scripts, voice and recorded pictures. Its README shows how to draw a film again. |
 | `scripts/` | Reference generators, the measurements for the method pages, and the reference and link checks. |
-| `docs/` | Notes for people who change the code. |
+| `src/testing/regression.ts` | The slow tests, in parts. `bun run regression` lists them. |
 
 ## Put the editor on a page
 
@@ -44,4 +44,4 @@ Each editor runs up to four workers. Each loads the same WebAssembly module and 
 3. Cite it: `<Cite id="…" />` next to the claim, and the id in the page's `<References>`. In a hand-written list, use a link to the work and `<EntryLink id="…" />`.
 4. Run `bun run check:references`.
 
-The "Used in" lines on [references](/references/) are generated from the pages, so there is nothing else to update. [docs/references.md](https://github.com/flooper68/optics/blob/main/docs/references.md) has the fields.
+The "Used in" lines on [references](/references/) are generated from the pages, so there is nothing else to update. The type `Source` in `src/lib/references.ts` has the fields.

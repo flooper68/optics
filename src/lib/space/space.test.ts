@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
-import { describe, expect, test } from 'bun:test';
+import { describe, expect } from 'bun:test';
+import { test } from '../../testing/regression';
 import { BoxRun, initSync, methods, size } from '../../wasm/optics_core.js';
 import run from '../../data/capacitor.json';
 import { METHODS } from '../workbench/methods';

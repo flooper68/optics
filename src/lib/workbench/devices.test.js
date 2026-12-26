@@ -1,4 +1,5 @@
-import { describe, expect, test } from 'bun:test';
+import { describe, expect } from 'bun:test';
+import { test } from '../../testing/regression';
 import { readFileSync } from 'node:fs';
 import { cavity, initSync, repeat, solve } from '../../wasm/optics_core.js';
 import { SUN, current, photons, resonance } from './devices';

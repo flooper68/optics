@@ -1,6 +1,6 @@
 import type { Source } from '../../lib/references';
 
-/** Optics experiment, method and research sources. Reading scopes are literal; see docs/references.md. */
+/** Optics experiment, method and research sources. Reading scopes are literal; see processes/references.md in Brain. */
 export const opticsSources: Source[] = [
   // Thesis and co-authored paper
   {

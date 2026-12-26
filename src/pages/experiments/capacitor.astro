@@ -132,7 +132,7 @@ const EW = 760, EH = 300, ex = (t: number) => 60 + t / .4 * (EW - 76), ey = (v: 
 <p>The solver reads one file with the shapes, the source, the grid and the places to record. <a href="/simulations/capacitor-problem.json" download>This is the file of the finest run</a>. All lengths in it are in metres. With the code of the project and Rust installed, this command solves it:</p>
 <pre><code>cd core
 cargo run --release --example sim -- capacitor-problem.json report.json fields.bin</code></pre>
-<p>The last file holds the field in space and is about 1.4 GB. Leave out its name if you need only the curves. <a href="https://github.com/flooper68/optics/blob/main/docs/simulations.md">The guide to the solver</a> explains its parts and all other runs.</p>
+<p>The last file holds the field in space and is about 1.4 GB. Leave out its name if you need only the curves. The parts of the solver are in <a href="https://github.com/flooper68/optics/tree/main/core/src/sim"><code>core/src/sim</code></a>, and <code>problem.rs</code> there explains every field of the file.</p>
 </div></details>
 </section>
 

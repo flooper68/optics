@@ -18,7 +18,7 @@ If the contract or the diff is missing, say so and stop.
 
 ## Read first
 
-1. The rules: `docs/processes/code-review.md` (which findings count, severities) and `docs/processes/project.md`. A small repository has both in `docs/process.md`.
+1. The rules: `docs/processes/code-review.md` (which findings count, severities) and `docs/processes/project.md`. This repository has both on one page in Brain: `brain read optics processes/how-we-work.md`. If you cannot reach it, say so and use what the task contract states.
 2. The checklists and the list of automated rules: `docs/processes/review-checklists.md`, when it exists.
 3. The architecture and testing pages that these link to, for the parts the diff touches.
 

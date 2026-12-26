@@ -17,7 +17,8 @@ bun run dev       # http://localhost:4321
 | Command | What it does |
 | --- | --- |
 | `bun run dev` | Development server. |
-| `bun run test` | All solver and document tests. |
+| `bun run test` | The solver and document tests that run on every change. |
+| `bun run regression` | Lists the slow tests in parts. `bun run regression gold` runs one part. Run only the part that your change can break. |
 | `bun run check` | Source records, citations and types. |
 | `bun run build` | Checks the references, builds `dist/`, then checks every internal link. |
 | `bun run preview` | Serves `dist/`. |
