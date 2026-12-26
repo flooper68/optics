@@ -52,10 +52,12 @@ impl Problem {
         let reach: Vec<_> = self.fill.iter().map(|s| s.shape.bounds()).collect(); let (u, v) = ((along + 1) % 3, (along + 2) % 3);
         let points = |a: usize, lo: f64, hi: f64| self.points(a, lo, hi, 6.0);
         let real: Vec<bool> = self.fill.iter().zip(&reach).map(|(s, b)| s.hold > 0.0 && [u, v].iter().all(|a| b.1[*a] > lo[*a] && b.0[*a] < hi[*a])).collect(); let mut out = vec![None; planes.len() - 1]; if !real.contains(&true) { return out; }
+        // Only the shapes that reach the line.
+        let close: Vec<_> = self.fill.iter().zip(&reach).filter(|(_, b)| [u, v].iter().all(|a| b.1[*a] >= lo[*a] && b.0[*a] <= hi[*a])).map(|(s, _)| s).collect();
         // Slices of all bars in a row: bar, share of its length, and the material with its middle. Then every gap between two slices with material.
         let (pu, pv) = (points(u, lo[u], hi[u]), points(v, lo[v], hi[v])); let mut slices: Vec<(usize, f64, f64, [f64; 3])> = vec![];
         for (i, w) in planes.windows(2).enumerate() { if !real.iter().zip(&reach).any(|(r, b)| *r && b.1[along] > w[0] && b.0[along] < w[1]) { slices.push((i, 1.0, 0.0, [0.0; 3])); continue; }
-            for (x, wx) in points(along, w[0], w[1]) { let (mut sum, mut middle) = (0.0, [0.0; 3]); for (y, wy) in &pu { for (z, wz) in &pv { let mut r = [0.0; 3]; r[along] = x; r[u] = *y; r[v] = *z; let c = wx * wy * wz * self.fill.iter().rfind(|s| s.shape.holds(r, 0.0)).map_or(0.0, |s| s.hold); sum += c; for a in 0..3 { middle[a] += c * r[a]; } } } slices.push((i, wx, sum, middle)); } }
+            for (x, wx) in points(along, w[0], w[1]) { let (mut sum, mut middle) = (0.0, [0.0; 3]); for (y, wy) in &pu { for (z, wz) in &pv { let mut r = [0.0; 3]; r[along] = x; r[u] = *y; r[v] = *z; let c = wx * wy * wz * close.iter().rfind(|s| s.shape.holds(r, 0.0)).map_or(0.0, |s| s.hold); sum += c; for a in 0..3 { middle[a] += c * r[a]; } } } slices.push((i, wx, sum, middle)); } }
         let full: Vec<usize> = (0..slices.len()).filter(|k| slices[*k].2 > 0.0).collect(); let mut open = vec![false; out.len()];
         for g in full.windows(2).filter(|g| g[1] > g[0] + 1) { let mut empty: Vec<(usize, f64)> = vec![]; for s in &slices[g[0] + 1..g[1]] { match empty.last_mut() { Some(e) if e.0 == s.0 => e.1 += s.1, _ => empty.push((s.0, s.1)) } } if empty.iter().any(|e| shut(e.0)) { continue; } open[empty.iter().fold((0, 0.0), |m, e| if e.1 > m.1 + 1e-9 { *e } else { m }).0] = true; }
         for (i, o) in out.iter_mut().enumerate() { if open[i] || shut(i) { continue; } let (mut sum, mut middle) = (0.0, [0.0; 3]); for s in slices.iter().filter(|s| s.0 == i) { sum += s.2; for a in 0..3 { middle[a] += s.3[a]; } } if sum > 0.0 { *o = Some((sum, middle.map(|m| m / sum))); } }

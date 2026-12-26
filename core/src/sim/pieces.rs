@@ -22,16 +22,18 @@ impl Pieces {
     /// `borders` are the planes between the nodes along each axis. None: the material is one single shape, so there is nothing to tell apart.
     pub fn new(p: &Problem, borders: &[Vec<f64>; 3]) -> Result<Option<Pieces>, String> {
         if p.fill.len() < 2 { return Ok(None); }
-        let reach: Vec<_> = p.fill.iter().map(|s| s.shape.bounds()).collect(); let holds = |r: [f64; 3]| p.fill.iter().rfind(|s| s.shape.holds(r, 0.0)).map_or(0.0, |s| s.hold);
+        let reach: Vec<_> = p.fill.iter().map(|s| s.shape.bounds()).collect();
         // Samples stop at the sides of blocks, so a gap between blocks always holds one. A round gap can slip in between two samples, so there the way from one to the next is looked at too.
         let round: Vec<_> = p.fill.iter().zip(&reach).filter(|(s, _)| !matches!(s.shape, Shape::Block { .. })).map(|(_, b)| b).collect();
         let near = |a: usize, k: usize| p.fill.iter().zip(&reach).any(|(s, b)| s.hold > 0.0 && b.1[a] > borders[a][k] && b.0[a] < borders[a][k + 1]);
         let points: [Vec<Vec<(f64, f64)>>; 3] = std::array::from_fn(|a| (0..borders[a].len() - 1).map(|k| if near(a, k) { p.points(a, borders[a][k], borders[a][k + 1], 6.0) } else { vec![] }).collect());
         let bent = |q: [usize; 3]| round.iter().any(|b| (0..3).all(|a| { let (lo, hi) = (borders[a][q[a]], borders[a][q[a] + 1]); b.1[a] >= lo - (hi - lo) && b.0[a] <= hi + (hi - lo) }));
-        let way = |a: [f64; 3], b: [f64; 3], steps: usize| (1..steps).all(|k| holds(std::array::from_fn(|i| a[i] + (b[i] - a[i]) * k as f64 / steps as f64)) > 0.0);
         let (mut thin, mut rim) = (0.0, 0.0); let (mut spots, mut parts): (HashMap<[usize; 3], Spot>, Vec<Part>) = (HashMap::new(), vec![]);
         for z in 0..points[2].len() { for y in 0..points[1].len() { for x in 0..points[0].len() {
             let q = [x, y, z]; if [&points[0][x], &points[1][y], &points[2][z]].iter().any(|v| v.is_empty()) { continue; } let bent = bent(q); let before = parts.len();
+            // Only the shapes that reach this block or the ones beside it.
+            let close: Vec<_> = p.fill.iter().zip(&reach).filter(|(_, b)| (0..3).all(|a| b.1[a] >= borders[a][q[a].saturating_sub(1)] && b.0[a] <= borders[a][(q[a] + 2).min(borders[a].len() - 1)])).map(|(s, _)| s).collect(); let holds = |r: [f64; 3]| close.iter().rfind(|s| s.shape.holds(r, 0.0)).map_or(0.0, |s| s.hold);
+            let way = |a: [f64; 3], b: [f64; 3], steps: usize| (1..steps).all(|k| holds(std::array::from_fn(|i| a[i] + (b[i] - a[i]) * k as f64 / steps as f64)) > 0.0);
             let look = |many: usize| -> (Spot, Vec<Part>) {
                 let along: [Vec<(f64, f64)>; 3] = std::array::from_fn(|a| if many == 1 { points[a][q[a]].clone() } else { p.points(a, borders[a][q[a]], borders[a][q[a] + 1], 6.0 * many as f64) }); let mut s = Spot { along, part: vec![], before };
                 let count = s.count(); let total: usize = count.iter().product(); let real: Vec<f64> = (0..total).map(|i| holds(s.at(i).0)).collect(); s.part = vec![0; total]; let (mut own, mut stack) = (vec![], vec![]);
@@ -41,8 +43,8 @@ impl Pieces {
                 (s, own) };
             // A thin round wall falls into crumbs when the samples are too far from each other. They get closer until one part holds a good share of the material and keeps it.
             let share = |v: &Vec<Part>| { let all: f64 = v.iter().map(|p| p.sum).sum(); if v.is_empty() { 0.0 } else { v.iter().map(|p| p.sum).fold(0.0, f64::max) / all } }; let mut found = look(1);
-            // Walls thinner than an eighth of a cell would still break. How thick the material is at a sample: the shortest way through it along the three axes, in steps of 1/48 of a cell.
-            if bent && found.0.part.contains(&0) { let s = &found.0; for i in (0..s.part.len()).filter(|i| s.part[*i] > 0) { let (r, w) = s.at(i); rim += w; let slim = (0..3).any(|a| { let step = (borders[a][q[a] + 1] - borders[a][q[a]]) / 48.0; let run = |way: f64| (1..7).take_while(|k| { let mut o = r; o[a] += way * *k as f64 * step; holds(o) > 0.0 }).count(); run(1.0) + run(-1.0) + 1 < 6 }); if slim { thin += w; } } }
+            // Round walls thinner than an eighth of a cell would still break. How thick the material is at a sample: the shortest way through it along the three axes, in steps of 1/48 of a cell. Flat sheets do not break, so one of the ends must lie at a round shape.
+            if bent && found.0.part.contains(&0) { let s = &found.0; for i in (0..s.part.len()).filter(|i| s.part[*i] > 0) { let (r, w) = s.at(i); rim += w; let slim = (0..3).any(|a| { let step = (borders[a][q[a] + 1] - borders[a][q[a]]) / 48.0; let run = |way: f64| { let to = |k: usize| { let mut o = r; o[a] += way * k as f64 * step; o }; let k = (1..7).find(|k| holds(to(*k)) == 0.0).unwrap_or(7); (k, k < 7 && close.iter().any(|s| !matches!(s.shape, Shape::Block { .. }) && s.shape.holds(to(k), 0.0) != s.shape.holds(to(k - 1), 0.0))) }; let (up, down) = (run(1.0), run(-1.0)); up.0 + down.0 < 7 && (up.1 || down.1) }); if slim { thin += w; } } }
             if bent && found.0.part.contains(&0) { for many in [2, 4] { let old = share(&found.1); found = look(many); let new = share(&found.1); if (new > 0.3 || found.1.is_empty()) && (new - old).abs() < 0.1 { break; } } }
             let (s, own) = found; if own.is_empty() { continue; } parts.extend(own);
             // Parts that touch across the plane to the node before, along each axis. The samples on both sides can be spaced differently, so each one looks at the nearest nine on the other side.
@@ -56,6 +58,15 @@ impl Pieces {
         if thin > 0.05 * rim { return Err("Some of the material is thinner than an eighth of a cell. Use smaller cells.".into()); }
         // A node stands for the part that conducts best around it.
         let mut of: HashMap<[usize; 3], usize> = HashMap::new(); for (i, v) in parts.iter().enumerate() { let best = of.entry(v.node).or_insert(i); if v.sum > parts[*best].sum * (1.0 + 1e-9) { *best = i; } }
+        // The other parts around a node are left out. Close to a narrow gap, the current can need one of them: then the way over the parts that are kept is much narrower than the way through it, and the heat comes out far too low.
+        let kept = |i: usize| of[&parts[i].node] == i; let full = p.fill.iter().map(|s| s.hold).fold(0.0, f64::max); let mut seen = vec![false; parts.len()];
+        for first in 0..parts.len() { if seen[first] || kept(first) { continue; } seen[first] = true; let (mut group, mut around, mut k) = (vec![first], vec![], 0);
+            while k < group.len() { for n in &parts[group[k]].next { if kept(*n) { if !around.contains(n) { around.push(*n); } } else if !seen[*n] { seen[*n] = true; group.push(*n); } } k += 1; }
+            let beside = |n: usize| group.iter().any(|g| (0..3).all(|a| parts[*g].node[a].abs_diff(parts[n].node[a]) < 2));
+            // The widest way from one part to every other, over the parts that `may` be used. It is as wide as its smallest part.
+            let widest = |from: usize, may: &dyn Fn(usize) -> bool| { let mut best = HashMap::from([(from, parts[from].sum)]); let mut open = vec![from]; while let Some(k) = open.pop() { if k != from && !may(k) { continue; } let w = best[&k]; for n in &parts[k].next { let w = w.min(parts[*n].sum); if w > best.get(n).copied().unwrap_or(0.0) { best.insert(*n, w); open.push(*n); } } } best };
+            for from in &around { let (through, past) = (widest(*from, &|k| !kept(k)), widest(*from, &|k| kept(k) && beside(k))); for to in around.iter().filter(|to| *to != from) { let (x, y) = (through.get(to).copied().unwrap_or(0.0), past.get(to).copied().unwrap_or(0.0));
+                if y < 0.9 * x && x - y > 0.02 * full { return Err("Beside a narrow gap, the grid is too coarse for the material. Use smaller cells.".into()); } } } }
         Ok(Some(Pieces { parts, of }))
     }
     /// Whether two parts touch, directly or over parts around the nodes that `near` allows.

@@ -260,3 +260,11 @@ fn bridge(gap: f64, h: f64) -> Value { let mut v = sleeve("spread", h, gap, true
     let mut v = cut("spread", 0.0, 0.001, 0.005); v["probes"] = json!((0..4).map(|i| json!({"field":{"quantity":"current","axis":1,"at":[a.raster[0][i],a.raster[1][0],a.raster[2][0]]}})).collect::<Vec<_>>()); let b = run(v); let n = b.times.iter().position(|t| (t - a.moments[0]).abs() < 1e-9).unwrap();
     for i in 0..4 { let (x, y) = (a.fields[3 * i + 1] as f64, b.probes[i].values[n]); println!("{x:e} {y:e}"); near(x, y, 1e-4); assert!(y != 0.0); }
 }
+/// Between the sleeve and the edge of the disc, the metal is only 1.5 mm wide. Cells that lose it are refused, because the heat would be up to a third too low.
+#[test] fn metal_beside_a_gap_is_kept_or_refused() {
+    let heat = |h: f64, gap: f64| sim::solve(&serde_json::from_value(sleeve("spread", h, gap, true)).unwrap()).map(|o| mean(&o, 0, 24)); near(heat(0.003, 0.0015).unwrap(), 0.489, 0.03); near(heat(0.004, 0.0005).unwrap(), 0.564, 0.06);
+    for (h, gap) in [(0.005, 0.0015), (0.004, 0.0015), (0.005, 0.0005)] { assert!(heat(h, gap).unwrap_err().contains("Beside a narrow gap"), "{h} {gap}"); }
+}
+fn sheet(h: f64, deep: f64, other: Value) -> Value { let mut v = sleeve("spread", h, 0.0, false); v["fill"] = json!([{"shape":{"block":{"from":[-0.024,-0.024,-0.0005],"to":[0.024,0.024,0]}},"hold":5.8e7}, other]); v["space"]["fine"][2] = json!([2,-0.006,0.006,deep]); v }
+/// Only round walls can be too thin. A thin flat sheet is right on the same cells, also with a round hole in it.
+#[test] fn a_thin_sheet_with_a_round_hole() { let hole = || json!({"shape":{"wire":{"from":[0,0,-0.002],"to":[0,0,0.002],"radius":0.008}}}); let (coarse, fine) = (mean(&run(sheet(0.004, 0.006, hole())), 0, 24), mean(&run(sheet(0.002, 0.001, hole())), 0, 24)); println!("{coarse} {fine}"); near(coarse, fine, 0.03); }
