@@ -2,15 +2,17 @@
  * Every picture depends only on its settings, so the page and the film show the same thing. */
 import * as THREE from 'three';
 import { around, levelAt, read, strength, wayAt, type Flow, type Point, type Recording } from './recording';
+import { createExtras } from './extras';
 
 export interface Shot {
-  /** ps */ time: number;
+  time: number;
   /** 0: first quantity, 1: second; between them the two are mixed. */ quantity: number;
   /** Camera in mm; z points up. */ eye: Point; target: Point; /** Vertical angle of view in degrees. */ angle: number;
   /** What lies beyond the cut on this side is taken away. 'y': the front half; 'z': the upper half. */ cut: 'y' | 'z'; /** Place of the cut in mm. */ at: number;
   /** 0 to 1: strength of the glow, of the heat map on the cut, and of the metal that the cut took away. */ glow: number; face: number; ghost: number;
   /** Colour scale. Without it, the steps of the recording. With it, a quantity whose steps grow in equal factors is counted evenly from 0 to this value, one for each quantity. */ even?: [number, number];
   /** 0 to 1: size of the arrows that show the direction of the field, and the place of their plane if it is not the cut. */ arrows?: number; plane?: number;
+  /** 0 to 1: the arrows of force and torque, the light that runs along the current in solid metal, and how clear that metal is. */ push?: number; light?: number; clear?: number;
 }
 type RGB = [number, number, number];
 export const RAMPS: [RGB[], RGB[]] = [[[13, 20, 22], [58, 28, 60], [176, 52, 66], [242, 140, 52], [255, 240, 190]], [[13, 20, 22], [20, 48, 88], [38, 116, 206], [96, 206, 232], [232, 255, 246]]];
@@ -24,7 +26,7 @@ const lengths = (path: Point[]) => path.reduce((out, p, i) => { if (i) out.push(
 const vertex = `out vec2 v; void main() { v = position.xy; gl_Position = vec4(position.xy, 0., 1.); }`;
 const fragment = `precision highp float; precision highp sampler3D; in vec2 v; out vec4 color;
 const int SPOTS = ${SPOTS}; const float GAP = ${GAP.toFixed(1)}; uniform vec4 joint[${JOINTS}]; uniform int joints; uniform sampler2D line; uniform vec3 current; uniform float wire; uniform bool cuts;
-uniform vec4 span, bar[24]; uniform float pixel, wall; uniform int bars; uniform vec3 mirror; uniform sampler2D scene, depth, places, ramp; uniform sampler3D a0, a1, b0, b1; uniform float ka, kb, mixq, glow, face, cut, far, near, seed; uniform vec3 eye, right, up, ahead, low, high; uniform vec2 lens; uniform int axis;
+uniform vec4 span, bar[24]; uniform float pixel, wall; uniform int bars; uniform vec3 mirror; uniform sampler2D scene, depth, places, ramp; uniform sampler3D a0, a1, b0, b1; uniform float ka, kb, mixq, dense, glow, face, cut, far, near, seed; uniform vec3 eye, right, up, ahead, low, high; uniform vec2 lens; uniform int axis;
 float at(int row, float s) { float u = clamp(s, 0., 1.) * 2047.; int i = int(u); return mix(texelFetch(places, ivec2(i, row), 0).r, texelFetch(places, ivec2(min(i + 1, 2047), row), 0).r, fract(u)); }
 vec2 field(vec3 p) { vec3 q = mix(p, abs(p), mirror), start = mix(low, vec3(0.), mirror); q = (q - start) / (high - start); vec3 s = vec3(at(0, q.x), at(1, q.y), at(2, q.z)); return vec2(mix(texture(a0, s).r, texture(a1, s).r, ka), mix(texture(b0, s).r, texture(b1, s).r, kb)); }
 vec3 tint(float x, float row) { return texture(ramp, vec2(clamp(x, 0., 1.) * .996 + .002, row)).rgb; }
@@ -63,7 +65,7 @@ void main() {
   if (e > s || (hit > 0. && e > s - .1 / abs(n))) {
     if (hit > 0. && face > 0.) paint(hit, dir, sum, left);
     if (glow > 0. && left > .01 && e > s) { const float N = 150.; float h = (e - s) / N, j = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233)) + seed) * 43758.5453);
-      for (float i = 0.; i < N; i++) { vec3 p = eye + dir * (s + (i + j) * h); vec4 c = look(p); float x = smoothstep(.16, 1., c.a); float a = 1. - exp(-glow * .5 * x * x * edge(p) * h); sum += left * a * c.rgb * 1.15; left *= 1. - a; if (left < .01) break; } }
+      for (float i = 0.; i < N; i++) { vec3 p = eye + dir * (s + (i + j) * h); vec4 c = look(p); float x = smoothstep(.16, 1., c.a); float a = 1. - exp(-glow * dense * .5 * x * x * edge(p) * h); sum += left * a * c.rgb * 1.15; left *= 1. - a; if (left < .01) break; } }
     // Seen from behind, the cut lies at the end of the ray.
     if (back > 0. && face > 0.) paint(back, dir, sum, left);
   }
@@ -75,6 +77,10 @@ export function createView(canvas: HTMLCanvasElement, rec: Recording, { still = 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: still }); renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.autoClear = true;
   const target = new THREE.WebGLRenderTarget(4, 4, { samples: 4, depthTexture: new THREE.DepthTexture(4, 4, THREE.UnsignedIntType) });
   const box = { low: new THREE.Vector3(...[rec.x, rec.y, rec.z].map((list, a) => rec.mirror[a] ? -list.at(-1)! : list[0])), high: new THREE.Vector3(rec.x.at(-1)!, rec.y.at(-1)!, rec.z.at(-1)!) };
+  // How far the camera sees, and how much a mm of a field covers. Both were chosen for a picture of some 50 mm.
+  const extent = Math.max(...box.high.clone().sub(box.low).toArray()), reach = Math.max(400, 5 * extent), near = reach / 400, dense = Math.min(1, 80 / extent);
+  // Where only metal holds the field, the thinnest side of the metal counts.
+  const packed = 60 / Math.min(60, ...(rec.scene.solids ?? []).map(s => 'block' in s ? Math.min(...s.block.to.map((v, a) => v - s.block.from[a])) * 2 : s.ball.radius * 2));
   // Where each place in space lies among the stored cells, because their spacing changes.
   const N = 2048, places = new Float32Array(N * 3); [rec.x, rec.y, rec.z].forEach((list, row) => { const from = rec.mirror[row] ? 0 : list[0], to = list.at(-1)!; for (let i = 0; i < N; i++) { const [a, b, k] = around(list, from + (to - from) * i / (N - 1)); places[row * N + i] = (a + (b - a) * k + .5) / list.length; } });
   const placesMap = new THREE.DataTexture(places, N, 3, THREE.RedFormat, THREE.FloatType); placesMap.needsUpdate = true;
@@ -82,11 +88,11 @@ export function createView(canvas: HTMLCanvasElement, rec: Recording, { still = 
   const maps = rec.frames.map(() => [0, 1].map(() => { const t = new THREE.Data3DTexture(new Uint8Array(rec.x.length * rec.y.length * rec.z.length), rec.x.length, rec.y.length, rec.z.length); t.format = THREE.RedFormat; t.minFilter = t.magFilter = THREE.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true; return { t, frame: -1 }; }));
   /** Puts a stored moment into one of two textures and leaves the other one alone. */
   const show = (q: number, frame: number, keep: number) => { let slot = maps[q].find(s => s.frame === frame); if (!slot) { slot = maps[q].find(s => s.frame !== keep) ?? maps[q][0]; slot.t.image.data = rec.frames[q][frame] as never; slot.t.needsUpdate = true; slot.frame = frame; } return slot.t; };
-  const u = { scene: { value: target.texture }, depth: { value: target.depthTexture }, places: { value: placesMap }, ramp: { value: ramp }, a0: { value: maps[0][0].t }, a1: { value: maps[0][1].t }, b0: { value: (maps[1] ?? maps[0])[0].t }, b1: { value: (maps[1] ?? maps[0])[1].t }, ka: { value: 0 }, kb: { value: 0 }, mixq: { value: 0 }, glow: { value: 1 }, face: { value: 1 }, cut: { value: 0 }, near: { value: 1 }, far: { value: 400 }, seed: { value: 0 }, eye: { value: new THREE.Vector3() }, right: { value: new THREE.Vector3() }, up: { value: new THREE.Vector3() }, ahead: { value: new THREE.Vector3() }, low: { value: box.low }, high: { value: box.high }, lens: { value: new THREE.Vector2() }, span: { value: new THREE.Vector4() }, axis: { value: 1 }, pixel: { value: 1 }, wall: { value: 0 }, mirror: { value: new THREE.Vector3(...rec.mirror.map(Number)) }, joint: { value: Array.from({ length: JOINTS }, () => new THREE.Vector4()) }, joints: { value: 0 }, line: { value: null as THREE.Texture | null }, current: { value: new THREE.Vector3(...CURRENT.map(v => v / 255)) }, wire: { value: 1 }, cuts: { value: false }, bars: { value: 0 }, bar: { value: Array.from({ length: BARS * 2 }, () => new THREE.Vector4()) } };
+  const u = { scene: { value: target.texture }, depth: { value: target.depthTexture }, places: { value: placesMap }, ramp: { value: ramp }, a0: { value: maps[0][0].t }, a1: { value: maps[0][1].t }, b0: { value: (maps[1] ?? maps[0])[0].t }, b1: { value: (maps[1] ?? maps[0])[1].t }, ka: { value: 0 }, kb: { value: 0 }, mixq: { value: 0 }, glow: { value: 1 }, face: { value: 1 }, cut: { value: 0 }, dense: { value: dense }, near: { value: near }, far: { value: reach }, seed: { value: 0 }, eye: { value: new THREE.Vector3() }, right: { value: new THREE.Vector3() }, up: { value: new THREE.Vector3() }, ahead: { value: new THREE.Vector3() }, low: { value: box.low }, high: { value: box.high }, lens: { value: new THREE.Vector2() }, span: { value: new THREE.Vector4() }, axis: { value: 1 }, pixel: { value: 1 }, wall: { value: 0 }, mirror: { value: new THREE.Vector3(...rec.mirror.map(Number)) }, joint: { value: Array.from({ length: JOINTS }, () => new THREE.Vector4()) }, joints: { value: 0 }, line: { value: null as THREE.Texture | null }, current: { value: new THREE.Vector3(...CURRENT.map(v => v / 255)) }, wire: { value: 1 }, cuts: { value: false }, bars: { value: 0 }, bar: { value: Array.from({ length: BARS * 2 }, () => new THREE.Vector4()) } };
   const screen = new THREE.Scene(), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: vertex, fragmentShader: fragment, uniforms: u, depthTest: false, depthWrite: false })); quad.frustumCulled = false; screen.add(quad);
 
   // The metal. Its surfaces are a little thicker than in the calculation, so that they can be seen from the side.
-  const scene = new THREE.Scene(); const paint = (hex: number) => new THREE.Color().setHex(hex, THREE.LinearSRGBColorSpace); scene.background = paint(0x0d1416); const plane = new THREE.Plane(), camera = new THREE.PerspectiveCamera(35, 1, 1, 400); camera.up.set(0, 0, 1); renderer.localClippingEnabled = true;
+  const scene = new THREE.Scene(); const paint = (hex: number) => new THREE.Color().setHex(hex, THREE.LinearSRGBColorSpace); scene.background = paint(0x0d1416); const plane = new THREE.Plane(), camera = new THREE.PerspectiveCamera(35, 1, near, reach); camera.up.set(0, 0, 1); renderer.localClippingEnabled = true;
   scene.add(new THREE.HemisphereLight(0xdcecf2, 0x27353b, 1.5)); const sun = new THREE.DirectionalLight(0xffffff, 1.7); sun.position.set(-30, -50, 70); scene.add(sun);
   const metal = new THREE.MeshStandardMaterial({ color: paint(0xa9b6bc), metalness: .35, roughness: .42, clippingPlanes: [plane], side: THREE.DoubleSide }), wires = metal.clone(), ghost = new THREE.MeshBasicMaterial({ color: paint(0x9fb3bb), transparent: true, opacity: .12, depthWrite: false, clippingPlanes: [plane.clone()] }), solid = new THREE.Group(), pale = new THREE.Group();
   const sc = rec.scene, up = new THREE.Vector3(0, 1, 0), shells: THREE.Material[] = [];
@@ -120,13 +126,14 @@ export function createView(canvas: HTMLCanvasElement, rec: Recording, { still = 
         grid.compose(spot3.set(place[0], place[1] + (y ? off : 0), place[2] + (y ? 0 : off)), turned.setFromUnitVectors(up, aim), scale3.set(wide, l, wide)); ink.setRGB(...(much > .8 ? [.05, .09, .12] : [.93, .97, 1]) as RGB); for (const m of arrows) { m.setMatrixAt(n, grid); m.setColorAt(n, ink); } n++; } }
     for (const m of arrows) { m.count = n; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
   }
+  const extras = createExtras(rec, scene, plane, target.depthTexture!, CURRENT);
   let size: [number, number] = [0, 0];
   function resize(width: number, height: number, ratio = 1) { size = [width, height]; renderer.setPixelRatio(ratio); renderer.setSize(width, height, false); const w = Math.round(width * ratio), h = Math.round(height * ratio); target.setSize(w, h); camera.aspect = width / height; }
   function render(p: Shot) {
     if (!size[0]) return; count(); const [a, b, k] = around(rec.times, p.time); maps.slice(0, 2).forEach((_, q) => { const first = show(q, a, b), second = show(q, b, a); if (q) { u.b0.value = first; u.b1.value = second; u.kb.value = k; } else { u.a0.value = first; u.a1.value = second; u.ka.value = k; } });
     camera.fov = p.angle; camera.position.set(...p.eye); camera.lookAt(...p.target); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
     camera.matrixWorld.extractBasis(u.right.value, u.up.value, u.ahead.value); u.ahead.value.negate(); u.eye.value.copy(camera.position); const t = Math.tan(p.angle * Math.PI / 360); u.lens.value.set(t * camera.aspect, t);
-    const spans = [0, 1].flatMap(q => { const v = rec.quantities[q]; return p.even && v && !v.even ? [Math.log(v.high / v.low), v.low / p.even[q]] : [0, 0]; }); u.span.value.fromArray(spans); u.pixel.value = 2 * t / (size[1] * renderer.getPixelRatio()); u.mixq.value = p.quantity; u.glow.value = p.glow; u.face.value = p.face; u.cut.value = p.at; u.axis.value = p.cut === 'y' ? 1 : 2;
+    const spans = [0, 1].flatMap(q => { const v = rec.quantities[q]; return p.even && v && !v.even ? [Math.log(v.high / v.low), v.low / p.even[q]] : [0, 0]; }); u.span.value.fromArray(spans); u.dense.value = sc.light?.quantity === p.quantity ? packed : dense; u.pixel.value = 2 * t / (size[1] * renderer.getPixelRatio()); u.mixq.value = p.quantity; u.glow.value = p.glow; u.face.value = p.face; u.cut.value = p.at; u.axis.value = p.cut === 'y' ? 1 : 2;
     // Metal is cut a hair behind the heat map, which draws the cut itself.
     if (p.cut === 'y') plane.set(new THREE.Vector3(0, 1, 0), -p.at - .02); else plane.set(new THREE.Vector3(0, 0, -1), p.at - .02); (ghost.clippingPlanes![0] as THREE.Plane).copy(plane).negate(); ghost.opacity = .3 * p.ghost; wires.clippingPlanes = p.cut === whole ? [] : metal.clippingPlanes; pale.visible = p.ghost > .01;
     const share = (v: number) => Math.min(1, Math.abs(v) / sc.full), now = lines.length ? share(along(sc.along, lines[0].f, 0, p.time)) : 1; const away = ([, y, z]: Point) => p.cut !== whole && (p.cut === 'z' ? z > p.at + .01 : y < p.at - .01);
@@ -139,8 +146,9 @@ export function createView(canvas: HTMLCanvasElement, rec: Recording, { still = 
       const starts = Array.from({ length: SPOTS }, (_, i) => length * i / (SPOTS - 1)), reached: number[] = []; for (const s of starts) reached.push(Math.max((reached.at(-1) ?? -1e9) + 1e-6, s + sc.travel * along(passed, f, s, p.time)));
       starts.forEach((s, i) => { const [a, b, k] = around(reached, s), start = s < reached[0] ? s - reached[0] : s > reached.at(-1)! ? length + s - reached.at(-1)! : starts[a] + (starts[b] - starts[a]) * k; const k0 = 2 * (row * SPOTS + i); data[k0] = along(sc.along, f, s, p.time) / sc.full; data[k0 + 1] = start; });
     });
-    point(p); renderer.setRenderTarget(target); renderer.render(scene, camera); renderer.setRenderTarget(null); renderer.render(screen, camera);
+    point(p); extras.update(p); renderer.setRenderTarget(target); renderer.render(scene, camera); renderer.setRenderTarget(null); renderer.render(screen, camera);
+    if (extras.light) { renderer.autoClear = false; renderer.render(extras.light, camera); renderer.autoClear = true; }
   }
-  return { render, resize, renderer, dispose() { maps.flat().forEach(s => s.t.dispose()); target.dispose(); placesMap.dispose(); ramp.dispose(); quad.geometry.dispose(); quad.material.dispose(); scene.traverse(o => { if (o instanceof THREE.Mesh) o.geometry.dispose(); }); current.dispose(); arrows.forEach(m => m.dispose()); for (const m of [arrowLook, metal, wires, ghost, ...shells, ...sources.map(s => s.material)]) m.dispose(); renderer.dispose(); } };
+  return { render, resize, renderer, dispose() { maps.flat().forEach(s => s.t.dispose()); target.dispose(); placesMap.dispose(); ramp.dispose(); quad.geometry.dispose(); quad.material.dispose(); scene.traverse(o => { if (o instanceof THREE.Mesh) o.geometry.dispose(); }); current.dispose(); extras.dispose(); arrows.forEach(m => m.dispose()); for (const m of [arrowLook, metal, wires, ghost, ...shells, ...sources.map(s => s.material)]) m.dispose(); renderer.dispose(); } };
 }
 export type View = ReturnType<typeof createView>;

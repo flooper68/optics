@@ -19,11 +19,14 @@ pub struct Report {
 }
 impl Report {
     pub fn new(p: &Problem, m: &Mesh, dt: f64) -> Report {
-        let raster = p.frames.as_ref().map(|f| { let f = [&f.x, &f.y, &f.z]; std::array::from_fn(|a| f[a].iter().map(|v| m.middle(a, m.cell(a, *v))).collect()) }).unwrap_or_default();
+        let raster = p.frames.as_ref().map(|f| { let f = [&f.x, &f.y, &f.z]; std::array::from_fn(|a| if p.magnets.is_empty() { f[a].iter().map(|v| m.middle(a, m.cell(a, *v))).collect() } else { f[a].clone() }) }).unwrap_or_default();
         Report { method: p.method.clone(), cells: m.cells(), nodes: m.nodes(), planes: m.at.clone(), dt, probes: p.probes.iter().map(|q| Series { probe: q.clone(), values: vec![] }).collect(), raster, ..Default::default() }
     }
     pub fn take(&mut self, f: &Frames, now: f64, s: &Fields) {
-        self.moments.push(now); let m = &s.mesh; let r = [&f.x, &f.y, &f.z]; let c: [Vec<usize>; 3] = std::array::from_fn(|a| r[a].iter().map(|v| m.cell(a, *v)).collect());
+        self.moments.push(now);
+        // The field of a magnet is known everywhere, also where the cells are large. So it is read at the wanted places themselves.
+        if !s.magnets.is_empty() { for q in &f.quantities { for z in &f.z { for y in &f.y { for x in &f.x { self.fields.extend(s.at(*q, [*x, *y, *z]).map(|v| v as f32)); } } } } return; }
+        let m = &s.mesh; let r = [&f.x, &f.y, &f.z]; let c: [Vec<usize>; 3] = std::array::from_fn(|a| r[a].iter().map(|v| m.cell(a, *v)).collect());
         for q in &f.quantities { for l in &c[2] { for j in &c[1] { for i in &c[0] { self.fields.extend(s.sample(*q, [*i, *j, *l]).map(|v| v as f32)); } } } }
     }
 }
