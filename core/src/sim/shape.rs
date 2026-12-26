@@ -14,6 +14,11 @@ pub enum Shape {
     Outside { center: [f64; 3], radius: f64, height: f64 },
 }
 impl Shape {
+    /// Lowest and highest corner of a box around the shape.
+    pub fn bounds(&self) -> ([f64; 3], [f64; 3]) {
+        let around = |c: &[f64; 3], r: [f64; 3]| (std::array::from_fn(|a| c[a] - r[a]), std::array::from_fn(|a| c[a] + r[a]));
+        match self { Shape::Disc { center, radius } => around(center, [*radius, *radius, 0.0]), Shape::Ball { center, radius } => around(center, [*radius; 3]), Shape::Wire { from, to, radius } => (std::array::from_fn(|a| from[a].min(to[a]) - radius), std::array::from_fn(|a| from[a].max(to[a]) + radius)), Shape::Block { from, to } => (std::array::from_fn(|a| from[a].min(to[a])), std::array::from_fn(|a| from[a].max(to[a]))), Shape::Outside { .. } => ([f64::NEG_INFINITY; 3], [f64::INFINITY; 3]) }
+    }
     /// Whether the shape holds a point. `slack` is a small length, so that a point on the surface counts as inside.
     pub fn holds(&self, p: [f64; 3], slack: f64) -> bool {
         match self {

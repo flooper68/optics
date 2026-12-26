@@ -27,10 +27,14 @@ impl Equation {
     pub fn speed(&self) -> f64 { (self.pass / self.hold).sqrt() }
     /// Unknown divided by flow in a wave that runs one way. For light it is 376.7 ohm.
     pub fn ratio(&self) -> f64 { 1.0 / (self.pass * self.hold).sqrt() }
+    /// Whether empty space holds nothing of a curl: then no wave runs, and only currents in a material hold the field back.
+    pub fn quiet(&self) -> bool { self.operator == Operator::Curl && self.hold == 0.0 }
 }
 
 /// Every equation, by the name that a problem uses. A new one is a new line here, unless it needs a new operator.
 pub const EQUATIONS: &[Equation] = &[
+    // Unknown: vector potential (V·s/m) that the currents in a material make. Flow: their magnetic field. `hold` is the conductivity (S/m).
+    Equation { name: "currents", operator: Operator::Curl, hold: 0.0, pass: 1.0 / MU0 },
     // Unknown: electric field (V/m). Flow: magnetic field.
     Equation { name: "maxwell", operator: Operator::Curl, hold: EPS0, pass: 1.0 / MU0 },
     // The same at one frequency, for structures lit by light. Lengths are counted in wavelengths, so both numbers are 1.

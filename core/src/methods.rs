@@ -1,6 +1,6 @@
 //! Every method of this project, for light and for fields in a box. A method is one line in [`METHODS`]:
 //! its name, the equation it solves, what it takes, and the function that does it. A new method, or a trained network that replaces one, is a new line.
-use crate::{beam3, boundary3, chandezon, chandezon3, crossed::{self, Rule}, elements, fdtd3, fem, fourier::{self, Variant}, grid, march3, mie, modal3, outcome::*, scatter, scene::*, sim::{equation::{equation, Equation}, mesh::Mesh, problem::Side, spread::Spread, still, waves::{longest, Waves}, Problem, Run}, volume3};
+use crate::{beam3, boundary3, chandezon, chandezon3, crossed::{self, Rule}, elements, fdtd3, fem, fourier::{self, Variant}, grid, march3, mie, modal3, outcome::*, scatter, scene::*, sim::{volume, equation::{equation, Equation}, mesh::Mesh, currents::Currents, problem::Side, spread::Spread, still, waves::{longest, Waves}, Problem, Run}, volume3};
 use serde::Serialize;
 
 /// Light on a structure: everything a method needs. With `tap`, methods in three dimensions also return all field components at its points.
@@ -48,7 +48,8 @@ pub const METHODS: &[Method] = &[
     light("effective", Solid(PATTERN, |l| { let slanted = (l.scene.lattice - std::f64::consts::FRAC_PI_2).abs() > 1e-9; averaged(pattern(Light { set: &only_mean(l.set), ..l }, if slanted { Rule::Normal } else { Rule::Zigzag })) })),
     light("beam", Section(RULED, |l| grid::beam(l.scene, l.set, l.field))), light("beam", Solid(DEEP, |l| beam3::solve(l.scene, l.set, l.field, l.tap))),
     space("waves", "maxwell", |p, e| Run::new(p, Waves::new(p, e)?)),
-    space("spread", "heat", |p, e| Run::new(p, Spread::new(p, e)?)),
+    space("spread", "heat", |p, e| if e.quiet() { Run::new(p, Currents::new(p, e)?) } else { Run::new(p, Spread::new(p, e)?) }),
+    space("volume", "currents", |p, e| volume::solve(p, e).map(Run::done)),
     space("still", "potential", |p, e| still::solve(p, e).map(Run::done)),
 ];
 
@@ -70,7 +71,7 @@ pub fn start(p: &Problem) -> Result<Run, String> {
 #[derive(Serialize)] pub struct Size { cells: usize, steps: usize }
 pub fn size(p: &Problem) -> Result<Size, String> {
     let m = METHODS.iter().find(|m| m.name == p.method && matches!(m.takes, Space(_))).ok_or_else(|| format!("There is no method “{}”.", p.method))?; let e = equation(p.equation.as_deref().unwrap_or(m.equation))?;
-    let waves = p.method == "waves"; let mesh = Mesh::new(&p.space, if waves { Side::Open } else { Side::Metal })?; Ok(Size { cells: mesh.cells(), steps: if waves { (p.duration / longest(p, &e, &mesh) - 1e-9).ceil() as usize } else { 0 } })
+    let waves = p.method == "waves"; if waves && e.quiet() { return Err(format!("In the equation “{}” no wave runs. Use the method “spread”.", e.name)); } let mesh = Mesh::new(&p.space, if waves { Side::Open } else { Side::Metal })?; Ok(Size { cells: mesh.cells(), steps: if waves { (p.duration / longest(p, &e, &mesh) - 1e-9).ceil() as usize } else { 0 } })
 }
 
 /// One line of the table for the page.

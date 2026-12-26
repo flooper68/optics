@@ -1,5 +1,5 @@
 //! What is to be solved, in SI units, without any word about how.
-use super::{equation::{Equation, Operator}, mesh::Mesh, shape::Shape, Quantity};
+use super::{equation::{Equation, Operator}, magnet::Magnet, mesh::Mesh, shape::Shape, Quantity};
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Debug, Deserialize)]
@@ -12,7 +12,9 @@ pub struct Problem {
     /// Ideal metal. Its shapes may touch and overlap.
     #[serde(default)] pub metal: Vec<Shape>,
     #[serde(default)] pub sources: Vec<Source>,
-    /// Materials, for equations with a slope. Where they overlap, the last one counts; the rest is empty space.
+    /// Magnets and coils that drive currents in the materials around them.
+    #[serde(default)] pub magnets: Vec<Magnet>,
+    /// Materials, for equations that spread. Where they overlap, the last one counts; the rest is empty space.
     #[serde(default)] pub fill: Vec<Fill>,
     /// Parts whose value is held, and parts that supply something, such as a radiator.
     #[serde(default)] pub held: Vec<Held>,
@@ -31,15 +33,48 @@ pub struct Problem {
     #[serde(default = "safe")] pub pace: f64,
 }
 impl Problem {
+    /// Points along one axis with their share of the length. They stop at the ends of every shape, so that blocks count exactly.
+    pub fn points(&self, a: usize, lo: f64, hi: f64) -> Vec<(f64, f64)> {
+        let mut cuts = vec![lo, hi]; for s in &self.fill { let b = s.shape.bounds(); for x in [b.0[a], b.1[a]] { if x > lo && x < hi { cuts.push(x); } } } cuts.sort_by(f64::total_cmp); let whole = hi - lo;
+        cuts.windows(2).filter(|w| w[1] - w[0] > 1e-9 * whole).flat_map(|w| { let n = (6.0 * (w[1] - w[0]) / whole - 1e-6).ceil() as usize; let (h, from) = ((w[1] - w[0]) / n as f64, w[0]); (0..n).map(move |i| (from + (i as f64 + 0.5) * h, h / whole)) }).collect()
+    }
+    /// The middle of the material in a block, weighted by how well it conducts.
+    pub fn middle(&self, lo: [f64; 3], hi: [f64; 3]) -> Option<[f64; 3]> {
+        let p: [Vec<(f64, f64)>; 3] = std::array::from_fn(|a| self.points(a, lo[a], hi[a])); let (mut sum, mut middle) = (0.0, [0.0; 3]);
+        for (x, wx) in &p[0] { for (y, wy) in &p[1] { for (z, wz) in &p[2] { let r = [*x, *y, *z]; let c = wx * wy * wz * self.fill.iter().rfind(|s| s.shape.holds(r, 0.0)).map_or(0.0, |s| s.hold); sum += c; for a in 0..3 { middle[a] += c * r[a]; } } } } (sum > 0.0).then(|| middle.map(|m| m / sum))
+    }
+    /// How well the bars of one line conduct, and the middle of the material in each. The bars follow one another along an axis from plane to plane, and reach from `lo` to `hi` across it. None: a bar without material.
+    ///
+    /// Blocks count exactly, round shapes from 6 × 6 × 6 points. A bar that ends in empty space counts with its share of material, which is what a curved surface needs.
+    /// But where material begins again behind a gap that no whole bar fits into, the emptiest bar is taken out. Otherwise current would run across the gap.
+    /// `shut` names bars that are already taken out for another reason. A gap with such a bar is closed to the current as it is.
+    pub fn line(&self, along: usize, planes: &[f64], lo: [f64; 3], hi: [f64; 3], shut: &dyn Fn(usize) -> bool) -> Vec<Option<(f64, [f64; 3])>> {
+        let reach: Vec<_> = self.fill.iter().map(|s| s.shape.bounds()).collect(); let (u, v) = ((along + 1) % 3, (along + 2) % 3);
+        let points = |a: usize, lo: f64, hi: f64| self.points(a, lo, hi);
+        let real: Vec<bool> = self.fill.iter().zip(&reach).map(|(s, b)| s.hold > 0.0 && [u, v].iter().all(|a| b.1[*a] > lo[*a] && b.0[*a] < hi[*a])).collect(); let mut out = vec![None; planes.len() - 1]; if !real.contains(&true) { return out; }
+        // Slices of all bars in a row: bar, share of its length, and the material with its middle. Then every gap between two slices with material.
+        let (pu, pv) = (points(u, lo[u], hi[u]), points(v, lo[v], hi[v])); let mut slices: Vec<(usize, f64, f64, [f64; 3])> = vec![];
+        for (i, w) in planes.windows(2).enumerate() { if !real.iter().zip(&reach).any(|(r, b)| *r && b.1[along] > w[0] && b.0[along] < w[1]) { slices.push((i, 1.0, 0.0, [0.0; 3])); continue; }
+            for (x, wx) in points(along, w[0], w[1]) { let (mut sum, mut middle) = (0.0, [0.0; 3]); for (y, wy) in &pu { for (z, wz) in &pv { let mut r = [0.0; 3]; r[along] = x; r[u] = *y; r[v] = *z; let c = wx * wy * wz * self.fill.iter().rfind(|s| s.shape.holds(r, 0.0)).map_or(0.0, |s| s.hold); sum += c; for a in 0..3 { middle[a] += c * r[a]; } } } slices.push((i, wx, sum, middle)); } }
+        let full: Vec<usize> = (0..slices.len()).filter(|k| slices[*k].2 > 0.0).collect(); let mut open = vec![false; out.len()];
+        for g in full.windows(2).filter(|g| g[1] > g[0] + 1) { let mut empty: Vec<(usize, f64)> = vec![]; for s in &slices[g[0] + 1..g[1]] { match empty.last_mut() { Some(e) if e.0 == s.0 => e.1 += s.1, _ => empty.push((s.0, s.1)) } } if empty.iter().any(|e| shut(e.0)) { continue; } open[empty.iter().fold((0, 0.0), |m, e| if e.1 > m.1 + 1e-9 { *e } else { m }).0] = true; }
+        for (i, o) in out.iter_mut().enumerate() { if open[i] || shut(i) { continue; } let (mut sum, mut middle) = (0.0, [0.0; 3]); for s in slices.iter().filter(|s| s.0 == i) { sum += s.2; for a in 0..3 { middle[a] += s.3[a]; } } if sum > 0.0 { *o = Some((sum, middle.map(|m| m / sum))); } }
+        out
+    }
     /// Refuses probes that the equation or the sources do not have.
     pub fn check(&self, e: &Equation) -> Result<(), String> {
+        for q in &self.probes { if let Probe::Voltage { axis, .. } | Probe::Field { axis, .. } | Probe::Current { axis, .. } | Probe::Force { axis } | Probe::Torque { axis, .. } = q { if *axis > 2 { return Err("A probe needs an axis: 0, 1 or 2.".into()); } } }
         for q in &self.probes { match q {
             Probe::Value { .. } if e.operator == Operator::Curl => return Err(format!("The equation “{}” has no value on the nodes to probe.", e.name)),
-            Probe::Source { number } if *number >= self.sources.len() => return Err(format!("There is no source {number} to probe.")), _ => {} } } Ok(())
+            Probe::Source { number } if *number >= self.sources.len() => return Err(format!("There is no source {number} to probe.")),
+            Probe::Force { .. } | Probe::Torque { .. } | Probe::Heat {} | Probe::Field { quantity: Quantity::Current, .. } if !e.quiet() => return Err(format!("The equation “{}” has no currents in a material, and so no force, torque, heat or current density to probe.", e.name)),
+            Probe::Voltage { .. } | Probe::Charge { .. } | Probe::Field { quantity: Quantity::Electric, .. } if e.quiet() => return Err(format!("The equation “{}” knows the electric field only inside a material. Probe the current density.", e.name)), _ => {} } }
+        if let Some(f) = &self.frames { let bad = |q: &Quantity| match q { Quantity::Current => !e.quiet(), Quantity::Electric => e.quiet(), Quantity::Value => e.operator == Operator::Curl, Quantity::Magnetic => false }; if let Some(q) = f.quantities.iter().find(|q| bad(q)) { return Err(format!("The equation “{}” has no field “{q:?}” to store.", e.name)); } }
+        for s in &self.fill { if e.operator == Operator::Slope && s.pass.is_none() { return Err("A material needs “pass”.".into()); } if e.quiet() && s.pass.is_some() { return Err("Magnetic materials are not possible yet: leave out “pass”.".into()); } } Ok(())
     }
     /// Refuses parts of a problem that a method would leave out without a word. `uses` names what it can take.
     pub fn only(&self, uses: &[&str]) -> Result<(), String> {
-        let has = [("metal", !self.metal.is_empty()), ("sources", !self.sources.is_empty()), ("fill", !self.fill.is_empty()), ("held", !self.held.is_empty()), ("supply", !self.supply.is_empty()), ("start", self.start != 0.0), ("step", self.step != 0.0), ("duration", self.duration != 0.0), ("pace", self.pace != safe()), ("energy", self.energy > 0)];
+        let has = [("metal", !self.metal.is_empty()), ("sources", !self.sources.is_empty()), ("magnets", !self.magnets.is_empty()), ("fill", !self.fill.is_empty()), ("held", !self.held.is_empty()), ("supply", !self.supply.is_empty()), ("start", self.start != 0.0), ("step", self.step != 0.0), ("duration", self.duration != 0.0), ("pace", self.pace != safe()), ("energy", self.energy > 0)];
         match has.iter().find(|(name, on)| *on && !uses.contains(name)) { Some((name, _)) => Err(format!("The method “{}” does not use “{name}”.", self.method)), None => Ok(()) }
     }
     /// Sets the values of the held nodes at a moment and returns what the supplies give to each node.
@@ -51,7 +86,7 @@ impl Problem {
 }
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct Fill { pub shape: Shape, /** For heat: J/(m³·K). */ #[serde(default)] pub hold: f64, /** For heat: W/(m·K). */ pub pass: f64 }
+pub struct Fill { pub shape: Shape, /** For heat: J/(m³·K). For currents: S/m. */ #[serde(default)] pub hold: f64, /** For heat: W/(m·K). */ #[serde(default)] pub pass: Option<f64> }
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Held { pub shape: Shape, pub value: Signal }
@@ -92,9 +127,11 @@ pub enum Signal {
     Step { value: f64, rise: f64, at: f64 },
     /// A short pulse with this largest value and this standard deviation.
     Pulse { value: f64, width: f64, at: f64 },
+    /// Goes up and down so many times a second, and starts at its largest value.
+    Wave { value: f64, turns: f64 },
 }
 impl Signal {
-    pub fn value(&self, t: f64) -> f64 { match *self { Signal::Steady(v) => v, Signal::Step { value, rise, at } => value * 0.5 * (1.0 + erf((t - at) / rise * 1.8123876048736465)), Signal::Pulse { value, width, at } => value * (-0.5 * ((t - at) / width).powi(2)).exp() } }
+    pub fn value(&self, t: f64) -> f64 { match *self { Signal::Steady(v) => v, Signal::Step { value, rise, at } => value * 0.5 * (1.0 + erf((t - at) / rise * 1.8123876048736465)), Signal::Pulse { value, width, at } => value * (-0.5 * ((t - at) / width).powi(2)).exp(), Signal::Wave { value, turns } => value * (2.0 * std::f64::consts::PI * turns * t).cos() } }
 }
 /// Error function, to about 1e-15 (series near zero, continued fraction outside).
 pub fn erf(x: f64) -> f64 {
@@ -127,6 +164,12 @@ pub enum Probe {
     Source { number: usize },
     /// Charge on the metal inside a box, from the electric field just outside the grid planes closest to its faces. The faces must not cut metal.
     Charge { from: [f64; 3], to: [f64; 3] },
+    /// Push of the magnets on all materials together, in newton.
+    Force { axis: usize },
+    /// Turning push about a line through `around` along an axis, in newton metres.
+    Torque { axis: usize, around: [f64; 3] },
+    /// Heat in all materials, in watts.
+    Heat {},
 }
 
 /// Fields to keep at chosen moments, in the middle of every cell that holds one of the points of the raster.
