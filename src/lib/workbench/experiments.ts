@@ -47,9 +47,9 @@ const open = (material = 'sample'): Pick<Opening, 'space' | 'select'> => ({ spac
 const grating = (name: string, ridge: Material, extra: Partial<Structure> = {}, height = 250, fill = 0.5) => { const period = extra.period ?? 700; return doc({ name, kind: 'grating', period, periodY: period, latticeAngle: 90, phi: 0, psi: 0, wavelength: 633, theta: 0, polarization: 'TE', superstrate: 'air', substrate: 'glass', layers: [layer(height, 'air', [shape(ridge.id, period * fill)])], materials: [air, ridge, glass], ...extra }, RULED); };
 const pillars = (name: string, extra: Partial<Structure> = {}, plan: 'rectangle' | 'ellipse' = 'rectangle', x = 350, y = 350) => doc({ name, kind: 'crossed', period: 700, periodY: 700, latticeAngle: 90, phi: 0, psi: 90, wavelength: 633, theta: 0, polarization: 'TE', superstrate: 'air', substrate: 'glass', layers: [layer(220, 'air', [shape('pillar', x, { depth: y, topDepth: y, plan })])], materials: [air, n('pillar', 'Pillar', 2, 0, 4), glass], ...extra }, CROSSED);
 
-/** A published device or a template, with its own methods and panel. */
 /** For devices that are too large for a picture of the field: the structure alone, in space. */
 const inSpace: Opening = { show: '3d', solid: { quantity: -1 } };
+/** A published device or a template, with its own methods and panel. */
 const ready = (id: string, title: string, change: (s: Structure) => Structure = s => s, extra: Opening = {}): PageExample => { const e = [...EXAMPLES, ...TEMPLATES].find(v => v.id === id)!; return { id, title, doc: { version: 1, structure: change(structuredClone(e.structure)), runs: runsOf(e.runs, e.settings), reference: e.reference }, ...e.opening, ...extra }; };
 /** The same layers without an edge: every ring is replaced by what is in its middle. */
 export const endless = (s: Structure, name: string): Structure => ({ ...s, name, kind: 'grating', period: 200, periodY: 200, layers: s.layers.map(l => ({ ...l, material: l.shapes[0]?.material ?? l.material, shapes: [] })) });

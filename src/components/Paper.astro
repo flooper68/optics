@@ -1,7 +1,7 @@
 ---
 import { getSource, referenceHref } from '../data/sources';
 import { venueLabel, yearLabel } from '../lib/references';
-/** The work that an experiment page repeats or builds on, with every author named. It comes first on the page. The slot says what is taken from it. */
+/** The work that an experiment page repeats or builds on, with every author named. It stands below the editor; <PaperCredit> names the work at the top. The slot says what is taken from it. */
 interface Props { id: string; /** How the page relates to the work. */ relation?: string; /** Text of the link to an open copy. */ read?: string }
 const { id, relation = 'This page replicates', read = 'Read the paper' } = Astro.props, s = getSource(id), open = s.openUrl ?? (s.access === 'open' ? s.url : undefined);
 const authors = s.authors.length > 1 ? `${s.authors.slice(0, -1).join(', ')} and ${s.authors.at(-1)}` : s.authors[0];

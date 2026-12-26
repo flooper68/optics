@@ -33,10 +33,10 @@ export const Home = () => <a className="wb-home" href="/" title="Leave the workb
 /** The examples of the page around the editor. */
 export const ExamplePick = ({ value, examples, onChange }: { value: string; examples: { id: string; title: string }[]; onChange: (id: string) => void }) => <label className="wb-of wb-example">Example <select value={value} onChange={e => onChange(e.target.value)}>{!value && <option value="">Your own</option>}{examples.map(e => <option key={e.id} value={e.id}>{e.title}</option>)}</select></label>;
 
-/** Brings the editor into view when the reader asks for the picture alone. A page that opens this way stays where the reader is. */
+/** Brings the editor into view when the reader asks for the picture alone. A page that opens this way stays where the reader is. The button that changed the view is gone by then, so the editor itself takes the keyboard. */
 export function useFocusScroll(root: RefObject<HTMLDivElement | null>, focus: boolean, inPage: boolean) {
   const before = useRef(focus);
-  useEffect(() => { if (focus && !before.current && inPage) root.current?.scrollIntoView({ block: 'nearest' }); before.current = focus; }, [root, focus, inPage]);
+  useEffect(() => { if (focus === before.current) return; before.current = focus; if (document.activeElement === document.body) root.current?.focus({ preventScroll: true }); if (focus && inPage) root.current?.scrollIntoView({ block: 'nearest' }); }, [root, focus, inPage]);
 }
 
 /** Height of the lower panels, and the bar that changes it. */

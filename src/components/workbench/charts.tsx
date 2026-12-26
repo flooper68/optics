@@ -18,7 +18,7 @@ export function format(v: number | null | undefined, digits = 4): string {
 }
 /** A share of the light in per cent. What is missing from 0 or 100% stays visible, because mirrors are compared by it. */
 export function percent(v: number): string {
-  const p = 100 * v, rest = Math.min(Math.abs(p), Math.abs(100 - p)), digits = rest < 5e-5 ? 0 : rest < 0.1 ? Math.min(4, Math.ceil(-Math.log10(rest))) : 1;
+  const p = 100 * v, rest = Math.min(Math.abs(p), Math.abs(100 - p)), digits = rest < 5e-5 ? 0 : rest < 1 ? Math.min(4, 1 + Math.ceil(-Math.log10(rest))) : 1;
   return `${p.toFixed(digits).replace(/^-0$/, '0').replace('-', '−')}%`;
 }
 export const download = (name: string, type: string, text: string) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };

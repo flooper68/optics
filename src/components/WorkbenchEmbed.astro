@@ -9,7 +9,7 @@ const { experiment, focused = false } = Astro.props; const setup = EXPERIMENTS[e
 ---
 <section class="workbench-embed" id="editor" aria-label="Editor" data-wide={focused ? '' : undefined}>
   <Workbench client:visible={{ rootMargin: '400px' }} citations={workbenchCitations()} setup={setup} spaces={spaces} page={experiment} focused={focused} />
-  {focused && <p class="workbench-more">This is the result alone. For the panels, tabs and settings that the text names, choose <strong>Show all panels</strong>.</p>}
+  {focused && <p class="workbench-more">The editor starts with the picture alone. <strong>Show all panels</strong> brings the tabs and settings that the text names.</p>}
   <noscript><p>Enable JavaScript to run the editor.</p></noscript>
 </section>
 <style is:global>

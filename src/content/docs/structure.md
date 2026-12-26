@@ -31,7 +31,7 @@ description: Where the pages, solvers, sources and tests are, and how to add a s
 ## Put the editor on a page
 
 1. Add an entry to `EXPERIMENTS` in `src/lib/workbench/experiments.ts`: its examples, and the workspace and result tab that each one opens with.
-2. Place `<WorkbenchEmbed experiment="…" />` in the page. It loads when the reader scrolls to it. With `focused` it starts in the focus view, over the full width of the window. Every experiment page uses this, after the description and the film.
+2. Place `<WorkbenchEmbed experiment="…" />` in the page. It loads when the reader scrolls to it. With `focused` it starts in the focus view, over the full width of the window. Every experiment page uses this, after the description and the film, if there is one.
 3. Add the numbers that your text quotes to `experiments.test.js`.
 
 ## Workers
