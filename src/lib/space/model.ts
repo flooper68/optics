@@ -4,7 +4,7 @@ import type { GlyphName } from '../../components/workbench/icons';
 
 export type Form = 'loop' | 'straight';
 export type Detail = 'draft' | 'medium' | 'fine' | 'finest';
-export interface SpaceDoc { version: 1; kind: 'space'; name: string; form: Form; values: Circuit; detail: Detail; /** The first one is shown in the picture when the document opens. */ methods: string[] }
+export interface SpaceDoc { version: 1; kind: 'space'; name: string; form: Form; values: Circuit; detail: Detail }
 /** An example of a page. `stored`: a recording that was calculated before and shows as long as nothing is changed. */
 export interface SpaceExample { id: string; title: string; doc: SpaceDoc; stored?: string; /** Moment in ps, and the field to begin with: 1 electric, 2 magnetic. */ time?: number; show?: number }
 export interface SpaceSetup { examples: SpaceExample[] }
@@ -26,7 +26,7 @@ export const WAYS: Way[] = [
   { id: 'circuit', name: 'Simple circuit (formula)', short: 'Simple circuit', forms: ['loop'], formula: true, summary: 'A resistor, the inductance of the loop and the capacitance of the bare plates.', watch: 'It knows no space, so it has no waves and no picture.' },
 ];
 export const waysFor = (form: Form) => WAYS.filter(w => w.forms.includes(form)), getWay = (id: string) => WAYS.find(w => w.id === id);
-export const blankSpace = (form: Form): SpaceDoc => ({ version: 1, kind: 'space', name: FORMS[form].name, form, values: { ...FORMS[form].start }, detail: 'draft', methods: waysFor(form).map(w => w.id) });
+export const blankSpace = (form: Form): SpaceDoc => ({ version: 1, kind: 'space', name: FORMS[form].name, form, values: { ...FORMS[form].start }, detail: 'draft' });
 export const isSpace = (d: unknown): d is SpaceDoc => (d as SpaceDoc | null)?.kind === 'space';
 /** Pages whose editor opens with structures in time. */
 export const SPACES: Record<string, () => SpaceSetup> = {
@@ -38,7 +38,7 @@ export function parseSpace(text: string): SpaceDoc {
   if (d?.version !== 1 || d.kind !== 'space' || !Object.hasOwn(FORMS, d.form ?? '') || !d.values || typeof d.values !== 'object') throw new Error('This file is not a structure in time.');
   const { start, pieces, name } = FORMS[d.form], values = { ...start }; for (const k of Object.keys(start) as (keyof Circuit)[]) { const v = d.values[k]; if (v === undefined) continue; if (typeof v !== 'number' || !Number.isFinite(v)) throw new Error('The file is missing sizes or values.'); values[k] = v; }
   for (const { key, label, min, max, unit } of pieces.flatMap(p => p.fields)) if (values[key] < min || values[key] > max) throw new Error(`“${label}” in the file must be between ${min} and ${max} ${unit}.`);
-  const methods = Array.isArray(d.methods) ? waysFor(d.form).map(w => w.id).filter(id => d.methods.includes(id)) : []; return { version: 1, kind: 'space', name: typeof d.name === 'string' && d.name ? d.name.slice(0, 80) : name, form: d.form, values, detail: Object.hasOwn(DETAILS, d.detail ?? '') ? d.detail : 'draft', methods: methods.length ? methods : ['waves'] };
+  return { version: 1, kind: 'space', name: typeof d.name === 'string' && d.name ? d.name.slice(0, 80) : name, form: d.form, values, detail: Object.hasOwn(DETAILS, d.detail ?? '') ? d.detail : 'draft' };
 }
 export const issues = (d: SpaceDoc) => faults(d.values, d.form === 'straight');
 /** What the solver gets. Without `moments` it stores no fields. */

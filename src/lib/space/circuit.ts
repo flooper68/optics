@@ -116,9 +116,14 @@ export function capacitance(radius: number, gap: number): number {
   return 2 * E0 * radius * mm * f.reduce((s, v) => s + v, 0) * 2 / n;
 }
 export interface Simple { /** Inductance, capacitance, and the voltage between the plates at a time in seconds. */ henry: number; farad: number; volt: (t: number) => number; /** Without them the voltage does not swing. In seconds and volt. */ period?: number; decay?: number; peak?: number }
-/** The simple circuit: a resistor, the inductance of a rectangular loop of round wire with the current on its surface, and the bare plates. */
+/** The simple circuit when its switch closes at once: a resistor, the inductance of a rectangular loop of round wire with the current on its surface, and the bare plates. */
 export function simple(c: Circuit): Simple {
   const w = c.width * mm, h = c.height * mm, a = c.wire * mm, d = Math.hypot(w, h), L = M0 / Math.PI * (-2 * (w + h) + 2 * d - h * Math.log((h + d) / w) - w * Math.log((w + d) / h) + h * Math.log(2 * h / a) + w * Math.log(2 * w / a)), C = capacitance(c.radius, c.gap), decay = c.ohm / 2 / L, square = 1 / (L * C) - decay ** 2, begin = c.at * 1e-12;
   if (square > 0) { const turn = Math.sqrt(square); return { henry: L, farad: C, period: 2 * Math.PI / turn, decay: 1 / decay, peak: c.volt * (1 + Math.exp(-decay * Math.PI / turn)), volt: t => { const s = Math.max(0, t - begin); return c.volt * (1 - Math.exp(-s * decay) * (Math.cos(turn * s) + decay / turn * Math.sin(turn * s))); } }; }
   const q = Math.sqrt(-square), [p1, p2] = [decay - q, decay + q]; return { henry: L, farad: C, volt: t => { const s = Math.max(0, t - begin); return q ? c.volt * (1 - (p2 * Math.exp(-p1 * s) - p1 * Math.exp(-p2 * s)) / (p2 - p1)) : c.volt * (1 - (1 + decay * s) * Math.exp(-decay * s)); } };
+}
+/** The same circuit with the switch of the solver, which needs the time `rise`. The answer is a sum over many small steps of the switch, and the highest voltage is read from it. */
+export function switched(c: Circuit): Simple {
+  const s = simple(c), wide = c.rise * 1e-12 / (1.8123876048736465 * Math.SQRT2), n = 48, parts = Array.from({ length: n }, (_, i) => -4 + 8 * (i + .5) / n), weights = parts.map(z => Math.exp(-z * z / 2)), all = weights.reduce((a, b) => a + b, 0), volt = (t: number) => { let v = 0; for (let i = 0; i < n; i++) v += weights[i] * s.volt(t - parts[i] * wide); return v / all; };
+  if (!s.period) return { ...s, volt }; let peak = 0; const from = c.at * 1e-12, to = from + s.period + 4 * wide, steps = 1500; for (let i = 0; i <= steps; i++) peak = Math.max(peak, volt(from + (to - from) * i / steps)); return { ...s, volt, peak };
 }

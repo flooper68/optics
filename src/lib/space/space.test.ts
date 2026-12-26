@@ -6,10 +6,10 @@ import run from '../../data/capacitor.json';
 import { METHODS } from '../workbench/methods';
 import { readFile } from '../workbench/storage';
 import { around, levelAt, strength, unpack, wayAt } from '../field3d/recording';
-import { LOOP, STRAIGHT, capacitance, faults, moments, problem, simple } from './circuit';
+import { LOOP, STRAIGHT, capacitance, faults, moments, problem, simple, switched } from './circuit';
 import { Live, type Report } from './engine';
 import { DETAILS, FORMS, SPACES, WAYS, blankSpace, issues, keyOf, parseSpace, toProblem, type Detail, type Form, type SpaceDoc } from './model';
-import { fromFormula, fromRest, fromWaves, magnetic } from './read';
+import { fromFormula, fromRest, fromWaves, magnetic, swing } from './read';
 
 const root = new URL('../../../', import.meta.url).pathname; initSync({ module: readFileSync(`${root}src/wasm/optics_core_bg.wasm`) });
 /** The same steps as in the worker of the page. */
@@ -44,6 +44,11 @@ test('a draft in the browser is close to the finest run, and its picture grows w
   // The upper plate is positive, so the field points down, and it is about 1 V over 1 mm.
   expect(wayAt(rec, 0, 2200, [5, 0, 0])[2]).toBeLessThan(-.97); expect(strength(rec.quantities[0], levelAt(rec, 0, 2200, [0, 0, 0]))).toBeGreaterThan(850);
 }, 400000);
+test('a switch that closes slowly lowers the first peak', () => {
+  // Expected values: the same circuit solved step by step in a separate program.
+  for (const [rise, at, peak] of [[20, 30, 1.543], [300, 400, 1.523], [1000, 1300, 1.358], [1500, 1800, 1.212]]) expect(Math.abs(fromFormula({ ...LOOP, rise, at }).peak! - peak)).toBeLessThan(.002);
+});
+test('small loops swing fast, and their swing is still read', () => { const small = { ...LOOP, radius: 4, gap: 5, width: 8, height: 15, wire: 1, ohm: 10 }, s = switched(small), times = Array.from({ length: 300 }, (_, i) => i * 5), w = swing(times, times.map(t => s.volt(t * 1e-12)), small); expect(Math.abs(w.peak! / s.peak! - 1)).toBeLessThan(.002); expect(Math.abs(w.period! / (s.period! * 1e9) - 1)).toBeLessThan(.02); });
 test('the swing is read from the published curves as in the published numbers', async () => { const rec = unpack(new Uint8Array(gunzipSync(readFileSync(`${root}public/simulations/capacitor.bin.gz`)))), w = fromWaves(rec, LOOP); expect(Math.abs(w.peak! / run.swing.peak - 1)).toBeLessThan(.002); expect(Math.abs(w.period! / (run.swing.period * 1e9) - 1)).toBeLessThan(.005); });
 test('the state at rest has the same charge', () => { const { live } = solve({ ...blankSpace('loop') }, 'still', [0]); expect(Math.abs(fromRest(live.report!.probes).farad! / fromFormula(LOOP).farad! - 1)).toBeLessThan(.05); expect(live.rec.frames[0].length).toBe(1); expect(wayAt(live.rec, 0, 0, [5, 0, 0])[2]).toBeLessThan(-.97); }, 400000);
 test('on straight wires, the magnetic field follows Maxwell’s formula', () => { const d = blankSpace('straight'), { live } = solve(d, 'waves', moments(STRAIGHT, true, 60, 24).list.map(t => t * 1e-12)); for (const t of [1600, 1900, 2200]) { const m = magnetic(live.rec, STRAIGHT, t)!; expect(Math.abs(m.seen / m.formula - 1)).toBeLessThan(.05); } }, 400000);

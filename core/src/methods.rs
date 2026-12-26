@@ -66,7 +66,7 @@ pub fn start(p: &Problem) -> Result<Run, String> {
     let (usual, f) = METHODS.iter().find_map(|m| match m.takes { Space(f) if m.name == p.method => Some((m.equation, f)), _ => None }).ok_or_else(|| format!("There is no method “{}”.", p.method))?;
     let e = equation(p.equation.as_deref().unwrap_or(usual))?; p.check(&e)?; f(p, &e)
 }
-/// How large a calculation will be, without starting it. `steps` is 0 for methods that do not march in equal steps.
+/// How large a calculation will be, without starting it. `steps` is counted for `waves` only and is 0 for the others.
 #[derive(Serialize)] pub struct Size { cells: usize, steps: usize }
 pub fn size(p: &Problem) -> Result<Size, String> {
     let m = METHODS.iter().find(|m| m.name == p.method && matches!(m.takes, Space(_))).ok_or_else(|| format!("There is no method “{}”.", p.method))?; let e = equation(p.equation.as_deref().unwrap_or(m.equation))?;

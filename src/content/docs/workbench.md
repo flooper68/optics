@@ -89,7 +89,7 @@ Some structures do not wait for steady light. A switch closes, and the fields in
 There are two of them: a capacitor in a loop of wire, and the same plates on straight wires in a round metal can. The editor keeps its bars and panels, but some of them hold other things:
 
 - **Outliner** lists the source, the plates, the wires and the time. Choose one to change its sizes under Properties.
-- **Methods** holds three ways to calculate the loop: waves in time, the state at rest, and the formula of the simple circuit. Choose one to see it in the view.
+- **Methods** holds three ways to calculate the loop: waves in time, the state at rest, and the formula of the simple circuit. Choose one of the first two to see it in the view. The formula has no picture.
 - **Grid** sets the size of the cells. Beside each choice stands the number of cells and the time that the waves need in your browser. Start with the draft.
 - **Calculate** starts the solver. The picture and the curves grow while it works.
 - **Time**, below the view, plays the result. Drag the playhead, or press Space.
