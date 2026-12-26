@@ -29,6 +29,7 @@ fn planes<T: Send>(threads: usize, items: Vec<T>, job: impl Fn(usize, T) + Sync)
 
 impl Waves {
     pub fn new(p: &Problem, eq: &Equation) -> Result<Waves, String> {
+        if eq.quiet() { return Err(format!("In the equation “{}” no wave runs. Use the method “spread”.", eq.name)); }
         if eq.operator != Operator::Curl { return Err("The method “waves” needs an equation with a curl.".into()); } p.only(&["metal", "sources", "duration", "pace", "energy"])?; if p.space.sides.is_some_and(|s| s.contains(&Side::Closed)) { return Err("A closed side needs an equation with a slope. For waves, a side is open or metal.".into()); } let (hold, slow) = (eq.hold, 1.0 / eq.pass);
         let f = Fields::new(p, eq)?; let m = &f.mesh; let n = f.n; if p.pace <= 0.0 || p.pace > 1.0 { return Err("The pace must lie between 0 and 1.".into()); }
         let dt = longest(p, eq, &m); let lay = m.layer;
