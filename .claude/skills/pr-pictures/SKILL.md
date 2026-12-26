@@ -4,7 +4,7 @@ name: pr-pictures
 description: Uploads before and after pictures for a pull request to the separate branch pr-evidence and prints their addresses for the description. Use when a pull request changes something visible and you attach pictures from a terminal.
 ---
 
-Use invented or seed data only, and look at every picture before you upload it: no real people, customers, addresses, machine names or tokens. What to capture is in the process page of the repository, `docs/processes/pictures.md` or `docs/process.md`.
+Use invented or seed data only, and look at every picture before you upload it: no real people, customers, addresses, machine names or tokens. What to capture is in the process page, `processes/how-we-work.md` in Brain, project `optics`.
 
 ```bash
 .claude/skills/pr-pictures/push.sh <pull request number> <picture or recording>...

@@ -1,7 +1,7 @@
 #!/bin/bash
 # check-pr.sh [<base ref>]
 #
-# Checks a pull request (docs/processes/git.md, or docs/process.md in a small repository):
+# Checks a pull request (the process page, processes/how-we-work.md in Brain):
 #   1. PR_TITLE, when set, has the form type(scope): outcome and at most 72 characters;
 #   2. no commit since <base ref> (default origin/main) credits an AI agent;
 #   3. PR_BODY, when set, does not credit an AI agent.

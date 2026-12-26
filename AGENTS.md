@@ -6,8 +6,17 @@ deploy it.
 
 ## How a change is made
 
-[docs/process.md](docs/process.md) says how a change is planned, checked, reviewed and
-merged, and what is special here. Read it before you change anything.
+`processes/how-we-work.md` in [Brain](#brain) says how a change is planned, checked,
+reviewed and merged, and what is special here. Read it before you change anything.
+
+Specifications, process pages and plans belong in Brain, not in this repository.
+
+## Tests
+
+- What CI runs on every change takes at most 10 minutes. Do not raise the limit.
+- Slow tests are regression parts. They run only on demand, and never all together:
+  `bun run regression` lists them, `bun run regression <part>` runs one. Run only the
+  parts that your change can break. Pages, texts and the look of the editor need none.
 
 ## Commits
 

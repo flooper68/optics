@@ -154,4 +154,4 @@ It cannot settle everything. With one minute and an error of 2 % it settled 25 o
 - In the **Agreement** tab nobody checks that a method has settled. Use the **Convergence** or the **Answer** tab.
 - Speed on phones is not measured.
 
-Run everything with `bun run test`. See [Run it locally](/docs/run-locally/).
+`bun run test` runs the quick checks. The slow ones run in parts and on demand, with `bun run regression`. See [Run it locally](/docs/run-locally/).

@@ -1,4 +1,5 @@
-import { describe, expect, test } from 'bun:test';
+import { describe, expect } from 'bun:test';
+import { test } from '../../testing/regression';
 import { existsSync, readFileSync } from 'node:fs';
 import { initSync, solve } from '../../wasm/optics_core.js';
 import { METHOD_PAGES, pageHref } from '../../data/method-pages';

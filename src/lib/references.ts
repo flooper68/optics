@@ -1,4 +1,4 @@
-/** Shared source records for claim-level citations. Pattern: docs/references.md. */
+/** Shared source records for claim-level citations. Pattern: processes/references.md in Brain. */
 export type SourceKind = 'article' | 'book' | 'chapter' | 'thesis' | 'conference' | 'preprint' | 'report' | 'documentation' | 'dataset' | 'web';
 /** What a reader can reach at `url` or `openUrl`. */
 export type SourceAccess = 'open' | 'paywalled' | 'abstract' | 'preview' | 'library record';

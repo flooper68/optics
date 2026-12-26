@@ -21,6 +21,7 @@
     "check:references": "bun scripts/check-references.ts",
     "check:links": "bun scripts/check-links.ts",
     "test": "bun test src",
+    "regression": "bun scripts/regression.ts",
     "build": "bun run check:references && astro build && bun run check:links",
     "preview": "astro preview",
     "deploy": "wrangler deploy"

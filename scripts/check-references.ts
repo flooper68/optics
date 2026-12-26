@@ -1,5 +1,5 @@
 /** Fails when a source record is incomplete, a page cites an unknown source, or a page links to an outside
- * work that is not in the registry. Pattern: docs/references.md. */
+ * work that is not in the registry. Pattern: processes/references.md in Brain. */
 import { Glob } from 'bun';
 import { sources } from '../src/data/sources';
 import { topics } from '../src/data/sources/topics';

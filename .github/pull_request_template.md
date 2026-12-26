@@ -16,7 +16,7 @@
 
 ## Verification
 
-<!-- Each command you ran and its result. Failures stay in the list. Say what you did not check. -->
+<!-- Each command you ran and its result. Failures stay in the list. Say what you did not check, and which regression parts ran and why. -->
 
 | Command | Result |
 | ------- | ------ |

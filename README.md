@@ -40,11 +40,11 @@ Each of these pages opens with the paper and its authors, then the editor, then 
 | [Crystal slab](https://optics.flooper.me/experiments/crystal-slab/) | Zhang and Lu, [An efficient method for calculating resonant modes in biperiodic photonic structures](https://arxiv.org/abs/2403.04459), 2024 |
 | [Nanowire solar cell](https://optics.flooper.me/experiments/solar-cell/) | Sturmberg et al., [Optimizing Photovoltaic Charge Generation of Nanowire Arrays](https://doi.org/10.1021/ph500212y), 2014 |
 
-One page goes beyond light: [a capacitor is switched on](https://optics.flooper.me/experiments/capacitor/). It solves Maxwell's equations around a loop of wire in space and in time, and builds on Bartlett and Corle, [Measuring Maxwell's displacement current inside a capacitor](https://doi.org/10.1103/PhysRevLett.55.59), 1985. How such calculations are made is in [docs/simulations.md](docs/simulations.md).
+One page goes beyond light: [a capacitor is switched on](https://optics.flooper.me/experiments/capacitor/). It solves Maxwell's equations around a loop of wire in space and in time, and builds on Bartlett and Corle, [Measuring Maxwell's displacement current inside a capacitor](https://doi.org/10.1103/PhysRevLett.55.59), 1985. The solver is in [core/src/sim](core/src/sim).
 
 Sixteen pages about [measurements](https://optics.flooper.me/measurements/) show what an instrument would read from a structure: polarization, ellipsometry, detectors, resolution and fits.
 
-The next papers, and how a first run compares with them, are in [docs/replications.md](docs/replications.md). All thirty-three experiments start at [optics.flooper.me](https://optics.flooper.me/#experiments).
+All thirty-three experiments start at [optics.flooper.me](https://optics.flooper.me/#experiments).
 
 ## Learn more
 
@@ -60,7 +60,8 @@ You need [Bun](https://bun.sh/) 1.3 and Node.js 22.23.4 or newer.
 ```bash
 bun install
 bun run dev       # http://localhost:4321
-bun run test      # solvers against analytic limits and independent references
+bun run test      # solvers against analytic limits and independent references, about 3 minutes
+bun run regression        # lists the slow tests in parts; add the name of a part to run it
 bun run check     # source records, citations and types
 bun run build     # dist/, then checks internal links
 bun run preview   # serves dist/
@@ -72,7 +73,7 @@ bun run preview   # serves dist/
 - `src/pages/measurements/`: one page per kind of measurement
 - `core/`: the solvers in Rust; `src/wasm/` is their build
 - `src/lib/workbench/`, `src/components/workbench/`: the editor, its examples and tests
-- `src/lib/space/`, `src/lib/field3d/`: structures whose fields change in time, and the picture of them. See [docs/simulations.md](docs/simulations.md)
+- `src/lib/space/`, `src/lib/field3d/`: structures whose fields change in time, and the picture of them.
 - `src/lib/rcwa*`, `src/lib/optics/`: earlier TypeScript solvers, partly used by the landing page, the tests and the reader for old files
 - `src/data/sources/`: one record per cited work
 - `scripts/`: Python reference generators, reference and link checks
