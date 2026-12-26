@@ -4,7 +4,7 @@
 
 ## Evidence
 
-<!-- A visible change: each changed screen and state, before and after, light and dark, invented data only. An API or agent flow: the captured output. Say how it was made. Otherwise "none: nothing visible changes". Upload with .claude/skills/pr-pictures/push.sh or drag the files here. -->
+<!-- A visible change: each changed screen and state, before and after, light and dark, invented data only. An API or agent flow: the captured output. Say how it was made. Otherwise "none: nothing visible changes". Attach the files through GitHub, see .claude/skills/pr-pictures. Not possible? Write "Pictures not uploaded", the reason and what you looked at, and go on. -->
 
 | State | Before | After |
 | ----- | ------ | ----- |
