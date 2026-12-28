@@ -23,6 +23,8 @@ pub struct Problem {
     #[serde(default)] pub start: f64,
     /// Length of a step in seconds, for methods that can choose it.
     #[serde(default)] pub step: f64,
+    /// Places of the middle of a coil, one after the other. It goes so slowly that its movement does not matter, and each place is solved by itself.
+    #[serde(default)] pub scan: Vec<[f64; 3]>,
     #[serde(default)] pub probes: Vec<Probe>,
     #[serde(default)] pub duration: f64,
     /// Probes are read every so many steps, and the energy account is made every so many steps (0: never).
@@ -69,14 +71,22 @@ impl Problem {
         for q in &self.probes { match q {
             Probe::Value { .. } if e.operator == Operator::Curl => return Err(format!("The equation “{}” has no value on the nodes to probe.", e.name)),
             Probe::Source { number } if *number >= self.sources.len() => return Err(format!("There is no source {number} to probe.")),
-            Probe::Force { .. } | Probe::Torque { .. } | Probe::Heat {} | Probe::Field { quantity: Quantity::Current, .. } if !e.quiet() => return Err(format!("The equation “{}” has no currents in a material, and so no force, torque, heat or current density to probe.", e.name)),
+            Probe::Force { .. } | Probe::Torque { .. } | Probe::Heat {} | Probe::Resistance { .. } | Probe::Inductance { .. } | Probe::Field { quantity: Quantity::Current, .. } if !e.quiet() => return Err(format!("The equation “{}” has no currents in a material, and so no force, torque, heat, current density or change of a coil to probe.", e.name)),
             Probe::Voltage { .. } | Probe::Charge { .. } | Probe::Field { quantity: Quantity::Electric, .. } if e.quiet() => return Err(format!("The equation “{}” knows the electric field only inside a material. Probe the current density.", e.name)), _ => {} } }
         if let Some(f) = &self.frames { let bad = |q: &Quantity| match q { Quantity::Current => !e.quiet(), Quantity::Electric => e.quiet(), Quantity::Value => e.operator == Operator::Curl, Quantity::Magnetic => false }; if let Some(q) = f.quantities.iter().find(|q| bad(q)) { return Err(format!("The equation “{}” has no field “{q:?}” to store.", e.name)); } }
+        if self.probes.iter().any(|q| matches!(q, Probe::Resistance { .. } | Probe::Inductance { .. })) && !["tone", "slot"].contains(&self.method.as_str()) { return Err("Only the methods “tone” and “slot” know what a coil notices.".into()); }
+        if self.fill.iter().any(|s| s.flaw) && !["tone", "slot"].contains(&self.method.as_str()) { return Err("Only the methods “tone” and “slot” take a flaw. Leave out “flaw” for an empty place.".into()); }
         for s in &self.fill { if e.operator == Operator::Slope && s.pass.is_none() { return Err("A material needs “pass”.".into()); } if e.quiet() && s.pass.is_some() { return Err("Magnetic materials are not possible yet: leave out “pass”.".into()); } } Ok(())
+    }
+    /// Refuses a flaw that conducts or that does not lie inside one material.
+    pub fn flaws(&self) -> Result<(), String> {
+        for (i, s) in self.fill.iter().enumerate().filter(|(_, s)| s.flaw) { let (lo, hi) = s.shape.bounds(); let slack = 1e-9 * (0..3).map(|a| hi[a] - lo[a]).fold(0.0, f64::max); let below = |r: [f64; 3]| self.fill[..i].iter().rposition(|o| o.shape.holds(r, slack)); let own = below(s.shape.middle());
+            if s.hold != 0.0 || own.is_none_or(|k| self.fill[k].hold <= 0.0 || self.fill[k].flaw) || (0..8).any(|k| below(std::array::from_fn(|a| if k >> a & 1 == 1 { hi[a] } else { lo[a] })) != own) { return Err("A flaw is an empty place inside one material.".into()); } }
+        if self.probes.iter().any(|q| matches!(q, Probe::Resistance { flaw: true } | Probe::Inductance { flaw: true })) && !self.fill.iter().any(|s| s.flaw) { return Err("There is no flaw whose effect could be probed.".into()); } Ok(())
     }
     /// Refuses parts of a problem that a method would leave out without a word. `uses` names what it can take.
     pub fn only(&self, uses: &[&str]) -> Result<(), String> {
-        let has = [("metal", !self.metal.is_empty()), ("sources", !self.sources.is_empty()), ("magnets", !self.magnets.is_empty()), ("fill", !self.fill.is_empty()), ("held", !self.held.is_empty()), ("supply", !self.supply.is_empty()), ("start", self.start != 0.0), ("step", self.step != 0.0), ("duration", self.duration != 0.0), ("pace", self.pace != safe()), ("energy", self.energy > 0)];
+        let has = [("metal", !self.metal.is_empty()), ("sources", !self.sources.is_empty()), ("magnets", !self.magnets.is_empty()), ("fill", !self.fill.is_empty()), ("held", !self.held.is_empty()), ("supply", !self.supply.is_empty()), ("start", self.start != 0.0), ("step", self.step != 0.0), ("duration", self.duration != 0.0), ("pace", self.pace != safe()), ("energy", self.energy > 0), ("scan", !self.scan.is_empty())];
         match has.iter().find(|(name, on)| *on && !uses.contains(name)) { Some((name, _)) => Err(format!("The method “{}” does not use “{name}”.", self.method)), None => Ok(()) }
     }
     /// Sets the values of the held nodes at a moment and returns what the supplies give to each node.
@@ -88,7 +98,8 @@ impl Problem {
 }
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct Fill { pub shape: Shape, /** For heat: J/(m³·K). For currents: S/m. */ #[serde(default)] pub hold: f64, /** For heat: W/(m·K). */ #[serde(default)] pub pass: Option<f64> }
+pub struct Fill { pub shape: Shape, /** For heat: J/(m³·K). For currents: S/m. */ #[serde(default)] pub hold: f64, /** For heat: W/(m·K). */ #[serde(default)] pub pass: Option<f64>,
+    /** An empty place inside a material whose effect is wanted. The methods `tone` and `slot` compare with the same material without it. */ #[serde(default)] pub flaw: bool }
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Held { pub shape: Shape, pub value: Signal }
@@ -172,6 +183,10 @@ pub enum Probe {
     Torque { axis: usize, around: [f64; 3] },
     /// Heat in all materials, in watts.
     Heat {},
+    /// What the material adds to the resistance of the coil, in ohm. With `flaw`: only what the flaw changes.
+    Resistance { #[serde(default)] flaw: bool },
+    /// The same for its inductance, in henry.
+    Inductance { #[serde(default)] flaw: bool },
 }
 
 /// Fields to keep at chosen moments, in the middle of every cell that holds one of the points of the raster.

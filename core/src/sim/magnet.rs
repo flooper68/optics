@@ -2,7 +2,7 @@
 //!
 //! A body that is magnetized evenly follows from one vector, g(r) = ∫ (r − r′) / |r − r′|³ dV′, the pull of a body of even density:
 //! A = Br × g / 4π, and B = −∇(Br · g) / 4π, plus Br inside. So each shape only brings g and its slopes.
-use super::{fields::MU0, problem::Signal};
+use super::{coil::Coil, fields::MU0, problem::Signal};
 use serde::Deserialize;
 use std::f64::consts::PI;
 
@@ -20,8 +20,10 @@ pub enum Body {
     Ball { center: V, radius: f64, strength: V },
     /// A round rod along one axis.
     Rod { center: V, axis: usize, radius: f64, length: f64, strength: V },
-    /// A thin wire through these points and back to the first one, in ampere. A thick coil is several of them.
+    /// A thin wire through these points and back to the first one, in ampere. A thick coil is [`Body::Coil`].
     Loop { points: Vec<V>, current: Signal },
+    /// A round coil with many turns.
+    Coil(Coil),
 }
 /// Turns the magnet as one piece about a line. At the start it is already turned by `phase`, in turns.
 #[derive(Clone, Debug, Deserialize)]
@@ -39,11 +41,11 @@ impl Turn {
 }
 impl Magnet {
     pub fn check(&self) -> Result<(), String> {
-        let good = match &self.body { Body::Dot { .. } => true, Body::Block { size, .. } => size.iter().all(|s| *s > 0.0), Body::Ball { radius, .. } => *radius > 0.0, Body::Rod { axis, radius, length, .. } => *axis < 3 && *radius > 0.0 && *length > 0.0, Body::Loop { points, .. } => points.len() > 1 };
+        let good = match &self.body { Body::Dot { .. } => true, Body::Block { size, .. } => size.iter().all(|s| *s > 0.0), Body::Ball { radius, .. } => *radius > 0.0, Body::Rod { axis, radius, length, .. } => *axis < 3 && *radius > 0.0 && *length > 0.0, Body::Loop { points, .. } => points.len() > 1, Body::Coil(c) => { c.check()?; true } };
         if !good { return Err("A magnet is empty.".into()); } if self.turn.as_ref().is_some_and(|t| dot(t.axis, t.axis) == 0.0) { return Err("A magnet turns about no axis.".into()); } Ok(())
     }
     /// How strong the magnet is at a moment, against [`Self::shape`]. Only a current changes.
-    pub fn strength(&self, now: f64) -> f64 { if let Body::Loop { current, .. } = &self.body { current.value(now) } else { 1.0 } }
+    pub fn strength(&self, now: f64) -> f64 { match &self.body { Body::Loop { current, .. } | Body::Coil(Coil { current, .. }) => current.value(now), _ => 1.0 } }
     /// Whether the pattern of its field stays where it is.
     pub fn still(&self) -> bool { self.turn.as_ref().is_none_or(|t| t.speed == 0.0) }
     /// Vector potential (V·s/m) and field (tesla).
@@ -59,6 +61,7 @@ pub fn field(all: &[Magnet], p: V, now: f64) -> (V, V) { let mut o = ([0.0; 3], 
 impl Body {
     fn field(&self, p: V) -> (V, V) {
         match self {
+            Body::Coil(c) => c.shape(p),
             Body::Dot { at, moment } => { let r = less(p, *at); let d = dot(r, r).sqrt(); let k = MU0 / (4.0 * PI) / d.powi(3); let m = 3.0 * dot(*moment, r) / (d * d); (cross(*moment, r).map(|v| v * k), std::array::from_fn(|i| k * (m * r[i] - moment[i]))) }
             Body::Block { center, size, strength } => { let r = less(p, *center); let r: V = std::array::from_fn(|a| within(r[a], size[a] / 2.0)); even(*strength, block(r, size.map(|s| s / 2.0)), (0..3).all(|a| r[a].abs() <= size[a] / 2.0)) }
             Body::Ball { center, radius, strength } => { let r = less(p, *center); let d = dot(r, r).sqrt(); let inside = d <= *radius; let k = 4.0 * PI / 3.0 * if inside { 1.0 } else { (radius / d).powi(3) }; even(*strength, (r.map(|v| v * k), std::array::from_fn(|i| std::array::from_fn(|j| k * ((i == j) as u8 as f64 - if inside { 0.0 } else { 3.0 * r[i] * r[j] / (d * d) })))), inside) }

@@ -11,6 +11,8 @@ pub struct Series { pub probe: Probe, pub values: Vec<f64> }
 #[derive(Clone, Debug, Default, Serialize)]
 pub struct Report {
     pub method: String, pub cells: usize, pub nodes: [usize; 3], /** Grid planes of the three axes. */ pub planes: [Vec<f64>; 3], pub dt: f64, pub steps: usize, pub seconds: f64,
+    /// Places of the coil in a scan. Then `times` only counts them.
+    #[serde(skip_serializing_if = "Vec::is_empty")] pub places: Vec<[f64; 3]>,
     pub times: Vec<f64>, pub probes: Vec<Series>, pub energy: Vec<(f64, Energy)>,
     /// Coordinates of the stored cells and the moments that were stored.
     pub raster: [Vec<f64>; 3], pub moments: Vec<f64>,
@@ -20,7 +22,7 @@ pub struct Report {
 impl Report {
     pub fn new(p: &Problem, m: &Mesh, dt: f64) -> Report {
         let raster = p.frames.as_ref().map(|f| { let f = [&f.x, &f.y, &f.z]; std::array::from_fn(|a| if p.magnets.is_empty() { f[a].iter().map(|v| m.middle(a, m.cell(a, *v))).collect() } else { f[a].clone() }) }).unwrap_or_default();
-        Report { method: p.method.clone(), cells: m.cells(), nodes: m.nodes(), planes: m.at.clone(), dt, probes: p.probes.iter().map(|q| Series { probe: q.clone(), values: vec![] }).collect(), raster, ..Default::default() }
+        Report { method: p.method.clone(), cells: m.cells(), nodes: m.nodes(), planes: m.at.clone(), dt, probes: p.probes.iter().map(|q| Series { probe: q.clone(), values: vec![] }).collect(), raster, places: p.scan.clone(), ..Default::default() }
     }
     pub fn take(&mut self, f: &Frames, now: f64, s: &Fields) {
         self.moments.push(now);

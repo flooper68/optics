@@ -1,6 +1,6 @@
 //! Every method of this project, for light, for fields in a box and for rooms. A method is one line in [`METHODS`]:
 //! its name, the equation it solves, what it takes, and the function that does it. A new method, or a trained network that replaces one, is a new line.
-use crate::{beam3, boundary3, chandezon, chandezon3, crossed::{self, Rule}, elements, fdtd3, fem, fourier::{self, Variant}, grid, march3, mie, modal3, outcome::*, scatter, scene::*, sim::{room, volume, equation::{equation, Equation}, mesh::Mesh, currents::Currents, problem::Side, spread::Spread, still, waves::{longest, Waves}, Problem, Run}, volume3};
+use crate::{beam3, boundary3, chandezon, chandezon3, crossed::{self, Rule}, elements, fdtd3, fem, fourier::{self, Variant}, grid, march3, mie, modal3, outcome::*, scatter, scene::*, sim::{room, slot, volume, equation::{equation, Equation}, mesh::Mesh, currents::Currents, problem::Side, spread::Spread, still, tone::Tone, waves::{longest, Waves}, Problem, Run}, volume3};
 use serde::Serialize;
 
 /// Light on a structure: everything a method needs. With `tap`, methods in three dimensions also return all field components at its points.
@@ -50,7 +50,9 @@ pub const METHODS: &[Method] = &[
     light("effective", Solid(PATTERN, |l| { let slanted = (l.scene.lattice - std::f64::consts::FRAC_PI_2).abs() > 1e-9; averaged(pattern(Light { set: &only_mean(l.set), ..l }, if slanted { Rule::Normal } else { Rule::Zigzag })) })),
     light("beam", Section(RULED, |l| grid::beam(l.scene, l.set, l.field))), light("beam", Solid(DEEP, |l| beam3::solve(l.scene, l.set, l.field, l.tap))),
     space("waves", "maxwell", |p, e| Run::new(p, Waves::new(p, e)?)),
-    space("spread", "heat", |p, e| if e.quiet() { Run::new(p, Currents::new(p, e)?) } else { Run::new(p, Spread::new(p, e)?) }),
+    space("spread", "heat", |p, e| if e.quiet() { if p.step <= 0.0 { return Err("The method “spread” needs the length of a step.".into()); } if !p.scan.is_empty() { return Err("The method “spread” does not use “scan”.".into()); } Run::new(p, Currents::new(p, e)?) } else { Run::new(p, Spread::new(p, e)?) }),
+    space("tone", "currents", |p, e| Run::new(p, Tone::new(p, e)?)),
+    space("slot", "currents", |p, e| slot::solve(p, e).map(Run::done)),
     space("volume", "currents", |p, e| volume::solve(p, e).map(Run::done)),
     space("still", "potential", |p, e| still::solve(p, e).map(Run::done)),
     Method { name: "walls", equation: "heat", takes: Room(room::march) },

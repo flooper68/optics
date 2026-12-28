@@ -8,7 +8,8 @@
 //! - **Every guess is a closed current.** A small set of equations on the nodes of the material takes out whatever would pile up charge ([`Closed`]).
 //!
 //! What is left settles in about ten rounds, on any grid.
-use super::{clock::March, equation::*, fields::*, magnet, mesh::Mesh, pieces::Pieces, problem::*, record::Energy, Stepper};
+use super::{clock::March, coil::Coil, equation::*, fields::*, magnet, mesh::Mesh, pieces::Pieces, problem::*, record::Energy, Stepper};
+use num_complex::Complex64 as C;
 use faer::{prelude::*, sparse::{linalg::solvers::Llt, SparseColMat, Triplet}, Side as Half};
 
 /// One axis: the patterns of a value on edges along it, and of one on its nodes, with the slope that belongs to each. Only the places from `from` on are kept, `len` of them.
@@ -64,10 +65,10 @@ impl Closed {
 /// from one to the next: by `step`, through `at`. All loops close, and so the work of the magnets is the heat, and a potential without a field does nothing.
 /// `links` says how the potential on the grid is read there: direction, place in the block of that direction, weight.
 struct Edge { along: usize, id: usize, long: f64, at: [f64; 3], step: [f64; 3], links: Vec<(usize, usize, f64)> }
-pub struct Currents { p: Problem, f: Fields, edges: Vec<Edge>, holds: Vec<f64>, blocks: [usize; 3], space: Space, whole: [[Patterns; 3]; 3], closed: Closed, dt: f64, now: f64, /** Potential of the magnets along each edge, and their field across it. */ drive: Vec<f64>, across: Vec<[f64; 3]>, /** Fields of the magnets that do not move, at full strength. */ calm: Vec<Option<Vec<([f64; 3], [f64; 3])>>>, old: Vec<f64>, flow: Vec<f64>, before: Vec<f64>, given: f64, heat: f64, /** Rounds that the equations took so far. */ pub rounds: usize, threads: bool }
+pub struct Currents { p: Problem, f: Fields, edges: Vec<Edge>, holds: Vec<f64>, blocks: [usize; 3], space: Space, whole: [[Patterns; 3]; 3], closed: Closed, dt: f64, now: f64, /** Potential of the magnets along each edge, and their field across it. */ drive: Vec<f64>, across: Vec<[f64; 3]>, /** Fields of the magnets that do not move, at full strength. */ calm: Vec<Option<Vec<([f64; 3], [f64; 3])>>>, old: Vec<f64>, flow: Vec<f64>, before: Vec<f64>, given: f64, heat: f64, /** Rounds that the equations took so far. */ pub rounds: usize, threads: bool, /** The last currents of [`Currents::tone`], and what the equations make of them. All belong to one frequency. */ known: Vec<(Vec<C>, Vec<C>)> }
 impl Currents {
     pub fn new(p: &Problem, eq: &Equation) -> Result<Currents, String> {
-        if !eq.quiet() { return Err("The method “spread” needs an equation with a slope, or the one for currents.".into()); } if p.step <= 0.0 { return Err("The method “spread” needs the length of a step.".into()); } p.only(&["fill", "magnets", "step", "duration", "energy"])?;
+        if !eq.quiet() { return Err("The method “spread” needs an equation with a slope, or the one for currents.".into()); } p.only(&["fill", "magnets", "step", "duration", "energy", "scan"])?;
         if p.space.sides.is_some_and(|s| s.iter().any(|s| *s != Side::Metal)) { return Err("The box of this equation ends in ideal metal. Make it larger instead of open.".into()); } for m in &p.magnets { m.check()?; } if p.fill.iter().any(|s| !(s.hold >= 0.0)) { return Err("A conductivity is negative.".into()); }
         let mut f = Fields::new(p, eq)?; let m = f.mesh.clone(); let n = f.n; let hold = |r: [f64; 3]| p.fill.iter().rfind(|s| s.shape.holds(r, 0.0)).map_or(0.0, |s| s.hold);
         // Each edge conducts as the material in the bar around it.
@@ -101,7 +102,7 @@ impl Currents {
         let blocks = std::array::from_fn(|c| (0..3).map(|b| wide(c, b)).product()); let count = names.len(); let closed = Closed::new(ends, count, &holds)?;
         f.live = std::array::from_fn(|_| vec![false; n[0] * n[1] * n[2]]); for e in &edges { f.live[e.along][e.id] = true; } f.holds = (0..n[0] * n[1] * n[2]).map(|i| { let q = [i % n[0], i / n[0] % n[1], i / (n[0] * n[1])]; if (0..3).any(|a| q[a] + 1 == n[a]) { 0.0 } else { hold(std::array::from_fn(|a| m.middle(a, q[a]))) as f32 } }).collect(); f.magnets = p.magnets.clone(); f.fill = p.fill.clone(); if pieces.is_some() { f.seats = std::array::from_fn(|_| vec![[0.0; 3]; n[0] * n[1] * n[2]]); for e in &edges { f.seats[e.along][e.id] = e.at.map(|v| v as f32); } }
         let zero = vec![0.0; edges.len()]; let threads = blocks.iter().sum::<usize>() > 12_000 && std::thread::available_parallelism().is_ok_and(|v| v.get() > 2);
-        let mut s = Currents { p: p.clone(), f, holds, blocks, space: Space { near, pass: eq.pass }, whole, closed, dt: p.step, now: 0.0, drive: vec![], across: vec![], calm: vec![], old: zero.clone(), flow: zero.clone(), before: zero, given: 0.0, heat: 0.0, rounds: 0, threads, edges }; s.calm = p.magnets.iter().map(|m| m.still().then(|| s.each(|e| m.shape(e.at, 0.0)))).collect(); (s.drive, s.across) = s.magnets(0.0); Ok(s)
+        let mut s = Currents { p: p.clone(), f, holds, blocks, space: Space { near, pass: eq.pass }, whole, closed, dt: p.step, now: 0.0, drive: vec![], across: vec![], calm: vec![], old: zero.clone(), flow: zero.clone(), before: zero, given: 0.0, heat: 0.0, rounds: 0, threads, known: vec![], edges }; s.calm = p.magnets.iter().map(|m| m.still().then(|| s.each(|e| m.shape(e.at, 0.0)))).collect(); (s.drive, s.across) = s.magnets(0.0); Ok(s)
     }
     /// Asks something of every edge, on several threads if there are many.
     fn each<T: Send>(&self, f: impl Fn(&Edge) -> T + Sync) -> Vec<T> { if !self.threads { return self.edges.iter().map(f).collect(); } let f = &f; std::thread::scope(|s| { let all: Vec<_> = self.edges.chunks(self.edges.len().div_ceil(4)).map(|c| s.spawn(move || c.iter().map(f).collect::<Vec<T>>())).collect(); all.into_iter().flat_map(|h| h.join().unwrap()).collect() }) }
@@ -124,6 +125,37 @@ impl Currents {
         for _ in 0..500 { if rz <= sharp * sharp * scale { return Ok(()); } self.rounds += 1; let a = self.answer(&d); let ad: Vec<f64> = (0..d.len()).map(|i| d[i] / ch[i] + a[i]).collect(); let bend = sum(&d, &ad); if !(bend > 0.0) { return wrong(); } let t = rz / bend; for i in 0..d.len() { f[i] += t * d[i]; r[i] -= t * ad[i]; } z = self.closed.part(c, &self.holds, &r); r = per(&z); let new = sum(&r, &z); let turn = new / rz; rz = new; for i in 0..d.len() { d[i] = z[i] + turn * d[i]; } } Err("The equations did not settle.".into())
     }
 }
+impl Currents {
+    /// Push and heat, from the currents that run now.
+    fn feel(&mut self) {
+        let (mut force, mut torque, mut heat) = ([0.0; 3], [0.0; 3], 0.0); for (((e, f), h), field) in self.edges.iter().zip(&self.flow).zip(&self.holds).zip(&self.across) { let push = magnet::cross(e.step.map(|s| s * f), *field); let turn = magnet::cross(e.at, push); for i in 0..3 { force[i] += push[i]; torque[i] += turn[i]; } heat += f * f / h; }
+        self.f.force = force; self.f.torque = torque; self.f.heat = heat;
+    }
+    /// The settled currents of one frequency for one ampere in a coil, and what they add to its impedance.
+    ///
+    /// Conjugate gradients for a symmetric complex matrix. The square of the currents that the coil drives at first is positive, so they do not stop early.
+    /// In a scan, neighbouring places have similar currents. So each place starts from the best mixture of the last ones, for which nothing has to be calculated anew.
+    pub(super) fn tone(&mut self, omega: f64, coil: &Coil) -> Result<(Vec<C>, C), String> {
+        let shape = self.each(|e| coil.shape(e.at)); let drive: Vec<f64> = self.edges.iter().zip(&shape).map(|(e, (a, _))| (0..3).map(|k| a[k] * e.step[k]).sum()).collect(); self.across = shape.into_iter().map(|s| s.1).collect(); let n = drive.len();
+        let split = |z: &[C]| -> (Vec<f64>, Vec<f64>) { z.iter().map(|v| (v.re, v.im)).unzip() }; let join = |a: Vec<f64>, b: Vec<f64>| -> Vec<C> { a.into_iter().zip(b).map(|(a, b)| C::new(a, b)).collect() };
+        let shown = |z: &[C]| { let (x, y) = split(z); let part = |v: &[f64]| self.closed.part(1.0, &self.holds, v); let (x, y) = if self.threads { std::thread::scope(|s| { let y = s.spawn(|| part(&y)); (part(&x), y.join().unwrap()) }) } else { (part(&x), part(&y)) }; join(x, y) }; let per = |z: &[C]| z.iter().zip(&self.holds).map(|(z, h)| z / h).collect::<Vec<C>>();
+        let sum = |a: &[C], b: &[C]| a.iter().zip(b).map(|(a, b)| a * b).sum::<C>(); let norm = |z: &[C]| z.iter().zip(&self.holds).map(|(z, h)| z.norm_sqr() / h).sum::<f64>();
+        let push: Vec<C> = drive.iter().map(|d| C::new(*d, 0.0)).collect(); let mut z = shown(&push); let whole = norm(&z); let (mut r, mut f) = (per(&z), vec![C::default(); n]);
+        if !self.known.is_empty() { let k = &self.known; let m = Mat::<C>::from_fn(k.len(), k.len(), |i, j| sum(&k[i].0, &k[j].1)); let c = m.partial_piv_lu().solve(Mat::<C>::from_fn(k.len(), 1, |i, _| sum(&k[i].0, &push)));
+            let mut left = push.clone(); let mut start = f.clone(); for (j, (f, a)) in k.iter().enumerate() { for i in 0..n { start[i] += c[(j, 0)] * f[i]; left[i] -= c[(j, 0)] * a[i]; } } let y = shown(&left); if norm(&y) < norm(&z) { z = y; r = per(&z); f = start; } }
+        let mut d = z.clone(); let mut rz = sum(&r, &z);
+        for _ in 0..1000 { if norm(&z) <= 1e-12 * whole { let turn = C::new(0.0, -omega);
+                // With what is left of the equation, the error of the sum is the square of the error of the currents.
+                let impedance = -turn * turn * (0..n).map(|i| f[i] * (push[i] + r[i])).sum::<C>(); if self.known.len() == 6 { self.known.remove(0); } self.known.push((f.clone(), (0..n).map(|i| push[i] - r[i]).collect())); return Ok((f.into_iter().map(|f| f * turn).collect(), impedance)); }
+            self.rounds += 1; let (x, y) = split(&d); let a = join(self.answer(&x), self.answer(&y)); let ad: Vec<C> = (0..n).map(|i| d[i] / self.holds[i] + C::new(0.0, omega) * a[i]).collect(); let t = rz / sum(&d, &ad); for i in 0..n { f[i] += t * d[i]; r[i] -= t * ad[i]; } z = shown(&r); r = per(&z); let new = sum(&r, &z); let turn = new / rz; rz = new; for i in 0..n { d[i] = z[i] + turn * d[i]; } }
+        Err("The equations of a tone did not settle.".into())
+    }
+    /// Shows the settled currents at one moment, for a coil at its place.
+    pub(super) fn settle(&mut self, flow: &[C], omega: f64, now: f64, coil: &Coil, noticed: [[f64; 2]; 2]) {
+        let Signal::Wave { value, .. } = coil.current else { return }; let turn = C::from_polar(value, omega * now); self.flow = flow.iter().map(|f| (f * turn).re).collect(); self.now = now; self.f.magnets = vec![super::magnet::Magnet { body: super::magnet::Body::Coil(coil.clone()), turn: None }];
+        let one = std::mem::take(&mut self.across); let strong = coil.current.value(now); self.across = one.iter().map(|b| b.map(|v| v * strong)).collect(); self.feel(); self.across = one; self.f.noticed = noticed;
+    }
+}
 impl March for Currents {
     fn dt(&self) -> f64 { self.dt }
     /// The middle of the step decides (Crank–Nicolson), after four short steps with its end that calm a sudden start (Rannacher).
@@ -134,8 +166,7 @@ impl March for Currents {
             let b: Vec<f64> = (0..push.len()).map(|i| (self.holds[i] * push[i] - (1.0 - end) * self.flow[i]) / end + c * self.holds[i] * self.old[i]).collect(); let mut f: Vec<f64> = if n > 0 { self.flow.iter().zip(&self.before).map(|(a, b)| 2.0 * a - b).collect() } else { self.flow.clone() }; self.solve(c, &b, &mut f, 1e-6)?;
             for i in 0..f.len() { let mid = end * f[i] + (1.0 - end) * self.flow[i]; self.given += dt * mid * push[i]; self.heat += dt * mid * mid / self.holds[i]; self.old[i] = (b[i] - f[i]) / (c * self.holds[i]); } self.before = std::mem::replace(&mut self.flow, f); self.drive = drive; self.across = across; at += dt;
         }
-        self.now = at; let (mut force, mut torque, mut heat) = ([0.0; 3], [0.0; 3], 0.0); for (((e, f), h), field) in self.edges.iter().zip(&self.flow).zip(&self.holds).zip(&self.across) { let push = magnet::cross(e.step.map(|s| s * f), *field); let turn = magnet::cross(e.at, push); for i in 0..3 { force[i] += push[i]; torque[i] += turn[i]; } heat += f * f / h; }
-        self.f.force = force; self.f.torque = torque; self.f.heat = heat; Ok(())
+        self.now = at; self.feel(); Ok(())
     }
 }
 impl Stepper for Currents {
