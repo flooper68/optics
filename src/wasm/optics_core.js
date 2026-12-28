@@ -29,6 +29,21 @@ function getStringFromWasm0(ptr, len) {
     ptr = ptr >>> 0;
     return decodeText(ptr, len);
 }
+/**
+ * @returns {string}
+ */
+export function methods() {
+    let deferred1_0;
+    let deferred1_1;
+    try {
+        const ret = wasm.methods();
+        deferred1_0 = ret[0];
+        deferred1_1 = ret[1];
+        return getStringFromWasm0(ret[0], ret[1]);
+    } finally {
+        wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
+    }
+}
 
 let WASM_VECTOR_LEN = 0;
 
@@ -106,13 +121,13 @@ export function repeat(request) {
  * @param {string} request
  * @returns {string}
  */
-export function index(request) {
+export function causality(request) {
     let deferred2_0;
     let deferred2_1;
     try {
         const ptr0 = passStringToWasm0(request, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
         const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.index(ptr0, len0);
+        const ret = wasm.causality(ptr0, len0);
         deferred2_0 = ret[0];
         deferred2_1 = ret[1];
         return getStringFromWasm0(ret[0], ret[1]);
@@ -125,13 +140,13 @@ export function index(request) {
  * @param {string} request
  * @returns {string}
  */
-export function causality(request) {
+export function index(request) {
     let deferred2_0;
     let deferred2_1;
     try {
         const ptr0 = passStringToWasm0(request, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
         const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.causality(ptr0, len0);
+        const ret = wasm.index(ptr0, len0);
         deferred2_0 = ret[0];
         deferred2_1 = ret[1];
         return getStringFromWasm0(ret[0], ret[1]);
@@ -217,18 +232,21 @@ export function stack(request) {
 }
 
 /**
+ * @param {string} building
  * @returns {string}
  */
-export function methods() {
-    let deferred1_0;
-    let deferred1_1;
+export function room(building) {
+    let deferred2_0;
+    let deferred2_1;
     try {
-        const ret = wasm.methods();
-        deferred1_0 = ret[0];
-        deferred1_1 = ret[1];
+        const ptr0 = passStringToWasm0(building, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.room(ptr0, len0);
+        deferred2_0 = ret[0];
+        deferred2_1 = ret[1];
         return getStringFromWasm0(ret[0], ret[1]);
     } finally {
-        wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
+        wasm.__wbindgen_free(deferred2_0, deferred2_1, 1);
     }
 }
 

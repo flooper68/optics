@@ -1,6 +1,6 @@
-//! Every method of this project, for light and for fields in a box. A method is one line in [`METHODS`]:
+//! Every method of this project, for light, for fields in a box and for rooms. A method is one line in [`METHODS`]:
 //! its name, the equation it solves, what it takes, and the function that does it. A new method, or a trained network that replaces one, is a new line.
-use crate::{beam3, boundary3, chandezon, chandezon3, crossed::{self, Rule}, elements, fdtd3, fem, fourier::{self, Variant}, grid, march3, mie, modal3, outcome::*, scatter, scene::*, sim::{volume, equation::{equation, Equation}, mesh::Mesh, currents::Currents, problem::Side, spread::Spread, still, waves::{longest, Waves}, Problem, Run}, volume3};
+use crate::{beam3, boundary3, chandezon, chandezon3, crossed::{self, Rule}, elements, fdtd3, fem, fourier::{self, Variant}, grid, march3, mie, modal3, outcome::*, scatter, scene::*, sim::{room, volume, equation::{equation, Equation}, mesh::Mesh, currents::Currents, problem::Side, spread::Spread, still, waves::{longest, Waves}, Problem, Run}, volume3};
 use serde::Serialize;
 
 /// Light on a structure: everything a method needs. With `tap`, methods in three dimensions also return all field components at its points.
@@ -13,6 +13,8 @@ pub enum Takes {
     Solid(&'static [Kind], fn(Light) -> Answer),
     /// Shapes, materials and sources in a box.
     Space(fn(&Problem, &Equation) -> Result<Run, String>),
+    /// A room with walls, windows, air and weather.
+    Room(fn(&room::Building) -> Result<room::Report, String>),
 }
 use Takes::*; use Kind::*;
 pub struct Method { pub name: &'static str, /** Line in [`crate::sim::equation::EQUATIONS`]. */ pub equation: &'static str, pub takes: Takes }
@@ -51,6 +53,7 @@ pub const METHODS: &[Method] = &[
     space("spread", "heat", |p, e| if e.quiet() { Run::new(p, Currents::new(p, e)?) } else { Run::new(p, Spread::new(p, e)?) }),
     space("volume", "currents", |p, e| volume::solve(p, e).map(Run::done)),
     space("still", "potential", |p, e| still::solve(p, e).map(Run::done)),
+    Method { name: "walls", equation: "heat", takes: Room(room::march) },
 ];
 
 /// Solves a structure with light by the method of this name.
@@ -78,4 +81,4 @@ pub fn size(p: &Problem) -> Result<Size, String> {
 
 /// One line of the table for the page.
 #[derive(Serialize)] pub struct Line { name: &'static str, equation: &'static str, kinds: Vec<&'static str> }
-pub fn table() -> Vec<Line> { METHODS.iter().map(|m| Line { name: m.name, equation: m.equation, kinds: match &m.takes { Section(k, _) | Solid(k, _) => k.iter().map(|k| match k { Grating => "grating", Finite => "finite", Crossed => "crossed", Body => "body" }).collect(), Space(_) => vec!["space"] } }).collect() }
+pub fn table() -> Vec<Line> { METHODS.iter().map(|m| Line { name: m.name, equation: m.equation, kinds: match &m.takes { Section(k, _) | Solid(k, _) => k.iter().map(|k| match k { Grating => "grating", Finite => "finite", Crossed => "crossed", Body => "body" }).collect(), Space(_) => vec!["space"], Room(_) => vec!["room"] } }).collect() }

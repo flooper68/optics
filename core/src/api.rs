@@ -42,6 +42,8 @@ pub fn run_cavity(json: &str) -> String { reply(parse::<cavity::Request>(json).a
 pub fn run_index(json: &str) -> String { reply(parse::<IndexRequest>(json).map(|q| q.wavelengths.iter().map(|w| q.material.eps(*w).ok().map(|e: c64| { let n = e.sqrt(); (n.re, n.im) })).collect::<Vec<_>>())) }
 
 pub fn run_size(json: &str) -> String { reply(parse::<sim::Problem>(json).and_then(|p| methods::size(&p))) }
+/// How warm a room gets, and how much heating and cooling it needs.
+pub fn run_room(json: &str) -> String { reply(parse::<sim::room::Building>(json).and_then(|b| sim::room::solve(&b))) }
 pub fn run_methods() -> String { serde_json::to_string(&methods::table()).unwrap() }
 /// A calculation in a box that is still going on. It goes forward piece by piece, so that somebody can watch.
 pub struct Box3 { run: sim::Run }
@@ -69,6 +71,7 @@ mod wasm {
     #[wasm_bindgen] pub fn causality(request: &str) -> String { super::run_causality(request) }
     #[wasm_bindgen] pub fn cavity(request: &str) -> String { super::run_cavity(request) }
     #[wasm_bindgen] pub fn size(problem: &str) -> String { super::run_size(problem) }
+    #[wasm_bindgen] pub fn room(building: &str) -> String { super::run_room(building) }
     #[wasm_bindgen] pub fn methods() -> String { super::run_methods() }
     #[wasm_bindgen] pub struct BoxRun(super::Box3);
     #[wasm_bindgen] impl BoxRun {
