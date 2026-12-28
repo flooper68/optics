@@ -90,7 +90,7 @@ const G = 6.2, gx = (v: number) => 300 + v * G, gz = (v: number) => 92 - v * G, 
 <tr><td>True size</td><td>{slot.length.toFixed(1)} mm</td><td>{slot.depth.toFixed(1)} mm</td></tr>
 {rows.map(({ name, f }) => <tr><td>{name}</td><td>{f.length.toFixed(1)} mm ({signed(f.miss.length)})</td><td>{f.depth.toFixed(1)} mm ({signed(f.miss.depth)})</td></tr>)}
 </tbody></table>
-<p>With 7 kHz alone, the depth comes out {percent(found.high.miss.depth, 0)} too large. There the depth changes the signal less, so a small error in the signal becomes a large error in the depth. The current at 900 Hz reaches deeper, and its readings settle the depth.</p>
+<p>With 7 kHz alone, the depth comes out {percent(found.high.miss.depth, 0)} too large. There the depth changes the signal less, and a deeper slot looks much like a longer one. So a small error in the signal becomes a large error in the depth. The current at 900 Hz reaches deeper, and its readings settle the depth.</p>
 <p>The true size is printed in the benchmark, so this alone is no blind test. Therefore the program also got the readings of three slots whose sizes were kept hidden. These readings were calculated by a separate program, with errors added that are as large as those of the instrument. The program found every length within {percent(worst('length'))} and every depth within {percent(worst('depth'))}.</p>
 <p>This works because we know a lot: one straight slot of known width, open to the surface, right below the way of the coil. A real crack gives less help.</p>
 </section>
