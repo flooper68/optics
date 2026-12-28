@@ -39,6 +39,7 @@ description: Which experiment answers which optics question, and which model it 
 | How a flat lens bends light with fins that are only turned | [A Flat Lens of Tiny Fins](/experiments/flat-lens/) |
 | What happens in a capacitor right after the switch closes | [A Capacitor Is Switched On](/experiments/capacitor/) |
 | How a turning magnet pushes copper without touching it | [A Spinning Magnet](/experiments/spinning-magnet/) |
+| How a coil finds a crack that nobody can see | [A Coil Finds a Crack](/experiments/coil-crack/) |
 | Why one room stays cool in a heat wave and another does not | [A Room in a Heat Wave](/experiments/heat-wave/) |
 | How much sunlight a solar cell with wires or pyramids can use | [Nanowire Solar Cell](/experiments/solar-cell/) |
 | What a real instrument would read from a structure, and what can go wrong | [Measurements](/measurements/) |

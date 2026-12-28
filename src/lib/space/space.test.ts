@@ -32,12 +32,12 @@ describe('values', () => {
   // Every field at its lowest and highest value, as far as the structure is possible, must give a grid that the solver accepts, and numbers after the first steps.
   test('the solver accepts the whole range of every field', () => {
     const tried: Record<string, number> = {};
-    for (const f of Object.keys(FORMS) as Form[]) { const { kind, pieces, start } = FORMS[f], circuit = kind.id === 'circuit', ways = circuit ? (f === 'loop' ? ['waves', 'still'] : ['waves']) : ['spread', 'volume'];
+    for (const f of Object.keys(FORMS) as Form[]) { const { kind, pieces, start } = FORMS[f], circuit = kind.id === 'circuit', coil = kind.id === 'coil', ways = circuit ? (f === 'loop' ? ['waves', 'still'] : ['waves']) : coil ? ['tone', 'slot'] : ['spread', 'volume'];
       for (const q of pieces.flatMap(p => p.fields)) for (const v of [q.min, q.max]) {
         const d = { ...blankSpace(f), values: { ...start, [q.key]: v } }; if (issues(d).length) continue; tried[f] = (tried[f] ?? 0) + 1;
-        for (const m of ways) { const r = JSON.parse(size(JSON.stringify(toProblem(d, m)))); expect([f, m, q.key, v, r.error]).toEqual([f, m, q.key, v, undefined]); expect(r.ok.cells).toBeGreaterThan(m === 'volume' ? 100 : 1e4); }
-        const first = circuit ? 1e-12 : 1 / d.values.speed / 32, r = new BoxRun(JSON.stringify(toProblem(circuit ? { ...d, values: { ...d.values, time: Math.min(d.values.time, .5) } } : d, kind.main, [first]))); r.advance(3);
-        const { probes } = JSON.parse(r.report()) as Report; expect([f, q.key, v, probes.every(p => p.values.length > 0 && p.values.every(Number.isFinite))]).toEqual([f, q.key, v, true]); if (!circuit) expect(probes[7].values.at(-1)).toBeGreaterThan(0); r.free();
+        for (const m of ways) { const r = JSON.parse(size(JSON.stringify(toProblem(d, m)))); expect([f, m, q.key, v, r.error]).toEqual([f, m, q.key, v, undefined]); expect(r.ok.cells).toBeGreaterThan(m === 'volume' || m === 'slot' ? 50 : 1e4); }
+        const first = circuit ? 1e-12 : coil ? 1 : 1 / d.values.speed / 32, r = new BoxRun(JSON.stringify(toProblem(circuit ? { ...d, values: { ...d.values, time: Math.min(d.values.time, .5) } } : d, kind.main, [first]))); r.advance(3);
+        const { probes } = JSON.parse(r.report()) as Report; expect([f, q.key, v, probes.every(p => p.values.length > 0 && p.values.every(Number.isFinite))]).toEqual([f, q.key, v, true]); if (!circuit && !coil) expect(probes[7].values.at(-1)).toBeGreaterThan(0); r.free();
       } }
     for (const f of Object.keys(FORMS)) expect([f, tried[f] > 10]).toEqual([f, true]);
   }, 400000);

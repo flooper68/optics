@@ -1,8 +1,9 @@
 /** The numbers under a structure in time: methods side by side, energy, and how it was calculated. Each kind of structure has its own. */
 import { useMemo } from 'react';
-import { read } from '../../lib/field3d/recording';
+import { read, type Curve } from '../../lib/field3d/recording';
 import type { Circuit } from '../../lib/space/circuit';
 import { CURVES, depth, exact, said, settled, units, type Drive, type Said } from '../../lib/space/drive';
+import * as S from '../../lib/space/scan';
 import { FINENESS } from '../../lib/space/kinds';
 import { DETAILS, FORMS, type SpaceDoc } from '../../lib/space/model';
 import { fromFormula, fromRest, fromWaves, magnetic, type Summary } from '../../lib/space/read';
@@ -11,6 +12,9 @@ import type { AllFound, Found } from './spaceHooks';
 
 export const wait = (ms: number) => ms < 90e3 ? `${Math.max(1, Math.round(ms / 1000))} s` : ms < 90 * 60e3 ? `${Math.round(ms / 60e3)} min` : `${Math.round(ms / 36e5)} h`, count = (n: number) => n >= 1e6 ? `${(n / 1e6).toFixed(1)} million` : n.toLocaleString('en'), three = (v: number) => plain(+v.toPrecision(3));
 export const clockPs = (ps: number) => ps < 1000 ? `${Math.round(ps)} ps` : `${(ps / 1000).toFixed(2)} ns`, clockMs = (ms: number) => ms < 10 ? `${ms.toFixed(1)} ms` : ms < 1000 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(2)} s`;
+export const clockMm = (mm: number) => `${(Math.abs(mm) < .05 ? 0 : mm).toFixed(1).replace('-', '−')} mm`;
+/** How a time is written: picoseconds, milliseconds, or the place of a coil. */
+export const clockOf = (doc: SpaceDoc) => { const { kind } = FORMS[doc.form]; return kind.scan ? clockMm : kind.tick === 1e-3 ? clockMs : clockPs; };
 export type ResultTab = 'methods' | 'magnetic' | 'energy' | 'run';
 /** What a table gets: the results that belong to the values on screen, and the moment. */
 export interface TableProps { doc: SpaceDoc; results: AllFound; time: number }
@@ -56,11 +60,21 @@ function Magnetic({ doc, results, time }: TableProps) {
   const found: Found | undefined = results.waves, m = found?.rec && magnetic(found.rec, doc.values as Circuit, time); if (!m) return <p className="wb-note">{NONE}</p>;
   return <div className="wb-stack"><table className="wb-t"><tbody><tr><th scope="row">Calculated, {plain(m.at)} mm from the middle</th><td>{three(m.seen)} nT</td></tr><tr><th scope="row">Maxwell’s formula</th><td>{three(m.formula)} nT</td></tr></tbody></table><p className="wb-verdict">No charge moves between the plates. The formula takes only the rate at which the voltage grows. The calculated value is read from the picture, whose colours have 255 steps.</p></div>;
 }
+/** The scan of the second method, which gives numbers and no picture. */
+export function scanOf(doc: SpaceDoc, f?: Found): { at: number[]; list: Curve[] } | null { const p = doc.values as S.Probe; if (!f?.report || f.status !== 'done' || f.share < 1) return null; return { at: S.places(p, S.DENSE), list: S.curves(p, f.report.probes) }; }
+/** Largest signal of each method and of the measurement, and how far they are apart. */
+function Signals({ doc, results, time }: TableProps) {
+  const p = doc.values as S.Probe, grid: Found | undefined = results.tone, a = grid?.status === 'done' && grid.share === 1 && grid.rec ? grid.rec.curves : null, b = useMemo(() => scanOf(doc, results.slot), [doc, results.slot]), m = [S.CURVES.inductance, S.CURVES.resistance, S.CURVES.size].map(n => S.measured(p, n)), apart = useMemo(() => a && b ? S.apart(p, a.list, b.list) : null, [a, b, p]);
+  const rows: [string, number, { at: number[]; list: { values: number[]; unit: string }[] } | null][] = [['Fields on a grid', 0, a && { at: a.times, list: a.list }], ['Cells in the slot', 1, b], ...(m[0] ? [['Measured', 2, { at: m[0].at, list: m.map(v => v!) }] as [string, number, { at: number[]; list: { values: number[]; unit: string }[] }]] : [])], deep = S.depth(p);
+  return <div className="wb-stack"><div className="wb-scroll"><table className="wb-t"><thead><tr><th scope="col">Method</th><th scope="col">Largest signal</th><th scope="col">Coil at</th><th scope="col">Inductance, now</th><th scope="col">Resistance, now</th></tr></thead><tbody>{rows.map(([name, slot, r]) => { if (!r) return <tr key={name}><th scope="row"><i className={`wb-key wb-slot-${slot}`} /> {name}</th><td>–</td><td>–</td><td>–</td><td>–</td></tr>; const most = Math.max(...r.list[2].values), at = Math.abs(r.at[r.list[2].values.indexOf(most)]), /* The other half of the measured scan is its mirror image. */ here = slot === 2 ? Math.abs(time) : time, inside = here <= r.at.at(-1)! + 1e-6, now = (k: number) => inside ? `${three(read(r.at, r.list[k].values, here))} ${r.list[k].unit}` : 'Not measured'; return <tr key={name}><th scope="row"><i className={`wb-key wb-slot-${slot}`} /> {name}</th><td>{three(most)} Ω</td><td>{at < .05 ? '0' : `±${plain(+at.toFixed(1))}`} mm</td><td>{now(0)}</td><td>{now(1)}</td></tr>; })}</tbody></table></div>
+    {apart !== null && <p className="wb-verdict">Largest difference between the two methods: {plain(+(100 * apart).toPrecision(2))}% of the largest signal.{doc.detail === 'draft' || doc.detail === 'medium' ? ' A finer grid brings them closer together.' : ''}</p>}
+    <p className="wb-verdict">The signal is what the slot adds to the resistance and inductance of the coil above the plate. In this metal and at this frequency, the current falls to a third {three(deep)} mm below the surface{p.depth > 2 * deep ? '. The slot is much deeper than that, so a lower frequency would say more about its depth' : ''}.</p></div>;
+}
 export function Calculation({ doc, found, size }: { doc: SpaceDoc; found?: Found; size?: { cells: number; steps: number } }) {
-  const { kind, flat } = FORMS[doc.form], r = found?.report, stored = found?.stored ? found.rec!.run : undefined, cells = r?.cells ?? (stored?.cells as number | undefined) ?? size?.cells, steps = r?.steps ?? (stored?.steps as number | undefined) ?? size?.steps, dt = r?.dt ?? (stored?.step as number | undefined), g = DETAILS[doc.detail], magnet = kind.id === 'magnet';
-  return <table className="wb-t"><tbody><tr><th scope="row">Cells</th><td>{cells ? count(cells) : '–'}</td></tr>{magnet ? <tr><th scope="row">Grid in the metal</th><td className="wb-wrap">{kind.cells(doc.values, flat, doc.detail)}</td></tr> : <><tr><th scope="row">Cell along the plates</th><td>{g.cell} mm</td></tr><tr><th scope="row">Cell between the plates</th><td>{three(doc.values.gap / g.across)} mm</td></tr></>}{!!steps && <tr><th scope="row">Steps of time</th><td>{steps.toLocaleString('en')}{dt ? `, each ${three(dt / kind.tick)} ${magnet ? 'ms' : 'ps'}` : ''}</td></tr>}<tr><th scope="row">Where it ran</th><td>{found?.stored ? 'On another computer, stored' : found?.rec ? `In this browser, ${wait(found.ms)}` : 'Not yet'}</td></tr></tbody></table>;
+  const { kind, flat } = FORMS[doc.form], r = found?.report, stored = found?.stored ? found.rec!.run : undefined, cells = r?.cells ?? (stored?.cells as number | undefined) ?? size?.cells, steps = r?.steps ?? (stored?.steps as number | undefined) ?? size?.steps, dt = r?.dt ?? (stored?.step as number | undefined), g = DETAILS[doc.detail], words = kind.id !== 'circuit';
+  return <table className="wb-t"><tbody><tr><th scope="row">Cells</th><td>{cells ? count(cells) : '–'}</td></tr>{words ? <tr><th scope="row">Grid in the metal</th><td className="wb-wrap">{kind.cells(doc.values, flat, doc.detail)}</td></tr> : <><tr><th scope="row">Cell along the plates</th><td>{g.cell} mm</td></tr><tr><th scope="row">Cell between the plates</th><td>{three(doc.values.gap / g.across)} mm</td></tr></>}{!!steps && <tr><th scope="row">{kind.scan ? 'Places of the coil' : 'Steps of time'}</th><td>{steps.toLocaleString('en')}{dt && !kind.scan ? `, each ${three(dt / kind.tick)} ${words ? 'ms' : 'ps'}` : ''}</td></tr>}<tr><th scope="row">Where it ran</th><td>{found?.stored ? 'On another computer, stored' : found?.rec ? `In this browser, ${wait(found.ms)}` : 'Not yet'}</td></tr></tbody></table>;
 }
 /** The tabs of a form, the tables in them, and the formula that is drawn as a broken line over a curve. */
-export const tabsOf = (doc: SpaceDoc): { id: ResultTab; name: string }[] => [{ id: 'methods', name: doc.form === 'straight' ? 'Results' : 'Methods compared' }, ...(doc.form === 'straight' ? [{ id: 'magnetic' as const, name: 'Magnetic field' }] : []), { id: 'energy', name: 'Energy' }, { id: 'run', name: 'Calculation' }];
-export const TABLES = { circuit: { methods: Circuits, energy: CircuitEnergy, magnetic: Magnetic }, magnet: { methods: Pushes, energy: MagnetEnergy, magnetic: Pushes } };
+export const tabsOf = (doc: SpaceDoc): { id: ResultTab; name: string }[] => [{ id: 'methods', name: doc.form === 'straight' ? 'Results' : 'Methods compared' }, ...(doc.form === 'straight' ? [{ id: 'magnetic' as const, name: 'Magnetic field' }] : []), ...(doc.form === 'coil' ? [] : [{ id: 'energy' as const, name: 'Energy' }]), { id: 'run', name: 'Calculation' }];
+export const TABLES = { circuit: { methods: Circuits, energy: CircuitEnergy, magnetic: Magnetic }, magnet: { methods: Pushes, energy: MagnetEnergy, magnetic: Pushes }, coil: { methods: Signals, energy: Signals, magnetic: Signals } };
 export const nowOf = (doc: SpaceDoc, values: number[]) => said(doc.values as Drive, FORMS[doc.form].flat, values);

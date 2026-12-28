@@ -2,6 +2,7 @@
 import type { Curve, Look, Part, Point, Quantity, Scene } from '../field3d/recording';
 import * as C from './circuit';
 import * as D from './drive';
+import * as S from './scan';
 import { SIGNS } from './pictures';
 import type { Report } from './engine';
 
@@ -11,7 +12,7 @@ export const LEVELS: Record<Detail, string> = { draft: 'Draft', medium: 'Medium'
 export type Triple = Record<'x' | 'y' | 'z', number[]>;
 /** `flat`: the second form of the kind, a circuit on straight wires or a plate. */
 export interface Kind {
-  id: 'circuit' | 'magnet'; /** Seconds in one unit of time. */ tick: number; /** The method whose fields are shown. */ main: string; /** The two quantities, and what turns the numbers of the solver into the units of the picture. */ shows: [string, string]; factors: [number, number];
+  id: 'circuit' | 'magnet' | 'coil'; /** The picture follows a coil from place to place, and not time. The places in mm, one for each step of the solver. */ scan?: (v: Values, detail: Detail) => number[]; /** Seconds in one unit of time. */ tick: number; /** The method whose fields are shown. */ main: string; /** The two quantities, and what turns the numbers of the solver into the units of the picture. */ shows: [string, string]; factors: [number, number];
   /** Nanoseconds for one cell and step in a browser, before the first run. */ pace: number; /** Without it, steps are counted by the solver. */ steps?: (v: Values, detail: Detail) => number;
   mirror: (flat: boolean) => [boolean, boolean, boolean]; signs: [Point, Point, Point][]; /** The scale of a quantity grows with the largest value. */ grows?: number;
   faults(v: Values, flat: boolean): string[]; problem(v: Values, flat: boolean, detail: Detail, method: string, wanted: { moments?: number[]; every?: number }): object;
@@ -43,4 +44,11 @@ const magnet: Kind = {
   fill(_, __, r, scene) { const take = taken(r), three = (from: number) => [0, 1, 2].map(a => take(from + a, 1)); if (scene.push) { scene.push.force = three(D.READ.force); scene.push.torque = three(D.READ.torque); } },
   cells(v, flat, detail) { const d = v as D.Drive, g = FINENESS[detail]; return flat ? `cells of ${plain(d.length / g.along)} mm along the plate and ${plain(d.thick / g.through)} mm through it, ${g.steps} steps for each turn` : `cells of ${plain(2 * d.radius / g.ball)} mm, ${g.steps} steps for each turn`; },
 };
-export const KINDS = { circuit, magnet };
+export const SCANS: Record<Detail, S.Fineness> = { draft: { scale: 3, loose: 3, growth: 1.7, places: 23 }, medium: { scale: 2, loose: 2, growth: 1.5, places: 23 }, fine: { scale: 1.5, places: 45 }, finest: { scale: 1, places: 89 } };
+const coil: Kind = {
+  id: 'coil', tick: 1, main: 'tone', shows: ['Current', 'Magnetic field'], factors: [1e-6, 1e3], pace: 6e4, steps: (_, detail) => SCANS[detail].places, scan: (v, detail) => S.places(v as S.Probe, SCANS[detail].places), mirror: () => [false, true, false], signs: D.MIRROR, grows: 0,
+  faults: v => S.faults(v as S.Probe), problem: (v, _, detail, method, { moments }) => S.problem(v as S.Probe, SCANS[detail], method, !!moments), moments: (v, _, detail) => ({ list: Array.from({ length: SCANS[detail].places }, (_, i) => i + 1), parts: S.stretch(v as S.Probe) }), ends: v => S.ends(v as S.Probe), scene: v => S.scene(v as S.Probe), looks: v => S.looks(v as S.Probe), scales: v => S.scales(v as S.Probe), arrows: v => S.arrows(v as S.Probe),
+  curves: (v, _, r) => S.curves(v as S.Probe, r.probes), fill() {},
+  cells(v, _, detail) { const g = SCANS[detail], p = v as S.Probe; return `about ${plain(Math.min(S.depth(p) / 4, .6, p.depth / 8) * 1.5 * g.scale)} mm under the surface, ${g.places} places of the coil`; },
+};
+export const KINDS = { circuit, magnet, coil };

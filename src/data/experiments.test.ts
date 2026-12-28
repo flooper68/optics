@@ -17,5 +17,5 @@ test('the newest experiments come first, and the later one in the catalogue wins
   const all = newest(experiments.length), place = (id: string) => all.findIndex(experiment => experiment.id === id);
   expect(newest(4)).toEqual(all.slice(0, 4));
   for (let i = 1; i < all.length; i++) expect(all[i].added <= all[i - 1].added).toBe(true);
-  expect(place('heat-wave')).toBeLessThan(place('spinning-magnet')); expect(place('spinning-magnet')).toBeLessThan(place('capacitor'));
+  expect(place('coil-crack')).toBeLessThan(place('heat-wave')); expect(place('heat-wave')).toBeLessThan(place('spinning-magnet')); expect(place('spinning-magnet')).toBeLessThan(place('capacitor'));
 });

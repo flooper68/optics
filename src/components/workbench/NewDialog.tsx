@@ -33,6 +33,7 @@ const THUMBS: Record<Form, ReactNode> = {
   straight: <><path className="wb-thumb-wire" d="M0 -.8V-10M0 .8V10" /><path className="wb-thumb-plate" d="M-10 -1H10M-10 1H10" /><rect className="wb-outline" fill="none" x="-20" y="-12" width="40" height="24" />{[-11, 8.8].map(y => <rect key={y} className="wb-thumb-source" x="-1.4" y={y} width="2.8" height="2.4" />)}</>,
   plate: <>{Array.from({ length: 8 }, (_, k) => <g key={k} transform={`translate(0 -3) rotate(${45 * k}) translate(7.6 0) rotate(${-90 * k})`}><Poles size={3.8} /></g>)}<rect className="wb-thumb-metal" x="-22" y="9" width="44" height="3" /></>,
   ball: <><circle className="wb-thumb-metal" cx="9" cy="0" r="8" /><g transform="translate(-13 0) rotate(-24)"><Poles size={9} /></g></>,
+  coil: <><path className="wb-thumb-wire" d="M-20 -9H20" strokeDasharray="2 2" />{[-11, 3].map(x => <rect key={x} className="wb-thumb-source" x={x} y="-5" width="8" height="5" />)}<path className="wb-thumb-metal" d="M-24 2.5H-.6V8H.6V2.5H24V12H-24Z" /></>,
 };
 const RoomThumb = () => <svg viewBox="-30 -15 60 30" aria-hidden="true">{[-15, 12].map((x, i) => <g key={x} transform={`translate(${x} 0)`}><rect className="wb-thumb-metal" x="-11" y="-10" width="22" height={i ? 4 : 1.4} /><rect className="wb-thumb-metal" x="-11" y="8" width="22" height="2.4" /><path className="wb-thumb-wire" d="M-11 -10V-6M-11 3V10M11 -10V10" /><path className="wb-thumb-plate" d="M-11 -6V3" /></g>)}</svg>;
 const SpaceThumb = ({ form }: { form: Form }) => <svg viewBox="-30 -15 60 30" aria-hidden="true">{THUMBS[form]}</svg>;

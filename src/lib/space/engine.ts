@@ -11,7 +11,7 @@ const neat = (v: number) => +v.toPrecision(4);
 /** The drawing alone: no field, and no time. */
 export function empty(d: SpaceDoc): Recording {
   const { kind, flat } = FORMS[d.form], v = d.values, e = kind.ends(v, flat);
-  return { title: d.name, ...e, mirror: kind.mirror(flat), ...(kind.tick !== 1e-12 && { tick: kind.tick }), times: [0], quantities: kind.scales(v, flat), curves: { times: [0], list: [] }, scene: kind.scene(v, flat), parts: kind.moments(v, flat, d.detail).parts, looks: kind.looks(v, flat), run: {}, frames: [0, 1].map(() => [new Uint8Array(e.x.length * e.y.length * e.z.length)]) };
+  return { title: d.name, ...e, mirror: kind.mirror(flat), ...(kind.tick !== 1e-12 && { tick: kind.tick }), times: [kind.scan?.(v, d.detail)[0] ?? 0], quantities: kind.scales(v, flat), curves: { times: [0], list: [] }, scene: kind.scene(v, flat), parts: kind.moments(v, flat, d.detail).parts, looks: kind.looks(v, flat), run: {}, frames: [0, 1].map(() => [new Uint8Array(e.x.length * e.y.length * e.z.length)]) };
 }
 /** Collects what the solver sends and keeps one recording up to date. */
 export class Live {
@@ -22,15 +22,15 @@ export class Live {
     if (size && !this.coarse) {
       const { at, long, tight } = kind.arrows(v, flat), wanted = [at.x, at.y, at.z].map(l => l.map(u => u * mm)); this.coarse = nearest(report.raster, wanted).map(l => [...new Set(l)]); [rec.x, rec.y, rec.z] = report.raster.map(l => l.map(u => neat(u * 1e3)));
       const [x, y, z] = this.coarse.map((l, a) => l.map(i => neat(report.raster[a][i] * 1e3))); rec.arrows = { x, y, z, every: 1, long, mirror: kind.signs, ...(tight && { tight }) } satisfies Arrows;
-      if (this.still) { rec.times = []; rec.frames = [[], []]; rec.ways = [[], []]; } else { rec.frames = [0, 1].map(() => [new Uint8Array(size)]); rec.ways = [0, 1].map(() => [new Int8Array(3 * x.length * y.length * z.length)]); if (kind.grows !== undefined) this.raw.push(new Float32Array(size)); }
+      if (this.still || kind.scan) { rec.times = []; rec.frames = [[], []]; rec.ways = [[], []]; } else { rec.frames = [0, 1].map(() => [new Uint8Array(size)]); rec.ways = [0, 1].map(() => [new Int8Array(3 * x.length * y.length * z.length)]); if (kind.grows !== undefined) this.raw.push(new Float32Array(size)); }
     }
     // Two fields for each moment, three components in each place.
-    let high = 0; for (let from = 0; size && from + 6 * size <= fields.length; from += 6 * size) { rec.times.push(neat(report.moments[this.last++] / kind.tick)); for (const q of [0, 1]) { const at = from + q * 3 * size; if (q === kind.grows) { const l = lengths(fields, at, size, kind.factors[q]); high = l.reduce((m, u) => Math.max(m, u), high); this.raw.push(l); } rec.frames[q].push(strengths(fields, at, size, rec.quantities[q], kind.factors[q])); rec.ways![q].push(directions(fields, at, sizes, this.coarse!)); } }
+    const place = kind.scan?.(v, this.doc.detail); let high = 0; for (let from = 0; size && from + 6 * size <= fields.length; from += 6 * size) { const moment = report.moments[this.last++]; rec.times.push(place ? place[Math.round(moment) - 1] : neat(moment / kind.tick)); for (const q of [0, 1]) { const at = from + q * 3 * size; if (q === kind.grows) { const l = lengths(fields, at, size, kind.factors[q]); high = l.reduce((m, u) => Math.max(m, u), high); this.raw.push(l); } rec.frames[q].push(strengths(fields, at, size, rec.quantities[q], kind.factors[q])); rec.ways![q].push(directions(fields, at, sizes, this.coarse!)); } }
     // The largest value is not known before. When it leaves the scale, the scale grows, and every moment is counted again. A new recording tells the view to load it.
     if (kind.grows !== undefined && high > rec.quantities[kind.grows].high) { const q = kind.grows, scale = { ...rec.quantities[q], high: tidy(high * 1.05) }; rec.quantities[q] = scale; rec.frames[q] = this.raw.map(l => Uint8Array.from(l, u => level(scale, u))); this.rec = { ...rec }; }
     if (this.still) return; const now = this.rec;
     // The view keeps these objects, so they are filled and not replaced.
-    now.curves.times = [0, ...report.times.map(t => t / kind.tick)]; now.curves.list = kind.curves(v, flat, report); kind.fill(v, flat, report, now.scene);
+    now.curves.times = place ? place.slice(0, report.times.length) : [0, ...report.times.map(t => t / kind.tick)]; now.curves.list = kind.curves(v, flat, report); kind.fill(v, flat, report, now.scene);
   }
 }
 /** The next round number above. */
@@ -49,6 +49,6 @@ export async function runSpace(d: SpaceDoc, method: string, signal: AbortSignal,
       if ('failure' in data) { end(); reject(new Error(/memory|unreachable|RuntimeError/i.test(data.failure) ? 'The solver stopped, most likely because it ran out of memory. Choose a coarser grid.' : data.failure)); return; }
       live.add(JSON.parse(data.report), data.fields); const p = { share: data.share, live, ms: data.ms }; tell(p); if (data.share >= 1) { end(); resolve(p); }
     };
-    worker.postMessage({ module, problem });
+    worker.postMessage({ module, problem, first: kind.scan ? 1 : 10 });
   });
 }

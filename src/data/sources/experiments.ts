@@ -352,6 +352,24 @@ export const experimentSources: Source[] = [
     venue: 'COMPEL 9(3), 137–154', doi: '10.1108/eb010071', url: 'https://doi.org/10.1108/eb010071', access: 'abstract',
     reading: 'Summary; the measured table is from the published problem text', checked: '2026-12-26',
   },
+  {
+    id: 'burke-1988-slot-benchmark', authors: ['S. K. Burke'],
+    title: 'A benchmark problem for computation of ΔZ in eddy-current nondestructive evaluation (NDE)', kind: 'article', year: 1988,
+    venue: 'Journal of Nondestructive Evaluation 7(1–2), 35–41', doi: '10.1007/BF00565775', url: 'https://doi.org/10.1007/BF00565775', access: 'paywalled',
+    reading: 'Publisher record only. The text was not read; the sizes and the measured table are taken from TEAM problem 15, which repeats them', checked: '2026-12-28',
+  },
+  {
+    id: 'team-15-slot', authors: ['International Compumag Society'], citeAs: 'Compumag Society', undated: true,
+    title: 'TEAM Workshop Problem 15. Rectangular slot in a thick plate: a problem in nondestructive evaluation', kind: 'report',
+    venue: 'International Compumag Society, benchmark problems', url: 'https://www.compumag.org/wp/wp-content/uploads/2018/06/problem15.pdf', access: 'open',
+    reading: 'Full text: the sizes with their tolerances and the measured table', checked: '2026-12-28',
+  },
+  {
+    id: 'dodd-1968-probe-coil', authors: ['C. V. Dodd', 'W. E. Deeds'],
+    title: 'Analytical solutions to eddy-current probe-coil problems', kind: 'article', year: 1968,
+    venue: 'Journal of Applied Physics 39(6), 2829–2838', doi: '10.1063/1.1656680', url: 'https://doi.org/10.1063/1.1656680', access: 'abstract',
+    reading: 'The formulas for a coil above a plate, in the authors’ report ORNL-TM-1987 of 1967', checked: '2026-12-28',
+  },
   // Rooms on hot days
   {
     id: 'edsl-tas-13791', authors: ['EDSL'], undated: true,
