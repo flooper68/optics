@@ -1,13 +1,14 @@
 /* tslint:disable */
 /* eslint-disable */
+export function methods(): string;
 export function repeat(request: string): string;
-export function index(request: string): string;
 export function causality(request: string): string;
+export function index(request: string): string;
 export function size(problem: string): string;
 export function bands(request: string): string;
 export function coherence(request: string): string;
 export function stack(request: string): string;
-export function methods(): string;
+export function room(building: string): string;
 export function solve(request: string): Solution;
 export function volume(request: string): Solution;
 export function cavity(request: string): string;
@@ -44,6 +45,7 @@ export interface InitOutput {
   readonly index: (a: number, b: number) => [number, number];
   readonly methods: () => [number, number];
   readonly repeat: (a: number, b: number) => [number, number];
+  readonly room: (a: number, b: number) => [number, number];
   readonly size: (a: number, b: number) => [number, number];
   readonly solution_field: (a: number) => [number, number];
   readonly solution_json: (a: number) => [number, number];
@@ -51,9 +53,9 @@ export interface InitOutput {
   readonly stack: (a: number, b: number) => [number, number];
   readonly volume: (a: number, b: number) => number;
   readonly __wbindgen_export_0: WebAssembly.Table;
+  readonly __wbindgen_free: (a: number, b: number, c: number) => void;
   readonly __wbindgen_malloc: (a: number, b: number) => number;
   readonly __wbindgen_realloc: (a: number, b: number, c: number, d: number) => number;
-  readonly __wbindgen_free: (a: number, b: number, c: number) => void;
   readonly __externref_table_dealloc: (a: number) => void;
   readonly __wbindgen_start: () => void;
 }
