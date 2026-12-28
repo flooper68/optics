@@ -343,7 +343,7 @@ export const PAPERS: Lecture[] = [
     ['We solved the equations of the field and the currents, for 89 places of the coil. The curve is its signal. It is drawn while the coil moves.', 'The whole scan with its currents and the curve.'] ] },
   { title: 'Currents in the metal', beats: [
     ['Now look at the metal from above. The current in the coil goes back and forth 900 times a second. Its field changes just as fast, and that drives currents in the metal. They run in circles below the coil.', 'The currents from above, the coil far from the slot.'],
-    ['But no current can cross the slot, because it is filled with air. So the circles bend. The current goes around the ends of the slot, or below it.', 'The coil comes to the slot, and the streaks bend.'] ] },
+    ['But no current can cross the slot, because it is filled with air. So the circles bend. The current goes around the ends of the slot, or below it.', 'The coil comes to the slot, and the streaks bend. Then the cut from the side.', { hold: 1.8 }] ] },
   { title: 'The signal', beats: [
     ['The currents in the metal have a field too, and it works against the field of the coil. An instrument sees that as a loss of inductance. The slot weakens the currents, so a part of that loss comes back. This is the signal.', 'Bars of the inductance, then the curve.'],
     ['It has two peaks. Right above the slot, only the calm middle of the circles meets it, and little changes. About 9 millimetres to the side, the strongest part of the circles would run right across it. There the signal is largest.', 'Coil and curve together, first in the middle, then at the peak.'] ] },

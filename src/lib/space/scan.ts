@@ -79,3 +79,5 @@ export const arrows = (p: Probe) => { const r = raster(p), every = (l: number[],
 export function apart(p: Probe, a: Curve[], b: Curve[]): number {
   const w = 2 * Math.PI * p.frequency / henry(p).scale, of = (c: Curve[], i: number) => [c[1].values[i], w * c[0].values[i]], step = (b[0].values.length - 1) / (a[0].values.length - 1), most = Math.max(...a[2].values); return Math.max(...a[0].values.map((_, i) => { const [r, x] = of(a, i), [s, y] = of(b, Math.round(i * step)); return Math.hypot(r - s, x - y); })) / most;
 }
+/** The place of the coil that a scan can show. Undo can bring back a shorter scan while the coil stands beyond its end. */
+export const within = (part: { from: number; to: number }, place: number) => Math.max(part.from, Math.min(part.to, place));

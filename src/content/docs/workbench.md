@@ -101,7 +101,7 @@ There are five of them: a capacitor in a loop of wire, the same plates on straig
 
 In the view, choose a field: electric or magnetic, or the current for the magnets and the coil. Drag the picture to turn it, and move the slider beside **Cut** to look inside. The arrows show the direction of the field on the cut.
 
-The finest grids take minutes or even half an hour in a browser, so the pages of this site load stored results for them.
+The finest grids take minutes, or for a long scan more than an hour, in a browser, so the pages of this site load stored results for them.
 
 ## Rooms on a hot day
 

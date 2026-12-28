@@ -33,13 +33,13 @@ const worst = (k: 'length' | 'depth') => Math.max(...hidden.found.map(f => f[k])
 const G = 6.2, gx = (v: number) => 300 + v * G, gz = (v: number) => 92 - v * G, U = 4.6, ux = (v: number) => 300 + v * U, uz = (v: number) => 118 - v * U, near = (l: number[], a: number, b: number) => l.filter(v => v >= a && v <= b);
 ---
 <Lab title="A Coil Finds a Crack" currentPage="A Coil Finds a Crack" description="A coil with alternating current glides over an aluminium plate. The currents in the metal bend around a thin slot, and the signal of the coil changes. Calculated in space, compared with a measurement, and worked back to the length and depth of the slot."><header class="optics-page-heading"><h1>A Coil Finds a Crack</h1></header>
-<PaperCredit papers={[{ id: 'burke-1988-slot-benchmark', relation: 'This page repeats' }]} />
+<PaperCredit papers={[{ id: 'burke-1988-slot-benchmark', relation: 'This page calculates the measurement of' }]} />
 <p class="optics-intro">A crack in the wing of an aircraft or in a pipe can be too thin to see. A coil finds it without touching the metal. It drives currents in the metal, and where a crack is in their way, they have to go around it. The coil feels that.</p>
 <Lecture id="coil-crack" />
 <WorkbenchEmbed experiment="coil-crack" focused />
 <p class="recording">This is <a href="/workbench/">the workbench</a>, the same editor as on the other pages. It opens with a stored result of {thousand(scans.low.cells)} thousand cells. Press Play, and the coil glides over the slot. Change the coil, the frequency or the slot and choose Calculate: then the solver runs in your browser. The editor changes to the draft grid for that. It takes well under a minute on a fast computer, and its signal can be off by several percent.</p>
 <p class="recording">The green light in the metal is the current. It is brighter where the current is stronger, and its streaks run the way the current runs, with the bright end ahead. The current goes back and forth {LOW.frequency} times a second. The picture shows it only at the moments when the current in the coil is largest, so it seems to run one way. The orange ring is the coil. The white frame shows the edges of the slot. Choose “Top” to look at the currents from above, without the coil.</p>
-<Paper id="burke-1988-slot-benchmark" relation="This page repeats">The change of resistance and inductance of a coil that is moved along a slot in an aluminium plate. The paper itself was not read here. An open benchmark <Cite id="team-15-slot" /> prints its sizes and measured values again and adds a second experiment with a larger coil at 7 kHz. This page takes both from there.</Paper>
+<Paper id="burke-1988-slot-benchmark" relation="This page calculates the measurement of">The change of resistance and inductance of a coil that is moved along a slot in an aluminium plate. The paper itself was not read here. An open benchmark <Cite id="team-15-slot" /> prints its sizes and measured values again and adds a second experiment with a larger coil at 7 kHz. This page takes both from there.</Paper>
 <section class="optics-method ui-flow optics-lecture" aria-labelledby="coil-lecture"><h2 id="coil-lecture">How a coil feels a slot</h2>
 <p>The coil has {LOW.turns.toLocaleString('en')} turns of wire and hangs {LOW.lift} mm above a plate of aluminium. In the plate is a slot, {slot.length} mm long, {slot.depth} mm deep and {slot.width} mm wide. It stands for a crack, because its sizes can be measured. A real crack is thinner and rougher, and its sides can touch.</p>
 <h3>Currents in circles</h3>
@@ -85,7 +85,7 @@ const G = 6.2, gx = (v: number) => 300 + v * G, gz = (v: number) => 92 - v * G, 
 
 <section class="optics-method ui-flow" aria-labelledby="coil-back"><h2 id="coil-back">From the signal back to the slot</h2>
 <p>An inspector has the opposite task: the signal is known, and the crack is not. So we gave the measured readings to a program and asked for the length and the depth. The width was given, as an inspector would have to guess it.</p>
-<p>The program calculates the signals of 25 slots from {RANGE.length[0]} to {RANGE.length[1]} mm in length and {RANGE.depth[0]} to {RANGE.depth[1]} mm in depth. It keeps the best three and changes their length and depth step by step, until the signal comes no closer to the readings.</p>
+<p>The program searches from {RANGE.length[0]} to {RANGE.length[1]} mm in length and {RANGE.depth[0]} to {RANGE.depth[1]} mm in depth. First it calculates the signals of {run.tries.length} slots spread over this range. It keeps the best three and changes their length and depth step by step, until the signal comes no closer to the readings.</p>
 <table class="methods"><thead><tr><th>Readings</th><th>Length</th><th>Depth</th></tr></thead><tbody>
 <tr><td>True size</td><td>{slot.length.toFixed(1)} mm</td><td>{slot.depth.toFixed(1)} mm</td></tr>
 {rows.map(({ name, f }) => <tr><td>{name}</td><td>{f.length.toFixed(1)} mm ({signed(f.miss.length)})</td><td>{f.depth.toFixed(1)} mm ({signed(f.miss.depth)})</td></tr>)}
@@ -132,7 +132,9 @@ const G = 6.2, gx = (v: number) => 300 + v * G, gz = (v: number) => 92 - v * G, 
 <tr><td>The two scans of the editor</td><td>{thousand(scans.low.cells)} and {thousand(scans.high.cells)}</td><td>The picture and the film</td></tr>
 <tr><td>Fields on a grid at all {low.places.length} and {high.places.length} measured places</td><td>{thousand(low.cells)} and {thousand(high.cells)}</td><td>Comparison with the measurement</td></tr>
 <tr><td>The same with a finer grid, a larger plate and a larger box, at three places each</td><td>265 to 482</td><td>How much the settings change the result</td></tr>
+<tr><td>The same with the heat in the metal, at one place each</td><td>{thousand(low.cells)} and {thousand(high.cells)}</td><td>Resistance against heat</td></tr>
 <tr><td>Cells in the slot, at all measured places</td><td>under 1</td><td>The second method</td></tr>
+<tr><td>The same with cells of half the size</td><td>under 1</td><td>How much the settings change the result</td></tr>
 <tr><td>The same with each size changed by its tolerance</td><td>under 1</td><td>The table of tolerances</td></tr>
 <tr><td>Cells in the slot, for many slots</td><td>under 1</td><td>The way back to length and depth</td></tr>
 </tbody></table>

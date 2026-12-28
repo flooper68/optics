@@ -4,7 +4,7 @@ import { read, type Part } from '../../lib/field3d/recording';
 import { empty } from '../../lib/space/engine';
 import { switched, type Circuit } from '../../lib/space/circuit';
 import { CURVES, exact, units, type Drive } from '../../lib/space/drive';
-import { CURVES as SCAN, measured, type Probe } from '../../lib/space/scan';
+import { CURVES as SCAN, measured, within, type Probe } from '../../lib/space/scan';
 import { LEVELS, FORMS, blankSpace, SPACES, getWay, issues, keyOf, parseSpace, waysFor, type Detail, type Form, type SpaceDoc, type SpaceExample, type SpaceSetup } from '../../lib/space/model';
 import { blankRooms, type RoomDoc } from '../../lib/room/model';
 import { blankDoc, exampleDoc } from '../../lib/workbench/published';
@@ -33,7 +33,7 @@ export default function SpaceWorkbench({ setup, page = '', focused = false, star
   const { found, version, run, stop, recall, clear, busy } = useSpaceRuns(doc), sizes = useSizes(doc), key = keyOf(doc), wrong = useMemo(() => issues(doc), [doc]), drawing = useMemo(() => empty(doc), [key]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // What is on screen: the result of the chosen method, or the drawing when the result belongs to other values.
-  const current = (id: string): Found | undefined => found[id]?.key === key ? found[id] : undefined, shownBy = current(method), rec = shownBy?.rec ?? drawing, blank = !shownBy?.rec, still = method === 'still', parts = rec.parts, looks = rec.looks, look = looks[Math.min(seen, looks.length - 1)], reached = rec.times.at(-1)!, going = shownBy?.status === 'running', /* Running or stopped: there is nothing behind the last moment. */ short = !!shownBy?.rec && shownBy.share < 1, latest = (parts.findIndex(p => p.to >= reached) + parts.length) % parts.length, led = follow && going, /* The first part of the time that holds the latest moment. */ phase = parts[led ? latest : Math.min(part, parts.length - 1)], at = still ? 0 : led ? reached : Math.min(time, short ? reached : Infinity), shown = current(main);
+  const current = (id: string): Found | undefined => found[id]?.key === key ? found[id] : undefined, shownBy = current(method), rec = shownBy?.rec ?? drawing, blank = !shownBy?.rec, still = method === 'still', parts = rec.parts, looks = rec.looks, look = looks[Math.min(seen, looks.length - 1)], reached = rec.times.at(-1)!, going = shownBy?.status === 'running', /* Running or stopped: there is nothing behind the last moment. */ short = !!shownBy?.rec && shownBy.share < 1, latest = (parts.findIndex(p => p.to >= reached) + parts.length) % parts.length, led = follow && going, /* The first part of the time that holds the latest moment. */ phase = parts[led ? latest : Math.min(part, parts.length - 1)], seekTo = Math.min(time, short ? reached : Infinity), at = still ? 0 : led ? reached : scans && phase ? within(phase, seekTo) : seekTo, shown = current(main);
 
   /** What belongs to the values on screen. */ const results = Object.fromEntries(ways.flatMap(w => { const f = current(w.id); return f ? [[w.id, f]] : []; }));
   /** Starts again with another structure. */
