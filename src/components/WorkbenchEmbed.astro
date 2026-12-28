@@ -3,12 +3,13 @@ import Workbench from './workbench/Workbench';
 import { workbenchCitations } from '../lib/workbench/citations';
 import { EXPERIMENTS } from '../lib/workbench/experiments';
 import { SPACES } from '../lib/space/model';
+import { ROOM_PAGES } from '../lib/room/model';
 /** The whole workbench inside an experiment page, opened with the examples of that experiment. */
 interface Props { experiment: string; /** Starts with the picture and the main result alone, over the full width of the window. */ focused?: boolean }
-const { experiment, focused = false } = Astro.props; const setup = EXPERIMENTS[experiment]?.(); const spaces = SPACES[experiment]?.(); if (!setup?.examples.length && !spaces) throw new Error(`No editor setup for “${experiment}”.`);
+const { experiment, focused = false } = Astro.props; const setup = EXPERIMENTS[experiment]?.(); const spaces = SPACES[experiment]?.(); const rooms = ROOM_PAGES[experiment]?.(); if (!setup?.examples.length && !spaces && !rooms) throw new Error(`No editor setup for “${experiment}”.`);
 ---
 <section class="workbench-embed" id="editor" aria-label="Editor" data-wide={focused ? '' : undefined}>
-  <Workbench client:visible={{ rootMargin: '400px' }} citations={workbenchCitations()} setup={setup} spaces={spaces} page={experiment} focused={focused} />
+  <Workbench client:visible={{ rootMargin: '400px' }} citations={workbenchCitations()} setup={setup} spaces={spaces} rooms={rooms} page={experiment} focused={focused} />
   {focused && <p class="workbench-more">The editor starts with the picture alone. <strong>Show all panels</strong> brings the tabs and settings that the text names.</p>}
   <noscript><p>Enable JavaScript to run the editor.</p></noscript>
 </section>

@@ -352,6 +352,43 @@ export const experimentSources: Source[] = [
     venue: 'COMPEL 9(3), 137–154', doi: '10.1108/eb010071', url: 'https://doi.org/10.1108/eb010071', access: 'abstract',
     reading: 'Summary; the measured table is from the published problem text', checked: '2026-12-26',
   },
+  // Rooms on hot days
+  {
+    id: 'edsl-tas-13791', authors: ['EDSL'], undated: true,
+    title: 'EDSL Tas 9.5.2 Compliance with BS EN 13791:2012', kind: 'report',
+    venue: 'EDSL, test report of the program Tas', url: 'https://www.edsl.myzen.co.uk/downloads/validation/ISO_Tas_952/EDSL_Tas_BS_EN_13791.pdf', access: 'open',
+    reading: 'Full text: all test cases, the reference values and the results of Tas', checked: '2026-12-28',
+  },
+  {
+    id: 'iso-13791-2012', authors: ['International Organization for Standardization'], citeAs: 'ISO',
+    title: 'ISO 13791:2012 Thermal performance of buildings — Calculation of internal temperatures of a room in summer without mechanical cooling — General criteria and validation procedures', kind: 'report', year: 2012,
+    venue: 'International Organization for Standardization', url: 'https://www.iso.org/standard/51614.html', access: 'paywalled',
+    reading: 'Publisher record only. The text was not read; its tests and reference values are taken from the report of the program Tas', checked: '2026-12-28',
+  },
+  {
+    id: 'cen-2007-en-15265', authors: ['European Committee for Standardization'], citeAs: 'CEN',
+    title: 'prEN 15265: Thermal performance of buildings — Calculation of energy needs for space heating and cooling using dynamic methods — General criteria and validation procedures', kind: 'report', year: 2007,
+    venue: 'European Committee for Standardization, final draft', url: 'https://www.sysecol2.ethz.ch/OptiControl/LiteratureOC/CEN_07_prEN_15265_FinalDraft.pdf', access: 'open',
+    reading: 'The rules, the twelve rooms and the reference values of the draft', checked: '2026-12-28',
+  },
+  {
+    id: 'edsl-tas-15265', authors: ['EDSL'], undated: true,
+    title: 'EDSL Tas 9.5.2 Compliance with BS EN 15265', kind: 'report',
+    venue: 'EDSL, test report of the program Tas', url: 'https://www.edsl.myzen.co.uk/downloads/validation/ISO_Tas_952/EDSL_Tas_BS_EN_15265.pdf', access: 'open',
+    reading: 'Full text: the rooms, the reference values and the results of Tas', checked: '2026-12-28',
+  },
+  {
+    id: 'ashrae-140-addendum-c', authors: ['ASHRAE'],
+    title: 'ANSI/ASHRAE/IBPSA Addendum c to ANSI/ASHRAE Standard 140-2023', kind: 'report', year: 2026,
+    venue: 'ASHRAE', url: 'https://www.ashrae.org/file%20library/technical%20resources/standards%20and%20guidelines/standards%20addenda/140_2023_c_20261030.pdf', access: 'open',
+    reading: 'The limits for the six boxes that this site calculates', checked: '2026-12-28',
+  },
+  {
+    id: 'walton-1983-tarp', authors: ['George N. Walton'],
+    title: 'Thermal Analysis Research Program reference manual', kind: 'report', year: 1983,
+    venue: 'National Bureau of Standards, NBSIR 83-2655', doi: '10.6028/NBS.IR.83-2655', url: 'https://doi.org/10.6028/NBS.IR.83-2655', access: 'open',
+    reading: 'Crossref record only. The rule for the heat that a wall sends to the sky is named after this report', checked: '2026-12-28',
+  },
   // Theses, talks and data by the author and co-authors
   {
     id: 'ciompa-2016-bachelor-thesis', authors: ['Přemysl Ciompa'],

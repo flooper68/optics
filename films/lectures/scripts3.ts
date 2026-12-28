@@ -313,4 +313,27 @@ export const PAPERS: Lecture[] = [
     ['In 2025, four researchers measured force and torque on such a ball. Here are 100 of their values. On average, they are 10 percent below ours. One is 27 percent below, and that is more than the limit we had set. We do not know why.', 'The measured points against the exact solution.'],
     ['The wheel itself has not been measured, as far as we know. And our plate is held still. A free plate would start to move.', 'List of limits beside the wheel.'],
     ['So copper does not need to be magnetic to feel a magnet. It is enough that the magnet moves. The field drives currents, and the currents push back.', 'The whole scene, turning.', { hold: 0.7 }] ] } ] },
+{ id: 'heat-wave', title: 'A room in a heat wave', question: 'Why one room stays cool and the other does not', credit: 'Change these rooms yourself on the page of this lecture', chapters: [
+  { title: 'Two rooms', beats: [
+    ['Here are two rooms on the same hot day. They have the same window, the same concrete, and the same fresh air at night. Only one thing differs. The left room has a soft ceiling below its concrete.', 'Both rooms cut open, from the early morning on.'],
+    ['Every day is like this one, and nobody cools the rooms. In the evening, the left room reaches 30 degrees. The right one stays below 27. Why?', 'The day goes on until the hottest hour.'],
+    ['We calculated how heat moves through the air, the walls and the windows. The film is much faster than life: a whole day takes about half a minute.', 'Evening and night in both rooms.'] ] },
+  { title: 'What the colours show', beats: [
+    ['Colour shows the temperature. The air, the inner side of every wall, and the layers in the cut walls are all calculated. Concrete has a white outline.', 'Close to the left room, with names.'],
+    ['After noon, the sun comes around to the window. The blind keeps most of it out. But some light gets in, and people and lamps add their heat.', 'Both rooms in the afternoon, with the sun.'] ] },
+  { title: 'Concrete takes in heat', beats: [
+    ['Look at the ceilings. On the right, the concrete touches the room. During the day it takes in 3.5 kilowatt hours, and still it warms by less than three degrees.', 'Close to both ceilings, with the heat in them as a curve.'],
+    ['On the left, the same concrete lies behind a soft board and insulation. Almost no heat gets there. So the heat stays in the room, and the room gets hot.', 'The same picture until the evening.'] ] },
+  { title: 'The night', beats: [
+    ['At six in the evening, the windows open. Cool air comes in, ten times the volume of the room every hour. It carries the heat of the concrete away.', 'The windows open; air comes in.'],
+    ['What if a window stays shut? Then the concrete gets warmer day after day, until it no longer helps. This is the same room as the right one, and now it reaches almost 34 degrees.', 'Left: the same room, always shut.'],
+    ['So a cool room needs two things. It needs concrete that takes in heat during the day, and cool air that takes it out again at night.', 'The three days as curves.'] ] },
+  { title: 'How it is calculated', beats: [
+    ['How is this calculated? We cut every wall into thin slices, 113 points in all for the right room. Heat moves from slice to slice, in steps of ten minutes.', 'The real points in the ceiling, and their temperature.'],
+    ['The walls, the floor and the ceiling also send heat to each other as radiation. And we look for the day that ends just as it began, because then it repeats.', 'Sketch of the radiation, then the day as a closed curve.'] ] },
+  { title: 'Is it right?', beats: [
+    ['An international standard describes eighteen rooms like these. We compared three temperatures in each room. 52 of 54 are within half a degree of the published ones.', 'All differences as dots.'],
+    ['The other two belong to one room. There, our hottest hour is 1.4 degrees too warm, and we do not know why.', 'The two dots of room A1b.'],
+    ['Some things are missing. In our rooms, all the air is equally warm, but real air is warmer under the ceiling. And how much air a real window lets in depends on the wind.', 'List of limits beside the rooms.'],
+    ['So concrete alone does not keep a room cool. It stores the heat of the day, and gives it to the night. But the heat must be able to reach it, and the night air must be able to take it away.', 'Both rooms, turning.', { hold: 0.7 }] ] } ] },
 ];

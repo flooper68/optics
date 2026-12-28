@@ -1,0 +1,210 @@
+---
+import Lab from '../../layouts/Lab.astro';
+import Paper from '../../components/Paper.astro';
+import PaperCredit from '../../components/PaperCredit.astro';
+import Cite from '../../components/Cite.astro';
+import Lecture from '../../components/Lecture.astro';
+import WorkbenchEmbed from '../../components/WorkbenchEmbed.astro';
+import '../../styles/optics-foundations.css';
+import MathEquation from '../../components/MathEquation.astro';
+import { Tex } from '../../components/ui/Tex';
+import run from '../../data/heat-wave.json';
+import { ROOMS, freshAt, isoRoom, layers, outsideAir } from '../../lib/room/model';
+import { LIMIT, against, at } from '../../lib/room/read';
+
+type Id = keyof typeof run.rooms;
+const day = (id: string) => run.rooms[id as Id], one = (v: number) => v.toFixed(1), signed = (v: number) => `${v < -.004 ? '−' : '+'}${Math.abs(v).toFixed(2)}`, clock = (h: number) => `${Math.floor(h + 1e-6)}:${String(Math.round(h % 1 * 60)).padStart(2, '0')}`;
+const covered = day('B1b'), bare = day('B2b'), shut = day('B2a'), r = isoRoom('B2b'), out = outsideAir(r), { change } = run;
+const all = ROOMS.map(id => ({ id, day: day(id), off: against(day(id), id) })), values = all.flatMap(a => a.off), inside = values.filter(v => Math.abs(v) <= LIMIT).length, whole = all.filter(a => a.off.every(v => Math.abs(v) <= LIMIT)).length, mean = values.reduce((s, v) => s + Math.abs(v), 0) / values.length, miss = against(day('A1b'), 'A1b');
+// The day of both rooms.
+const W = 760, H = 340, L = 48, B = 62, x = (h: number) => L + h / 24 * (W - L - 14), y = (t: number) => 14 + (32 - t) / 22 * (H - B - 14), hours = Array.from({ length: 145 }, (_, i) => i / 6), path = (f: (h: number) => number) => hours.map((h, i) => `${i ? 'L' : 'M'}${x(h).toFixed(1)} ${y(f(h)).toFixed(1)}`).join('');
+// Highest temperature against the fresh air at night.
+const nx = (v: number) => L + v / 20 * (W - L - 14), ny = (t: number) => 14 + (42 - t) / 20 * (H - B - 14), night = (f: (n: typeof run.night[number]) => number) => run.night.map((n, i) => `${i ? 'L' : 'M'}${nx(n.rate).toFixed(1)} ${ny(f(n)).toFixed(1)}`).join('');
+// Differences of all 54 values: 18 rooms side by side, three dots each.
+const MW = 760, MH = 360, mx = (i: number, k: number) => 52 + (i + .5 + (k - 1) * .22) * (MW - 66) / 18, my = (v: number) => 14 + (1.6 - v) / 2.3 * (MH - 84);
+// The room from the side, to scale.
+const G = 84, gx = (v: number) => 74 + v * G, gz = (v: number) => 62 + (r.high - v) * G, l = layers(r), thick = (k: typeof l.west) => k.reduce((s, v) => s + v[0], 0), z0 = (r.high - r.windowHigh) / 2, tw = thick(l.west), tc = thick(l.ceiling), tf = thick(l.floor), cv = layers(isoRoom('B1b'));
+/** Layers of a ceiling from below, drawn twenty times larger than the room. */ const D = 520, stack = (k: typeof l.west) => { let d = 0; return k.map(([t, , , , name]) => { const from = d; d += t; return { name, t, from }; }); }, tall = (k: typeof l.west) => thick(k) * D;
+const names = { Concrete: 'concrete', Insulation: 'soft', 'Acoustic board': 'board', Cement: 'cement', Covering: 'cover' } as Record<string, string>;
+---
+<Lab title="A Room in a Heat Wave" currentPage="A Room in a Heat Wave" description="Two rooms with the same concrete, the same sun and the same fresh air at night. One reaches 30 °C, the other stays below 27 °C. Calculated for the eighteen rooms of ISO 13791 and compared with its published values."><header class="optics-page-heading"><h1>A Room in a Heat Wave</h1></header>
+<PaperCredit papers={[{ id: 'edsl-tas-13791', relation: 'This page calculates the rooms of ISO 13791 and compares with' }]} />
+<p class="optics-intro">It is the same hot day every day, and nobody has a cooling machine. Two rooms look alike. They have the same window, the same concrete and the same fresh air at night. One reaches {one(covered.high)} °C, and the other stops at {one(bare.high)} °C. The only difference is a soft ceiling.</p>
+<Lecture id="heat-wave" />
+<WorkbenchEmbed experiment="heat-wave" focused />
+<p class="recording">This is <a href="/workbench/">the workbench</a>, the same editor as on the other pages. Here it holds two rooms, and it solves them in your browser. Drag the time to see where each room is warm. Choose “Show all panels” to change the ceiling, the window, the fresh air or the weather, or to open any of the eighteen rooms of the standard.</p>
+<p class="recording">Every colour in the rooms is a calculated temperature: the inner side of each wall, the layers in the cut walls, the glass and the air. The dots are the air, and near the window they show fresh air that comes in. Their paths are only a sign, because the calculation takes the air of a room as equally warm everywhere. Concrete has a white outline. The bright shape is the place where direct sun falls through the window. Two walls are taken away, so that you can look inside.</p>
+<Paper id="edsl-tas-13791" relation="This page compares with" read="Read the report">Eighteen rooms on a hot day, with everything needed to calculate them: walls, windows, weather and fresh air. The report prints the reference values of ISO 13791 for each room, and the results of the program Tas. We did not read the text of the standard <Cite id="iso-13791-2012" /> itself.</Paper>
+
+<section class="optics-method ui-flow optics-lecture" aria-labelledby="room-lecture"><h2 id="room-lecture">Why one room stays cool</h2>
+<p>Both rooms are {r.wide} m wide, {r.deep} m deep and {r.high} m high. The window looks west, has two sheets of glass and a blind on the outside. Outside it is between {Math.min(...out)} and {Math.max(...out)} °C. From {r.opens}:00 to {r.shuts}:00 the window is open. Then the air of the room is changed {r.night} times an hour, and {r.day} times an hour for the rest of the day.</p>
+<figure class="ui-figure charge-curve"><svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Temperature through the day. The room with the covered ceiling swings between ${one(covered.low)} and ${one(covered.high)} degrees, the one with the bare ceiling between ${one(bare.low)} and ${one(bare.high)} degrees. Outside it is between ${Math.min(...out)} and ${Math.max(...out)} degrees.`}>
+  <rect class="open" x={x(0)} y="14" width={x(r.shuts) - x(0)} height={y(10) - 14} /><rect class="open" x={x(r.opens)} y="14" width={x(24) - x(r.opens)} height={y(10) - 14} />
+  {[10, 15, 20, 25, 30].map(v => <g><line class="grid" x1={L} x2={W - 14} y1={y(v)} y2={y(v)} /><text x={L - 8} y={y(v) + 5} text-anchor="end">{v}</text></g>)}
+  {[0, 6, 12, 18, 24].map(v => <text x={x(v)} y={H - B + 27} text-anchor="middle">{v}:00</text>)}
+  <text x={(L + W) / 2} y={H - 4} text-anchor="middle">Time of day</text><text x={L - 8} y="16" text-anchor="end">°C</text>
+  <path class="outside" d={path(h => out[Math.floor(h) % 24] + (out[(Math.floor(h) + 1) % 24] - out[Math.floor(h) % 24]) * (h % 1))} /><path class="ringing" d={path(h => at(run.curves.B1b, h))} /><path class="calm" d={path(h => at(run.curves.B2b, h))} />
+</svg><figcaption><span class="key ringing">Covered ceiling</span><span class="key calm">Bare ceiling</span><span class="key simple">Air outside</span><span class="key band">Window open</span></figcaption></figure>
+<p>These are felt temperatures, halfway between the air and the surfaces around you. On average over the day, the two rooms are equally warm: {one(covered.mean)} and {one(bare.mean)} °C. What differs is the swing. The covered room is {one(covered.high - bare.high)} °C warmer at its hottest hour, and {one(bare.low - covered.low)} °C cooler in the early morning.</p>
+<h3>Concrete takes in the heat of the day</h3>
+<p>Concrete needs a lot of heat to become warmer. During the day, the bare ceiling takes in {one(run.bare.ceiling)} kWh and warms up only a little. At night, the cool air takes that heat out again. In the other room, the same slab lies above a board and 100 mm of insulation. Heat hardly gets through, so that ceiling takes in only {one(run.covered.ceiling)} kWh. The heat stays in the air, the walls and the floor, and the room gets hot.</p>
+<h3>Without cool night air, concrete does not save the room</h3>
+<p>If the window stays shut, a little air still leaks in, once the volume of the room in an hour. Then the bare concrete warms up day after day, until it is as warm as the room. This room reaches {one(shut.high)} °C, and it never falls below {one(shut.low)} °C.</p>
+<p><button type="button" class="ui-button" data-open-example="night">Show the shut window in the editor</button></p>
+<figure class="ui-figure charge-curve"><svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Highest temperature against the fresh air at night. With half a change of air an hour, the rooms reach ${one(run.night[0].covered)} and ${one(run.night[0].bare)} degrees. With 10 changes, they reach ${one(covered.high)} and ${one(bare.high)} degrees. More air helps little.`}>
+  {[25, 30, 35, 40].map(v => <g><line class="grid" x1={L} x2={W - 14} y1={ny(v)} y2={ny(v)} /><text x={L - 8} y={ny(v) + 5} text-anchor="end">{v}</text></g>)}
+  {[0, 5, 10, 15, 20].map(v => <text x={nx(v)} y={H - B + 27} text-anchor={v === 20 ? 'end' : 'middle'}>{v}</text>)}
+  <text x={(L + W) / 2} y={H - 4} text-anchor="middle">How often the air is changed at night, in one hour</text><text x={L - 8} y="16" text-anchor="end">°C</text>
+  <path class="ringing" d={night(n => n.covered)} /><path class="calm" d={night(n => n.bare)} />{run.night.map(n => <g><circle class="other" cx={nx(n.rate)} cy={ny(n.covered)} r="4" /><circle class="other" cx={nx(n.rate)} cy={ny(n.bare)} r="4" /></g>)}
+</svg><figcaption><span class="key ringing">Covered ceiling, hottest hour</span><span class="key calm">Bare ceiling, hottest hour</span></figcaption></figure>
+<p>The first changes of air help most. From 0.5 to 5 changes an hour, the hottest hour of the bare room falls by {one(run.night[0].bare - run.night[4].bare)} °C. From 10 to 20 it falls by {one(run.night[6].bare - run.night[8].bare)} °C.</p>
+<h3>Only the first centimetres count</h3>
+<p>Heat needs hours to move through concrete, and in one day it does not get far. So the side that faces the room does most of the work. With {run.concrete[0].mm} mm of concrete, the bare room reaches {one(run.concrete[0].bare)} °C, and with {run.concrete[3].mm} mm {one(run.concrete[3].bare)} °C. Even {run.concrete.at(-1)!.mm} mm of concrete does not make it cooler than that.</p>
+<h3>What else changes the hottest hour</h3>
+<table class="methods"><thead><tr><th>Change</th><th>Covered ceiling</th><th>Bare ceiling</th></tr></thead><tbody>
+<tr><td>None</td><td>{one(covered.high)} °C</td><td>{one(bare.high)} °C</td></tr>
+<tr><td>Window half as wide</td><td>{one(change.half.covered)} °C</td><td>{one(change.half.bare)} °C</td></tr>
+<tr><td>No people, lamps and machines</td><td>{one(change.empty.covered)} °C</td><td>{one(change.empty.bare)} °C</td></tr>
+<tr><td>Window opened at 22:00 instead of 18:00</td><td>{one(change.late.covered)} °C</td><td>{one(change.late.bare)} °C</td></tr>
+<tr><td>5 °C warmer outside, day and night</td><td>{one(change.warmer.covered)} °C</td><td>{one(change.warmer.bare)} °C</td></tr>
+<tr><td>No blind</td><td>{one(change.blind.covered)} °C</td><td>{one(change.blind.bare)} °C</td></tr>
+</tbody></table>
+<p>The blind matters most. Without it, 7 m² of glass let in the full evening sun. The weather of the standard repeats the same clear day without end, so these are extreme values. A hot spell of a few days is milder.</p>
+<p><button type="button" class="ui-button" data-open-example="blind">Show the room without a blind in the editor</button></p>
+<details class="ui-disclosure optics-derivation"><summary>Derivation</summary><div>
+<p>Heat goes straight through a wall. Its temperature <Tex tex="T(x,t)"/> depends on the depth and on the time:</p>
+<MathEquation label="Heat in a wall" tex={String.raw`\rho c\,\frac{\partial T}{\partial t}=\frac{\partial}{\partial x}\left(k\,\frac{\partial T}{\partial x}\right)`}/>
+<p>On its inner side, the wall trades heat with the air at <Tex tex="T_a"/> and by radiation with every other surface <Tex tex="j"/>. It also takes in its share <Tex tex="q"/> of the sun and of the heat from people and lamps:</p>
+<MathEquation label="Inner side of a wall" tex={String.raw`-k\,\frac{\partial T}{\partial x}=h\,(T_a-T)+\sum_j g_j\,(T_j-T)+q`}/>
+<p>The air gains and loses heat at all surfaces and through the window. Here <Tex tex="n"/> says how often the air is changed in a second, and <Tex tex="V"/> is the volume of the room:</p>
+<MathEquation label="Air of the room" tex={String.raw`\rho_a c_a V\,\frac{\mathrm dT_a}{\mathrm dt}=\sum_j h A_j\,(T_j-T_a)+\rho_a c_a V n\,(T_\text{out}-T_a)+Q`}/>
+<p>The solver writes these equations for every slice of every wall at once, and solves them together in each step of time.</p>
+</div></details>
+</section>
+
+<section class="optics-method ui-flow" aria-labelledby="room-published"><h2 id="room-published">Against the published values</h2>
+<p>ISO 13791 names eighteen rooms. The letter gives the weather: A is hot, up to 34 °C, and B is milder, up to 28 °C. The number gives the ceiling: 1 is covered, 2 is bare, and 3 is a flat roof in the sun. The last letter gives the fresh air: a is little all day, b is much at night, and c is much all the time. For each room there are three reference values: the highest, the average and the lowest felt temperature. A result may differ by {LIMIT} °C.</p>
+<figure class="ui-figure charge-curve"><svg viewBox={`0 0 ${MW} ${MH}`} role="img" aria-label={`Difference from the published value for the highest, average and lowest temperature of 18 rooms. ${inside} of 54 values lie within half a degree. The highest and the average temperature of room A1b lie above it.`}>
+  <rect class="open" x="52" y={my(LIMIT)} width={MW - 66} height={my(-LIMIT) - my(LIMIT)} />
+  {[-.5, 0, .5, 1, 1.5].map(v => <g><line class={v ? 'grid' : 'exact'} x1="52" x2={MW - 14} y1={my(v)} y2={my(v)} /><text x="46" y={my(v) + 5} text-anchor="end">{`${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v)}`}</text></g>)}
+  {all.map((a, i) => <text class="room" x={mx(i, 1)} y={MH - 42} text-anchor="middle">{a.id}</text>)}
+  <text x={(52 + MW) / 2} y={MH - 6} text-anchor="middle">Room</text>
+  {all.map((a, i) => a.off.map((v, k) => <circle class={['force', 'mid', 'torque'][k]} cx={mx(i, k).toFixed(1)} cy={my(v).toFixed(1)} r="4.5" />))}
+</svg><figcaption><span class="key force">Highest</span><span class="key mid">Average</span><span class="key torque">Lowest</span><span class="key band">Within {LIMIT} °C</span></figcaption></figure>
+<p>{inside} of the 54 values, and {whole} of the 18 rooms, are within {LIMIT} °C of the reference values, as printed in the report on the program Tas <Cite id="edsl-tas-13791" />. On average they differ by {mean.toFixed(2)} °C. We had aimed for 0.1 °C and did not reach it.</p>
+<p><strong>Room A1b misses.</strong> It has hot weather, a covered ceiling and an open window at night. Our result is {one(miss[0])} °C too warm at the hottest hour and {one(miss[1])} °C on average. The same building fits with the two other kinds of fresh air, and the same fresh air fits in the five other rooms. We tried other fresh air and other walls, and none of them gives the published value. Tas is also furthest from the reference at the hottest hour of this room, by 0.45 °C. We do not know the reason.</p>
+<table class="methods all"><thead><tr><th>Room</th><th>Highest</th><th>Average</th><th>Lowest</th></tr></thead><tbody>
+{all.map(({ id, day: d, off }) => <tr class={off.some(v => Math.abs(v) > LIMIT) ? 'missed' : ''}><td>{id}</td><td>{one(d.high)} °C ({signed(off[0])})</td><td>{one(d.mean)} °C ({signed(off[1])})</td><td>{one(d.low)} °C ({signed(off[2])})</td></tr>)}
+</tbody></table>
+<p class="recording">Our results, with the difference from the published value in brackets. In the editor, the tab “All eighteen” calculates the same table in your browser.</p>
+</section>
+
+<section class="optics-method ui-flow" aria-labelledby="room-setup"><h2 id="room-setup">Method, geometry and settings</h2>
+<p>The page uses the workbench of this site, and nothing is stored in advance: your browser solves each room when it opens. In the editor above, choose “Show all panels” first. Then “Rooms of ISO 13791” lists all eighteen, and the tab “Calculation” shows how many points and steps the solver took.</p>
+<h3>Geometry</h3>
+<figure class="ui-figure drawing"><svg viewBox={`0 0 ${gx(r.deep) + 86} ${gz(0) + 104}`} role="img" aria-label="The room with the bare ceiling from the side, to scale. It is 5.5 metres deep and 2.8 metres high. The window on the left is 2 metres high. Floor and ceiling hold 18 centimetres of concrete.">
+  <rect class="soft" x={gx(0) - tw * G} y={gz(r.high) - tc * G} width={(r.deep + tw + .124) * G} height={tc * G} /><rect class="concrete" x={gx(0) - tw * G} y={gz(r.high) - .18 * G} width={(r.deep + tw + .124) * G} height={.18 * G} />
+  <rect class="soft" x={gx(0) - tw * G} y={gz(0)} width={(r.deep + tw + .124) * G} height={tf * G} /><rect class="concrete" x={gx(0) - tw * G} y={gz(0) + (tf - .18) * G} width={(r.deep + tw + .124) * G} height={.18 * G} />
+  <rect class="wall" x={gx(0) - tw * G} y={gz(r.high)} width={tw * G} height={(r.high - z0 - r.windowHigh) * G} /><rect class="wall" x={gx(0) - tw * G} y={gz(z0)} width={tw * G} height={z0 * G} /><rect class="soft" x={gx(r.deep)} y={gz(r.high)} width={.124 * G} height={r.high * G} />
+  <path class="glass" d={`M${gx(-.06)} ${gz(z0)}V${gz(z0 + r.windowHigh)}M${gx(-.1)} ${gz(z0)}V${gz(z0 + r.windowHigh)}`} /><path class="blind" d={`M${gx(-tw - .07)} ${gz(z0)}V${gz(z0 + r.windowHigh)}`} />
+  <path class="size" d={`M${gx(0)} ${gz(.45)}H${gx(r.deep)}M${gx(0)} ${gz(.38)}V${gz(.52)}M${gx(r.deep)} ${gz(.38)}V${gz(.52)}M${gx(4.6)} ${gz(0)}V${gz(r.high)}M${gx(4.53)} ${gz(0)}H${gx(4.67)}M${gx(4.53)} ${gz(r.high)}H${gx(4.67)}M${gx(.35)} ${gz(z0)}V${gz(z0 + r.windowHigh)}M${gx(.28)} ${gz(z0)}H${gx(.42)}M${gx(.28)} ${gz(z0 + r.windowHigh)}H${gx(.42)}`} />
+  <text x={gx(2.6)} y={gz(.56)} text-anchor="middle">5.5 m</text><text x={gx(4.5)} y={gz(1.4)} text-anchor="end">2.8 m</text><text x={gx(.48)} y={gz(1.4) + 5}>Window, 2 m</text><text x={gx(2.75)} y="20" text-anchor="middle">Concrete, 180 mm</text><text x={gx(0) - tw * G - 4} y={gz(0) + 88}>West</text>
+</svg><figcaption>The room with the bare ceiling from the side, to scale. Grey is concrete. The dashed line is the blind. The room is 3.6 m wide, and the window is 3.5 m wide.</figcaption></figure>
+<figure class="ui-figure drawing"><div class="ceilings">
+  {([[cv.ceiling, 'Covered ceiling'], [l.ceiling, 'Bare ceiling']] as const).map(([k, title]) => <svg viewBox={`0 0 300 ${tall(cv.ceiling) + 70}`} role="img" aria-label={`${title}, layers from the room upward: ${stack(k).map(s => `${s.name} ${Math.round(s.t * 1000)} mm`).join(', ')}.`}>{stack(k).map(s => <><rect class={names[s.name]} x="4" y={tall(cv.ceiling) + 12 - (s.from + s.t) * D} width="120" height={s.t * D} />{s.t > .015 && <text x="134" y={tall(cv.ceiling) + 17 - (s.from + s.t / 2) * D}>{s.name}, {Math.round(s.t * 1000)} mm</text>}</>)}<text x="4" y={tall(cv.ceiling) + 46} class="strong">{title}</text></svg>)}
+</div><figcaption>Both ceilings, cut through and to scale. The room is below. The thin layer on top is the covering of the next floor, 4 mm.</figcaption></figure>
+<h3>Method</h3>
+<p>The method is called “Cells in the walls”. It cuts every wall into thin slices and follows the heat through them in steps of 10 minutes.</p>
+<ul>
+<li><strong>Walls.</strong> Heat goes straight through, layer by layer. A slice is at most a quarter as thick as the way that heat goes in one hour.</li>
+<li><strong>Surfaces.</strong> Each inner surface trades heat with the air and, by radiation, with all others.</li>
+<li><strong>Sun.</strong> The light that comes through the window is shared between all inner surfaces by their area. A tenth of it warms the air at once. The bright shape in the picture shows where direct sun falls, but the calculation does not use it in these rooms.</li>
+<li><strong>Air.</strong> All air in the room has one temperature.</li>
+<li><strong>A day that repeats.</strong> The solver looks for the day that ends just as it began. That takes about {run.bare.rounds} rounds instead of weeks of hot days.</li>
+</ul>
+<h3>Settings</h3>
+<table class="settings"><tbody>
+<tr><th scope="row">Weather</th><td>One clear day on 15 July, 52° north, without end. {Math.min(...out)} to {Math.max(...out)} °C</td></tr>
+<tr><th scope="row">Outer wall</th><td>Plaster 15 mm, brick 175 mm, insulation 60 mm, brick 115 mm. It looks west</td></tr>
+<tr><th scope="row">Inner walls</th><td>Plasterboard on both sides of 100 mm of insulation</td></tr>
+<tr><th scope="row">Behind walls, floor and ceiling</th><td>Rooms that are just as warm. Only the outer wall and a flat roof lose heat</td></tr>
+<tr><th scope="row">Window</th><td>7 m², two sheets of glass. The blind outside lets 20% of the light through</td></tr>
+<tr><th scope="row">Fresh air</th><td>{r.night} changes an hour from {r.opens}:00 to {r.shuts}:00, else {r.day}</td></tr>
+<tr><th scope="row">People, lamps, machines</th><td>Up to 15 W for each square metre of floor. Half goes to the air and half to the walls</td></tr>
+<tr><th scope="row">Points</th><td>{run.covered.cells} and {run.bare.cells} in walls and glass</td></tr>
+<tr><th scope="row">Steps of time</th><td>144 a day, each 10 minutes</td></tr>
+</tbody></table>
+<h3>All runs</h3>
+<table class="runs"><thead><tr><th>Run</th><th>Rooms</th><th>What it is for</th></tr></thead><tbody>
+<tr><td>Rooms of the standard</td><td>18</td><td>Comparison with the published values</td></tr>
+<tr><td>Fresh air at night, {run.night.length} amounts</td><td>{2 * run.night.length}</td><td>The second chart</td></tr>
+<tr><td>Concrete, {run.concrete.length} thicknesses</td><td>{run.concrete.length}</td><td>How deep the heat goes</td></tr>
+<tr><td>Five changes</td><td>10</td><td>The table of changes</td></tr>
+<tr><td>Slices half as thick, steps half as long</td><td>2</td><td>How much the grid changes the result</td></tr>
+</tbody></table>
+<p>All of them together take a few seconds on one computer.</p>
+<h3>Three methods compared</h3>
+<table class="methods"><thead><tr><th>Method</th><th>Bare ceiling</th><th>Covered ceiling</th><th>What it leaves out</th></tr></thead><tbody>
+<tr><td>Cells in the walls</td><td>{bare.mean.toFixed(2)} °C, up to {bare.high.toFixed(2)}</td><td>{covered.mean.toFixed(2)} °C, up to {covered.high.toFixed(2)}</td><td>Moving air</td></tr>
+<tr><td>The same, slices half as thick and steps half as long</td><td>{run.refined.bare.mean.toFixed(2)} °C, up to {run.refined.bare.high.toFixed(2)}</td><td>{run.refined.covered.mean.toFixed(2)} °C, up to {run.refined.covered.high.toFixed(2)}</td><td>Moving air</td></tr>
+<tr><td>Heat balance of a whole day, by hand</td><td>{run.balance.B2b.toFixed(2)} °C</td><td>{run.balance.B1b.toFixed(2)} °C</td><td>All swings, so it knows no highest value and no heavy or light rooms</td></tr>
+</tbody></table>
+<p>The balance adds up all heat that comes in during a day and asks at which temperature the same heat leaves. It needs no computer. With a window that stays shut it is very good: {run.balance.B2a.toFixed(2)} °C against {shut.mean.toFixed(2)} °C. With a window that opens only at night it is about 2 °C too low, because it does not know that the room is cooler just when the fresh air comes in.</p>
+<details class="ui-disclosure optics-derivation"><summary>Run it yourself</summary><div>
+<p>The solver reads one file with the walls, the window, the weather and the fresh air. <a href="/simulations/heat-wave-problem.json" download>This is the file of the room with the bare ceiling</a>. Its lengths are in metres and its times in seconds. With the code of the project and Rust installed, this command solves it:</p>
+<pre><code>cd core
+cargo run --release --example room -- heat-wave-problem.json report.json</code></pre>
+<p>The solver is in <a href="https://github.com/flooper68/optics/blob/main/core/src/sim/room.rs"><code>core/src/sim/room.rs</code></a>, which also describes the fields of the file.</p>
+</div></details>
+</section>
+
+<section class="optics-method ui-flow"><h2 id="room-model">Calculation and evidence</h2>
+<p>Every limit in this table was fixed before the solver was written.</p>
+<table class="checks"><thead><tr><th>Check</th><th>Compared with</th><th>Off by</th><th>Limit</th></tr></thead><tbody>
+<tr class="missed"><td>Eighteen rooms on a hot day, 54 values</td><td>ISO 13791, as printed for Tas <Cite id="edsl-tas-13791" /></td><td>{mean.toFixed(2)} °C on average, {one(miss[0])} °C at worst</td><td>0.5 °C</td></tr>
+<tr><td>Heat through four walls</td><td>the same report</td><td>0.05 °C</td><td>0.5 °C</td></tr>
+<tr><td>Radiation in four boxes</td><td>the same report</td><td>0.18 °C</td><td>0.5 °C</td></tr>
+<tr><td>Six shadows, as a share of the window</td><td>the same report</td><td>0.035</td><td>0.05</td></tr>
+<tr class="missed"><td>Heating and cooling of eight rooms in a year</td><td>EN 15265, final draft <Cite id="cen-2007-en-15265" /></td><td>7 rooms inside, 5.4% at worst</td><td>5%</td></tr>
+<tr><td>Six boxes in a year, 14 values</td><td>ranges of ASHRAE Standard 140 <Cite id="ashrae-140-addendum-c" /></td><td>all inside</td><td>the ranges</td></tr>
+<tr><td>A wall in a daily swing</td><td>exact formula</td><td>0.16% and 0.4 minutes</td><td>1% and 5 minutes</td></tr>
+<tr><td>Slices half as thick, steps half as long</td><td>each other</td><td>0.02 °C</td><td>0.05 °C</td></tr>
+<tr><td>Eight other rooms</td><td>answers that somebody else worked out</td><td>0.003 °C</td><td>0.5 °C</td></tr>
+</tbody></table>
+<p>The last eight rooms were set separately, before the solver existed, and stay outside the code of the project. The other checks are tests in it. Seven of the nine checks are inside their limits.</p>
+<p><strong>Two rooms miss.</strong> One is A1b, as shown above. The other one is room 12 of EN 15265. It needs more cooling than the reference, by 5.4% of heating and cooling together, and 5% is allowed. Room 10 there uses the lighter roof that Tas used too <Cite id="edsl-tas-15265" />, because the reference value does not fit the roof that the draft names.</p>
+<p><strong>Three inputs changed after a first try missed its limit.</strong> We name them, because a result that was corrected is weaker evidence than one that fits at once.</p>
+<ul>
+<li>Four walls: the outside air now rises over the first hour instead of in one jump. The jump was 1.4 °C off.</li>
+<li>ASHRAE 140: outer walls now send heat to the cold sky, with a rule that goes back to Walton <Cite id="walton-1983-tarp" />. With the simpler rule, one box needed 2.72 MWh of cooling, and 2.60 is the most allowed.</li>
+<li>EN 15265: the glass now lets through the light that the draft gives, without a further loss for slanted light. With that loss, another room missed, by 7.1%.</li>
+</ul>
+<p><strong>What is assumed.</strong> The text of ISO 13791 was not read. How it shares the sun between the surfaces of a room is only in that text, so sharing it by area is our assumption. The heat that people and lamps give off follows a fixed plan.</p>
+<p><strong>What is left out.</strong> Air does not flow inside the room, so there is no warmer layer under the ceiling. Damp air, wind and the people themselves are missing too. An open window rarely gives the same fresh air all night: that depends on wind and on the difference in temperature. So these rooms answer which building stays cooler, and not how warm your own room will be.</p>
+</section>
+</Lab>
+<style>
+  .recording { max-width: 75ch; font-size: .9375rem; }
+  .charge-curve, .drawing { max-width: 760px; }
+  .drawing svg { display: block; width: 100%; height: auto; }
+  .drawing text { fill: var(--color-text-primary); font-size: 16px; } .drawing text.strong { font-weight: 600; }
+  .drawing figcaption { margin-top: 10px; }
+  .drawing path { fill: none; }
+  .drawing .concrete { fill: #8a969c; } .drawing .soft { fill: #e8c77a; } .drawing .board { fill: #b98b5a; } .drawing .cement { fill: #b9c2c6; } .drawing .cover { fill: #5b4a3c; } .drawing .wall { fill: #b5674a; }
+  .drawing .glass { stroke: #2374c6; stroke-width: 2; } .drawing .blind { stroke: var(--color-text-primary); stroke-width: 2.5; stroke-dasharray: 3 4; } .drawing .size { stroke: var(--color-text-secondary); stroke-width: 1.5; }
+  .settings th { text-align: start; }
+  .missed td { font-weight: 600; }
+  .charge-curve svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .charge-curve text { fill: var(--color-text-secondary); font-size: 14px; font-variant-numeric: tabular-nums; } .charge-curve text.room { font-size: 12px; }
+  .charge-curve .grid { stroke: var(--color-border); } .charge-curve .exact { stroke: var(--color-text-primary, currentColor); stroke-width: 1.5; } .charge-curve .open { fill: #2374c6; opacity: .1; }
+  .charge-curve path { fill: none; stroke-width: 2.5; stroke-linejoin: round; }
+  .charge-curve path.ringing { stroke: #c2410c; } .charge-curve path.calm { stroke: #2374c6; } .charge-curve path.outside { stroke: var(--color-text-secondary); stroke-width: 2; stroke-dasharray: 6 5; }
+  .charge-curve .other { fill: var(--color-bg-primary, #fff); stroke: var(--color-text-primary, currentColor); stroke-width: 1.5; }
+  .charge-curve .force { fill: #c2410c; } .charge-curve .torque { fill: #2374c6; } .charge-curve .mid { fill: var(--color-text-secondary); }
+  .charge-curve figcaption { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+  .key::before { content: ''; display: inline-block; width: 22px; margin-right: 8px; vertical-align: middle; border-top: 3px solid; }
+  .key.ringing::before { border-color: #c2410c; } .key.calm::before { border-color: #2374c6; } .key.simple::before { border-top: 2px dashed; } .key.band::before { height: 12px; border: 0; background: #2374c6; opacity: .2; }
+  .key.force::before, .key.torque::before, .key.mid::before { width: 10px; height: 10px; border: 2px solid; border-radius: 50%; } .key.force::before { border-color: #c2410c; background: #c2410c; } .key.torque::before { border-color: #2374c6; background: #2374c6; } .key.mid::before { border-color: var(--color-text-secondary); background: var(--color-text-secondary); }
+    .ceilings { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: var(--space-3); max-width: 600px; } .ceilings svg { width: 100%; max-width: 300px; }
+  @media (max-width: 600px) { .ceilings text { font-size: 16px !important; } .drawing text, .charge-curve text { font-size: 24px; } .charge-curve text.room { font-size: 15px; } .charge-curve path { stroke-width: 4; } .checks, .runs, .methods, .settings { font-size: .875rem; } .checks th:not(:last-child), .checks td:not(:last-child), .methods th:not(:last-child), .methods td:not(:last-child) { padding-right: 6px; } }
+</style>
