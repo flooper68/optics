@@ -63,89 +63,89 @@ During the day it takes in 3.5 kilowatt hours,
 01:08.130 --> 01:11.040
 and still it warms by less than three degrees.
 
-01:11.370 --> 01:15.690
+01:11.380 --> 01:15.540
 On the left, the same concrete lies behind a soft board and insulation.
 
-01:15.710 --> 01:17.410
+01:15.560 --> 01:16.890
 Almost no heat gets there.
 
-01:17.430 --> 01:20.700
+01:16.910 --> 01:20.810
 So the heat stays in the room, and the room gets hot.
 
-01:21.950 --> 01:24.570
+01:22.060 --> 01:24.630
 At six in the evening, the windows open.
 
-01:24.590 --> 01:29.170
+01:24.650 --> 01:28.750
 Cool air comes in, ten times the volume of the room every hour.
 
-01:29.190 --> 01:31.790
+01:28.770 --> 01:31.410
 It carries the heat of the concrete away.
 
-01:32.140 --> 01:34.410
+01:31.760 --> 01:33.900
 What if a window stays shut?
 
-01:34.430 --> 01:39.150
-Then the concrete gets warmer day after day, until it no longer helps.
+01:33.920 --> 01:39.280
+Then the concrete gets warmer day after day, until it helps much less.
 
-01:39.170 --> 01:44.170
+01:39.300 --> 01:44.540
 This is the same room as the right one, and now it reaches almost 34 degrees.
 
-01:44.520 --> 01:46.830
+01:44.890 --> 01:47.340
 So a cool room needs two things.
 
-01:46.850 --> 01:49.900
+01:47.360 --> 01:50.260
 It needs concrete that takes in heat during the day,
 
-01:49.920 --> 01:52.940
+01:50.280 --> 01:53.390
 and cool air that takes it out again at night.
 
-01:54.190 --> 01:56.470
+01:54.640 --> 01:56.590
 How is this calculated?
 
-01:56.490 --> 02:02.330
+01:56.610 --> 02:02.350
 We cut every wall into thin slices, 113 points in all for the right room.
 
-02:02.350 --> 02:06.360
+02:02.370 --> 02:06.690
 Heat moves from slice to slice, in steps of ten minutes.
 
-02:06.710 --> 02:11.270
+02:07.040 --> 02:12.180
 The walls, the floor and the ceiling also send heat to each other as radiation.
 
-02:11.290 --> 02:16.394
+02:12.200 --> 02:17.500
 And we look for the day that ends just as it began, because then it repeats.
 
-02:17.644 --> 02:20.414
+02:18.750 --> 02:21.520
 An international standard describes eighteen rooms like these.
 
-02:20.434 --> 02:23.744
+02:21.540 --> 02:24.850
 We compared three temperatures in each room.
 
-02:23.764 --> 02:27.684
+02:24.870 --> 02:28.790
 52 of 54 are within half a degree of the published ones.
 
-02:28.034 --> 02:30.354
+02:29.140 --> 02:31.460
 The other two belong to one room.
 
-02:30.374 --> 02:35.894
+02:31.480 --> 02:37.000
 There, our hottest hour is 1.4 degrees too warm, and we do not know why.
 
-02:36.244 --> 02:37.504
+02:37.350 --> 02:38.610
 Some things are missing.
 
-02:37.524 --> 02:42.844
+02:38.630 --> 02:43.950
 In our rooms, all the air is equally warm, but real air is warmer under the ceiling.
 
-02:42.864 --> 02:47.154
+02:43.970 --> 02:48.260
 And how much air a real window lets in depends on the wind.
 
-02:47.504 --> 02:50.694
+02:48.610 --> 02:51.800
 So concrete alone does not keep a room cool.
 
-02:50.714 --> 02:53.784
+02:51.820 --> 02:54.890
 It stores the heat of the day, and gives it to the night.
 
-02:53.804 --> 02:55.964
+02:54.910 --> 02:57.070
 But the heat must be able to reach it,
 
-02:55.984 --> 02:58.814
+02:57.090 --> 02:59.920
 and the night air must be able to take it away.

@@ -19,6 +19,8 @@ test('17 of 18 rooms and 52 of 54 values are within half a degree, and the page 
 test('the story of the two rooms holds', () => {
   const { B1b: covered, B2b: bare, B2a: shut } = rooms; expect(Math.abs(covered.mean - bare.mean)).toBeLessThan(.1); expect(covered.high - bare.high).toBeGreaterThan(3); expect(covered.low).toBeLessThan(bare.low - 1);
   expect(run.bare.ceiling).toBeGreaterThan(6 * run.covered.ceiling); expect(shut.high).toBeGreaterThan(bare.high + 7);
+  // With the window shut, bare concrete still helps, but much less: the film says so.
+  const helps = rooms.B1a.high - shut.high; expect(helps).toBeGreaterThan(1.5); expect(helps).toBeLessThan(.7 * (covered.high - bare.high));
   // More air at night always helps, and each further change helps less.
   expect(run.night.map(n => n.rate)).toEqual(RATES); for (const k of ['covered', 'bare'] as const) { const gain = run.night.slice(1).map((n, i) => (run.night[i][k] - n[k]) / (n.rate - run.night[i].rate)); expect(gain.every((g, i) => g > 0 && (!i || g < gain[i - 1]))).toBe(true); }
   // Above 8 cm, more concrete changes the hottest hour by less than 0.2 °C.
@@ -32,6 +34,6 @@ test('half the slices and steps change little, and the balance by hand is as goo
 });
 /** Said in the film, which cannot be changed by a new run. */
 test('the film says the right numbers', () => {
-  const said = lectures['heat-wave'].chapters.flatMap(c => c.beats.map(b => b.say)).join(' '); for (const s of ['reaches 30 degrees', 'below 27', '3.5 kilowatt hours', 'less than three degrees', 'almost 34 degrees', '113 points', 'ten minutes', '52 of 54', '1.4 degrees too warm']) expect(said).toContain(s);
+  const said = lectures['heat-wave'].chapters.flatMap(c => c.beats.map(b => b.say)).join(' '); for (const s of ['reaches 30 degrees', 'below 27', '3.5 kilowatt hours', 'less than three degrees', 'helps much less', 'almost 34 degrees', '113 points', 'ten minutes', '52 of 54', '1.4 degrees too warm']) expect(said).toContain(s);
   expect(rooms.B1b.high.toFixed(1)).toBe('30.0'); expect(rooms.B2b.high).toBeLessThan(27); expect(run.bare.ceiling.toFixed(1)).toBe('3.5'); expect(run.bare.cells).toBe(113); expect(rooms.B2a.high).toBeGreaterThan(33.7); expect(rooms.B2a.high).toBeLessThan(34); expect(off.find(o => o.id === 'A1b')!.off[0].toFixed(1)).toBe('1.4');
 });

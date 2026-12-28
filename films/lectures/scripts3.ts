@@ -326,7 +326,7 @@ export const PAPERS: Lecture[] = [
     ['On the left, the same concrete lies behind a soft board and insulation. Almost no heat gets there. So the heat stays in the room, and the room gets hot.', 'The same picture until the evening.'] ] },
   { title: 'The night', beats: [
     ['At six in the evening, the windows open. Cool air comes in, ten times the volume of the room every hour. It carries the heat of the concrete away.', 'The windows open; air comes in.'],
-    ['What if a window stays shut? Then the concrete gets warmer day after day, until it no longer helps. This is the same room as the right one, and now it reaches almost 34 degrees.', 'Left: the same room, always shut.'],
+    ['What if a window stays shut? Then the concrete gets warmer day after day, until it helps much less. This is the same room as the right one, and now it reaches almost 34 degrees.', 'Left: the same room, always shut.'],
     ['So a cool room needs two things. It needs concrete that takes in heat during the day, and cool air that takes it out again at night.', 'The three days as curves.'] ] },
   { title: 'How it is calculated', beats: [
     ['How is this calculated? We cut every wall into thin slices, 113 points in all for the right room. Heat moves from slice to slice, in steps of ten minutes.', 'The real points in the ceiling, and their temperature.'],

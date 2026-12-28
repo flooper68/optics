@@ -1692,7 +1692,7 @@
  "heat-wave": {
   "title": "A room in a heat wave",
   "question": "Why one room stays cool and the other does not",
-  "seconds": 183.36,
+  "seconds": 184.47,
   "chapters": [
    {
     "title": "Two rooms",
@@ -1737,7 +1737,7 @@
       "say": "At six in the evening, the windows open. Cool air comes in, ten times the volume of the room every hour. It carries the heat of the concrete away."
      },
      {
-      "say": "What if a window stays shut? Then the concrete gets warmer day after day, until it no longer helps. This is the same room as the right one, and now it reaches almost 34 degrees."
+      "say": "What if a window stays shut? Then the concrete gets warmer day after day, until it helps much less. This is the same room as the right one, and now it reaches almost 34 degrees."
      },
      {
       "say": "So a cool room needs two things. It needs concrete that takes in heat during the day, and cool air that takes it out again at night."

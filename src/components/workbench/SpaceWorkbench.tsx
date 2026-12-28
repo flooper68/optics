@@ -8,14 +8,14 @@ import { LEVELS, FORMS, blankSpace, SPACES, getWay, issues, keyOf, parseSpace, w
 import { blankRooms, type RoomDoc } from '../../lib/room/model';
 import { blankDoc, exampleDoc } from '../../lib/workbench/published';
 import type { Doc } from '../../lib/workbench/model';
-import { readFile, readSpaceDraft, saveSpaceDraft } from '../../lib/workbench/storage';
+import { readFile, readLast, readSpaceDraft, saveLast, saveSpaceDraft } from '../../lib/workbench/storage';
 import { download, niceTicks, plain, useLightTheme } from './charts';
 import { IconButton, Num, Pick, Segments, Text, Toggle } from './controls';
 import FieldView, { eyeOf, type Eye } from './FieldView';
 import { useSize } from './hooks';
 import { Glyph } from './icons';
 import { NewDialog } from './NewDialog';
-import { ExamplePick, Home, KIND, Menus, NO_STORE, SPACE_STORE, Tabs, handTo, helpMenu, reduce, useBottom, useFocusScroll, type Item } from './shell';
+import { ExamplePick, Home, Menus, NO_STORE, Tabs, handTo, helpMenu, reduce, useBottom, useFocusScroll, type Item } from './shell';
 import { guess, useSizes, useSpaceRuns, type Found } from './spaceHooks';
 import { Calculation, TABLES, clockMs, clockPs, count, tabsOf, three, wait, type ResultTab } from './spaceTables';
 
@@ -25,7 +25,7 @@ const SLOT: Record<string, number> = { waves: 0, still: 1, circuit: 2, spread: 0
 type Chosen = { type: 'piece' | 'method'; id: string };
 
 export default function SpaceWorkbench({ setup, page = '', focused = false, start, fresh, onLight, onRooms, onBack }: { setup?: SpaceSetup; page?: string; /** Starts with the picture alone. */ focused?: boolean; start?: SpaceDoc; /** A new structure, which is calculated at once. */ fresh?: boolean; onLight: (d: Doc) => boolean; onRooms: (d: RoomDoc) => boolean; /** Opens the last structure for light. */ onBack: () => void }) {
-  const begin = setup?.examples[0], inPage = !!setup, BOTTOM = inPage ? 280 : 250; const [history, dispatch] = useReducer(reduce<SpaceDoc>, undefined, () => { const doc = start ?? begin!.doc; /* A new structure opens on top of the last one, so Undo brings that one back. */ if (start && !setup) try { const text = localStorage.getItem(SPACE_STORE), old = text ? parseSpace(text) : doc; if (JSON.stringify(old) !== JSON.stringify(doc)) return { past: [old], doc, future: [] }; } catch { /* A damaged store counts as none. */ } return { past: [], doc, future: [] }; }), doc = history.doc, c = doc.values, form = FORMS[doc.form], { kind } = form, main = kind.main, FIELDS = ['Structure', ...kind.shows], ways = waysFor(doc.form, doc.values), clock = kind.tick === 1e-3 ? clockMs : clockPs;
+  const begin = setup?.examples[0], inPage = !!setup, BOTTOM = inPage ? 280 : 250; const [history, dispatch] = useReducer(reduce<SpaceDoc>, undefined, () => { const doc = start ?? begin!.doc; /* A new structure opens on top of the last one, so Undo brings that one back. */ const old = start && !setup ? readLast('space') as SpaceDoc | null : null; if (old && JSON.stringify(old) !== JSON.stringify(doc)) return { past: [old], doc, future: [] }; return { past: [], doc, future: [] }; }), doc = history.doc, c = doc.values, form = FORMS[doc.form], { kind } = form, main = kind.main, FIELDS = ['Structure', ...kind.shows], ways = waysFor(doc.form, doc.values), clock = kind.tick === 1e-3 ? clockMs : clockPs;
   const [example, setExample] = useState(begin?.id ?? ''), [picked, setPicked] = useState<Chosen>({ type: 'piece', id: form.first }), [asked, setMethod] = useState(main), /* Undo can bring back a form that does not have the method in view. */ method = ways.some(w => w.id === asked) ? asked : main, [field, setField] = useState(begin?.show ?? 1), [seen, setSeen] = useState(0), [cut, setCut] = useState(0), [arrows, setArrows] = useState(true), [turn, setTurn] = useState(0), [time, setTime] = useState(begin?.time ?? 0), [part, setPart] = useState(begin?.part ?? 0), [playing, setPlaying] = useState(false), [follow, setFollow] = useState(false);
   const [tab, setTab] = useState<ResultTab>('methods'), [plotted, setPlotted] = useState(0), [auto, setAuto] = useState(false), [focus, setFocus] = useState(focused), [full, setFull] = useState(false), [dialog, setDialog] = useState(false), [message, setMessage] = useState(''), [draft, setDraft] = useState<SpaceDoc | null>(null);
   const root = useRef<HTMLDivElement>(null), file = useRef<HTMLInputElement>(null), inside = useRef(false), light = useLightTheme(), { bottom, setBottom, tallest, resizeTo, grip } = useBottom(BOTTOM, root), eye = useRef<Eye>(eyeOf(empty(doc).looks[0])), opened = useRef(doc);
@@ -45,7 +45,7 @@ export default function SpaceWorkbench({ setup, page = '', focused = false, star
   const openExample = useCallback((id: string) => { const e = setup?.examples.find(v => v.id === id); if (e) open(e.doc, e); }, [setup, open]);
   // A button in the text of the page can open an example here.
   useEffect(() => { if (!setup) return; const f = (e: Event) => { const b = (e.target as Element).closest?.<HTMLElement>('[data-open-example]'); if (!b) return; openExample(b.dataset.openExample!); root.current?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }; document.addEventListener('click', f); return () => document.removeEventListener('click', f); }, [setup, openExample]);
-  useEffect(() => { if (inPage) return; const t = setTimeout(() => { try { localStorage.setItem(SPACE_STORE, JSON.stringify(doc)); localStorage.setItem(KIND, 'space'); } catch { /* Private windows may refuse storage. */ } }, 400); return () => clearTimeout(t); }, [doc, inPage]);
+  useEffect(() => { if (inPage) return; const t = setTimeout(() => saveLast(doc), 400); return () => clearTimeout(t); }, [doc, inPage]);
   useEffect(() => { if (inPage && page) setDraft(readSpaceDraft(page)); }, [inPage, page]);
   useEffect(() => { if (!inPage || !page || doc === opened.current || !history.past.length) return; const t = setTimeout(() => saveSpaceDraft(page, doc), 400); return () => clearTimeout(t); }, [doc, inPage, page, history.past.length]);
   useEffect(() => { if (!inPage) return; const f = (e: Event) => { inside.current = !!root.current?.contains(e.target as Node); }; window.addEventListener('pointerdown', f, true); return () => window.removeEventListener('pointerdown', f, true); }, [inPage]);

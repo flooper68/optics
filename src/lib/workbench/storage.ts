@@ -26,6 +26,11 @@ export const saveSpaceDraft = (page: string, doc: SpaceDoc, store = local) => { 
 export function readSpaceDraft(page: string, store = local): SpaceDoc | null { try { const text = store().getItem(DRAFT + page); return text ? parseSpace(text) : null; } catch { return null; } }
 /** Documents that change in time: fields in a box, or rooms on a hot day. */
 export type Timed = SpaceDoc | RoomDoc;
+/** Which editor was open last, and the last document of each kind. Each kind has its own place, so that opening one never replaces another. */
+export const KIND = 'optics-workbench-kind', LAST = { space: 'optics-workbench-space-1', rooms: 'optics-workbench-rooms-1' };
+export const kindOf = (d: Timed): keyof typeof LAST => isRooms(d) ? 'rooms' : 'space';
+export const saveLast = (d: Timed, store = local) => { try { store().setItem(LAST[kindOf(d)], JSON.stringify(d)); store().setItem(KIND, kindOf(d)); } catch { /* Private windows may refuse storage. */ } };
+export function readLast(kind: string | null, store = local): Timed | null { try { const text = kind === 'space' || kind === 'rooms' ? store().getItem(LAST[kind]) : null; return text ? parseTimed(text) : null; } catch { /* A damaged store counts as none. */ return null; } }
 export const isTimed = (d: unknown): d is Timed => isSpace(d) || isRooms(d);
 export function parseTimed(text: string): Timed { let d: unknown; try { d = JSON.parse(text); } catch { throw new Error('This is not a JSON file.'); } return isRooms(d) ? parseRooms(text) : parseSpace(text); }
 export const saveRoomDraft = (page: string, doc: RoomDoc, store = local) => { try { store().setItem(DRAFT + page, JSON.stringify(doc)); return true; } catch { return false; } };

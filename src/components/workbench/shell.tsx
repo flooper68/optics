@@ -14,7 +14,7 @@ export function reduce<T>(h: History<T>, a: Change<T>): History<T> {
   return { past: [...h.past.slice(-99), h.doc], doc: a.doc, future: [], merge: a.merge };
 }
 /** One structure on its way from a page to the workbench, and the kind of structure that was open there last. */
-export const HANDOVER = 'optics-workbench-open', KIND = 'optics-workbench-kind', SPACE_STORE = 'optics-workbench-space-1';
+export const HANDOVER = 'optics-workbench-open';
 /** Opens a structure in the workbench on its own page. */
 export const handTo = (what: object) => { try { sessionStorage.setItem(HANDOVER, JSON.stringify(what)); } catch { return false; } location.href = '/workbench/'; return true; };
 export const NO_STORE = 'This browser blocks storage, so the structure cannot be passed on. Save it as a file and open that in the workbench.';

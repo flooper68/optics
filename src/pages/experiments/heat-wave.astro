@@ -100,7 +100,7 @@ const names = { Concrete: 'concrete', Insulation: 'soft', 'Acoustic board': 'boa
 </section>
 
 <section class="optics-method ui-flow" aria-labelledby="room-setup"><h2 id="room-setup">Method, geometry and settings</h2>
-<p>The page uses the workbench of this site, and nothing is stored in advance: your browser solves each room when it opens. In the editor above, choose “Show all panels” first. Then “Rooms of ISO 13791” lists all eighteen, and the tab “Calculation” shows how many points and steps the solver took.</p>
+<p>The editor above is the workbench of this site, and your browser solves each of its rooms when it opens. The charts and tables on this page come from a stored run of the same solver. In the editor, choose “Show all panels” first. Then “Rooms of ISO 13791” lists all eighteen, and the tab “Calculation” shows how many points and steps the solver took.</p>
 <h3>Geometry</h3>
 <figure class="ui-figure drawing"><svg viewBox={`0 0 ${gx(r.deep) + 86} ${gz(0) + 104}`} role="img" aria-label="The room with the bare ceiling from the side, to scale. It is 5.5 metres deep and 2.8 metres high. The window on the left is 2 metres high. Floor and ceiling hold 18 centimetres of concrete.">
   <rect class="soft" x={gx(0) - tw * G} y={gz(r.high) - tc * G} width={(r.deep + tw + .124) * G} height={tc * G} /><rect class="concrete" x={gx(0) - tw * G} y={gz(r.high) - .18 * G} width={(r.deep + tw + .124) * G} height={.18 * G} />
@@ -162,16 +162,18 @@ cargo run --release --example room -- heat-wave-problem.json report.json</code><
 <p>Every limit in this table was fixed before the solver was written.</p>
 <table class="checks"><thead><tr><th>Check</th><th>Compared with</th><th>Off by</th><th>Limit</th></tr></thead><tbody>
 <tr class="missed"><td>Eighteen rooms on a hot day, 54 values</td><td>ISO 13791, as printed for Tas <Cite id="edsl-tas-13791" /></td><td>{mean.toFixed(2)} °C on average, {one(miss[0])} °C at worst</td><td>0.5 °C</td></tr>
-<tr><td>Heat through four walls</td><td>the same report</td><td>0.05 °C</td><td>0.5 °C</td></tr>
+<tr><td>Heat through four walls</td><td>the same report</td><td>0.40 °C, and 0.05 °C if the air stores no heat</td><td>0.5 °C</td></tr>
 <tr><td>Radiation in four boxes</td><td>the same report</td><td>0.18 °C</td><td>0.5 °C</td></tr>
 <tr><td>Six shadows, as a share of the window</td><td>the same report</td><td>0.035</td><td>0.05</td></tr>
 <tr class="missed"><td>Heating and cooling of eight rooms in a year</td><td>EN 15265, final draft <Cite id="cen-2007-en-15265" /></td><td>7 rooms inside, 5.4% at worst</td><td>5%</td></tr>
 <tr><td>Six boxes in a year, 14 values</td><td>ranges of ASHRAE Standard 140 <Cite id="ashrae-140-addendum-c" /></td><td>all inside</td><td>the ranges</td></tr>
 <tr><td>A wall in a daily swing</td><td>exact formula</td><td>0.16% and 0.4 minutes</td><td>1% and 5 minutes</td></tr>
-<tr><td>Slices half as thick, steps half as long</td><td>each other</td><td>0.02 °C</td><td>0.05 °C</td></tr>
-<tr><td>Eight other rooms</td><td>answers that somebody else worked out</td><td>0.003 °C</td><td>0.5 °C</td></tr>
+<tr><td>Slices half as thick, steps half as long</td><td>each other</td><td>0.02 °C and 0.024% of the heat of a year</td><td>0.05 °C and 0.5%</td></tr>
+<tr><td>Heat in = heat stored + heat lost</td><td>itself</td><td>rounding only</td><td>0.1%</td></tr>
+<tr><td>Eight other rooms</td><td>answers worked out separately</td><td>0.003 °C and 0.04% of the heat of a year</td><td>0.5 °C and 5%</td></tr>
 </tbody></table>
-<p>The last eight rooms were set separately, before the solver existed, and stay outside the code of the project. The other checks are tests in it. Seven of the nine checks are inside their limits.</p>
+<p>The last eight rooms were set and answered within this project, separately and before the solver existed. They are weaker evidence than published values, and they stay outside the code. The other checks are tests in it. Eight of the ten checks are inside their limits.</p>
+<p>The reference for the four walls seems to leave out the heat that the air stores. We found this by trying it. The rooms on this page count that heat.</p>
 <p><strong>Two rooms miss.</strong> One is A1b, as shown above. The other one is room 12 of EN 15265. It needs more cooling than the reference, by 5.4% of heating and cooling together, and 5% is allowed. Room 10 there uses the lighter roof that Tas used too <Cite id="edsl-tas-15265" />, because the reference value does not fit the roof that the draft names.</p>
 <p><strong>Three inputs changed after a first try missed its limit.</strong> We name them, because a result that was corrected is weaker evidence than one that fits at once.</p>
 <ul>

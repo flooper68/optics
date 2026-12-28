@@ -34,8 +34,8 @@ FILMS['heat-wave'] = [
   // 1 Two rooms
   c => { const n = c.now, s = i => c.starts(i), h = 17.67 + (n - s(1) - c.cue(1, '30')) * PACE;
     rooms(BOTH, h, through([[n - c.t, -46, 16, 17.5], [s(1), -54, 11, 14.5], [c.end, -62, 9, 13.8]], n)); heads(BOTH, h, c.on(1, -.6)); const o = c.off(1, -.5);
-    alpha(c.w(0, 'left') * o, () => shade(() => { const [x, y] = spot(0, [2.9, 0, 2.86]); line([[x, y], [x + 40, y - 120]], COVERED, 3); disc(x, y, 6, COVERED); text('soft ceiling below the concrete', x + 50, y - 132, { size: 28, weight: 650, color: COVERED, align: 'center' }); }));
-    alpha(c.w(0, 'concrete') * o, () => shade(() => { const [x, y] = spot(1, [2.9, 0, 2.9]); line([[x, y], [x + 40, y - 120]], BARE, 3); disc(x, y, 6, BARE); text('bare concrete', x + 50, y - 132, { size: 28, weight: 650, color: BARE, align: 'center' }); }));
+    alpha(c.w(0, 'left') * o, () => shade(() => { const [x, y] = spot(0, [2.9, 0, 2.86]); line([[x, y], [x + 40, y - 186]], COVERED, 3); disc(x, y, 6, COVERED); text('soft ceiling below the concrete', x + 50, y - 198, { size: 28, weight: 650, color: COVERED, align: 'center' }); }));
+    alpha(c.w(0, 'concrete') * o, () => shade(() => { const [x, y] = spot(1, [2.9, 0, 2.9]); line([[x, y], [x + 40, y - 186]], BARE, 3); disc(x, y, 6, BARE); text('bare concrete', x + 50, y - 198, { size: 28, weight: 650, color: BARE, align: 'center' }); }));
     keys([['fresh', 1], ['concrete', 1], ['sun', c.on(1, 0)]]); scale(1); timer(h); },
   // 2 What the colours show
   c => { const n = c.now, s = i => c.starts(i), h = 12 + (n - s(1) - c.cue(1, 'noon')) * PACE;

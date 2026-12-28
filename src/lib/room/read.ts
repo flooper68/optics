@@ -41,7 +41,9 @@ export function sunAt(latitude: number, hour: number): [number, number, number] 
 type P3 = [number, number, number];
 /** Where direct sunlight falls that comes through the window: a shape on the floor and on each wall that it reaches. */
 export function patches(r: Room, sun: P3): { side: Surface['side']; points: P3[] }[] {
-  if (sun[2] <= .01 || sun[0] >= -.01) return []; const dir = sun.map(v => -v) as P3, size = [r.deep, r.wide, r.high], y = (r.wide - r.windowWide) / 2, z = (r.high - r.windowHigh) / 2, corners: P3[] = [[0, y, z], [0, y + r.windowWide, z], [0, y + r.windowWide, z + r.windowHigh], [0, y, z + r.windowHigh]];
+  if (sun[2] <= .01 || sun[0] >= -.01) return []; const dir = sun.map(v => -v) as P3, size = [r.deep, r.wide, r.high], y = (r.wide - r.windowWide) / 2, z = (r.high - r.windowHigh) / 2, deep = layers(r).west.reduce((s, l) => s + l[0], 0) / dir[0], dy = dir[1] * deep, dz = dir[2] * deep;
+  // The opening is as deep as the outer wall, so light has to pass its outer edge and its inner edge.
+  const y0 = Math.max(y, y + dy), y1 = Math.min(y, y + dy) + r.windowWide, z0 = Math.max(z, z + dz), z1 = Math.min(z, z + dz) + r.windowHigh; if (y1 <= y0 || z1 <= z0) return []; const corners: P3[] = [[0, y0, z0], [0, y1, z0], [0, y1, z1], [0, y0, z1]];
   return ([['floor', 2, 0], ['east', 0, r.deep], ['south', 1, 0], ['north', 1, r.wide]] as const).flatMap(([side, axis, place]) => {
     // Seen along the rays, the window is a shape with straight edges on each plane, also behind the edges of the wall. So the wall cuts it.
     if (Math.abs(dir[axis]) < 1e-6 || (place ? dir[axis] < 0 : dir[axis] > 0)) return []; let shape = corners.map(c => { const t = (place - c[axis]) / dir[axis]; return c.map((v, k) => k === axis ? place : v + dir[k] * t) as P3; });

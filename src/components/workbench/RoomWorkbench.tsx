@@ -6,7 +6,7 @@ import { EYE, type Drawn } from '../../lib/room/view';
 import { blankSpace } from '../../lib/space/model';
 import { blankDoc, exampleDoc } from '../../lib/workbench/published';
 import type { Doc } from '../../lib/workbench/model';
-import { parseTimed, readFile, readRoomDraft, saveRoomDraft, type Timed } from '../../lib/workbench/storage';
+import { readFile, readLast, readRoomDraft, saveLast, saveRoomDraft, type Timed } from '../../lib/workbench/storage';
 import { download, niceTicks, plain, useLightTheme } from './charts';
 import { IconButton, Num, Pick, Segments, Text, Toggle } from './controls';
 import { useSize } from './hooks';
@@ -14,7 +14,7 @@ import { Glyph } from './icons';
 import { NewDialog } from './NewDialog';
 import RoomView, { type RoomEye } from './RoomView';
 import { Both, Counted, Eighteen, degrees, hour, useRooms } from './roomTables';
-import { ExamplePick, Home, KIND, Menus, NO_STORE, SPACE_STORE, Tabs, handTo, helpMenu, reduce, useBottom, useFocusScroll, type Item } from './shell';
+import { ExamplePick, Home, Menus, NO_STORE, Tabs, handTo, helpMenu, reduce, useBottom, useFocusScroll, type Item } from './shell';
 
 type ResultTab = 'both' | 'all' | 'run'; const TABS: { id: ResultTab; name: string }[] = [{ id: 'both', name: 'Rooms compared' }, { id: 'all', name: 'All eighteen' }, { id: 'run', name: 'Calculation' }];
 /** A day takes this many seconds. */
@@ -28,7 +28,7 @@ function names(list: Room[]): string[] {
 const big = (s: string) => s[0].toUpperCase() + s.slice(1);
 
 export default function RoomWorkbench({ setup, page = '', focused = false, start, onLight, onTimed, onBack }: { setup?: RoomSetup; page?: string; /** Starts with the picture alone. */ focused?: boolean; start?: RoomDoc; onLight: (d: Doc) => boolean; /** Opens another document that changes in time. */ onTimed: (d: Timed, fresh?: boolean) => boolean; /** Opens the last structure for light. */ onBack: () => void }) {
-  const begin = setup?.examples[0], inPage = !!setup, BOTTOM = inPage ? 290 : 270; const [history, dispatch] = useReducer(reduce<RoomDoc>, undefined, () => { const doc = start ?? begin!.doc; if (start && !setup) try { const text = localStorage.getItem(SPACE_STORE), old = text ? parseTimed(text) : doc; if (old.kind === 'rooms' && JSON.stringify(old) !== JSON.stringify(doc)) return { past: [old], doc, future: [] }; } catch { /* A damaged store counts as none. */ } return { past: [], doc, future: [] }; }), doc = history.doc, two = doc.rooms.length > 1;
+  const begin = setup?.examples[0], inPage = !!setup, BOTTOM = inPage ? 290 : 270; const [history, dispatch] = useReducer(reduce<RoomDoc>, undefined, () => { const doc = start ?? begin!.doc; /* New rooms open on top of the last ones, so Undo brings those back. */ const old = start && !setup ? readLast('rooms') as RoomDoc | null : null; if (old && JSON.stringify(old) !== JSON.stringify(doc)) return { past: [old], doc, future: [] }; return { past: [], doc, future: [] }; }), doc = history.doc, two = doc.rooms.length > 1;
   const [example, setExample] = useState(begin?.id ?? ''), [chosen, setChosen] = useState(0), active = Math.min(chosen, doc.rooms.length - 1), room = doc.rooms[active], [piece, setPiece] = useState('ceiling'), [time, setTime] = useState(begin?.time ?? 18), [playing, setPlaying] = useState(false), [sun, setSun] = useState(true), [air, setAir] = useState(true), [plotted, setPlotted] = useState(0), [tab, setTab] = useState<ResultTab>('both'), [focus, setFocus] = useState(focused), [full, setFull] = useState(false), [dialog, setDialog] = useState(false), [message, setMessage] = useState(''), [draft, setDraft] = useState<RoomDoc | null>(null), [ready, setReady] = useState(false);
   const root = useRef<HTMLDivElement>(null), file = useRef<HTMLInputElement>(null), inside = useRef(false), light = useLightTheme(), { bottom, setBottom, tallest, resizeTo, grip } = useBottom(BOTTOM, root), eye = useRef<RoomEye>({ ...EYE }), opened = useRef(doc);
   const wrong = useMemo(() => issues(doc), [doc]), days = useRooms(doc, ready && !wrong.length), current = doc.rooms.map((r, i) => days[i]?.key === keyOf(r) ? days[i] : undefined), going = !wrong.length && current.some(c => !c), title = names(doc.rooms);
@@ -39,7 +39,7 @@ export default function RoomWorkbench({ setup, page = '', focused = false, start
   const open = useCallback((d: RoomDoc, o?: RoomExample) => { dispatch({ type: 'edit', doc: d }); opened.current = d; setExample(o?.id ?? ''); setChosen(0); setPlaying(false); setTime(o?.time ?? 18); setTab('both'); setMessage(''); eye.current = { ...EYE }; }, []), openExample = useCallback((id: string) => { const e = setup?.examples.find(v => v.id === id); if (e) open(e.doc, e); }, [setup, open]);
   // A button in the text of the page can open an example here.
   useEffect(() => { if (!setup) return; const f = (e: Event) => { const b = (e.target as Element).closest?.<HTMLElement>('[data-open-example]'); if (!b) return; openExample(b.dataset.openExample!); root.current?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }; document.addEventListener('click', f); return () => document.removeEventListener('click', f); }, [setup, openExample]);
-  useEffect(() => { if (inPage) return; const t = setTimeout(() => { try { localStorage.setItem(SPACE_STORE, JSON.stringify(doc)); localStorage.setItem(KIND, 'space'); } catch { /* Private windows may refuse storage. */ } }, 400); return () => clearTimeout(t); }, [doc, inPage]);
+  useEffect(() => { if (inPage) return; const t = setTimeout(() => saveLast(doc), 400); return () => clearTimeout(t); }, [doc, inPage]);
   useEffect(() => { if (inPage && page) setDraft(readRoomDraft(page)); }, [inPage, page]);
   useEffect(() => { if (!inPage || !page || doc === opened.current || !history.past.length) return; const t = setTimeout(() => saveRoomDraft(page, doc), 400); return () => clearTimeout(t); }, [doc, inPage, page, history.past.length]);
   useEffect(() => { if (!inPage) return; const f = (e: Event) => { inside.current = !!root.current?.contains(e.target as Node); }; window.addEventListener('pointerdown', f, true); return () => window.removeEventListener('pointerdown', f, true); }, [inPage]);
