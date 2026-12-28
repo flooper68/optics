@@ -1777,7 +1777,7 @@
  "coil-crack": {
   "title": "A coil finds a crack",
   "question": "How a coil feels a slot in metal",
-  "seconds": 189.64,
+  "seconds": 191.37,
   "chapters": [
    {
     "title": "The coil",
@@ -1822,7 +1822,7 @@
       "say": "An inspector has to go the other way, from the signal to the slot. So a program tried many lengths and depths, until the calculated signal fitted the measured one."
      },
      {
-      "say": "It found 12.3 by 5.0 millimetres. The real slot has 12.6 by 5. But a scan at 7000 hertz alone gives a depth that is 30 percent too large. There, the current flows mostly in the top millimetre, and hardly feels the bottom of the slot."
+      "say": "It found 12.3 by 5.0 millimetres. The real slot has 12.6 by 5. But a scan at 7000 hertz alone gives a depth that is 30 percent too large. There, most of the current stays in the top millimetre. Less of it goes below the slot, so the signal says less about the depth."
      }
     ]
    },

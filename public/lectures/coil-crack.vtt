@@ -48,113 +48,113 @@ So the circles bend.
 00:55.320 --> 00:58.840
 The current goes around the ends of the slot, or below it.
 
-01:01.890 --> 01:04.200
+01:01.890 --> 01:03.865
 The currents in the metal have a field too,
 
-01:04.220 --> 01:06.800
+01:03.885 --> 01:06.230
 and it works against the field of the coil.
 
-01:06.820 --> 01:10.050
+01:06.250 --> 01:09.390
 An instrument sees that as a loss of inductance.
 
-01:10.070 --> 01:13.990
+01:09.410 --> 01:13.420
 The slot weakens the currents, so a part of that loss comes back.
 
-01:14.010 --> 01:15.780
+01:13.440 --> 01:14.890
 This is the signal.
 
-01:16.130 --> 01:17.900
+01:15.240 --> 01:16.990
 It has two peaks.
 
-01:17.920 --> 01:18.930
+01:17.010 --> 01:17.910
 Right above the slot,
 
-01:18.950 --> 01:24.090
+01:17.930 --> 01:23.580
 only the calm middle of the circles meets it, and little changes.
 
-01:24.110 --> 01:25.770
+01:23.600 --> 01:24.790
 About 9 millimetres to the side,
 
-01:25.790 --> 01:29.730
+01:24.810 --> 01:28.910
 the strongest part of the circles would run right across it.
 
-01:29.750 --> 01:32.210
+01:28.930 --> 01:31.350
 There the signal is largest.
 
-01:33.460 --> 01:37.470
+01:32.600 --> 01:36.850
 An inspector has to go the other way, from the signal to the slot.
 
-01:37.490 --> 01:40.130
+01:36.870 --> 01:39.410
 So a program tried many lengths and depths,
 
-01:40.150 --> 01:43.140
+01:39.430 --> 01:42.550
 until the calculated signal fitted the measured one.
 
-01:43.490 --> 01:47.510
+01:42.900 --> 01:46.970
 It found 12.3 by 5.0 millimetres.
 
-01:47.530 --> 01:49.100
+01:46.990 --> 01:49.810
 The real slot has 12.6 by 5.
 
-01:49.120 --> 01:54.540
+01:49.830 --> 01:55.140
 But a scan at 7000 hertz alone gives a depth that is 30 percent too large.
 
-01:54.560 --> 01:58.540
-There, the current flows mostly in the top millimetre,
+01:55.160 --> 01:58.160
+There, most of the current stays in the top millimetre.
 
-01:58.560 --> 02:00.980
-and hardly feels the bottom of the slot.
+01:58.180 --> 02:02.600
+Less of it goes below the slot, so the signal says less about the depth.
 
-02:02.230 --> 02:03.750
+02:03.850 --> 02:06.110
 How is this calculated?
 
-02:03.770 --> 02:06.800
+02:06.130 --> 02:09.040
 The field of the coil is known as a formula.
 
-02:06.820 --> 02:13.420
+02:09.060 --> 02:15.540
 So we cut only the metal and the air around it into cells, 216 thousand of them.
 
-02:13.440 --> 02:15.970
+02:15.560 --> 02:17.700
 They are smallest around the slot.
 
-02:16.320 --> 02:20.330
+02:18.050 --> 02:22.060
 For every place of the coil, one large set of equations is solved.
 
-02:20.350 --> 02:22.760
+02:22.080 --> 02:24.490
 We do it with the slot, and without it.
 
-02:22.780 --> 02:24.880
+02:24.510 --> 02:26.610
 The difference is the signal.
 
-02:26.130 --> 02:29.740
+02:27.860 --> 02:31.470
 The signal of a real coil over such a slot has been measured.
 
-02:29.760 --> 02:34.540
+02:31.490 --> 02:36.270
 At 900 hertz, all 44 measured values are within 5 percent of ours.
 
-02:34.560 --> 02:36.540
+02:36.290 --> 02:38.270
 That was the limit we had set.
 
-02:36.890 --> 02:42.150
+02:38.620 --> 02:43.880
 At 7000 hertz, two of 30 are outside it, by less than half a percent.
 
-02:42.170 --> 02:44.140
+02:43.900 --> 02:45.870
 A second method gives the same.
 
-02:44.160 --> 02:48.720
+02:45.890 --> 02:50.450
 Perhaps the real coil differs a little from its printed size, but we do not know.
 
-02:49.070 --> 02:51.120
+02:50.800 --> 02:52.850
 A real crack is harder.
 
-02:51.140 --> 02:55.660
+02:52.870 --> 02:57.390
 It is thinner and rougher than this slot, and nobody knows its width beforehand.
 
-02:56.010 --> 02:58.560
+02:57.740 --> 03:00.290
 So the coil does not see the crack.
 
-02:58.580 --> 03:01.230
+03:00.310 --> 03:02.960
 It feels that the currents must go around it.
 
-03:01.250 --> 03:05.090
+03:02.980 --> 03:06.820
 And from that, we can work out how long and how deep it is.

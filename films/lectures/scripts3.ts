@@ -349,7 +349,7 @@ export const PAPERS: Lecture[] = [
     ['It has two peaks. Right above the slot, only the calm middle of the circles meets it, and little changes. About 9 millimetres to the side, the strongest part of the circles would run right across it. There the signal is largest.', 'Coil and curve together, first in the middle, then at the peak.'] ] },
   { title: 'Back to the slot', beats: [
     ['An inspector has to go the other way, from the signal to the slot. So a program tried many lengths and depths, until the calculated signal fitted the measured one.', 'Curves of slots of different depth beside the measured dots.'],
-    ['It found 12.3 by 5.0 millimetres. The real slot has 12.6 by 5. But a scan at 7000 hertz alone gives a depth that is 30 percent too large. There, the current flows mostly in the top millimetre, and hardly feels the bottom of the slot.', 'Found and real slot, then the thin layer of current.'] ] },
+    ['It found 12.3 by 5.0 millimetres. The real slot has 12.6 by 5. But a scan at 7000 hertz alone gives a depth that is 30 percent too large. There, most of the current stays in the top millimetre. Less of it goes below the slot, so the signal says less about the depth.', 'Found and real slot, then the thin layer of current.'] ] },
   { title: 'How it is calculated', beats: [
     ['How is this calculated? The field of the coil is known as a formula. So we cut only the metal and the air around it into cells, 216 thousand of them. They are smallest around the slot.', 'The lines of the real grid.'],
     ['For every place of the coil, one large set of equations is solved. We do it with the slot, and without it. The difference is the signal.', 'The scan, place by place.'] ] },
