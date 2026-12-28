@@ -103,6 +103,18 @@ In the view, choose a field: electric or magnetic, or the current for the magnet
 
 The finest grids take minutes or even half an hour in a browser, so the pages of this site load stored results for them.
 
+## Rooms on a hot day
+
+The workbench can also calculate how warm a room gets. Choose **File → New structure**, and then **Rooms**. Two rooms open side by side.
+
+- **Rooms of ISO 13791** lists the eighteen rooms of this standard. Choose one to put it in the place of the selected room.
+- **Properties** change the ceiling, the window and its blind, the fresh air by day and at night, the weather, the outer wall, and the size of the room.
+- **One day**, below the view, plays the day. Drag the playhead, or press Space.
+- **Rooms compared** shows the highest, the average and the lowest temperature, and how much heat the ceiling and the floor take in.
+- **All eighteen** calculates every room of the standard and shows how far each result is from the published value.
+
+Every change is solved again at once. The colours show temperatures: of the air, of the inner side of each wall, and of the layers in the cut walls. The page [A Room in a Heat Wave](/experiments/heat-wave/) explains the method, its checks and its limits.
+
 ## Compare two methods
 
 Press **A** next to one method and **B** next to another. The view is split between them, and you can drag the divider. Where the two pictures meet without a step, the fields agree.

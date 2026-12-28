@@ -5,7 +5,9 @@ import { oscillatorEpsilon } from '../optics/materials';
 import { parseDocument, serializeDocument } from '../optics/validation';
 import { fromOld } from './legacy';
 import { EV_NM, active, parseDoc, toScene } from './model';
-import { forgetMaterial, readDraft, readFile, saveDraft, saveMaterial, savedMaterials } from './storage';
+import { KIND, forgetMaterial, readDraft, readFile, readLast, saveDraft, saveLast, saveMaterial, savedMaterials } from './storage';
+import { blankSpace } from '../space/model';
+import { blankRooms } from '../room/model';
 import { defaultSweep, parameters, sweepPoints, sweepProblem, zoomSweep } from './sweep';
 
 const fixture = readFileSync(new URL('../optics/fixtures/uniform-stack-v1.json', import.meta.url), 'utf8');
@@ -43,4 +45,10 @@ test('a sweep narrows around the present value and widens again', () => {
   const s = { ...fromOld(fixture).doc.structure, wavelength: 633.4 }, p = parameters(s)[0]; let r = defaultSweep(s);
   for (let i = 0; i < 9; i++) { r = zoomSweep(r, p, 0.2); expect(sweepProblem(r, p)).toBeNull(); expect(sweepPoints(r).some(v => Math.abs(v - 633.4) < 1e-6)).toBe(true); } expect(r.to - r.from).toBeLessThan(0.05);
   for (let i = 0; i < 9; i++) { r = zoomSweep(r, p, 5); expect(sweepProblem(r, p)).toBeNull(); } expect(r.from).toBeGreaterThanOrEqual(1);
+});
+
+test('rooms and fields in time never replace each other', () => {
+  const s = store(), fields = blankSpace('loop'), rooms = blankRooms(); saveLast(fields, s); saveLast(rooms, s);
+  expect(s().getItem(KIND)).toBe('rooms'); expect(readLast('rooms', s)).toEqual(rooms); expect(readLast('space', s)).toEqual(fields); saveLast(fields, s); expect(s().getItem(KIND)).toBe('space'); expect(readLast('rooms', s)).toEqual(rooms);
+  expect(readLast('light', s)).toBe(null); expect(readLast(null, s)).toBe(null); expect(readLast('rooms', store({ 'optics-workbench-rooms-1': '{"kind":"rooms"' }))).toBe(null); expect(readLast('rooms', blocked)).toBe(null); saveLast(rooms, blocked);
 });

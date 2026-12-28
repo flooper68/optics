@@ -5,16 +5,17 @@ import { empty } from '../../lib/space/engine';
 import { switched, type Circuit } from '../../lib/space/circuit';
 import { CURVES, exact, units, type Drive } from '../../lib/space/drive';
 import { LEVELS, FORMS, blankSpace, SPACES, getWay, issues, keyOf, parseSpace, waysFor, type Detail, type Form, type SpaceDoc, type SpaceExample, type SpaceSetup } from '../../lib/space/model';
+import { blankRooms, type RoomDoc } from '../../lib/room/model';
 import { blankDoc, exampleDoc } from '../../lib/workbench/published';
 import type { Doc } from '../../lib/workbench/model';
-import { readFile, readSpaceDraft, saveSpaceDraft } from '../../lib/workbench/storage';
+import { readFile, readLast, readSpaceDraft, saveLast, saveSpaceDraft } from '../../lib/workbench/storage';
 import { download, niceTicks, plain, useLightTheme } from './charts';
 import { IconButton, Num, Pick, Segments, Text, Toggle } from './controls';
 import FieldView, { eyeOf, type Eye } from './FieldView';
 import { useSize } from './hooks';
 import { Glyph } from './icons';
 import { NewDialog } from './NewDialog';
-import { ExamplePick, Home, KIND, Menus, NO_STORE, SPACE_STORE, Tabs, handTo, helpMenu, reduce, useBottom, useFocusScroll, type Item } from './shell';
+import { ExamplePick, Home, Menus, NO_STORE, Tabs, handTo, helpMenu, reduce, useBottom, useFocusScroll, type Item } from './shell';
 import { guess, useSizes, useSpaceRuns, type Found } from './spaceHooks';
 import { Calculation, TABLES, clockMs, clockPs, count, tabsOf, three, wait, type ResultTab } from './spaceTables';
 
@@ -23,8 +24,8 @@ const slower = (p: Part, tick: number) => { const v = p.seconds / ((p.to - p.fro
 const SLOT: Record<string, number> = { waves: 0, still: 1, circuit: 2, spread: 0, volume: 1, exact: 2 };
 type Chosen = { type: 'piece' | 'method'; id: string };
 
-export default function SpaceWorkbench({ setup, page = '', focused = false, start, fresh, onLight, onBack }: { setup?: SpaceSetup; page?: string; /** Starts with the picture alone. */ focused?: boolean; start?: SpaceDoc; /** A new structure, which is calculated at once. */ fresh?: boolean; onLight: (d: Doc) => boolean; /** Opens the last structure for light. */ onBack: () => void }) {
-  const begin = setup?.examples[0], inPage = !!setup, BOTTOM = inPage ? 280 : 250; const [history, dispatch] = useReducer(reduce<SpaceDoc>, undefined, () => { const doc = start ?? begin!.doc; /* A new structure opens on top of the last one, so Undo brings that one back. */ if (start && !setup) try { const text = localStorage.getItem(SPACE_STORE), old = text ? parseSpace(text) : doc; if (JSON.stringify(old) !== JSON.stringify(doc)) return { past: [old], doc, future: [] }; } catch { /* A damaged store counts as none. */ } return { past: [], doc, future: [] }; }), doc = history.doc, c = doc.values, form = FORMS[doc.form], { kind } = form, main = kind.main, FIELDS = ['Structure', ...kind.shows], ways = waysFor(doc.form, doc.values), clock = kind.tick === 1e-3 ? clockMs : clockPs;
+export default function SpaceWorkbench({ setup, page = '', focused = false, start, fresh, onLight, onRooms, onBack }: { setup?: SpaceSetup; page?: string; /** Starts with the picture alone. */ focused?: boolean; start?: SpaceDoc; /** A new structure, which is calculated at once. */ fresh?: boolean; onLight: (d: Doc) => boolean; onRooms: (d: RoomDoc) => boolean; /** Opens the last structure for light. */ onBack: () => void }) {
+  const begin = setup?.examples[0], inPage = !!setup, BOTTOM = inPage ? 280 : 250; const [history, dispatch] = useReducer(reduce<SpaceDoc>, undefined, () => { const doc = start ?? begin!.doc; /* A new structure opens on top of the last one, so Undo brings that one back. */ const old = start && !setup ? readLast('space') as SpaceDoc | null : null; if (old && JSON.stringify(old) !== JSON.stringify(doc)) return { past: [old], doc, future: [] }; return { past: [], doc, future: [] }; }), doc = history.doc, c = doc.values, form = FORMS[doc.form], { kind } = form, main = kind.main, FIELDS = ['Structure', ...kind.shows], ways = waysFor(doc.form, doc.values), clock = kind.tick === 1e-3 ? clockMs : clockPs;
   const [example, setExample] = useState(begin?.id ?? ''), [picked, setPicked] = useState<Chosen>({ type: 'piece', id: form.first }), [asked, setMethod] = useState(main), /* Undo can bring back a form that does not have the method in view. */ method = ways.some(w => w.id === asked) ? asked : main, [field, setField] = useState(begin?.show ?? 1), [seen, setSeen] = useState(0), [cut, setCut] = useState(0), [arrows, setArrows] = useState(true), [turn, setTurn] = useState(0), [time, setTime] = useState(begin?.time ?? 0), [part, setPart] = useState(begin?.part ?? 0), [playing, setPlaying] = useState(false), [follow, setFollow] = useState(false);
   const [tab, setTab] = useState<ResultTab>('methods'), [plotted, setPlotted] = useState(0), [auto, setAuto] = useState(false), [focus, setFocus] = useState(focused), [full, setFull] = useState(false), [dialog, setDialog] = useState(false), [message, setMessage] = useState(''), [draft, setDraft] = useState<SpaceDoc | null>(null);
   const root = useRef<HTMLDivElement>(null), file = useRef<HTMLInputElement>(null), inside = useRef(false), light = useLightTheme(), { bottom, setBottom, tallest, resizeTo, grip } = useBottom(BOTTOM, root), eye = useRef<Eye>(eyeOf(empty(doc).looks[0])), opened = useRef(doc);
@@ -44,7 +45,7 @@ export default function SpaceWorkbench({ setup, page = '', focused = false, star
   const openExample = useCallback((id: string) => { const e = setup?.examples.find(v => v.id === id); if (e) open(e.doc, e); }, [setup, open]);
   // A button in the text of the page can open an example here.
   useEffect(() => { if (!setup) return; const f = (e: Event) => { const b = (e.target as Element).closest?.<HTMLElement>('[data-open-example]'); if (!b) return; openExample(b.dataset.openExample!); root.current?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }; document.addEventListener('click', f); return () => document.removeEventListener('click', f); }, [setup, openExample]);
-  useEffect(() => { if (inPage) return; const t = setTimeout(() => { try { localStorage.setItem(SPACE_STORE, JSON.stringify(doc)); localStorage.setItem(KIND, 'space'); } catch { /* Private windows may refuse storage. */ } }, 400); return () => clearTimeout(t); }, [doc, inPage]);
+  useEffect(() => { if (inPage) return; const t = setTimeout(() => saveLast(doc), 400); return () => clearTimeout(t); }, [doc, inPage]);
   useEffect(() => { if (inPage && page) setDraft(readSpaceDraft(page)); }, [inPage, page]);
   useEffect(() => { if (!inPage || !page || doc === opened.current || !history.past.length) return; const t = setTimeout(() => saveSpaceDraft(page, doc), 400); return () => clearTimeout(t); }, [doc, inPage, page, history.past.length]);
   useEffect(() => { if (!inPage) return; const f = (e: Event) => { inside.current = !!root.current?.contains(e.target as Node); }; window.addEventListener('pointerdown', f, true); return () => window.removeEventListener('pointerdown', f, true); }, [inPage]);
@@ -55,8 +56,8 @@ export default function SpaceWorkbench({ setup, page = '', focused = false, star
   /** Everything that has no result for these values. When all have one, all but a stored one again. */
   const calculate = (only?: string) => { setMessage(''); const all = ways.filter(w => !w.formula && !current(w.id)?.stored && current(w.id)?.status !== 'running' && !(w.id === main && loading)).map(w => w.id), open = all.filter(id => { const f = current(id); return !f || f.status === 'error' || f.share < 1; }), list = only ? [only] : open.length || busy ? open : all; if (!list.length) return; if (list.includes(main)) { setPlaying(false); setFollow(true); } for (const id of list) run(id); };
   const change = useRef(calculate); change.current = calculate; const first = useRef(key); useEffect(() => { if (first.current === key) return; first.current = key; stop(); if (!auto) return; const t = setTimeout(() => change.current(), 700); return () => clearTimeout(t); }, [key, auto, stop]);
-  const showLight = (d: Doc) => { if (!onLight(d)) setMessage(NO_STORE); }, handOver = () => { if (!handTo({ doc })) setMessage(NO_STORE); };
-  const loadFile = async (f?: File) => { if (!f) return; try { if (f.size > 5e6) throw new Error('The file is larger than 5 MB.'); const r = readFile(await f.text()); if ('space' in r) open(r.space); else if ('doc' in r) showLight(r.doc); else throw new Error('This file holds a material for light. Open it in a structure for light.'); } catch (e) { setMessage((e as Error).message); } finally { if (file.current) file.current.value = ''; } };
+  const showLight = (d: Doc) => { if (!onLight(d)) setMessage(NO_STORE); }, showRooms = (d: RoomDoc) => { if (!onRooms(d)) setMessage(NO_STORE); }, handOver = () => { if (!handTo({ doc })) setMessage(NO_STORE); };
+  const loadFile = async (f?: File) => { if (!f) return; try { if (f.size > 5e6) throw new Error('The file is larger than 5 MB.'); const r = readFile(await f.text()); if ('space' in r) open(r.space); else if ('rooms' in r) showRooms(r.rooms); else if ('doc' in r) showLight(r.doc); else throw new Error('This file holds a material for light. Open it in a structure for light.'); } catch (e) { setMessage((e as Error).message); } finally { if (file.current) file.current.value = ''; } };
   const slug = doc.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'structure', save = () => download(`${slug}.json`, 'application/json', JSON.stringify(doc, null, 2)), curves = rec.curves, csv = () => download(`${slug}-curves.csv`, 'text/csv', [[`Time (${kind.tick === 1e-3 ? 'ms' : 'ps'})`, ...curves.list.map(l => `${l.name} (${l.unit})`)].join(','), ...curves.times.map((t, i) => [t, ...curves.list.map(l => l.values[i])].map(v => +v.toPrecision(7)).join(','))].join('\n'));
 
   const now = useRef({ time: at, reached, short }); now.current = { time: at, reached, short };
@@ -116,7 +117,7 @@ export default function SpaceWorkbench({ setup, page = '', focused = false, star
           <div className="wb-results-body" role="tabpanel" aria-label={tabs.find(t => t.id === shownTab)!.name} tabIndex={0}>{shownTab === 'run' ? <Calculation doc={doc} found={shownBy} size={size} /> : <Table key={kind.id} doc={doc} results={results} time={at} />}</div></section></div>
     </div>
     <footer className="wb-status"><span className="wb-hint">Drag the picture to turn it, {inPage && !full ? 'hold Ctrl and scroll' : 'scroll'} to move closer. Space plays the time.</span><span className="wb-gap" /><span role="status">{wrong.length ? 'Needs a fix' : busy ? 'Calculating' : loading ? 'Loading' : `${ready} of ${ways.length} methods up to date`}</span></footer>
-    <NewDialog open={dialog} onOpenChange={setDialog} onEmpty={k => showLight(blankDoc(k))} onExample={id => showLight(exampleDoc(id))} onSpace={(f: Form) => open(blankSpace(f), undefined, true)} onFile={() => file.current?.click()} />
+    <NewDialog open={dialog} onOpenChange={setDialog} onEmpty={k => showLight(blankDoc(k))} onExample={id => showLight(exampleDoc(id))} onSpace={(f: Form) => open(blankSpace(f), undefined, true)} onRooms={() => showRooms(blankRooms())} onFile={() => file.current?.click()} />
   </div>;
 }
 

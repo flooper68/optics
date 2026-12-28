@@ -83,6 +83,12 @@ fn iso_room(id: &str, step: f64, fine: f64) -> Value {
     with(chamber(if a { [2.5, 1.4] } else { [3.5, 2.0] }, true, if a { 1 } else { 2 }, floor, ceiling, roof, 13.5, json!({"flows":{"up":5.0,"down":0.7}})),
         json!({"weather":{"air":hourly(&AIR[k]),"sun":{"given":{"west":hourly(&WEST[k]),"ceiling":hourly(&LEVEL[k])}}},"gains":[{"heat":held(&gain),"air":0.5}],"fresh":held(&fresh),"start":if a { 33.0 } else { 25.0 },"step":step,"fine":fine,"duration":86400,"repeat":true}))
 }
+/// The temperatures inside a wall start at its face, lie on the corners of its layers, and belong to the same moments. Without asking, the report stays as it was.
+#[test] fn the_inside_of_the_walls_is_reported_when_asked_for() {
+    let (plain, deep) = (run(iso_room("B2b", 600.0, 0.25)), run(with(iso_room("B2b", 600.0, 0.25), json!({"inside":true})))); assert_eq!(plain.operative, deep.operative); assert!(plain.surfaces.iter().all(|s| s.places.is_empty() && s.inside.is_empty()) && !serde_json::to_string(&plain).unwrap().contains("places"));
+    for s in &deep.surfaces { if s.window { assert!(s.places.is_empty()); continue; } assert_eq!(s.inside.len(), s.values.len()); assert!(s.inside.iter().zip(&s.values).all(|(i, v)| i[0] == *v && i.len() == s.places.len())); assert!(s.places.windows(2).all(|p| p[1] > p[0])); }
+    let floor = deep.surfaces.iter().find(|s| s.side == room::Side::Floor).unwrap(); for corner in [0.0, 0.004, 0.064, 0.104, 0.284] { assert!(floor.places.iter().any(|p| (p - corner).abs() < 1e-12), "{corner}"); }
+}
 fn day(r: &Report) -> [f64; 3] { let o = &r.operative; [o.iter().copied().fold(f64::MIN, f64::max), o.iter().sum::<f64>() / o.len() as f64, o.iter().copied().fold(f64::MAX, f64::min)] }
 /// Room A1b misses two of its three values: the highest by 1.4 °C and the average by 0.56 °C. The other 52 values are inside. The limit stays, and the miss is written down here.
 /// The same building meets the limit with the two other kinds of fresh air, and the same fresh air meets it in the five other rooms. The program Tas has its largest difference in this room too.

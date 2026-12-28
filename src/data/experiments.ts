@@ -29,6 +29,7 @@ export const experimentGroups: { id: string; title: string; detail: string; expe
   { id: 'beyond-light', title: 'Beyond light', detail: 'Other physics, solved in space and in time.', experiments: [
     { id: 'capacitor', added: '2026-12-26', title: 'A Capacitor Is Switched On', detail: 'The first six nanoseconds after the switch closes: a wave arrives, runs to and fro, and leaves an even field.', spec: 'Maxwell’s equations in space and time', symbol: '─ ┤├ ─' },
     { id: 'spinning-magnet', added: '2026-12-26', title: 'A Spinning Magnet', detail: 'A wheel of magnets turns above copper, and the copper is pushed away and along, though nothing touches it.', spec: 'Barker et al., 2025 · currents in metal', symbol: '⟳ ▭' },
+    { id: 'heat-wave', added: '2026-12-28', title: 'A Room in a Heat Wave', detail: 'Two rooms on the same hot day with the same fresh air at night. One reaches 30 °C and the other stays below 27.', spec: 'ISO 13791 · heat in walls, air and sun', symbol: '☼ ⌂' },
   ] },
   { id: 'methods', title: 'Methods', detail: 'How the calculations for gratings and light sources work.', experiments: [
     { id: 'rcwa', added: '2026-12-22', title: '1D grating diffraction', detail: 'Draw a line grating and compare RCWA with other methods: diffraction efficiencies, fields and convergence.', spec: '1D RCWA · TE / TM · absorption', symbol: '↘ ↓ ↙' },

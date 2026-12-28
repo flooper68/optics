@@ -107,10 +107,13 @@ pub struct Building {
     pub fresh: Option<Series>, pub thermostat: Option<Thermostat>, /** °C, everywhere at the start. */ pub start: f64, /** Seconds. */ pub step: f64, pub duration: f64,
     /// Goes through the same time again and again, until the end is like the start. Only the last round is reported.
     #[serde(default)] pub repeat: bool, /** Size of the cells, as a share of the way that heat goes into the material in one hour. */ #[serde(default = "quarter")] pub fine: f64,
+    /// Also reports the temperatures inside the walls.
+    #[serde(default)] pub inside: bool,
 }
 fn quarter() -> f64 { 0.25 }
 
-#[derive(Clone, Debug, Serialize)] pub struct Surface { pub side: Side, pub window: bool, /** m² */ pub area: f64, /** °C at the inside face. */ pub values: Vec<f64> }
+#[derive(Clone, Debug, Serialize)] pub struct Surface { pub side: Side, pub window: bool, /** m² */ pub area: f64, /** °C at the inside face. */ pub values: Vec<f64>,
+    /** Only when asked for: m from the inside face for each point of a wall, and the temperature of each point at each moment. */ #[serde(skip_serializing_if = "Vec::is_empty")] pub places: Vec<f64>, #[serde(skip_serializing_if = "Vec::is_empty")] pub inside: Vec<Vec<f64>> }
 /// The values belong to the end of each step. What a window does in the first moment after a jump of the sun is therefore not seen. `operative` is the mean of the air and of all surfaces by area, as people feel it.
 #[derive(Clone, Debug, Serialize)]
 pub struct Report { pub cells: usize, pub steps: usize, /** Times the room went through the same time. */ pub rounds: usize, pub seconds: f64, /** Seconds. */ pub times: Vec<f64>, pub air: Vec<f64>, pub operative: Vec<f64>, pub surfaces: Vec<Surface>, /** W, mean of the step. Cooling is negative. */ pub power: Vec<f64>, /** kWh */ pub heating: f64, pub cooling: f64,
@@ -145,11 +148,11 @@ impl Settle {
 /// What a black face sends, in W/m².
 fn black(t: f64) -> f64 { SIGMA * (t + ZERO).powi(4) }
 /// A wall or a window: a row of points from the inside face to the outside face.
-struct Slab { side: Side, area: f64, /** J/K of each point, and W/K between neighbours. */ store: Vec<f64>, pass: Vec<f64>, /** W/K to what is behind. */ out: f64, /** Area times emissivity of the outer face, if it sends heat to the sky, and the share of the cold sky in what it sees. */ glows: Option<(f64, f64)>, /** What is left on the diagonal when the points behind are solved for. */ rest: Vec<f64> }
+struct Slab { side: Side, /** m from the inside face for each point of a wall. */ places: Vec<f64>, area: f64, /** J/K of each point, and W/K between neighbours. */ store: Vec<f64>, pass: Vec<f64>, /** W/K to what is behind. */ out: f64, /** Area times emissivity of the outer face, if it sends heat to the sky, and the share of the cold sky in what it sees. */ glows: Option<(f64, f64)>, /** What is left on the diagonal when the points behind are solved for. */ rest: Vec<f64> }
 impl Slab {
     fn new(side: Side, area: f64, store: Vec<f64>, pass: Vec<f64>, out: f64, emits: Option<f64>, step: f64) -> Slab {
         // An upright wall sees half of the sky. Near the ground the sky is almost as warm as the air, so less than half counts: f·√f, after Walton (1983).
-        let glows = emits.map(|e| (e * area, match side { Side::Ceiling => 1.0, Side::Floor => 0.0, _ => 0.5f64.powf(1.5) })); let mut s = Slab { side, area, store, pass, out, glows, rest: vec![] }; s.rest = s.left(out, step); s
+        let glows = emits.map(|e| (e * area, match side { Side::Ceiling => 1.0, Side::Floor => 0.0, _ => 0.5f64.powf(1.5) })); let mut s = Slab { side, area, store, pass, out, glows, rest: vec![], places: vec![] }; s.rest = s.left(out, step); s
     }
     fn left(&self, out: f64, step: f64) -> Vec<f64> { let n = self.store.len(); let mut rest = vec![0.0; n]; for i in (0..n).rev() { rest[i] = self.store[i] / (G * step) + if i > 0 { self.pass[i - 1] } else { 0.0 } + if i + 1 < n { self.pass[i] - self.pass[i] * self.pass[i] / rest[i + 1] } else { out }; } rest }
     /// Heat in W that leaves the outer face at this temperature.
@@ -205,9 +208,9 @@ impl Building {
 impl<'a> Room<'a> {
     fn new(b: &'a Building) -> Result<Room<'a>, String> {
         b.check()?; let shapes = b.shapes()?; let areas: Vec<f64> = shapes.iter().map(|s| s.iter().map(Patch::area).sum()).collect(); let mut slabs = vec![];
-        for (w, a) in b.walls.iter().zip(&areas) { let (mut store, mut pass) = (vec![0.0], vec![]);
-            for [d, k, r, c] in &w.layers { let n = if r * c > 0.0 { (d / (b.fine * (k / (r * c) * 3600.0).sqrt())).ceil().max(1.0) } else { 1.0 }; if n > 2000.0 { return Err("A layer needs more than 2000 cells. Choose larger cells.".into()); } let half = a * r * c * d / n / 2.0; for _ in 0..n as usize { *store.last_mut().unwrap() += half; store.push(half); pass.push(a * k * n / d); } }
-            slabs.push(Slab::new(w.side, *a, store, pass, match &w.back { Back::Adiabatic => 0.0, Back::Outside { coefficient, .. } | Back::Held { coefficient, .. } => a * coefficient }, if let Back::Outside { emits, .. } = &w.back { *emits } else { None }, b.step)); }
+        for (w, a) in b.walls.iter().zip(&areas) { let (mut store, mut pass, mut places) = (vec![0.0], vec![], vec![0.0]);
+            for [d, k, r, c] in &w.layers { let n = if r * c > 0.0 { (d / (b.fine * (k / (r * c) * 3600.0).sqrt())).ceil().max(1.0) } else { 1.0 }; if n > 2000.0 { return Err("A layer needs more than 2000 cells. Choose larger cells.".into()); } let half = a * r * c * d / n / 2.0; for _ in 0..n as usize { *store.last_mut().unwrap() += half; store.push(half); pass.push(a * k * n / d); places.push(places[places.len() - 1] + d / n); } }
+            slabs.push(Slab::new(w.side, *a, store, pass, match &w.back { Back::Adiabatic => 0.0, Back::Outside { coefficient, .. } | Back::Held { coefficient, .. } => a * coefficient }, if let Back::Outside { emits, .. } = &w.back { *emits } else { None }, b.step)); slabs.last_mut().unwrap().places = places; }
         // A window is a row of sheets, counted from the inside like a wall.
         for (w, a) in b.windows.iter().zip(&areas[b.walls.len()..]) { slabs.push(Slab::new(w.side, *a, vec![0.0; w.sheets.len()], w.gaps[1..].iter().rev().map(|r| a / r).collect(), a / w.gaps[0], w.emits, b.step)); }
         let table = views::table(&shapes); let sees = match b.radiation { Radiation::None => vec![vec![0.0; areas.len()]; areas.len()], Radiation::Given { emissivity, .. } | Radiation::Real { emissivity } => views::exchange(&table, &areas, emissivity) };
@@ -290,8 +293,8 @@ impl March for Room<'_> {
 pub fn march(b: &Building) -> Result<Report, String> {
     let watch = Watch::start(); let mut r = Room::new(b)?; let (steps, limit) = (r.steps, if b.repeat { ROUNDS } else { 1 }); let empty = || Report { cells: 0, steps: 0, rounds: 0, seconds: 0.0, times: vec![], air: vec![], operative: vec![], surfaces: vec![], power: vec![], heating: 0.0, cooling: 0.0, energy: Energy::default() };
     let mut out = empty(); let mut settle = Settle { best: f64::INFINITY, closest: f64::INFINITY, thermostat: b.thermostat.is_some(), ..Default::default() }; for round in 1..=limit {
-        let before = r.now.clone(); r.energy = Energy::default(); out = empty(); out.surfaces = r.slabs.iter().enumerate().map(|(i, s)| Surface { side: s.side, window: i >= b.walls.len(), area: s.area, values: Vec::with_capacity(steps) }).collect();
-        run(&mut r, 0, |r, n, now| { out.times.push(now); out.air.push(r.now.air); out.operative.push(r.operative()); for (s, t) in out.surfaces.iter_mut().zip(&r.now.slabs) { s.values.push(t[0]); } out.power.push(r.power); let e = r.power * b.step / 3.6e6; if e > 0.0 { out.heating += e; } else { out.cooling -= e; } if !r.now.air.is_finite() { return Err(format!("The calculation became unstable at step {n}.")); } if r.now.air < -ZERO || r.now.slabs.iter().any(|t| t[0] < -ZERO) { return Err("The room gets colder than anything can be. Something takes out more heat than there is.".into()); } Ok(n < steps) })?;
+        let before = r.now.clone(); r.energy = Energy::default(); out = empty(); out.surfaces = r.slabs.iter().enumerate().map(|(i, s)| Surface { side: s.side, window: i >= b.walls.len(), area: s.area, values: Vec::with_capacity(steps), places: if b.inside { s.places.clone() } else { vec![] }, inside: vec![] }).collect();
+        run(&mut r, 0, |r, n, now| { out.times.push(now); out.air.push(r.now.air); out.operative.push(r.operative()); for (s, t) in out.surfaces.iter_mut().zip(&r.now.slabs) { s.values.push(t[0]); if !s.places.is_empty() { s.inside.push(t.clone()); } } out.power.push(r.power); let e = r.power * b.step / 3.6e6; if e > 0.0 { out.heating += e; } else { out.cooling -= e; } if !r.now.air.is_finite() { return Err(format!("The calculation became unstable at step {n}.")); } if r.now.air < -ZERO || r.now.slabs.iter().any(|t| t[0] < -ZERO) { return Err("The room gets colder than anything can be. Something takes out more heat than there is.".into()); } Ok(n < steps) })?;
         out.rounds = round; out.steps = steps * round; r.energy.stored = r.stored(&r.now) - r.stored(&before); out.energy = r.energy; if !b.repeat { break; }
         let (from, to) = (before.flat(), r.now.flat()); let change = from.iter().zip(&to).map(|(a, b)| (a - b).abs()).fold(0.0, f64::max); if change < SETTLED { break; }
         if round == limit { return Err(format!("The room still changes after {limit} rounds: {change:.1e} °C in the last one. {}", if b.thermostat.is_some() { "The thermostat switches a little differently each time. A shorter step can help." } else { "Something may warm or cool it while nothing carries that heat away." })); } let next = settle.next(from, &to); r.now.fill(&next);
