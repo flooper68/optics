@@ -189,8 +189,9 @@ fn denver(name: &str, y: &[Vec<f64>], step: f64, fine: f64) -> Value {
 #[test] fn two_sheets_of_glass_are_close_to_those_of_the_standard() {
     use optics_core::sim::sun::{beam, haze, Sheet}; let glass = || Sheet::Glass { index: 1.493, loss: 33.7, thick: 0.003048 }; let pair = [glass(), glass()]; let one = beam(&pair[..1], 1.0); assert!((one.through - 0.834).abs() < 0.001 && (one.back() - 0.075).abs() < 0.007, "{one:?}");
     for (angle, want) in [(0.0f64, [0.703, 0.096, 0.072]), (60.0, [0.577, 0.119, 0.077])] { let s = beam(&pair, angle.to_radians().cos()); let got = [s.through, s.taken[0], s.taken[1]]; println!("{got:.3?} {want:?}"); for (g, w) in got.iter().zip(want) { assert!((g - w).abs() < 0.018); } }
-    // Light from all sides is the mean over all angles, so it lies between these two.
-    let all = haze(&pair).through; assert!(all < 0.703 && all > 0.577, "{all}");
+    // Light from all sides, summed over the angles: a ring of the sky at an angle counts by its size and by how much of it the window faces.
+    let n = 2000; let mut sum = 0.0; for i in 0..n { let a = (i as f64 + 0.5) / n as f64 * std::f64::consts::FRAC_PI_2; sum += beam(&pair, a.cos()).through * 2.0 * a.sin() * a.cos() * std::f64::consts::FRAC_PI_2 / n as f64; }
+    let all = haze(&pair).through; println!("from all sides {all:.4} {sum:.4}"); assert!((all - sum).abs() < 0.001);
 }
 /// A sheet that lets half through and takes in the other half, in front of one that sends half back.
 #[test] fn light_between_two_sheets_adds_up() {
