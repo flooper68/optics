@@ -84,5 +84,8 @@ fn team(k: &Kind, rows: &[[f64; 3]], unit: f64, problem: impl Fn(&Kind, &[[f64; 
     for v in [k.slot(SLOT, &here), k.tone(3.0, &here)] { refused(change(v, &|v| v["every"] = json!(2)), "each of its places"); } refused(change(k.tone(3.0, &here), &|v| v["energy"] = json!(1)), "no account");
     // Sunk into the plate, also by very little. Below the plate it may stand.
     let deep = |z: f64| change(k.tone(3.0, &here), &move |v| v["scan"] = json!([[0.009, 0.0, z]])); for z in [-2e-3, 3.0e-3] { refused(deep(z), "inside the material"); } assert!(run(&deep(-0.017)).is_ok());
+    // A sheet so thin that it lies between the points of the winding that are looked at. And a rod inside the coil that it nearly touches: that is allowed.
+    let only = |shape: Value| change(k.tone(3.0, &[[0.0, 0.0]]), &move |v| { v["fill"] = json!([{"shape":shape,"hold":3.06e7}]); v["probes"] = json!([{"resistance":{}}]); });
+    refused(only(json!({"block":{"from":[-0.03,-0.03,0.0032],"to":[0.03,0.03,0.00325]}})), "inside the material"); for r in [6.0e-3, 6.05e-3, 6.1e-3] { if let Err(e) = run(&only(json!({"wire":{"from":[0,0,-0.01],"to":[0,0,0.01],"radius":r}}))) { panic!("rod of {r} m: {e}"); } }
     let narrow = |half: f64| change(k.slot(SLOT, &[[9.0, 0.0]]), &move |v| v["fill"][0]["shape"]["block"] = json!({"from":[-half,-half,-0.01222],"to":[half,half,0]})); refused(narrow(0.012), "wide plate"); assert!(run(&narrow(0.034)).is_ok());
 }

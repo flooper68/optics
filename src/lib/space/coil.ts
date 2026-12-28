@@ -5,7 +5,7 @@ import { M0, mm } from './circuit';
 
 /** Sizes in mm, frequency in Hz. `lift`: from the plate to the lower face of the coil. */
 export interface Coil { inner: number; outer: number; height: number; turns: number; lift: number; frequency: number }
-/** Sizes in mm, MS/m. `half`: half the length and width of the plate, only for the method with cells in the whole box. */
+/** Sizes in mm, MS/m. `half`: half the length and width of the plate. */
 export interface Plate { thick: number; sigma: number; half?: number }
 export interface Slot { length: number; depth: number; width: number }
 /** The middle of the coil beside the middle of the slot, in mm: along the slot, and across it. */

@@ -126,8 +126,8 @@ impl Currents {
     }
 }
 impl Currents {
-    /// Whether the winding of a coil lies in the material, as the cells show it.
-    pub(super) fn meets(&self, c: &Coil) -> bool { let slack = 1e-9 * c.outer; self.edges.iter().any(|e| { let r = (e.at[0] - c.center[0]).hypot(e.at[1] - c.center[1]); r > c.inner + slack && r < c.outer - slack && (e.at[2] - c.center[2]).abs() < c.length / 2.0 - slack }) }
+    /// Whether the winding of a coil lies in the material, as the cells show it. Beside a round body, the middle of a bar can lie a little outside, and then it does not count.
+    pub(super) fn meets(&self, c: &Coil) -> bool { let slack = 1e-9 * c.outer; self.edges.iter().any(|e| { let r = (e.at[0] - c.center[0]).hypot(e.at[1] - c.center[1]); r > c.inner + slack && r < c.outer - slack && (e.at[2] - c.center[2]).abs() < c.length / 2.0 - slack && self.p.fill.iter().rfind(|s| s.shape.holds(e.at, slack)).is_some_and(|s| s.hold > 0.0) }) }
     /// Push and heat, from the currents that run now.
     fn feel(&mut self) {
         let (mut force, mut torque, mut heat) = ([0.0; 3], [0.0; 3], 0.0); for (((e, f), h), field) in self.edges.iter().zip(&self.flow).zip(&self.holds).zip(&self.across) { let push = magnet::cross(e.step.map(|s| s * f), *field); let turn = magnet::cross(e.at, push); for i in 0..3 { force[i] += push[i]; torque[i] += turn[i]; } heat += f * f / h; }
