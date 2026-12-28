@@ -3,7 +3,7 @@ import { expect } from 'bun:test';
 import { test } from '../../testing/regression';
 import { BoxRun, initSync } from '../../wasm/optics_core.js';
 import team from '../../data/team-15.json';
-import { find, largest, misses, signal, skin, slotProblem, TEAM, toneProblem, type Coil, type Place, type Scan, type Signal } from './coil';
+import { find, largest, misses, signal, skin, slotProblem, TEAM, toneProblem, type Coil, type Place, type Scan, type Signal, type Slot } from './coil';
 import type { Report } from './engine';
 
 initSync({ module: readFileSync(new URL('../../wasm/optics_core_bg.wasm', import.meta.url).pathname) });
@@ -19,6 +19,11 @@ test('the problems of both methods describe the same coil, plate and slot', () =
   const places = line(0, 9), a = slotProblem(coils[0], plate, slot, places), b = toneProblem(coils[0], plate, slot, places); expect(a.magnets).toEqual(b.magnets); expect(a.scan).toEqual(b.scan); expect(a.fill[1]).toEqual(b.fill[1]);
   // The lower face of the coil hangs above the plate by the printed distance.
   const c = b.magnets[0].body.coil; expect((c.center[2] - c.length / 2) * 1e3).toBeCloseTo(.88, 9); expect(b.space.to[0]).toBeGreaterThan(b.fill[0].shape.block.to[0] * 3);
+});
+test('the plate is wide enough for a long slot under a small coil, for both methods', () => {
+  const small: Coil = { inner: 1, outer: 3, height: 2, turns: 100, lift: .5, frequency: 7000 }, long: Slot = { length: 20, depth: 2, width: .3 }, places = line(0, 2);
+  for (const p of [slotProblem(small, plate, long, places), toneProblem(small, plate, long, places)]) { const [metal, flaw] = p.fill.map(f => f.shape.block.to[0]); expect(metal).toBeGreaterThan(flaw * 1.4); }
+  for (const [axis, from, to] of toneProblem(small, plate, long, places).space.fine) expect(from, `axis ${axis}`).toBeLessThan(to);
 });
 test('without a slot, only the plate is asked for', () => { const p = toneProblem(coils[0], plate, null, line(0), { scale: 3 }); expect(p.fill).toHaveLength(1); expect(p.probes).toEqual([{ resistance: {} }, { inductance: {} }]); });
 test('the solver in the browser gives the measured signal of the slot', () => { const high = readings(9)[1], got = signal(high.coil, solve(slotProblem(high.coil, plate, slot, high.places, 1.5))); expect(Math.max(...misses(got, high.signal))).toBeLessThan(.05); });

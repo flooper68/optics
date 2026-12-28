@@ -23,7 +23,7 @@ const SOME: Place[][] = [[[5, 0], [9, 0], [13, 0]], [[7, 0], [13, 0], [17, 0]]],
 const stretches = (places: Place[]) => Array.from({ length: Math.ceil(places.length / 11) }, (_, k) => places.slice(11 * k, 11 * k + 11));
 const runs: Record<string, object> = {};
 READINGS.forEach(({ coil, places }, i) => {
-  const n = i + 1, wide = { ...plate, half: wideEnough(coil, plate, places) };
+  const n = i + 1, wide = { ...plate, half: wideEnough(coil, plate, slot, places) };
   runs[`slot-${n}`] = slotProblem(coil, plate, slot, places); runs[`slot-${n}-fine`] = slotProblem(coil, plate, slot, places, .5); stretches(places).forEach((part, k) => { runs[`tone-${n}-${k}`] = toneProblem(coil, wide, slot, part); });
   runs[`fine-${n}`] = toneProblem(coil, wide, slot, SOME[i], { scale: .7 }); runs[`plate-${n}`] = toneProblem(coil, { ...plate, half: BIG }, slot, SOME[i]); runs[`box-${n}`] = toneProblem(coil, wide, slot, SOME[i], { scale: 1, far: 1.5 });
   // The heat over a whole turn of the current. Four moments a quarter turn apart give its mean exactly.

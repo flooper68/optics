@@ -60,7 +60,7 @@ fn overlap(a: Form, b: Form) -> f64 { match (a, b) { (Same, Same) => 1.0, (Same,
 
 /// The current that sources drive in a plate, as a sum over waves along it. The waves do not mix, and each has a simple form in depth: a way straight on, and ways over the upper and the lower face.
 /// Currents that circle in upright planes are turned back completely by both faces. Those that lie flat leak a part of their field into the air.
-struct Waves<'a> { c: &'a Cells, thick: f64, /** iωμσ */ k2: C, /** The flaw repeats at this distance, so far that it hardly feels its neighbours: three times its largest size changes the result by less than 0.3 % between 100 Hz and 100 kHz. */ wide: f64, /** Finest waves along x and y, in radians per metre. */ sharp: [f64; 2] }
+struct Waves<'a> { c: &'a Cells, thick: f64, /** iωμσ */ k2: C, /** The flaw repeats at this distance, so far that it hardly feels its neighbours: three times its largest size changes the result by less than 0.5 % between 100 Hz and 100 kHz. */ wide: f64, /** Finest waves along x and y, in radians per metre. */ sharp: [f64; 2] }
 impl Waves<'_> {
     /// A wave seen by all forms of one axis: its slope, how much it counts, and its integrals over them, for even and odd sources.
     fn seen(&self, a: usize, k: usize) -> (f64, f64, [Vec<f64>; 2]) {
@@ -113,7 +113,9 @@ fn parts(p: &Problem) -> Result<(f64, f64, f64, [f64; 3], [f64; 3]), String> {
 }
 pub fn solve(p: &Problem, eq: &Equation) -> Result<Report, String> {
     if !eq.quiet() { return Err("The method “slot” needs the equation for currents.".into()); } p.only(&["fill", "magnets", "scan"])?; if p.frames.is_some() || p.probes.iter().any(|q| !matches!(q, Probe::Resistance { .. } | Probe::Inductance { .. })) { return Err("The method “slot” gives only resistance and inductance.".into()); }
-    p.flaws()?; let coil = coil(p)?; let omega = turning(coil)?; let (sigma, top, thick, lo, hi) = parts(p)?; let at = places(p, coil); if at.iter().any(|a| a[2] != at[0][2]) { return Err("The coil must keep its height during a scan.".into()); }
+    p.flaws()?; let coil = coil(p)?; let omega = turning(coil)?; let (sigma, top, thick, lo, hi) = parts(p)?; let at = places(p, coil)?; if at.iter().any(|a| a[2] != at[0][2]) { return Err("The coil must keep its height during a scan.".into()); }
+    // The formula knows no edges of the plate. After four depths, hardly anything is left of the currents.
+    let reach = coil.outer + 4.0 * (2.0 / (omega * super::fields::MU0 * sigma)).sqrt(); let plate = p.fill[0].shape.bounds(); if at.iter().any(|a| (0..2).any(|i| a[i] - reach < plate.0[i] || a[i] + reach > plate.1[i])) { return Err(format!("The method “slot” is for a wide plate. It must reach at least {:.1} mm beyond the middle of the coil.", reach * 1e3)); }
     // Along each axis, the first cell at an edge is as small as the smallest range of `fine` asks for.
     let first = |a: usize| p.space.fine.iter().filter(|f| f.0 == a).map(|f| f.3).fold(p.space.cell, f64::min); if !(p.space.growth >= 1.0) || (0..3).any(|a| !(first(a) > 0.0)) { return Err("The cells of the flaw are empty.".into()); }
     let c = { let grid = |a: usize, length: f64, both: bool| -> Vec<f64> { let mut s = 0.0; std::iter::once(0.0).chain(cells(length, first(a), p.space.growth, p.space.cell, both).into_iter().map(|h| { s += h; s })).collect() }; let deep = top - hi[2]; let face = [grid(0, (hi[0] - lo[0]) / 2.0, false), grid(1, (hi[1] - lo[1]) / 2.0, false), grid(2, hi[2] - lo[2], true).into_iter().map(|z| z + deep).collect()]; let n = std::array::from_fn(|a| face[a].len() - 1); Cells { face, n } };

@@ -22,8 +22,8 @@ export const TEAM: { plate: Plate; slot: Slot; coils: [Coil, Coil] } = {
 export const skin = (c: Coil, p: Plate) => 1e3 / Math.sqrt(Math.PI * c.frequency * M0 * p.sigma * 1e6);
 export const PROBE = { resistance: 0, inductance: 1, /** Of plate and slot together. */ whole: 2, wholeInductance: 3, heat: 4 };
 
-/** Half the size of a plate whose edges do not matter: the currents fade before they reach them, wherever the coil stands. */
-export const wideEnough = (c: Coil, p: Plate, places: Place[]) => Math.max(2.7 * c.outer, Math.max(...places.flatMap(q => q.map(Math.abs))) + c.outer + 4 * skin(c, p));
+/** Half the size of a plate whose edges do not matter: the currents fade before they reach them, wherever the coil stands and however long the slot is. */
+export const wideEnough = (c: Coil, p: Plate, s: Slot | null, places: Place[]) => { const most = Math.max(s?.length ?? 0, s?.width ?? 0), fade = 4 * skin(c, p); return Math.max(2.7 * c.outer, Math.max(...places.flatMap(q => q.map(Math.abs))) + c.outer + fade, most, most / 2 + fade); };
 
 type Fine = [axis: number, from: number, to: number, cell: number];
 /** Cells of the method `tone`. `scale` is the size of all cells, 1 for those of the comparison; `far` moves the walls of the box away. */
@@ -37,15 +37,15 @@ function common(c: Coil, p: Plate, s: Slot | null, places: Place[], half: number
     scan: places.map(([x, y]) => [x * mm, y * mm, z]), probes: [...s ? [{ resistance: { flaw: true } }, { inductance: { flaw: true } }] : [], { resistance: {} }, { inductance: {} }] as object[],
   };
 }
-/** Cells only inside the slot. The plate is a formula, and has no edges. `scale` as above. */
+/** Cells only inside the slot. The plate is a formula without edges, so a small one is refused. `scale` as above. */
 export function slotProblem(c: Coil, p: Plate, s: Slot, places: Place[], scale = 1) {
-  const deep = skin(c, p), most = Math.min(2, s.length / 6, 2 * deep) * scale, first = Math.min(.8, s.depth / 6, s.length / 12, .75 * deep) * scale, fine: Fine[] = [[0, 0, 1, first], [1, 0, 1, s.width / 2], [2, 0, 1, first]];
-  return { method: 'slot', space: { from: [-.1, -.1, -.1], to: [.1, .1, .1], cell: most * mm, growth: 1.7, fine: fine.map(([a, from, to, h]) => [a, from * mm, to * mm, h * mm]) }, ...common(c, p, s, places, 100) };
+  const deep = skin(c, p), half = p.half ?? Math.max(100, 1.01 * wideEnough(c, p, s, places)), most = Math.min(2, s.length / 6, 2 * deep) * scale, first = Math.min(.8, s.depth / 6, s.length / 12, .75 * deep) * scale, fine: Fine[] = [[0, 0, 1, first], [1, 0, 1, s.width / 2], [2, 0, 1, first]];
+  return { method: 'slot', space: { from: [-half, -half, -half].map(v => v * mm), to: [half, half, half].map(v => v * mm), cell: most * mm, growth: 1.7, fine: fine.map(([a, from, to, h]) => [a, from * mm, to * mm, h * mm]) }, ...common(c, p, s, places, half) };
 }
 
 /** Cells in the plate, the slot and the air between. They are smallest at the ends and at the bottom of the slot, where the currents turn sharply. Without a slot, only the plate is calculated. */
 export function toneProblem(c: Coil, p: Plate, s: Slot | null, places: Place[], { scale, far = 1 }: Grid = { scale: 1 }) {
-  const deep = skin(c, p), half = p.half ?? wideEnough(c, p, places), cut = s ?? TEAM.slot, [a, w, d] = [cut.length / 2, cut.width / 2, cut.depth], edge = .1, wide = .6 * half, beyond = Math.min(3, c.outer / 4), by = Math.min(6, c.outer / 2);
+  const deep = skin(c, p), half = p.half ?? wideEnough(c, p, s, places), cut = s ?? TEAM.slot, [a, w, d] = [cut.length / 2, cut.width / 2, cut.depth], edge = .1, wide = .6 * half, beyond = Math.min(3, c.outer / 4), by = Math.min(6, c.outer / 2);
   const layer = Math.min(deep / 4, .6, d / 8) * 1.5 * scale, beside = Math.min(2, c.outer / 6) * 1.5 * scale, close = Math.min(.6, c.outer / 20) * 1.5 * scale, both = (axis: number, from: number, to: number, cell: number): Fine[] => [[axis, from, to, cell], [axis, -to, -from, cell]];
   const fine: Fine[] = [...both(0, a + edge, wide, beside), ...both(0, wide, half, beyond), [0, -a + edge, a - edge, a / 6 * 1.5 * scale], ...both(0, a - edge, a + edge, 2 * edge), [1, -w, w, w], ...both(1, w, by, close), ...both(1, by, 1.1 * c.outer, 2.5 * close), ...both(1, 1.1 * c.outer, half, beyond), [2, -d + edge, 0, layer], [2, -d - edge, -d + edge, 2 * edge], ...d + edge < p.thick ? [[2, -p.thick, -d - edge, 2 * layer] as Fine] : []], box = 4 * half * far;
   return { method: 'tone', space: { from: [-box, -box, -.85 * box].map(v => v * mm), to: [box, box, .8 * box].map(v => v * mm), cell: .8 * half * mm, growth: 1.35, fine: fine.map(([i, from, to, h]) => [i, from * mm, to * mm, h * mm]) }, ...common(c, p, s, places, half) };
