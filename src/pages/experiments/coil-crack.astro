@@ -50,7 +50,7 @@ const G = 6.2, gx = (v: number) => 300 + v * G, gz = (v: number) => 92 - v * G, 
 <h3>Why there are two peaks</h3>
 <p>The signal is not largest when the coil stands right above the middle of the slot. In the middle of the circles hardly any current flows, and just there the slot lies. It disturbs little. The signal is largest when the coil is about 9 mm to the side. Then the strongest part of the circles, below the windings, would run straight across the slot.</p>
 <h3>What a faster current changes</h3>
-<p>A faster current stays closer to the surface. In this metal it falls to about a third {depth(LOW).toFixed(1)} mm below the surface at 900 Hz, and {depth(HIGH).toFixed(1)} mm below it at 7 kHz. The slot is {slot.depth} mm deep. So at 7 kHz almost no current reaches its bottom, and the signal says much about its length and little about its depth.</p>
+<p>A faster current stays closer to the surface. In this metal it falls to about a third {depth(LOW).toFixed(1)} mm below the surface at 900 Hz, and {depth(HIGH).toFixed(1)} mm below it at 7 kHz. The slot is {slot.depth} mm deep. So at 7 kHz less of the current goes below the slot, and the signal says less about its depth. A slot that is 0.05 mm deeper changes the signal by {percent(low.tolerances['depth-high'].moves)} of its largest value at 900 Hz, and by {percent(high.tolerances['depth-high'].moves)} at 7 kHz.</p>
 <p><button type="button" class="ui-button" data-open-example="high">Show 7 kHz in the editor</button></p>
 <p class="recording">The second experiment has another coil: wider, with {HIGH.turns} turns, and {HIGH.lift} mm above the plate.</p>
 <details class="ui-disclosure optics-derivation"><summary>Derivation</summary><div>
@@ -90,7 +90,7 @@ const G = 6.2, gx = (v: number) => 300 + v * G, gz = (v: number) => 92 - v * G, 
 <tr><td>True size</td><td>{slot.length.toFixed(1)} mm</td><td>{slot.depth.toFixed(1)} mm</td></tr>
 {rows.map(({ name, f }) => <tr><td>{name}</td><td>{f.length.toFixed(1)} mm ({signed(f.miss.length)})</td><td>{f.depth.toFixed(1)} mm ({signed(f.miss.depth)})</td></tr>)}
 </tbody></table>
-<p>With 7 kHz alone, the depth comes out {percent(found.high.miss.depth, 0)} too large. That is what the thin layer of current leads one to expect: it hardly reaches the bottom of the slot. The readings at 900 Hz reach deeper and settle the depth.</p>
+<p>With 7 kHz alone, the depth comes out {percent(found.high.miss.depth, 0)} too large. There the depth changes the signal less, so a small error in the signal becomes a large error in the depth. The current at 900 Hz reaches deeper, and its readings settle the depth.</p>
 <p>The true size is printed in the benchmark, so this alone is no blind test. Therefore the program also got the readings of three slots whose sizes were kept hidden. These readings were calculated by a separate program, with errors added that are as large as those of the instrument. The program found every length within {percent(worst('length'))} and every depth within {percent(worst('depth'))}.</p>
 <p>This works because we know a lot: one straight slot of known width, open to the surface, right below the way of the coil. A real crack gives less help.</p>
 </section>

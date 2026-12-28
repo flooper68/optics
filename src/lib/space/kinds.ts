@@ -46,7 +46,7 @@ const magnet: Kind = {
 };
 export const SCANS: Record<Detail, S.Fineness> = { draft: { scale: 3, loose: 3, growth: 1.7, places: 23 }, medium: { scale: 2, loose: 2, growth: 1.5, places: 23 }, fine: { scale: 1.5, places: 45 }, finest: { scale: 1, places: 89 } };
 const coil: Kind = {
-  id: 'coil', tick: 1, main: 'tone', shows: ['Current', 'Magnetic field'], factors: [1e-6, 1e3], pace: 1e5, steps: (_, detail) => SCANS[detail].places, scan: (v, detail) => S.places(v as S.Probe, SCANS[detail].places), mirror: () => [false, true, false], signs: D.MIRROR, grows: 0,
+  id: 'coil', tick: 1, main: 'tone', shows: ['Current', 'Magnetic field'], factors: [1e-6, 1e3], pace: 6e4, steps: (_, detail) => SCANS[detail].places, scan: (v, detail) => S.places(v as S.Probe, SCANS[detail].places), mirror: () => [false, true, false], signs: D.MIRROR, grows: 0,
   faults: v => S.faults(v as S.Probe), problem: (v, _, detail, method, { moments }) => S.problem(v as S.Probe, SCANS[detail], method, !!moments), moments: (v, _, detail) => ({ list: Array.from({ length: SCANS[detail].places }, (_, i) => i + 1), parts: S.stretch(v as S.Probe) }), ends: v => S.ends(v as S.Probe), scene: v => S.scene(v as S.Probe), looks: v => S.looks(v as S.Probe), scales: v => S.scales(v as S.Probe), arrows: v => S.arrows(v as S.Probe),
   curves: (v, _, r) => S.curves(v as S.Probe, r.probes), fill() {},
   cells(v, _, detail) { const g = SCANS[detail], p = v as S.Probe; return `about ${plain(Math.min(S.depth(p) / 4, .6, p.depth / 8) * 1.5 * g.scale)} mm under the surface, ${g.places} places of the coil`; },
