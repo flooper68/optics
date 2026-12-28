@@ -10,3 +10,4 @@ test('a turning wheel of magnets above a plate, by two methods', rust('magnet', 
 test('the field over a plate with a hole, as measured for TEAM problem 7', rust('magnet', 'team_problem_7'), 600_000);
 test('the push on a ball does not depend on the grid', rust('magnet', 'push_does_not_depend_on_the_grid'), 600_000);
 test('the push on an aluminium ball, as measured in 2025', rust('magnet', 'aluminium_ball_as_measured_in_2025'), 600_000);
+test('the change of a coil above a slot, as measured for TEAM problem 15', rust('coil', 'team_problem_15'), 600_000);
