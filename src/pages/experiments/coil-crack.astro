@@ -1,0 +1,184 @@
+---
+import Lab from '../../layouts/Lab.astro';
+import Paper from '../../components/Paper.astro';
+import PaperCredit from '../../components/PaperCredit.astro';
+import Cite from '../../components/Cite.astro';
+import Lecture from '../../components/Lecture.astro';
+import WorkbenchEmbed from '../../components/WorkbenchEmbed.astro';
+import '../../styles/optics-foundations.css';
+import MathEquation from '../../components/MathEquation.astro';
+import { Tex } from '../../components/ui/Tex';
+import run from '../../data/coil-crack.json';
+import team from '../../data/team-15.json';
+import { RANGE, TEAM } from '../../lib/space/coil';
+import { HIGH, LOW, depth } from '../../lib/space/scan';
+
+const percent = (v: number, digits = 1) => `${(100 * v).toFixed(digits)}%`, minus = (v: number, digits: number) => v.toFixed(digits).replace('-', '−'), thousand = (v: number) => Math.round(v / 1000), signed = (v: number) => `${v < 0 ? '−' : '+'}${percent(Math.abs(v))}`;
+const [low, high] = run.experiments, { slot, plate } = TEAM, { found, hidden, scans } = run, turn = (e: typeof low) => 2 * Math.PI * e.frequency;
+// The inductance that the plate takes away, in mH, and the one of the coil alone.
+const lost = -low.plate.exact[1] / turn(low) * 1e3, alone = team.experiments[0].alone, top = Math.max(...team.experiments[0].rows.map(r => r[1]));
+// Signals against the place of the coil: change of inductance and of resistance, for both experiments.
+const W = 380, H = 250, L = 52, B = 44, panels = run.experiments.flatMap((e, i) => { const m = team.experiments[i], unit = m.unit === 'mH' ? 1e3 : 1e6, end = [22, 31][i], name = ['900 Hz', '7 kHz'][i];
+  return [{ title: `${name}: change of inductance`, unit: m.unit, end, dots: m.rows.map(r => [r[0], r[1]]), grid: e.grid.map((z, k) => [e.places[k], z[1] / turn(e) * unit]), slot: e.slot.map((z, k) => [e.places[k], z[1] / turn(e) * unit]), ticks: [[0, 1, 2], [0, 5, 10]][i], range: [[-.15, 2.6], [-.6, 10.8]][i] }, { title: `${name}: change of resistance`, unit: 'Ω', end, dots: m.rows.map(r => [r[0], r[2]]), grid: e.grid.map((z, k) => [e.places[k], z[0]]), slot: e.slot.map((z, k) => [e.places[k], z[0]]), ticks: [[-2, -1, 0], [0, .1, .2]][i], range: [[-2.6, .5], [-.015, .22]][i] }]; });
+const px = (p: { end: number }, v: number) => L + v / p.end * (W - L - 12), py = (p: { range: number[] }, v: number) => 14 + (p.range[1] - v) / (p.range[1] - p.range[0]) * (H - B - 14), path = (p: typeof panels[number], l: number[][]) => l.map(([x, y], i) => `${i ? 'L' : 'M'}${px(p, x).toFixed(1)} ${py(p, y).toFixed(1)}`).join('');
+// How far each place is from the measurement, as a share of the largest measured change.
+const miss = run.experiments.map((e, i) => { const m = team.experiments[i], unit = m.unit === 'mH' ? 1e-3 : 1e-6, want = m.rows.map(r => [r[2], turn(e) * r[1] * unit]), of = (l: number[][]) => l.map((z, k) => [e.places[k], Math.hypot(z[0] - want[k][0], z[1] - want[k][1]) / e.largest]); return { end: [22, 31][i], name: ['900 Hz', '7 kHz'][i], range: [0, .065], grid: of(e.grid), slot: of(e.slot) }; }), over = [...new Set([...miss[1].grid, ...miss[1].slot].filter(p => p[1] > .05).map(p => p[0]))].sort((a, b) => a - b);
+// What each printed tolerance alone does to the comparison at 7 kHz.
+const NAMES: Record<string, string> = { inner: 'Inner radius of the coil', outer: 'Outer radius of the coil', height: 'Height of the coil', lift: 'Distance to the plate', length: 'Length of the slot', depth: 'Depth of the slot', width: 'Width of the slot', sigma: 'Conductivity of the plate', thick: 'Thickness of the plate' }, SIZE: Record<string, string> = { inner: '0.05 mm', outer: '0.05 mm', height: '0.2 mm', lift: '0.05 mm', length: '0.02 mm', depth: '0.05 mm', width: '0.01 mm', sigma: '0.2 MS/m', thick: '0.02 mm' };
+type Off = { moves: number; worst: number; over: number }; const offs = high.tolerances as Record<string, Off>, tolerance = Object.keys(NAMES).map(k => ({ name: NAMES[k], size: SIZE[k], down: offs[`${k}-low`], up: offs[`${k}-high`] }));
+// The tolerances that bring every place inside the limit.
+const cures = Object.values(offs).filter(o => o.over === 0);
+const worst = (k: 'length' | 'depth') => Math.max(...hidden.found.map(f => f[k])), rows = [{ name: 'Both frequencies', f: found.both }, { name: 'Only 900 Hz', f: found.low }, { name: 'Only 7 kHz', f: found.high }];
+// Drawing from the side, to scale, in mm.
+const G = 6.2, gx = (v: number) => 300 + v * G, gz = (v: number) => 92 - v * G, U = 4.6, ux = (v: number) => 300 + v * U, uz = (v: number) => 118 - v * U, near = (l: number[], a: number, b: number) => l.filter(v => v >= a && v <= b);
+---
+<Lab title="A Coil Finds a Crack" currentPage="A Coil Finds a Crack" description="A coil with alternating current glides over an aluminium plate. The currents in the metal bend around a thin slot, and the signal of the coil changes. Calculated in space, compared with a measurement, and worked back to the length and depth of the slot."><header class="optics-page-heading"><h1>A Coil Finds a Crack</h1></header>
+<PaperCredit papers={[{ id: 'burke-1988-slot-benchmark', relation: 'This page repeats' }]} />
+<p class="optics-intro">A crack in the wing of an aircraft or in a pipe can be too thin to see. A coil finds it without touching the metal. It drives currents in the metal, and where a crack is in their way, they have to go around it. The coil feels that.</p>
+<Lecture id="coil-crack" />
+<WorkbenchEmbed experiment="coil-crack" focused />
+<p class="recording">This is <a href="/workbench/">the workbench</a>, the same editor as on the other pages. It opens with a stored result of {thousand(scans.low.cells)} thousand cells. Press Play, and the coil glides over the slot. Change the coil, the frequency or the slot and choose Calculate: then the solver runs in your browser. The editor changes to the draft grid for that. It takes well under a minute on a fast computer, and its signal can be off by several percent.</p>
+<p class="recording">The green light in the metal is the current. It is brighter where the current is stronger, and its streaks run the way the current runs, with the bright end ahead. The current goes back and forth {LOW.frequency} times a second. The picture shows it only at the moments when the current in the coil is largest, so it seems to run one way. The orange ring is the coil. The white frame shows the edges of the slot. Choose “Top” to look at the currents from above, without the coil.</p>
+<Paper id="burke-1988-slot-benchmark" relation="This page repeats">The change of resistance and inductance of a coil that is moved along a slot in an aluminium plate. The paper itself was not read here. An open benchmark <Cite id="team-15-slot" /> prints its sizes and measured values again and adds a second experiment with a larger coil at 7 kHz. This page takes both from there.</Paper>
+<section class="optics-method ui-flow optics-lecture" aria-labelledby="coil-lecture"><h2 id="coil-lecture">How a coil feels a slot</h2>
+<p>The coil has {LOW.turns.toLocaleString('en')} turns of wire and hangs {LOW.lift} mm above a plate of aluminium. In the plate is a slot, {slot.length} mm long, {slot.depth} mm deep and {slot.width} mm wide. It stands for a crack, because its sizes can be measured. A real crack is thinner and rougher, and its sides can touch.</p>
+<h3>Currents in circles</h3>
+<p>The current in the coil changes all the time, and so does its magnetic field. A changing field drives currents in metal. Below the coil they run in circles, against the current in the coil. Such currents are called eddy currents.</p>
+<p>They act back on the coil, and an instrument can read this as two numbers. The inductance falls, because the field of the eddy currents works against the field of the coil: here by {lost.toFixed(1)} mH, from {alone} mH. The resistance grows, because the currents warm the metal, and the coil has to give that energy.</p>
+<h3>Around the slot</h3>
+<p>No current can cross the slot, because it is filled with air. So the circles bend. The current goes around both ends of the slot, or below it. The detour makes the eddy currents weaker, and some of the lost inductance comes back. At most it is {top} mH, about one percent of the inductance of the coil. This small change is the signal.</p>
+<h3>Why there are two peaks</h3>
+<p>The signal is not largest when the coil stands right above the middle of the slot. In the middle of the circles hardly any current flows, and just there the slot lies. It disturbs little. The signal is largest when the coil is about 9 mm to the side. Then the strongest part of the circles, below the windings, would run straight across the slot.</p>
+<h3>What a faster current changes</h3>
+<p>A faster current stays closer to the surface. In this metal it falls to about a third {depth(LOW).toFixed(1)} mm below the surface at 900 Hz, and {depth(HIGH).toFixed(1)} mm below it at 7 kHz. The slot is {slot.depth} mm deep. So at 7 kHz almost no current reaches its bottom, and the signal says much about its length and little about its depth.</p>
+<p><button type="button" class="ui-button" data-open-example="high">Show 7 kHz in the editor</button></p>
+<p class="recording">The second experiment has another coil: wider, with {HIGH.turns} turns, and {HIGH.lift} mm above the plate.</p>
+<details class="ui-disclosure optics-derivation"><summary>Derivation</summary><div>
+<p>Everything goes back and forth with the frequency <Tex tex="f"/>, so each field is a complex number times <Tex tex={String.raw`e^{\mathrm i\omega t}`}/> with <Tex tex={String.raw`\omega=2\pi f`}/>. Waves play no role at these frequencies:</p>
+<MathEquation label="Currents of one frequency" tex={String.raw`\nabla\times\frac{1}{\mu_0}\nabla\times\mathbf A_r=\mathbf J,\qquad \mathbf J=-\sigma\left(\mathrm i\omega(\mathbf A_c+\mathbf A_r)+\nabla\varphi\right),\qquad \nabla\cdot\mathbf J=0`}/>
+<p><Tex tex={String.raw`\mathbf A_c`}/> belongs to the coil and is a formula. Only the answer of the metal, <Tex tex={String.raw`\mathbf A_r`}/>, is calculated. The signal is the impedance with the slot minus the one without it. Both come from the voltage that the currents in the metal induce in the coil, with the current <Tex tex="I"/> in it:</p>
+<MathEquation label="Signal of the coil" tex={String.raw`\Delta Z=\Delta R+\mathrm i\omega\,\Delta L=-\frac{1}{I^2}\left[\int\mathbf E_c\cdot\mathbf J\,\mathrm dV\right]_{\text{plate}}^{\text{plate and slot}},\qquad \mathbf E_c=-\mathrm i\omega\mathbf A_c`}/>
+<p>The depth at which the current has fallen to about a third is <Tex tex={String.raw`\delta=1/\sqrt{\pi f\mu_0\sigma}`}/>.</p>
+</div></details>
+</section>
+
+<section class="optics-method ui-flow" aria-labelledby="coil-measured"><h2 id="coil-measured">Against the measurement</h2>
+<p>The benchmark prints {low.places.length} places of the coil at 900 Hz and {high.places.length} at 7 kHz, on one side of the slot. Here they are, with the results of both of our methods. No size was changed to come closer.</p>
+<figure class="ui-figure signals"><div>{panels.map(p => <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${p.title} against the place of the coil. The calculated curves follow the measured dots.`}>
+  {p.ticks.map(v => <g><line class="grid" x1={L} x2={W - 12} y1={py(p, v)} y2={py(p, v)} /><text x={L - 8} y={py(p, v) + 5} text-anchor="end">{minus(v, v % 1 ? 1 : 0)}</text></g>)}
+  {[0, 10, 20, 30].filter(v => v <= p.end).map(v => <text x={px(p, v)} y={H - B + 20} text-anchor="middle">{v}</text>)}<text x={(L + W) / 2} y={H - 4} text-anchor="middle">Place of the coil (mm)</text>
+  <path class="one" d={path(p, p.grid)} /><path class="two" d={path(p, p.slot)} />{p.dots.map(([x, y]) => <circle class="seen" cx={px(p, x).toFixed(1)} cy={py(p, y).toFixed(1)} r="3" />)}<text class="title" x={L} y="10">{p.title} ({p.unit})</text>
+</svg>)}</div><figcaption><span class="key one">Fields on a grid</span><span class="key two">Cells in the slot</span><span class="key seen">Measured</span></figcaption></figure>
+<p>The limit was set before the solver was written: at every place, the whole signal may be at most 5% of its largest value away from the measured one. The whole signal counts resistance and inductance together, both in ohms.</p>
+<figure class="ui-figure signals"><div>{miss.map(p => <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${p.name}: difference between calculated and measured signal at each place. ${p.name === '7 kHz' ? `At ${over.join(' and ')} millimetres it is above the limit of 5 percent.` : 'It stays below the limit of 5 percent.'}`}>
+  {[0, .02, .04, .06].map(v => <g><line class="grid" x1={L} x2={W - 12} y1={py(p, v)} y2={py(p, v)} /><text x={L - 8} y={py(p, v) + 5} text-anchor="end">{Math.round(100 * v)}%</text></g>)}<line class="limit" x1={L} x2={W - 12} y1={py(p, .05)} y2={py(p, .05)} />
+  {[0, 10, 20, 30].filter(v => v <= p.end).map(v => <text x={px(p, v)} y={H - B + 20} text-anchor="middle">{v}</text>)}<text x={(L + W) / 2} y={H - 4} text-anchor="middle">Place of the coil (mm)</text>
+  {p.grid.map(([x, y]) => <circle class:list={['first', y > .05 && 'high']} cx={px(p, x).toFixed(1)} cy={py(p, y).toFixed(1)} r="3.2" />)}{p.slot.map(([x, y]) => <circle class:list={['second', y > .05 && 'high']} cx={px(p, x).toFixed(1)} cy={py(p, y).toFixed(1)} r="3.2" />)}<text class="title" x={L} y="10">{p.name}: distance from the measurement</text>
+</svg>)}</div><figcaption><span class="key first">Fields on a grid</span><span class="key second">Cells in the slot</span><span class="key limit">Limit, 5%</span></figcaption></figure>
+<p><strong>At 7 kHz, {high.measured.grid.over} of the {high.places.length} places are outside the limit.</strong> With the coil at {over.join(' and ')} mm, the two methods are up to {percent(high.measured.grid.worst)} and {percent(high.measured.slot.worst)} away. At 900 Hz all {low.places.length} places are inside, with {percent(low.measured.slot.worst)} at worst.</p>
+<p>We do not know the cause for sure. Both methods share the difference and agree with each other within {percent(high.methods.worst)}, and a finer grid does not remove it. The calculated signal is a little too large. The printed sizes have tolerances, and one of them alone can explain the miss. The table shows the largest distance at 7 kHz when one size is changed by its tolerance and all others stay as printed.</p>
+<table class="runs"><thead><tr><th>Size</th><th>Tolerance</th><th>Smaller by it</th><th>Larger by it</th></tr></thead><tbody>
+{tolerance.map(t => <tr><td>{t.name}</td><td>±{t.size}</td>{[t.down, t.up].map(o => <td class={o.over ? undefined : 'inside'}>{percent(o.worst, 2)}{o.over ? '' : ', inside'}</td>)}</tr>)}
+</tbody></table>
+<p>In {cures.length} of these cases all {high.places.length} places are inside the limit. That does not prove that the real coil was a little longer or hung a little higher. So the numbers on this page keep the printed sizes, and the miss stays a miss. The table is calculated with the second method.</p>
+</section>
+
+<section class="optics-method ui-flow" aria-labelledby="coil-back"><h2 id="coil-back">From the signal back to the slot</h2>
+<p>An inspector has the opposite task: the signal is known, and the crack is not. So we gave the measured readings to a program and asked for the length and the depth. The width was given, as an inspector would have to guess it.</p>
+<p>The program calculates the signals of 25 slots from {RANGE.length[0]} to {RANGE.length[1]} mm in length and {RANGE.depth[0]} to {RANGE.depth[1]} mm in depth. It keeps the best three and changes their length and depth step by step, until the signal comes no closer to the readings.</p>
+<table class="methods"><thead><tr><th>Readings</th><th>Length</th><th>Depth</th></tr></thead><tbody>
+<tr><td>True size</td><td>{slot.length.toFixed(1)} mm</td><td>{slot.depth.toFixed(1)} mm</td></tr>
+{rows.map(({ name, f }) => <tr><td>{name}</td><td>{f.length.toFixed(1)} mm ({signed(f.miss.length)})</td><td>{f.depth.toFixed(1)} mm ({signed(f.miss.depth)})</td></tr>)}
+</tbody></table>
+<p>With 7 kHz alone, the depth comes out {percent(found.high.miss.depth, 0)} too large. That is what the thin layer of current leads one to expect: it hardly reaches the bottom of the slot. The readings at 900 Hz reach deeper and settle the depth.</p>
+<p>The true size is printed in the benchmark, so this alone is no blind test. Therefore the program also got the readings of three slots whose sizes were kept hidden. These readings were calculated by a separate program, with errors added that are as large as those of the instrument. The program found every length within {percent(worst('length'))} and every depth within {percent(worst('depth'))}.</p>
+<p>This works because we know a lot: one straight slot of known width, open to the surface, right below the way of the coil. A real crack gives less help.</p>
+</section>
+
+<section class="optics-method ui-flow" aria-labelledby="coil-setup"><h2 id="coil-setup">Method, geometry and settings</h2>
+<p>The page uses the workbench of this site. In the editor above, choose “Show all panels” first. Then “Outliner” lists the coil, the slot, the plate and the scan, and “Methods” lists the two ways to calculate them. The finest scan takes very long in a browser. So the same solver ran it on a computer beforehand, and the editor loads the stored result.</p>
+<h3>Geometry</h3>
+<figure class="ui-figure drawing"><svg viewBox="0 0 600 176" role="img" aria-label={`The first coil and the plate from the side, cut through the slot, to scale. The coil is ${2 * LOW.outer} millimetres wide with a hole of ${2 * LOW.inner} millimetres, ${LOW.height} millimetres high and ${LOW.lift} millimetres above the plate. The plate is ${plate.thick} millimetres thick. The slot is ${slot.length} millimetres long and ${slot.depth} millimetres deep.`}>
+  <rect class="plate" x="0" y={gz(0)} width="600" height={plate.thick * G} /><rect class="slot" x={gx(-slot.length / 2)} y={gz(0)} width={slot.length * G} height={slot.depth * G} />
+  {[-LOW.outer, LOW.inner].map(x => <rect class="coil" x={gx(x - 9)} y={gz(LOW.lift + LOW.height)} width={(LOW.outer - LOW.inner) * G} height={LOW.height * G} />)}
+  <path class="size" d={`M${gx(-LOW.outer - 9)} ${gz(9)}H${gx(LOW.outer - 9)}M${gx(-LOW.outer - 9)} ${gz(8.4)}V${gz(9.6)}M${gx(LOW.outer - 9)} ${gz(8.4)}V${gz(9.6)}M${gx(-9)} ${gz(8)}V${gz(-1)}M${gx(-slot.length / 2)} ${gz(-6.2)}H${gx(slot.length / 2)}M${gx(9)} ${gz(0)}V${gz(-slot.depth)}M${gx(8.3)} ${gz(-slot.depth)}H${gx(9.7)}M${gx(42)} ${gz(0)}V${gz(-plate.thick)}`} />
+  <path class="arrow" d={`M${gx(6)} ${gz(4)}H${gx(20)}l-9 -5m9 5l-9 5`} />
+  <text x={gx(-9)} y={gz(10)} text-anchor="middle">{(2 * LOW.outer).toFixed(1)} mm</text><text x={gx(21.5)} y={gz(3.2)}>way of the coil</text><text class="on" x={gx(0)} y={gz(-9)} text-anchor="middle">{slot.length} mm</text><text class="on" x={gx(10.3)} y={gz(-3.4)}>{slot.depth} mm</text><text class="on" x={gx(41)} y={gz(-7)} text-anchor="end">{plate.thick} mm</text><text class="on" x="14" y={gz(-10.5)}>Aluminium</text>
+</svg><figcaption>The first coil and the plate from the side, cut along the slot, to scale. The coil stands 9 mm beside the middle of the slot, where the signal is largest. Seen from above, the slot is a line of {slot.width} mm.</figcaption></figure>
+<h3>Method</h3>
+<p>The method “Fields on a grid” cuts the plate, the slot and the air around them into cells. For each place of the coil it solves one large set of equations for the currents that go back and forth. It takes the currents of the place before as its first guess.</p>
+<ul>
+<li><strong>The coil needs no cells.</strong> Its field is known as a formula. So the coil can stand anywhere.</li>
+<li><strong>The signal is a small difference.</strong> It is taken between two calculations on the same grid, one with the slot and one without it. Most of the error of the grid is in both and falls away.</li>
+<li><strong>Small cells where the current turns.</strong> They are smallest at the ends and at the bottom of the slot and just under the surface.</li>
+</ul>
+<figure class="ui-figure drawing"><svg viewBox="0 0 600 190" role="img" aria-label="The grid near the coil from the side. Its lines are closest at the ends and at the bottom of the slot and below the surface of the plate.">
+  <rect class="plate" x="0" y={uz(0)} width="600" height={plate.thick * U} /><rect class="slot" x={ux(-slot.length / 2)} y={uz(0)} width={slot.length * U} height={slot.depth * U} />{[-LOW.outer, LOW.inner].map(x => <rect class="coil faint" x={ux(x)} y={uz(LOW.lift + LOW.height)} width={(LOW.outer - LOW.inner) * U} height={LOW.height * U} />)}
+  <path class="mesh" d={near(scans.low.grid[0], -65, 65).map(v => `M${ux(v).toFixed(1)} 0V190`).join('') + near(scans.low.grid[1], -15.6, 25.6).map(v => `M0 ${uz(v).toFixed(1)}H600`).join('')} />
+</svg><figcaption>The grid of the stored run near the slot, from the side. The coil has no cells of its own. The grid goes on far beyond this picture.</figcaption></figure>
+<h3>Settings of the two stored scans</h3>
+<table class="settings"><thead><tr><th></th><th>900 Hz</th><th>7 kHz</th></tr></thead><tbody>
+<tr><th scope="row">Coil, inner and outer radius</th><td>{LOW.inner} and {LOW.outer} mm</td><td>{HIGH.inner} and {HIGH.outer} mm</td></tr>
+<tr><th scope="row">Coil, height and turns</th><td>{LOW.height} mm, {LOW.turns}</td><td>{HIGH.height} mm, {HIGH.turns}</td></tr>
+<tr><th scope="row">Distance to the plate</th><td>{LOW.lift} mm</td><td>{HIGH.lift} mm</td></tr>
+<tr><th scope="row">Plate</th><td colspan="2">Aluminium alloy, {plate.sigma} million S/m, {plate.thick} mm thick</td></tr>
+<tr><th scope="row">Slot</th><td colspan="2">{slot.length} × {slot.depth} × {slot.width} mm</td></tr>
+<tr><th scope="row">Places of the coil</th><td>{scans.low.places}, from −{LOW.reach} to {LOW.reach} mm</td><td>{scans.high.places}, from −{HIGH.reach} to {HIGH.reach} mm</td></tr>
+<tr><th scope="row">Cells</th><td>{scans.low.cells.toLocaleString('en')}</td><td>{scans.high.cells.toLocaleString('en')}</td></tr>
+<tr><th scope="row">Recorded</th><td colspan="2">Resistance and inductance, and the currents and the magnetic field in space, at every place</td></tr>
+</tbody></table>
+<h3>All runs</h3>
+<table class="runs"><thead><tr><th>Run</th><th>Thousand cells</th><th>What it is for</th></tr></thead><tbody>
+<tr><td>The two scans of the editor</td><td>{thousand(scans.low.cells)} and {thousand(scans.high.cells)}</td><td>The picture and the film</td></tr>
+<tr><td>Fields on a grid at all {low.places.length} and {high.places.length} measured places</td><td>{thousand(low.cells)} and {thousand(high.cells)}</td><td>Comparison with the measurement</td></tr>
+<tr><td>The same with a finer grid, a larger plate and a larger box, at three places each</td><td>265 to 482</td><td>How much the settings change the result</td></tr>
+<tr><td>Cells in the slot, at all measured places</td><td>under 1</td><td>The second method</td></tr>
+<tr><td>The same with each size changed by its tolerance</td><td>under 1</td><td>The table of tolerances</td></tr>
+<tr><td>Cells in the slot, for many slots</td><td>under 1</td><td>The way back to length and depth</td></tr>
+</tbody></table>
+<h3 id="coil-methods">Two methods compared</h3>
+<p>In the editor, the tab “Methods compared” shows both for your own values.</p>
+<ul>
+<li><strong>Fields on a grid.</strong> The method of the picture. It knows the currents everywhere, but it needs many cells.</li>
+<li><strong>Cells in the slot.</strong> What a coil does above a plate without a slot has a formula <Cite id="dodd-1968-probe-coil" />. Only the slot is cut into cells. They act like small sources that stop the current there. It is fast, so it also does the way back. It gives no picture, and its plate has no edges.</li>
+</ul>
+<p>The two share no grid. At the measured places they differ by at most {percent(low.methods.worst)} of the largest signal at 900 Hz and {percent(high.methods.worst)} at 7 kHz.</p>
+<details class="ui-disclosure optics-derivation"><summary>Run it yourself</summary><div>
+<p>The solver reads one file with the plate, the slot, the coil, its places and the grid. <a href="/simulations/coil-problem.json" download>This is the file of the stored scan at 900 Hz</a>. All lengths in it are in metres. With the code of the project and Rust installed, this command solves it:</p>
+<pre><code>cd core
+cargo run --release --example sim -- coil-problem.json report.json fields.bin</code></pre>
+<p>It takes several minutes. The last file holds the fields in space. Leave out its name if you need only the signal. The parts of the solver are in <a href="https://github.com/flooper68/optics/tree/main/core/src/sim"><code>core/src/sim</code></a>, and <code>problem.rs</code> there describes the fields of the file.</p>
+</div></details>
+</section>
+
+<section class="optics-method ui-flow"><h2 id="coil-model">Calculation and evidence</h2>
+<p>Every limit in this table was fixed before the solver was written. Except in the last row, the numbers are shares of the largest signal, or of the value itself where there is no scan.</p>
+<table class="checks"><thead><tr><th>Check</th><th>Compared with</th><th>Off by</th><th>Limit</th></tr></thead><tbody>
+<tr><td>Coil above a plate without a slot</td><td>exact formula <Cite id="dodd-1968-probe-coil" /></td><td>{percent(Math.max(low.plate.worst, high.plate.worst))}</td><td>1%</td></tr>
+<tr><td>Signal at 900 Hz, {low.places.length} places</td><td>measurement <Cite id="team-15-slot" /></td><td>{percent(low.measured.grid.worst)} and {percent(low.measured.slot.worst)}</td><td>5%</td></tr>
+<tr class="missed"><td>Signal at 7 kHz, {high.places.length} places</td><td>measurement <Cite id="team-15-slot" /></td><td>{percent(high.measured.grid.worst)} and {percent(high.measured.slot.worst)}, outside</td><td>5%</td></tr>
+<tr><td>Fields on a grid</td><td>cells in the slot</td><td>{percent(Math.max(low.methods.worst, high.methods.worst))}</td><td>3%</td></tr>
+<tr><td>Resistance that the coil sees</td><td>heat in the metal</td><td>under 0.01%</td><td>1%</td></tr>
+<tr><td>A finer grid, a larger plate and a larger box</td><td>each other</td><td>{percent(Math.max(...[low, high].flatMap(e => [...e.settled.finer, ...e.settled.plate, ...e.settled.box])))}</td><td>1%</td></tr>
+<tr><td>{hidden.tone.length} other problems: coils, slots, metals and frequencies</td><td>separate programs</td><td>{percent(Math.max(...hidden.tone))} and {percent(Math.max(...hidden.slot))}</td><td>3%</td></tr>
+<tr><td>Length and depth of the measured slot and of three hidden ones</td><td>true sizes</td><td>{percent(Math.max(Math.abs(found.both.miss.length), Math.abs(found.both.miss.depth), worst('length'), worst('depth')))}</td><td>10%</td></tr>
+</tbody></table>
+<p>Where two numbers stand in a row, the first belongs to the fields on a grid and the second to the cells in the slot. The answers of the other problems and of the hidden slots stay outside the code of the project. The other checks are tests in it. Seven of the eight checks are inside their limits. The signal at 7 kHz is not, as shown above.</p>
+<p><strong>What is assumed.</strong> The metal is alike everywhere and not magnetic. The slot has straight sides and is filled with air. The current is spread evenly over the coil, as if its wire were very thin, and the wire itself has no resistance and no capacitance. With the printed sizes, the first coil alone would have 226.0 mH, and {alone} mH were measured. The benchmark does not say why. The signal is a difference, so it suffers less from that.</p>
+<p><strong>What is not known.</strong> The benchmark does not say how large its plate was. We made ours so large that its edges do not matter.</p>
+<p><strong>What costs accuracy.</strong> At a high frequency the current flows in a thin layer, and a cell must be thinner than that. On the draft grid of the editor, the signal can be off by several percent. The second method is a good check there, because it takes only seconds.</p>
+</section>
+</Lab>
+<style>
+  .recording { max-width: 75ch; font-size: .9375rem; }
+  .drawing { max-width: 760px; } .drawing svg { display: block; width: 100%; height: auto; } .drawing text { fill: var(--color-text-primary); font-size: 15px; } .drawing text.on { fill: #17212b; } .drawing figcaption, .signals figcaption { margin-top: 10px; }
+  .drawing path { fill: none; } .drawing .plate { fill: #a9b9c4; } .drawing .slot { fill: var(--color-bg-primary, #fff); stroke: #17212b; stroke-width: 1; } .drawing .coil { fill: #c9743c; } .drawing .coil.faint { opacity: .55; } .drawing .size { stroke: #51626d; stroke-width: 1.5; } .drawing .arrow { stroke: #c2410c; stroke-width: 2.5; } .drawing .mesh { stroke: #51626d; stroke-width: .5; opacity: .75; }
+  .signals { max-width: 860px; } .signals div { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 20px; } .signals svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .signals text { fill: var(--color-text-secondary); font-size: 13px; font-variant-numeric: tabular-nums; } .signals .title { fill: var(--color-text-primary); font-weight: 600; } .signals .grid { stroke: var(--color-border); } .signals .limit { stroke: var(--color-text-primary); stroke-width: 1.5; stroke-dasharray: 5 5; }
+  .signals path { fill: none; stroke-width: 2.2; stroke-linejoin: round; } .signals .one { stroke: #2374c6; } .signals .two { stroke: #c2410c; stroke-dasharray: 6 4; } .signals .seen { fill: var(--color-bg-primary, #fff); stroke: var(--color-text-primary); stroke-width: 1.3; }
+  .signals .first { fill: #2374c6; } .signals .second { fill: none; stroke: #c2410c; stroke-width: 1.8; } .signals .high { stroke: var(--color-text-primary); stroke-width: 2.2; r: 5px; }
+  .signals figcaption { display: flex; flex-wrap: wrap; gap: 4px 20px; } .key::before { content: ''; display: inline-block; width: 22px; margin-right: 8px; vertical-align: middle; border-top: 3px solid; }
+  .key.one::before { border-color: #2374c6; } .key.two::before { border-top: 3px dashed #c2410c; } .key.limit::before { border-top: 2px dashed; } .key.seen::before, .key.first::before, .key.second::before { width: 10px; height: 10px; border: 2px solid; border-radius: 50%; } .key.first::before { border-color: #2374c6; background: #2374c6; } .key.second::before { border-color: #c2410c; }
+  .settings th { text-align: start; } .settings tbody th { white-space: nowrap; } .missed td { font-weight: 600; } .inside { font-weight: 600; }
+  @media (max-width: 600px) { .signals div { grid-template-columns: 1fr; } .drawing text { font-size: 24px; } .settings tbody th { white-space: normal; } .checks, .runs, .methods, .settings { font-size: .875rem; } .checks th:not(:last-child), .checks td:not(:last-child), .methods th:not(:last-child), .methods td:not(:last-child), .runs th:not(:last-child), .runs td:not(:last-child) { padding-right: 6px; } }
+</style>

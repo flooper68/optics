@@ -13,7 +13,8 @@ export type Solid = { color: number } & ({ block: { from: Point; to: Point } } |
 export interface Turning { center: Point; size: number; strength: Point; axis: Point; through: Point; speed: number; phase: number }
 /** Arrows for the force and the torque on something: x, y and z at each time of the curves, and the size of the longest arrow and the ring in mm. */
 export interface Push { at: Point; force: number[][]; torque: number[][]; long: number; round: number }
-export interface Scene { solids?: Solid[]; magnets?: Turning[]; push?: Push; /** A quantity whose direction in the solids is drawn as light that runs along it, and how long each streak lives. */ light?: { quantity: number; life: number };
+export interface Scene { solids?: Solid[]; magnets?: Turning[]; push?: Push; /** A quantity whose direction in the solids is drawn as light that runs along it, and how long each streak lives. `near`: it starts only this far from the coil, and this deep in the metal. */ light?: { quantity: number; life: number; near?: Point };
+  /** A round coil that stands above the metal and moves along x: its middle is at the time of the picture. Radii and heights in mm. */ coil?: { inner: number; outer: number; from: number; to: number; color: number }; /** An empty place in the metal, whose edges always show. */ gap?: { from: Point; to: Point };
   bars: Bar[]; sources: { at: Point; size: Point }[]; flows: Flow[]; /** Current at each place and time. */ along: number[][]; /** Current at which the light in the wire is brightest. */ full: number; /** How far they move, in mm for each unit of current and nanosecond. */ travel: number }
 /** A stretch of time to play, with its length on the screen in seconds. */
 export interface Part { name: string; from: number; to: number; seconds: number; step: number }
@@ -23,7 +24,7 @@ type Three = [number, number, number];
 export interface Arrows { x: number[]; y: number[]; z: number[]; every: number; /** Length of the longest arrow in mm. */ long: number; mirror: [Three, Three, Three][]; tight?: { cut: 'y' | 'z'; from: Point; to: Point; long: number } }
 export interface Head {
   title: string; /** Middles of the stored cells in mm. */ x: number[]; y: number[]; z: number[]; /** Axes of which only the positive half is stored; the rest is its mirror image. */ mirror: [boolean, boolean, boolean];
-  /** Seconds in one unit of time. Without it, times are in ps. */ tick?: number; times: number[]; quantities: Quantity[]; curves: { times: number[]; list: Curve[] }; scene: Scene; parts: Part[]; looks: Look[]; arrows?: Arrows; run: Record<string, number | string>;
+  /** Seconds in one unit of time. Without it, times are in ps. In a scan, a time is a place in mm. */ tick?: number; times: number[]; quantities: Quantity[]; curves: { times: number[]; list: Curve[] }; scene: Scene; parts: Part[]; looks: Look[]; arrows?: Arrows; run: Record<string, number | string>;
 }
 export interface Recording extends Head { /** One picture in space for each quantity and moment, x fastest. */ frames: Uint8Array[][]; /** Directions for each quantity and kept moment: three components from -127 to 127, x fastest. */ ways?: Int8Array[][] }
 

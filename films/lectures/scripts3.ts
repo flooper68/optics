@@ -336,4 +336,26 @@ export const PAPERS: Lecture[] = [
     ['The other two belong to one room. There, our hottest hour is 1.4 degrees too warm, and we do not know why.', 'The two dots of room A1b.'],
     ['Some things are missing. In our rooms, all the air is equally warm, but real air is warmer under the ceiling. And how much air a real window lets in depends on the wind.', 'List of limits beside the rooms.'],
     ['So concrete alone does not keep a room cool. It stores the heat of the day, and gives it to the night. But the heat must be able to reach it, and the night air must be able to take it away.', 'Both rooms, turning.', { hold: 0.7 }] ] } ] },
+{ id: 'coil-crack', title: 'A coil finds a crack', question: 'How a coil feels a slot in metal', credit: 'Scan this slot yourself on the page of this lecture', chapters: [
+  { title: 'The coil', beats: [
+    ['This is a plate of aluminium with a thin slot in it. The slot is 12.6 millimetres long and 5 deep, but it is less than a third of a millimetre wide.', 'The plate from close, with the slot named.'],
+    ['It stands for a crack, as in the wing of an aircraft. A coil of wire glides over it, and never touches the metal. How can it find the slot?', 'The coil comes in and glides over the slot.'],
+    ['We solved the equations of the field and the currents, for 89 places of the coil. The curve is its signal. It is drawn while the coil moves.', 'The whole scan with its currents and the curve.'] ] },
+  { title: 'Currents in the metal', beats: [
+    ['Now look at the metal from above. The current in the coil goes back and forth 900 times a second. Its field changes just as fast, and that drives currents in the metal. They run in circles below the coil.', 'The currents from above, the coil far from the slot.'],
+    ['But no current can cross the slot, because it is filled with air. So the circles bend. The current goes around the ends of the slot, or below it.', 'The coil comes to the slot, and the streaks bend.'] ] },
+  { title: 'The signal', beats: [
+    ['The currents in the metal have a field too, and it works against the field of the coil. An instrument sees that as a loss of inductance. The slot weakens the currents, so a part of that loss comes back. This is the signal.', 'Bars of the inductance, then the curve.'],
+    ['It has two peaks. Right above the slot, only the calm middle of the circles meets it, and little changes. About 9 millimetres to the side, the strongest part of the circles would run right across it. There the signal is largest.', 'Coil and curve together, first in the middle, then at the peak.'] ] },
+  { title: 'Back to the slot', beats: [
+    ['An inspector has to go the other way, from the signal to the slot. So a program tried many lengths and depths, until the calculated signal fitted the measured one.', 'Curves of slots of different depth beside the measured dots.'],
+    ['It found 12.3 by 5.0 millimetres. The real slot has 12.6 by 5. But a scan at 7000 hertz alone gives a depth that is 30 percent too large. There, the current flows mostly in the top millimetre, and hardly feels the bottom of the slot.', 'Found and real slot, then the thin layer of current.'] ] },
+  { title: 'How it is calculated', beats: [
+    ['How is this calculated? The field of the coil is known as a formula. So we cut only the metal and the air around it into cells, 216 thousand of them. They are smallest around the slot.', 'The lines of the real grid.'],
+    ['For every place of the coil, one large set of equations is solved. We do it with the slot, and without it. The difference is the signal.', 'The scan, place by place.'] ] },
+  { title: 'Is it right?', beats: [
+    ['The signal of a real coil over such a slot has been measured. At 900 hertz, all 44 measured values are within 5 percent of ours. That was the limit we had set.', 'The measured dots on the calculated curve.'],
+    ['At 7000 hertz, two of 30 are outside it, by less than half a percent. A second method gives the same. Perhaps the real coil differs a little from its printed size, but we do not know.', 'The distance of every dot from the calculation, with the limit.'],
+    ['A real crack is harder. It is thinner and rougher than this slot, and nobody knows its width beforehand.', 'List of limits beside the scene.'],
+    ['So the coil does not see the crack. It feels that the currents must go around it. And from that, we can work out how long and how deep it is.', 'The whole scene, turning.', { hold: 0.7 }] ] } ] },
 ];

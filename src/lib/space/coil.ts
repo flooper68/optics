@@ -27,7 +27,7 @@ export const wideEnough = (c: Coil, p: Plate, s: Slot | null, places: Place[]) =
 
 type Fine = [axis: number, from: number, to: number, cell: number];
 /** Cells of the method `tone`. `scale` is the size of all cells, 1 for those of the comparison; `far` moves the walls of the box away. */
-export interface Grid { scale: number; far?: number }
+export interface Grid { scale: number; far?: number; /** How much larger the cells of the plate away from the slot and the coil are, and how fast cells may grow. For quick runs. */ loose?: number; growth?: number }
 /** What both methods need, in metres. The plate lies below z = 0. */
 function common(c: Coil, p: Plate, s: Slot | null, places: Place[], half: number) {
   const z = (c.lift + c.height / 2) * mm, block = (from: number[], to: number[]) => ({ block: { from: from.map(v => v * mm), to: to.map(v => v * mm) } });
@@ -44,11 +44,11 @@ export function slotProblem(c: Coil, p: Plate, s: Slot, places: Place[], scale =
 }
 
 /** Cells in the plate, the slot and the air between. They are smallest at the ends and at the bottom of the slot, where the currents turn sharply. Without a slot, only the plate is calculated. */
-export function toneProblem(c: Coil, p: Plate, s: Slot | null, places: Place[], { scale, far = 1 }: Grid = { scale: 1 }) {
-  const deep = skin(c, p), half = p.half ?? wideEnough(c, p, s, places), cut = s ?? TEAM.slot, [a, w, d] = [cut.length / 2, cut.width / 2, cut.depth], edge = .1, wide = .6 * half, beyond = Math.min(3, c.outer / 4), by = Math.min(6, c.outer / 2);
+export function toneProblem(c: Coil, p: Plate, s: Slot | null, places: Place[], { scale, far = 1, loose = 1, growth = 1.35 }: Grid = { scale: 1 }) {
+  const deep = skin(c, p), half = p.half ?? wideEnough(c, p, s, places), cut = s ?? TEAM.slot, [a, w, d] = [cut.length / 2, cut.width / 2, cut.depth], edge = .1, wide = .6 * half, beyond = Math.min(3, c.outer / 4) * loose, by = Math.min(6, c.outer / 2);
   const layer = Math.min(deep / 4, .6, d / 8) * 1.5 * scale, beside = Math.min(2, c.outer / 6) * 1.5 * scale, close = Math.min(.6, c.outer / 20) * 1.5 * scale, both = (axis: number, from: number, to: number, cell: number): Fine[] => [[axis, from, to, cell], [axis, -to, -from, cell]];
   const fine: Fine[] = [...both(0, a + edge, wide, beside), ...both(0, wide, half, beyond), [0, -a + edge, a - edge, a / 6 * 1.5 * scale], ...both(0, a - edge, a + edge, 2 * edge), [1, -w, w, w], ...both(1, w, by, close), ...both(1, by, 1.1 * c.outer, 2.5 * close), ...both(1, 1.1 * c.outer, half, beyond), [2, -d + edge, 0, layer], [2, -d - edge, -d + edge, 2 * edge], ...d + edge < p.thick ? [[2, -p.thick, -d - edge, 2 * layer] as Fine] : []], box = 4 * half * far;
-  return { method: 'tone', space: { from: [-box, -box, -.85 * box].map(v => v * mm), to: [box, box, .8 * box].map(v => v * mm), cell: .8 * half * mm, growth: 1.35, fine: fine.map(([i, from, to, h]) => [i, from * mm, to * mm, h * mm]) }, ...common(c, p, s, places, half) };
+  return { method: 'tone', space: { from: [-box, -box, -.85 * box].map(v => v * mm), to: [box, box, .8 * box].map(v => v * mm), cell: .8 * half * mm, growth, fine: fine.map(([i, from, to, h]) => [i, from * mm, to * mm, h * mm]) }, ...common(c, p, s, places, half) };
 }
 
 /** The signal from what the solver says. */

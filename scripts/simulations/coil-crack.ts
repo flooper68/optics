@@ -4,13 +4,17 @@
  *   (cd core && cargo run --release --locked --example sim -- <folder>/slot-1.json <folder>/slot-1.out.json)   for each of them
  *   bun scripts/simulations/coil-crack.ts check <folder>      compares both methods with each other, the formula and the measurement: src/data/coil-crack.json
  *   bun scripts/simulations/coil-crack.ts find <folder>       works back from the readings to the slot, and adds it to the same file. It runs the solver itself, core/target/release/examples/sim or the program named after the folder
+ *   bun scripts/simulations/coil-crack.ts scans <folder>      writes the two scans with pictures in space, each in eight parts. The solver runs each: … --example sim -- <folder>/low-0.json <folder>/low-0.out.json <folder>/low-0.bin
+ *   bun scripts/simulations/coil-crack.ts pack <folder>       puts the parts together: the two recordings in public/simulations/, the problem of the first one, and the lines of its grid in src/data/coil-crack.json. They are the problems that the page opens with
  *
  * `hidden` in that file is no result of this script: the author of the solver never saw the answers, and someone else compared them. It holds only the largest miss for each case.
  *
  * All sizes are the printed ones. None is changed to come closer to the measurement; `tolerances` shows how much each could do. */
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'; import { gzipSync } from 'node:zlib';
 import { find, largest, misses, signal, slotProblem, TEAM, toneProblem, wideEnough, type Coil, type Place, type Plate, type Scan, type Signal, type Slot } from '../../src/lib/space/coil';
-import type { Report } from '../../src/lib/space/engine';
+import { pack } from '../../src/lib/field3d/recording';
+import { Live, type Report } from '../../src/lib/space/engine';
+import { SPACES, toProblem } from '../../src/lib/space/model';
 import measured from '../../src/data/team-15.json';
 
 const { coils, plate, slot } = TEAM, UNIT = { mH: 1e-3, µH: 1e-6 }, KEEP = 'src/data/coil-crack.json', round = (v: number) => +v.toPrecision(5), share = (v: number) => +v.toFixed(5);
@@ -52,8 +56,21 @@ if (import.meta.main && job === 'check') {
   keep({ experiments }); for (const e of experiments) console.log(JSON.stringify({ ...e, places: undefined, grid: undefined, slot: undefined }, null, 1));
 }
 if (import.meta.main && job === 'find') {
-  let next = 0, busy = 0; const queue: (() => void)[] = []; mkdirSync(folder, { recursive: true });
+  const ALL = READINGS; let next = 0, busy = 0; const queue: (() => void)[] = []; mkdirSync(folder, { recursive: true });
   const run = async (p: object) => { while (busy >= 3) await new Promise<void>(go => queue.push(go)); busy++; const file = `${folder}/find-${next++}`; await Bun.write(`${file}.json`, JSON.stringify(p)); const done = await Bun.spawn([solver, `${file}.json`, `${file}.out.json`], { stdout: 'ignore', stderr: 'inherit' }).exited; busy--; queue.shift()?.(); if (done) throw new Error('The solver stopped.'); return JSON.parse(readFileSync(`${file}.out.json`, 'utf8')) as Report; };
-  const back = async (scans: Scan[]) => { const f = await find(scans, plate.thick, async (length, depth, k): Promise<Signal> => signal(scans[k].coil, await run(slotProblem(scans[k].coil, plate, { length, depth, width: slot.width }, scans[k].places, 1.5)))); return { length: round(f.length), depth: round(f.depth), left: share(f.left), miss: { length: share(f.length / slot.length - 1), depth: share(f.depth / slot.depth - 1) } }; };
-  const found = { both: await back(READINGS), low: await back([READINGS[0]]), high: await back([READINGS[1]]) }; keep({ found }); console.log(JSON.stringify(found, null, 1));
+  /** The slots that the search starts with, and the inductance of each in mH at the places of the first scan. */ const tries: { length: number; depth: number; values: number[] }[] = [];
+  const back = async (scans: Scan[]) => { const f = await find(scans, plate.thick, async (length, depth, k): Promise<Signal> => { const { coil, places } = scans[k], got = signal(coil, await run(slotProblem(coil, plate, { length, depth, width: slot.width }, places, 1.5))); if (scans === ALL && !k && tries.length < 25) tries.push({ length: round(length), depth: round(depth), values: got.map(v => +(v[1] / (2 * Math.PI * coil.frequency) * 1e3).toFixed(3)) }); return got; }); return { length: round(f.length), depth: round(f.depth), left: share(f.left), miss: { length: share(f.length / slot.length - 1), depth: share(f.depth / slot.depth - 1) } }; };
+  const found = { both: await back(ALL), low: await back([READINGS[0]]), high: await back([READINGS[1]]) }; const { coil, places } = READINGS[0], fit = signal(coil, await run(slotProblem(coil, plate, { ...found.both, width: slot.width }, places, 1.5))).map(v => +(v[1] / (2 * Math.PI * coil.frequency) * 1e3).toFixed(3)); keep({ found, tries, /** The same for the slot that was found. */ fit }); console.log(JSON.stringify(found, null, 1));
 }
+
+/** The scans of the page, in parts of at most twelve places. */
+const PARTS = 8, scans = SPACES['coil-crack']().examples.map(({ id, doc }) => { const all = toProblem(doc, 'tone', [1]) as { scan: number[][]; frames: object }, size = Math.ceil(all.scan.length / PARTS); return { id, doc, all, parts: Array.from({ length: PARTS }, (_, k) => all.scan.slice(k * size, (k + 1) * size)) }; });
+if (import.meta.main && job === 'scans') { mkdirSync(folder, { recursive: true }); for (const { id, all, parts } of scans) parts.forEach((scan, k) => writeFileSync(`${folder}/${id}-${k}.json`, JSON.stringify({ ...all, scan, frames: { ...all.frames, times: scan.map((_, i) => i + 1) } }))); }
+if (import.meta.main && job === 'pack') { const kept: Record<string, object> = {}; for (const { id, doc, all, parts } of scans) {
+  const reports = parts.map((_, k) => report(`${id}-${k}`)), raw = Buffer.concat(parts.map((_, k) => readFileSync(`${folder}/${id}-${k}.bin`))), whole = { ...reports[0], times: all.scan.map((_, i) => i + 1), moments: all.scan.map((_, i) => i + 1), steps: all.scan.length, probes: reports[0].probes.map((p, i) => ({ ...p, values: reports.flatMap(r => r.probes[i].values) })) };
+  const live = new Live(doc, false); live.add(whole, new Float32Array(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length))); const { frames, ways, ...head } = live.rec, curves = { ...head.curves, list: head.curves.list.map(c => ({ ...c, values: c.values.map(round) })) };
+  const bytes = gzipSync(pack({ ...head, curves, run: { cells: whole.cells, steps: whole.steps } }, frames, ways), { level: 9 }); writeFileSync(`public/simulations/coil-${id}.bin.gz`, bytes);
+  console.log(id, (bytes.length / 1e6).toFixed(2), 'MB', head.x.length, head.y.length, head.z.length, head.times.length, 'places', head.quantities.map(q => `${q.name} ${q.low}–${q.high} ${q.unit}`).join(', '), Math.round(reports.reduce((s, r) => s + r.seconds, 0)), 's of calculation');
+  /** Lines of the grid near the coil, in mm. */ const lines = (reports[0] as Report & { planes: number[][] }).planes.map(l => l.map(v => +(v * 1e3).toFixed(2)).filter(v => Math.abs(v) < 70)); kept[id] = { cells: whole.cells, places: whole.steps, seconds: Math.round(reports.reduce((s, r) => s + r.seconds, 0)), grid: [lines[0], lines[2]] };
+  if (id === 'low') writeFileSync('public/simulations/coil-problem.json', JSON.stringify({ ...all, frames: { ...all.frames, times: all.scan.map((_, i) => i + 1) } }));
+} keep({ scans: kept }); }
